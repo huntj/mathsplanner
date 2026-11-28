@@ -1,6 +1,6 @@
 # Proposal: school accounts, saved progress and a teacher dashboard
 
-Status: **draft for the owner's review.** The owner's answers of 28 November 2026 are in:
+Status: **agreed on 28 November 2026.** The owner's answers are in:
 
 - sold by a sole trader;
 - `jedhunt.co.uk` for now;
@@ -162,9 +162,11 @@ The design builds these in from the start:
 Each step is a separate pull request, checked in the browser as now. **Your jobs** are the things
 only you can do. I write the code, tests and documents.
 
-### Step 0. Paperwork you can start now
+### Step 0. Paperwork, before any real school's data
 
-These take time to come through, so they're worth starting early. None of them needs any code.
+None of these needs any code. The owner will do them once there's a working example on staging.
+Staging holds only made-up data, so building can go ahead before they're done. They **must** be
+done before the first real school's data goes into the live copy.
 
 1. **Register with the ICO.** Go to ico.org.uk, search "data protection fee", and pay the fee for a
    small organisation (about £52 a year; check the current amount). You need this before you hold
