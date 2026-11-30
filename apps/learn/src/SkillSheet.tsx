@@ -1,6 +1,6 @@
 // The sheet that opens from a node: the skill, its levels and what each asks, and the way into its
-// next lesson (or a refresh, when its review is due); or a unit or year review and the way in. In
-// teacher mode every level has its own way in, so a teacher can try any of them.
+// next lesson (or a refresh, when its review is due); or a unit, strand or year review and the way
+// in. In teacher mode every level has its own way in, so a teacher can try any of them.
 import { useEffect, useRef } from "react";
 import { skillText, topicName, type Level, type PathUnit } from "@mathsplanner/learning";
 import { familyOf } from "@mathsplanner/learning";
@@ -27,6 +27,7 @@ export type Start =
   | { kind: "refresh"; skill: string }
   | { kind: "unit"; unit: PathUnit["unit"] }
   | { kind: "lesson"; id: string }
+  | { kind: "strand"; id: string }
   | { kind: "year" };
 
 const NUMBERS_WORDS = {
@@ -93,6 +94,42 @@ function SheetBody({
   onClose: () => void;
   onStart: (start: Start) => void;
 }) {
+  if (selection.kind === "strand") {
+    const { strand, state } = selection;
+    return (
+      <div className={`sheet-body fam-${strand.id}`}>
+        <p className="eyebrow">The end of the strand</p>
+        <h2 id="sheet-title" className="sheet-title" tabIndex={-1}>
+          <span className="sheet-icon">
+            <StarIcon size={26} />
+          </span>
+          {strand.name} review
+        </h2>
+        <p>
+          Twelve questions from every unit in {strand.name}.{" "}
+          {state === "locked"
+            ? "It opens when you have finished every unit."
+            : state === "done"
+              ? "You have done it once. Do it again any time to keep it fresh."
+              : "Finish it for a bonus."}
+        </p>
+        <div className="sheet-actions">
+          <button
+            type="button"
+            className="button primary big"
+            disabled={state === "locked"}
+            onClick={() => onStart({ kind: "strand", id: strand.id })}
+          >
+            {state === "done" ? "Do it again" : "Start the strand review"}
+          </button>
+          <button type="button" className="button" onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (selection.kind === "year") {
     const { state } = selection;
     return (

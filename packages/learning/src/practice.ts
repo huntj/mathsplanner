@@ -23,11 +23,14 @@ export const YEAR_LENGTH = 12;
 /** Most skills in one review of what is due, and most mistakes worked on in one lesson. */
 export const REVIEW_SKILLS = 4;
 export const MISTAKES_AT_ONCE = 4;
-/** Bonus XP the first time a unit review, or the year review, is done. */
+/** Bonus XP the first time a unit review, a strand review or the year review is done. */
 export const UNIT_BONUS = 10;
+export const STRAND_BONUS = 15;
 export const YEAR_BONUS = 25;
 
 export const yearReviewId = (section: CourseSection) => `year:${section.stage}`;
+/** A strand review's id: its year and strand, such as "strand:Y7:algebra". */
+export const strandReviewId = (stage: string, strand: string) => `strand:${stage}:${strand}`;
 
 const sectionSkills = (section: CourseSection) => section.units.flatMap((u) => u.skills);
 
@@ -115,6 +118,30 @@ export function yearPlan(
     YEAR_LENGTH,
     seed,
     yearReviewId(section),
+  );
+}
+
+/**
+ * A strand review: questions from across the finished skills of one strand of a year. `strand` is
+ * the year cut down to that strand's units.
+ */
+export function strandPlan(
+  progress: Progress,
+  strand: CourseSection,
+  id: string,
+  infoOf: InfoOf,
+  seed: number,
+): LessonPlan | undefined {
+  const skills = finishedSkills(progress, strand, infoOf);
+  if (skills.length === 0) return undefined;
+  const sources = skills.map((skill) => ({ skill, info: infoOf(skill) }));
+  return planMixed(
+    "strand",
+    `${strand.name} review`,
+    sources,
+    YEAR_LENGTH,
+    seed,
+    strandReviewId(strand.stage, id),
   );
 }
 
@@ -240,9 +267,16 @@ export function finishLesson(
   let bonus = 0;
   const reviews = { ...progress.reviews };
   if (plan.reviewId) {
-    if (!reviews[plan.reviewId]) bonus = plan.kind === "year" ? YEAR_BONUS : UNIT_BONUS;
+    if (!reviews[plan.reviewId])
+      bonus =
+        plan.kind === "year" ? YEAR_BONUS : plan.kind === "strand" ? STRAND_BONUS : UNIT_BONUS;
     reviews[plan.reviewId] = today;
-    const done = plan.kind === "year" ? "Year review done!" : "Unit review done!";
+    const done =
+      plan.kind === "year"
+        ? "Year review done!"
+        : plan.kind === "strand"
+          ? "Strand review done!"
+          : "Unit review done!";
     messages.push(bonus ? `${done} +${bonus} bonus XP.` : done);
   }
   if (plan.kind === "mistakes") {
@@ -290,7 +324,11 @@ export function finishLesson(
     challenge: (summary.hearts ?? 0) > 0,
     fixed: summary.fixed.length,
     ...(plan.kind === "speed" ? { speed: summary.firstTime } : {}),
-    ...(plan.kind === "unit" || plan.kind === "year" ? { review: plan.kind } : {}),
+    ...(plan.kind === "unit" || plan.kind === "strand"
+      ? { review: "unit" as const }
+      : plan.kind === "year"
+        ? { review: plan.kind }
+        : {}),
     ...(reached ? { reached } : {}),
   };
   const awarded = awardBadges(freeze.progress, today, event);

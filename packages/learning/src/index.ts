@@ -10,3 +10,4 @@ export * from "./practice.ts";
 export * from "./progress.ts";
 export * from "./rewards.ts";
 export * from "./skills.ts";
+export * from "./strands.ts";
