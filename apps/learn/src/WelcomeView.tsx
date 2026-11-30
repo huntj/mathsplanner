@@ -1,12 +1,13 @@
-// The first visit: Dot says hello, then the pupil picks their year and a daily goal. Someone just
+// The first visit: Dot says hello, then the pupil picks their phase, their year and a daily goal. Someone just
 // looking can open the example progress instead, and a teacher can go straight into teacher mode
 // with a year to look through.
 import type { Stage } from "@mathsplanner/core";
 import { useState } from "react";
-import { sectionFor, YEARS, yearsReady } from "@mathsplanner/learning";
+import { yearsReady } from "@mathsplanner/learning";
 import { Dot, Logo } from "@mathsplanner/lesson-player";
 import { TeacherIcon } from "@mathsplanner/lesson-player";
 import { DAILY_GOALS, type DailyGoal } from "@mathsplanner/learning";
+import { YearPicker } from "./YearPicker.tsx";
 
 const GOAL_WORDS: Record<DailyGoal, string> = {
   1: "Casual",
@@ -64,57 +65,18 @@ export function WelcomeView({
       )}
 
       {step === 1 && (
-        <section className="welcome-step" aria-labelledby="year">
-          <Dot size={84} />
-          <h1 id="year">
-            {teacher ? "Which year would you like to look through?" : "Which year are you in?"}
-          </h1>
-          {teacher && (
-            <p className="lead">
-              Teacher mode opens every skill and review, and lets you try any level. You can switch
-              it off, or change year, on the You page.
-            </p>
-          )}
-          <div className="choices" role="radiogroup" aria-labelledby="year">
-            {YEARS.map((y) => {
-              const ready = sectionFor(y.stage) !== undefined;
-              return (
-                <button
-                  key={y.stage}
-                  type="button"
-                  role="radio"
-                  aria-checked={stage === y.stage}
-                  className={`choice${stage === y.stage ? " chosen" : ""}`}
-                  disabled={!ready}
-                  onClick={() => setStage(y.stage)}
-                >
-                  <span>{y.name}</span>
-                  {!ready && <span className="soon">Coming soon</span>}
-                </button>
-              );
-            })}
-          </div>
-          <div className="welcome-actions">
-            <button
-              type="button"
-              className="button primary big"
-              disabled={!stage}
-              onClick={() => (teacher && stage ? onDone(stage, goal, true) : setStep(2))}
-            >
-              Continue
-            </button>
-            <button
-              type="button"
-              className="button link"
-              onClick={() => {
-                setTeacher(false);
-                setStep(0);
-              }}
-            >
-              Back
-            </button>
-          </div>
-        </section>
+        <YearPicker
+          teacher={teacher}
+          onPick={(picked) => {
+            setStage(picked);
+            if (teacher) onDone(picked, goal, true);
+            else setStep(2);
+          }}
+          onBack={() => {
+            setTeacher(false);
+            setStep(0);
+          }}
+        />
       )}
 
       {step === 2 && stage && (

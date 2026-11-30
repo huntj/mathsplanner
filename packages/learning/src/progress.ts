@@ -57,7 +57,8 @@ export interface Progress {
   days: Record<string, number>;
   /** Misconception codes the pupil's wrong answers matched, and how often. */
   mistakes: Record<string, number>;
-  /** Reviews done: a unit's id, or "year:" and the stage, and the day it was last done. */
+  /** Reviews done: a unit's id, "strand:" with the stage and strand, or "year:" and the stage, with
+   * the day each was last done. */
   reviews: Record<string, string>;
   /** Streak freezes held (see rewards.ts), and the days they covered. */
   freezes: number;

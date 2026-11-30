@@ -534,6 +534,7 @@ const DONE_WORDS = {
   skill: "Lesson complete!",
   review: "Review complete!",
   unit: "Unit review complete!",
+  strand: "Strand review complete!",
   year: "Year review complete!",
   mistakes: "Mistakes worked on!",
   speed: "Time’s up!",

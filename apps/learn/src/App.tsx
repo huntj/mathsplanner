@@ -1,9 +1,10 @@
-// Learn Maths: the first visit, the path, lessons, practice and the pupil's page. Progress is kept
-// in this browser and saved after every change. Views are named in the address (#welcome,
-// #practise, #you), so the back button works; the path is the start view.
+// Learn Maths: the first visit, the year's strands and each strand's path, lessons, practice and the
+// pupil's page. Progress is kept in this browser and saved after every change. Views are named in
+// the address (#welcome, #year, #practise, #you, and #path/algebra for a strand's path), so the
+// back button works; the strands are the start view.
 import type { Stage } from "@mathsplanner/core";
-import { useEffect, useState } from "react";
-import { course, sectionFor, skillText, unitOf } from "@mathsplanner/learning";
+import { useEffect, useRef, useState } from "react";
+import { course, sectionFor, skillText, strandIn, unitOf } from "@mathsplanner/learning";
 import { exampleProgress } from "./example.ts";
 import { planLesson, type LessonPlan, type LessonSummary } from "@mathsplanner/learning";
 import { LessonView, type LessonEnding } from "@mathsplanner/lesson-player";
@@ -24,6 +25,7 @@ import {
   refreshPlan,
   reviewPlan,
   speedPlan,
+  strandPlan,
   unitPlan,
   yearPlan,
 } from "@mathsplanner/learning";
@@ -54,14 +56,28 @@ import {
 import { settleStreak } from "@mathsplanner/learning";
 import { SkillSheet, type Start } from "./SkillSheet.tsx";
 import { levelsOf, misconceptionsOf, skillsShowing } from "@mathsplanner/learning";
+import { StrandsView } from "./StrandsView.tsx";
 import { WelcomeView } from "./WelcomeView.tsx";
+import { YearPicker } from "./YearPicker.tsx";
 import { YouView } from "./YouView.tsx";
 
-type View = "path" | "welcome" | "practise" | "you";
+type View = "path" | "welcome" | "year" | "practise" | "you";
 
-const viewFromHash = (): View => {
+/** A view, and for the path the strand open in it (none for the strands themselves). */
+interface Route {
+  view: View;
+  strand?: string;
+}
+
+const routeFromHash = (): Route => {
   const name = location.hash.replace(/^#\/?/, "");
-  return name === "welcome" || name === "practise" || name === "you" ? name : "path";
+  if (name.startsWith("path/")) return { view: "path", strand: name.slice("path/".length) };
+  return {
+    view:
+      name === "welcome" || name === "year" || name === "practise" || name === "you"
+        ? name
+        : "path",
+  };
 };
 
 const newSeed = () => 1 + Math.floor(Math.random() * 2_147_483_000);
@@ -93,7 +109,19 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
 
 export function App() {
   const [progress, setProgress] = useState<Progress>(() => loadProgress());
-  const [view, setView] = useState<View>(viewFromHash);
+  const [route, setRoute] = useState<Route>(routeFromHash);
+  // The top bar's height, so a strand's own bar can stick just below it however it wraps.
+  const topBar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = topBar.current;
+    if (!bar || !("ResizeObserver" in window)) return;
+    const watcher = new ResizeObserver(() =>
+      document.documentElement.style.setProperty("--top-bar-height", `${bar.offsetHeight}px`),
+    );
+    watcher.observe(bar);
+    return () => watcher.disconnect();
+  });
+  const view = route.view;
   const [selection, setSelection] = useState<Selection>();
   /** The lesson being played, how to make another like it (for "Try again"), and its ending. */
   const [lesson, setLesson] = useState<{ plan: LessonPlan; make: Make; ending?: LessonEnding }>();
@@ -113,7 +141,7 @@ export function App() {
   }, [today]);
 
   useEffect(() => {
-    const onHash = () => setView(viewFromHash());
+    const onHash = () => setRoute(routeFromHash());
     addEventListener("hashchange", onHash);
     return () => removeEventListener("hashchange", onHash);
   }, []);
@@ -130,9 +158,9 @@ export function App() {
     else root.removeAttribute("data-theme");
   }, [theme]);
 
-  const go = (next: View) => {
-    location.hash = next === "path" ? "" : next;
-    setView(next);
+  const go = (next: View, strand?: string) => {
+    location.hash = next !== "path" ? next : strand ? `path/${strand}` : "";
+    setRoute(strand ? { view: next, strand } : { view: next });
     scrollTo({ top: 0 });
   };
 
@@ -190,7 +218,10 @@ export function App() {
     } else if (start.kind === "refresh")
       begin((seed) => refreshPlan(start.skill, skillText(start.skill), levelsOf, seed));
     else if (start.kind === "unit") begin((seed) => unitPlan(start.unit, levelsOf, seed));
-    else begin((seed) => yearPlan(progress, section, levelsOf, seed));
+    else if (start.kind === "strand") {
+      const strand = strandIn(section, start.id);
+      if (strand) begin((seed) => strandPlan(progress, strand.section, strand.id, levelsOf, seed));
+    } else begin((seed) => yearPlan(progress, section, levelsOf, seed));
   };
 
   /** A lesson from the Practise tab. */
@@ -280,15 +311,32 @@ export function App() {
     );
   }
 
+  if (view === "year") {
+    return (
+      <main className="welcome">
+        <YearPicker
+          teacher={false}
+          current={section.stage}
+          onPick={(stage) => {
+            setProgress((p) => withSettings(p, { stage }));
+            go("path");
+          }}
+          onBack={() => go("path")}
+        />
+      </main>
+    );
+  }
+
+  const strand = route.strand ? strandIn(section, route.strand) : undefined;
   const done = lessonsOn(progress, today);
   const goal = progress.settings.dailyGoal;
   const days = streak(progress, today);
 
   return (
     <div className="app">
-      <header className="top-bar">
+      <header className="top-bar" ref={topBar}>
         <div className="top-left">
-          <button type="button" className="year-chip" onClick={() => go("you")}>
+          <button type="button" className="year-chip" onClick={() => go("year")}>
             {section.name}
           </button>
           {progress.settings.teacher && (
@@ -361,10 +409,27 @@ export function App() {
             setProgress(withSettings(emptyProgress(), { theme }));
             go("welcome");
           }}
+          onChangeYear={() => go("year")}
         />
       ) : (
         <main>
-          <PathView section={section} progress={progress} today={today} onSelect={setSelection} />
+          {strand ? (
+            <PathView
+              strand={strand}
+              progress={progress}
+              today={today}
+              onBack={() => go("path")}
+              onSelect={setSelection}
+            />
+          ) : (
+            <StrandsView
+              section={section}
+              progress={progress}
+              today={today}
+              onOpen={(s) => go("path", s.id)}
+              onSelect={setSelection}
+            />
+          )}
         </main>
       )}
 

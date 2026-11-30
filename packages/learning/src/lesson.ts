@@ -31,7 +31,7 @@ export interface LessonItem {
   target?: string;
 }
 
-export type LessonKind = "skill" | "review" | "unit" | "year" | "mistakes" | "speed";
+export type LessonKind = "skill" | "review" | "unit" | "strand" | "year" | "mistakes" | "speed";
 
 /** Hearts at the start of a lesson in challenge mode. */
 export const HEARTS = 3;
@@ -50,7 +50,7 @@ export interface LessonPlan {
   level?: number;
   /** Set when a teacher picked the level, rather than it being the skill's next one. */
   picked?: true;
-  /** For a unit or year review: what it records as done, as in Progress.reviews. */
+  /** For a unit, strand or year review: what it records as done, as in Progress.reviews. */
   reviewId?: string;
   items: LessonItem[];
   /** A worked example first, for a skill not started yet. */

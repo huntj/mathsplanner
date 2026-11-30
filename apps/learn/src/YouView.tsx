@@ -1,9 +1,9 @@
 // The pupil's page: their progress at a glance, then their preferences, the example progress and a
 // way to start again.
-import type { CourseSection, Stage } from "@mathsplanner/core";
+import type { CourseSection } from "@mathsplanner/core";
 import { useState } from "react";
 import { BadgeMark } from "@mathsplanner/lesson-player";
-import { sectionFor, YEARS, yearsReady } from "@mathsplanner/learning";
+import { yearsReady } from "@mathsplanner/learning";
 import { Dot } from "@mathsplanner/lesson-player";
 import { FEEDBACK_URL } from "./feedback.ts";
 import { BADGES, FREEZE_EVERY } from "@mathsplanner/learning";
@@ -60,6 +60,7 @@ export function YouView({
   onSettings,
   onExample,
   onReset,
+  onChangeYear,
 }: {
   section: CourseSection;
   progress: Progress;
@@ -67,6 +68,7 @@ export function YouView({
   onSettings: (settings: Partial<Settings>) => void;
   onExample: () => void;
   onReset: () => void;
+  onChangeYear: () => void;
 }) {
   const [confirm, setConfirm] = useState<"reset" | "example">();
   const nodes = pathFor(section, progress, today).flatMap((u) => u.nodes);
@@ -172,21 +174,10 @@ export function YouView({
         </fieldset>
 
         <div className="pref-group">
-          <label htmlFor="year-select" className="pref-label">
-            Year
-          </label>
-          <select
-            id="year-select"
-            className="select"
-            value={settings.stage ?? section.stage}
-            onChange={(e) => onSettings({ stage: e.target.value as Stage })}
-          >
-            {YEARS.filter((y) => sectionFor(y.stage)).map((y) => (
-              <option key={y.stage} value={y.stage}>
-                {y.name}
-              </option>
-            ))}
-          </select>
+          <span className="pref-label">Year</span>
+          <button type="button" className="button" onClick={onChangeYear}>
+            {section.name} · Change year
+          </button>
           <span className="muted small">Your progress in every year is kept when you switch.</span>
         </div>
 

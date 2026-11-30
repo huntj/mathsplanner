@@ -8,6 +8,8 @@ import {
   mistakesPlan,
   mistakesToFix,
   reviewPlan,
+  STRAND_BONUS,
+  strandPlan,
   unitPlan,
   UNIT_BONUS,
   yearPlan,
@@ -195,5 +197,15 @@ describe("finishing a lesson", () => {
     const done = finishLesson(p, year, play(year), infoOf, today);
     expect(done.progress.reviews).toEqual({ "year:Y7": today });
     expect(done.progress.xp).toBe(LESSON_XP + PERFECT_XP + YEAR_BONUS);
+
+    const strand = strandPlan(p, { ...SECTION, name: "Ratio" }, "ratio", infoOf, 1);
+    if (!strand) throw new Error("no plan");
+    expect(strand.title).toBe("Ratio review");
+    expect(strand.kind).toBe("strand");
+    const after = finishLesson(p, strand, play(strand), infoOf, today);
+    expect(after.progress.reviews).toEqual({ "strand:Y7:ratio": today });
+    expect(after.progress.xp).toBe(LESSON_XP + PERFECT_XP + STRAND_BONUS);
+    expect(after.message).toMatch(/^Strand review done!/);
+    expect(after.badges.map((b) => b.id)).toContain("unit");
   });
 });
