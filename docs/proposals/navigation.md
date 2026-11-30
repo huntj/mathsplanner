@@ -60,7 +60,15 @@ Below the cards sits the year review, which opens when every unit review in the 
 The path pupils know, holding only that strand's units, in course order: unit banner, lesson
 stops, skill nodes with their rings, the unit review, and at the end a **strand review** mixing
 the strand's skills. A back arrow and the strand name sit at the top; the phone's back button
-also returns to the strands.
+also returns to the strands. The top bar stays in place as the pupil scrolls.
+
+A **unit rail** runs down the right-hand side and stays in view while the path scrolls. It holds
+one small circle per unit, numbered, in the unit's colour: a tick when the unit is finished, a
+ring on the unit with the next skill, grey when locked, and a star for the strand review at the
+bottom. The unit on screen is outlined, and tapping a circle scrolls straight to that unit's
+banner. Locked units can be looked at this way but not started. Each circle is announced with
+the unit's name and state for screen readers. GCSE Foundation's longest strands have ten units,
+which still fits on a phone screen.
 
 Each strand unlocks on its own: the first unfinished skill in every strand is open, so a pupil
 can work on Algebra one day and Geometry the next. Within a strand, skills still open in order.
@@ -111,7 +119,7 @@ Units per strand, from today's `course.json`:
    for primary and secondary; `LEVELS` grouping the years; and `buildPath` takes a strand so it
    lays out only that strand's units, with the first unfinished skill current in each.
 2. `apps/learn`: `WelcomeView` gets the level step; a new `StrandsView` becomes the Path tab;
-   `PathView` takes a strand and ends with the strand review; hash routes `#/path/algebra` so
+   `PathView` takes a strand, ends with the strand review and gets the unit rail; hash routes `#/path/algebra` so
    the back button works.
 3. Tests for the strand mapping (every unit in exactly one strand), for each strand's path, and
    for the screens; then played through at 390 × 844 in light and dark mode.
