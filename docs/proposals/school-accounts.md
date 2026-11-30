@@ -1,6 +1,8 @@
 # Proposal: school accounts, saved progress and a teacher dashboard
 
-Status: **agreed on 28 November 2026.** The owner's answers are in:
+Status: **agreed on 28 November 2026; on hold since 30 November 2026.** The owner will choose
+between Fasthosts and a managed service later in the project, so nothing is built yet. The
+owner's answers are in:
 
 - sold by a sole trader;
 - `jedhunt.co.uk` for now;

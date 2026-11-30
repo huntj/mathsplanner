@@ -1,6 +1,7 @@
 # Proposal: levels, years and strands in Learn Maths
 
-Status: **draft for the owner's review, 30 November 2026.** Nothing is built yet.
+Status: **agreed on 30 November 2026**, as in the clickable mock-up, with the recommended choice
+in each question at the end.
 
 ## In short
 
