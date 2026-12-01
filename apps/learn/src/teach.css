@@ -438,3 +438,459 @@
     display: none;
   }
 }
+
+/* The two tabs: Teach a lesson, and Display questions. */
+.teach-tabs {
+  display: flex;
+  gap: 0.3rem;
+  margin-left: 0.6rem;
+}
+
+.teach-tabs button {
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.teach-tabs button[aria-selected="true"] {
+  border-color: var(--biro);
+  background: var(--biro);
+  color: var(--biro-text);
+}
+
+/* Display questions: the choosing panel beside a grid of questions. */
+.teach .mp-marks {
+  display: none;
+}
+
+.display {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 24rem minmax(0, 1fr);
+  min-height: 0;
+}
+
+.display-presenting {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.display-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem;
+  border-right: 2px solid var(--line);
+  background: var(--surface);
+  font-size: 1rem;
+}
+
+.display-builder h2 {
+  font-size: 1.2rem;
+}
+
+.display-builder h3 {
+  font-size: 1.05rem;
+}
+
+.display-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.display-rows {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.display-row {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.display-row-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.display-row-top select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.display-number {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--teach-accent);
+  color: var(--on-colour);
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+.display-remove {
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.display-levels,
+.display-columns {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.display-levels span,
+.display-columns span {
+  margin-right: 0.3rem;
+}
+
+.display-levels button,
+.display-columns button {
+  width: 2rem;
+  height: 1.9rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.display-levels button[aria-pressed="true"],
+.display-columns button[aria-pressed="true"] {
+  border-color: var(--teach-accent);
+  background: var(--teach-accent);
+  color: var(--on-colour);
+}
+
+.display-levels button:disabled {
+  opacity: 0.35;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.display-actions,
+.display-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.display-save input,
+.display-rename input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.display-hint {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.display-sets {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.8rem;
+  border-top: 2px solid var(--line);
+}
+
+.display-set-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.display-set-list li,
+.display-rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.display-set-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem 0.4rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.display-set-name:hover {
+  background: var(--paper);
+}
+
+.display-confirm {
+  font-size: 0.9rem;
+}
+
+.mini-button {
+  padding: 0.2rem 0.55rem;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mini-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.display-board {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.display-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1.2rem;
+  border-bottom: 2px solid var(--line);
+  background: var(--surface);
+  font-size: 1rem;
+}
+
+.display-columns {
+  margin-left: auto;
+}
+
+.display-empty {
+  padding: 2rem 1.2rem;
+  color: var(--ink-soft);
+}
+
+.display-cards {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.2rem;
+  list-style: none;
+}
+
+.display-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  font-size: calc(clamp(1.1rem, 1.35vw, 1.9rem) * var(--teach-scale));
+  line-height: 1.35;
+}
+
+.display-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1rem;
+}
+
+.display-card-tools {
+  display: flex;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.display-dots {
+  display: flex;
+  gap: 3px;
+}
+
+.display-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--locked);
+}
+
+.display-dots i.on {
+  background: var(--gold);
+}
+
+.display-question {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.display-question .mp-parts {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.display-answer {
+  margin-top: auto;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--right);
+  border-radius: 12px;
+  background: var(--right-bg);
+  font-weight: 700;
+}
+
+.display-answer p,
+.teach-answer p {
+  margin: 0;
+}
+
+.display-card .teach-reveal {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.display-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: var(--scrim);
+}
+
+.display-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(100%, 64rem);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1.8rem 2.2rem;
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: calc(clamp(1.4rem, 1.9vw, 2.4rem) * var(--teach-scale));
+  line-height: 1.35;
+}
+
+.display-steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.display-steps > li {
+  padding: 0.4rem 1rem;
+  border-left: 6px solid var(--teach-accent);
+  border-radius: 0 14px 14px 0;
+  background: var(--paper);
+  animation: teach-in 0.2s ease-out;
+}
+
+.display-steps .mp-solution {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.display-steps .mp-heading {
+  display: none;
+}
+
+.display-steps .mp-solution ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.display-panel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1rem;
+}
+
+/* The worksheet prints alone, on white; on screen it stays out of sight. */
+.teach-print {
+  display: none;
+}
+
+@media print {
+  body:has(.teach-print) {
+    background: #fff;
+  }
+
+  .teach > :not(.teach-print) {
+    display: none !important;
+  }
+
+  .teach-print {
+    display: block;
+  }
+}
+
+@media (max-width: 56rem) {
+  .display {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .display-builder {
+    border-right: 0;
+    border-bottom: 2px solid var(--line);
+  }
+
+  .display-cards {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

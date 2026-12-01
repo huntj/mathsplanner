@@ -2,7 +2,7 @@
 // down the side; the stage shows a screen's problem and picture, then its working a line per
 // click, with the answer waiting until the teacher reveals it. A clicker or the keyboard works it:
 // the arrows, Space and Page Up/Down step through, A shows the answer, N the teacher's notes and
-// F goes full screen. Only teacher mode offers it.
+// F goes full screen. Only teacher mode offers it. Its other tab shows display questions.
 import type { Stage } from "@mathsplanner/core";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { sectionFor, strandsOf, YEARS, type Strand } from "@mathsplanner/learning";
@@ -14,6 +14,7 @@ import {
   type UnitLesson,
 } from "@mathsplanner/learning/unit-lessons";
 import { PictureView, W } from "@mathsplanner/lesson-player";
+import { DisplayView } from "./DisplayView.tsx";
 import "./teach.css";
 
 const LETTERS = "ABCDEFGH";
@@ -25,6 +26,8 @@ interface Prefs {
   /** The lesson last taught, to open on next time. */
   lesson?: string;
   stage?: Stage;
+  /** Teaching a lesson, or showing display questions. */
+  tab: "lesson" | "questions";
 }
 
 function loadPrefs(): Prefs {
@@ -33,11 +36,12 @@ function loadPrefs(): Prefs {
     return {
       scale: typeof saved.scale === "number" ? Math.min(1.6, Math.max(0.7, saved.scale)) : 1,
       dark: saved.dark === true,
+      tab: saved.tab === "questions" ? "questions" : "lesson",
       ...(typeof saved.lesson === "string" ? { lesson: saved.lesson } : {}),
       ...(typeof saved.stage === "string" ? { stage: saved.stage } : {}),
     };
   } catch {
-    return { scale: 1, dark: false };
+    return { scale: 1, dark: false, tab: "lesson" };
   }
 }
 
@@ -335,6 +339,9 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("select, input, textarea")) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === "f" || e.key === "F") return fullScreen();
+      // Display questions has its own keys, in its working panel.
+      if (prefs.tab !== "lesson") return;
       if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
         e.preventDefault();
         forward();
@@ -343,7 +350,6 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
         back();
       } else if (e.key === "a" || e.key === "A") setAnswered((a) => !a);
       else if (e.key === "n" || e.key === "N") setNotes((n) => !n);
-      else if (e.key === "f" || e.key === "F") fullScreen();
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
@@ -365,6 +371,24 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
     <div className="teach" style={{ "--teach-scale": prefs.scale } as CSSProperties}>
       <header className="teach-bar">
         <span className="teach-brand">Learn Maths · Teach</span>
+        <span className="teach-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={prefs.tab === "lesson"}
+            onClick={() => update({ tab: "lesson" })}
+          >
+            Teach a lesson
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={prefs.tab === "questions"}
+            onClick={() => update({ tab: "questions" })}
+          >
+            Display questions
+          </button>
+        </span>
         <span className="teach-spacer" />
         <button
           type="button"
@@ -391,148 +415,159 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
         </button>
       </header>
 
-      <div className="teach-choose">
-        <Select
-          label="Year"
-          value={stage}
-          onChange={(v) => {
-            const next = v as Stage;
-            setStage(next);
-            const s = sectionFor(next);
-            const first = s ? strandsOf(s).find((x) => lessonsOf(x).length > 0) : undefined;
-            setStrandId(first?.id);
-            const l = first ? lessonsOf(first)[0] : undefined;
-            setLessonKey(l ? lessonId(l.lesson) : undefined);
-          }}
-        >
-          {yearsWithLessons.map((y) => (
-            <option key={y.stage} value={y.stage}>
-              {y.name}
-            </option>
-          ))}
-        </Select>
-        {strand && (
-          <Select
-            label="Strand"
-            value={strand.id}
-            onChange={(v) => {
-              setStrandId(v as Strand["id"]);
-              const s = strands.find((x) => x.id === v);
-              const l = s ? lessonsOf(s)[0] : undefined;
-              setLessonKey(l ? lessonId(l.lesson) : undefined);
-            }}
-          >
-            {strands.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </Select>
-        )}
-        {lesson && (
-          <Select label="Lesson" value={lessonId(lesson)} onChange={setLessonKey}>
-            {strand?.section.units.map((u) => {
-              const own = lessons.filter((l) => l.unit.id === u.id);
-              return own.length ? (
-                <optgroup key={u.id} label={u.name}>
-                  {own.map((l) => (
-                    <option key={lessonId(l.lesson)} value={lessonId(l.lesson)}>
-                      {l.lesson.title.replace(/\$/g, "")}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null;
-            })}
-          </Select>
-        )}
-      </div>
-
-      {!lesson || !slide ? (
-        <p className="teach-empty">There are no lessons for this year yet.</p>
+      {prefs.tab === "questions" ? (
+        <DisplayView stage={stage} />
       ) : (
-        <div className="teach-body">
-          <nav className="teach-parts" aria-label="Parts of the lesson">
-            <h2>
-              <W text={lesson.title} />
-            </h2>
-            <ol>
-              {parts.map((p) => {
-                const here = at.slide >= p.first && at.slide < p.first + p.count;
-                return (
-                  <li key={p.first}>
-                    <button
-                      type="button"
-                      aria-current={here ? "step" : undefined}
-                      onClick={(e) => {
-                        // Leave the keys to step through, rather than press this again.
-                        e.currentTarget.blur();
-                        goTo(p.first);
-                      }}
-                    >
-                      <span>{p.name}</span>
-                      <span className="teach-count">{p.count}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
-          <main className="teach-stage">
-            <div className="teach-slide" aria-live="polite">
-              <p className="teach-part">{slide.part || lesson.title.replace(/\$/g, "")}</p>
-              <Slide
-                key={`${id}-${at.slide}`}
-                slide={slide}
-                step={at.step}
-                answered={answered}
-                open={open}
-                onAnswer={() => setAnswered(true)}
-                onItem={(i) =>
-                  setOpen((o) => {
-                    const next = new Set(o);
-                    if (next.has(i)) next.delete(i);
-                    else next.add(i);
-                    return next;
-                  })
-                }
-              />
-            </div>
-            {notes && slide.notes.length > 0 && (
-              <aside className="teach-notes">
-                <strong>Notes for you:</strong>{" "}
-                {slide.notes.map((n, i) => (
-                  <W key={i} text={`${n} `} />
-                ))}
-              </aside>
-            )}
-            <div className="teach-controls">
-              <button
-                type="button"
-                className="button"
-                disabled={at.slide === 0 && at.step === 0}
-                onClick={back}
+        <>
+          <div className="teach-choose">
+            <Select
+              label="Year"
+              value={stage}
+              onChange={(v) => {
+                const next = v as Stage;
+                setStage(next);
+                const s = sectionFor(next);
+                const first = s ? strandsOf(s).find((x) => lessonsOf(x).length > 0) : undefined;
+                setStrandId(first?.id);
+                const l = first ? lessonsOf(first)[0] : undefined;
+                setLessonKey(l ? lessonId(l.lesson) : undefined);
+              }}
+            >
+              {yearsWithLessons.map((y) => (
+                <option key={y.stage} value={y.stage}>
+                  {y.name}
+                </option>
+              ))}
+            </Select>
+            {strand && (
+              <Select
+                label="Strand"
+                value={strand.id}
+                onChange={(v) => {
+                  setStrandId(v as Strand["id"]);
+                  const s = strands.find((x) => x.id === v);
+                  const l = s ? lessonsOf(s)[0] : undefined;
+                  setLessonKey(l ? lessonId(l.lesson) : undefined);
+                }}
               >
-                ‹ Back
-              </button>
-              <button type="button" className="button primary" disabled={atEnd} onClick={forward}>
-                {at.step < total ? "Next step ›" : "Next screen ›"}
-              </button>
-              <span className="teach-status">
-                Screen {at.slide + 1} of {slides.length}
-                {total > 0 && ` · step ${at.step} of ${total}`}
-              </span>
-              {slide.notes.length > 0 && (
-                <button type="button" className="button" onClick={() => setNotes((n) => !n)}>
-                  {notes ? "Hide notes" : "Notes (N)"}
-                </button>
-              )}
-              <span className="teach-keys">
-                <kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>A</kbd> answer · <kbd>N</kbd> notes ·{" "}
-                <kbd>F</kbd> full screen
-              </span>
+                {strands.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+            {lesson && (
+              <Select label="Lesson" value={lessonId(lesson)} onChange={setLessonKey}>
+                {strand?.section.units.map((u) => {
+                  const own = lessons.filter((l) => l.unit.id === u.id);
+                  return own.length ? (
+                    <optgroup key={u.id} label={u.name}>
+                      {own.map((l) => (
+                        <option key={lessonId(l.lesson)} value={lessonId(l.lesson)}>
+                          {l.lesson.title.replace(/\$/g, "")}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ) : null;
+                })}
+              </Select>
+            )}
+          </div>
+
+          {!lesson || !slide ? (
+            <p className="teach-empty">There are no lessons for this year yet.</p>
+          ) : (
+            <div className="teach-body">
+              <nav className="teach-parts" aria-label="Parts of the lesson">
+                <h2>
+                  <W text={lesson.title} />
+                </h2>
+                <ol>
+                  {parts.map((p) => {
+                    const here = at.slide >= p.first && at.slide < p.first + p.count;
+                    return (
+                      <li key={p.first}>
+                        <button
+                          type="button"
+                          aria-current={here ? "step" : undefined}
+                          onClick={(e) => {
+                            // Leave the keys to step through, rather than press this again.
+                            e.currentTarget.blur();
+                            goTo(p.first);
+                          }}
+                        >
+                          <span>{p.name}</span>
+                          <span className="teach-count">{p.count}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
+              <main className="teach-stage">
+                <div className="teach-slide" aria-live="polite">
+                  <p className="teach-part">{slide.part || lesson.title.replace(/\$/g, "")}</p>
+                  <Slide
+                    key={`${id}-${at.slide}`}
+                    slide={slide}
+                    step={at.step}
+                    answered={answered}
+                    open={open}
+                    onAnswer={() => setAnswered(true)}
+                    onItem={(i) =>
+                      setOpen((o) => {
+                        const next = new Set(o);
+                        if (next.has(i)) next.delete(i);
+                        else next.add(i);
+                        return next;
+                      })
+                    }
+                  />
+                </div>
+                {notes && slide.notes.length > 0 && (
+                  <aside className="teach-notes">
+                    <strong>Notes for you:</strong>{" "}
+                    {slide.notes.map((n, i) => (
+                      <W key={i} text={`${n} `} />
+                    ))}
+                  </aside>
+                )}
+                <div className="teach-controls">
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={at.slide === 0 && at.step === 0}
+                    onClick={back}
+                  >
+                    ‹ Back
+                  </button>
+                  <button
+                    type="button"
+                    className="button primary"
+                    disabled={atEnd}
+                    onClick={forward}
+                  >
+                    {at.step < total ? "Next step ›" : "Next screen ›"}
+                  </button>
+                  <span className="teach-status">
+                    Screen {at.slide + 1} of {slides.length}
+                    {total > 0 && ` · step ${at.step} of ${total}`}
+                  </span>
+                  {slide.notes.length > 0 && (
+                    <button type="button" className="button" onClick={() => setNotes((n) => !n)}>
+                      {notes ? "Hide notes" : "Notes (N)"}
+                    </button>
+                  )}
+                  <span className="teach-keys">
+                    <kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>A</kbd> answer · <kbd>N</kbd> notes
+                    · <kbd>F</kbd> full screen
+                  </span>
+                </div>
+              </main>
             </div>
-          </main>
-        </div>
+          )}
+        </>
       )}
     </div>
   );
