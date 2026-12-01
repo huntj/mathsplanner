@@ -96,6 +96,8 @@ export { REASON, REASONS } from "./reasons.ts";
 export * from "./teach.ts";
 export * from "./teach-plan.ts";
 export * from "./teach-plans.ts";
+export { PROBLEMS } from "./problems.ts";
+export type { Problem } from "./stepped.ts";
 
 export const UNIT_LESSONS: readonly UnitLesson[] = [
   ...y7PlaceValue,
