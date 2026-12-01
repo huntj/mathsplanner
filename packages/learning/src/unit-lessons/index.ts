@@ -94,6 +94,8 @@ import { ghData } from "./gh-data.ts";
 export type * from "./types.ts";
 export { REASON, REASONS } from "./reasons.ts";
 export * from "./teach.ts";
+export * from "./teach-plan.ts";
+export * from "./teach-plans.ts";
 
 export const UNIT_LESSONS: readonly UnitLesson[] = [
   ...y7PlaceValue,
