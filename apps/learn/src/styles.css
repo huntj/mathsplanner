@@ -1735,3 +1735,11 @@ body::before {
   outline: 3px solid var(--biro);
   outline-offset: 2px;
 }
+
+/* Teach is for a computer and a projector, so its chip shows only on a wide screen; on a phone it
+   is on the You page. */
+@media (max-width: 40rem) {
+  .teach-chip {
+    display: none;
+  }
+}

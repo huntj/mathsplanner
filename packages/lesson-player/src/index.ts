@@ -8,5 +8,7 @@ export * from "./Dot.tsx";
 export * from "./fit.ts";
 export * from "./Icons.tsx";
 export * from "./LessonView.tsx";
+export { PictureView } from "./Picture.tsx";
 export * from "./sounds.ts";
 export * from "./UnitLessonView.tsx";
+export { W, wordsHtml } from "./unit-ui.tsx";

@@ -61,6 +61,7 @@ export function YouView({
   onExample,
   onReset,
   onChangeYear,
+  onTeach,
 }: {
   section: CourseSection;
   progress: Progress;
@@ -69,6 +70,7 @@ export function YouView({
   onExample: () => void;
   onReset: () => void;
   onChangeYear: () => void;
+  onTeach: () => void;
 }) {
   const [confirm, setConfirm] = useState<"reset" | "example">();
   const nodes = pathFor(section, progress, today).flatMap((u) => u.nodes);
@@ -220,6 +222,17 @@ export function YouView({
           checked={settings.teacher}
           onChange={(teacher) => onSettings({ teacher })}
         />
+        {settings.teacher && (
+          <div className="pref-group">
+            <span className="pref-label">Teach a class</span>
+            <button type="button" className="button" onClick={onTeach}>
+              Open Teach
+            </button>
+            <span className="muted small">
+              Show a lesson's working on a projector, a step at a time. Best on a computer.
+            </span>
+          </div>
+        )}
       </section>
 
       <section className="card test-version" aria-labelledby="test-version">
