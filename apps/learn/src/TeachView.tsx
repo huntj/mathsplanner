@@ -140,6 +140,24 @@ function Slide({
     return l.blank ? [{ ...l, state: "blank" }] : [];
   });
   const isProblem = slide.lines.length > 0 || slide.answer !== undefined;
+  // A picture with working beside it sits to one side on a wide screen, so both fit at once.
+  const split = picture !== undefined && (slide.lines.length > 0 || slide.shown !== undefined);
+  const pictureView = picture && (
+    <div className="teach-picture">
+      <PictureView picture={picture} />
+    </div>
+  );
+  const body = (
+    <SlideBody
+      slide={slide}
+      lines={lines}
+      answered={answered}
+      open={open}
+      itemsWorked={itemsWorked}
+      onAnswer={onAnswer}
+      onItem={onItem}
+    />
+  );
   return (
     <>
       <h1 className={isProblem ? "teach-problem" : "teach-title"}>
@@ -163,11 +181,39 @@ function Slide({
             ))}
           </div>
         ))}
-      {picture && (
-        <div className="teach-picture">
-          <PictureView picture={picture} />
+      {picture && !split && pictureView}
+      {split ? (
+        <div className="teach-split">
+          {pictureView}
+          <div className="teach-split-main">{body}</div>
         </div>
+      ) : (
+        body
       )}
+    </>
+  );
+}
+
+/** Everything on a slide below its problem and picture: choices, working, items and answer. */
+function SlideBody({
+  slide,
+  lines,
+  answered,
+  open,
+  itemsWorked,
+  onAnswer,
+  onItem,
+}: {
+  slide: TeachSlide;
+  lines: (TeachLine & { state: "shown" | "blank" })[];
+  answered: boolean;
+  open: ReadonlySet<number>;
+  itemsWorked: number;
+  onAnswer: () => void;
+  onItem: (i: number) => void;
+}) {
+  return (
+    <>
       <Choices slide={slide} answered={answered} />
       {slide.boxes?.map((b, i) => (
         <div key={i} className="teach-box">
