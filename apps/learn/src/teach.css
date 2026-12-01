@@ -307,6 +307,11 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }
 
+/* Cards with pictures go five to a row, so their pictures can stay large enough to read. */
+.teach-items:has(.teach-item-picture) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
 .teach-item {
   display: flex;
   flex-direction: column;
@@ -341,6 +346,12 @@
 .teach-item-picture {
   display: block;
   width: 100%;
+}
+
+/* A picture on a card stays small enough that a set of five fits one screen with its words. */
+.teach-item-picture .pic,
+.teach-item-picture svg {
+  max-height: 26vh;
 }
 
 .teach-item-options {

@@ -20,6 +20,18 @@ import { y7ProbabilityPlans } from "./teach-y7-probability.ts";
 import { y7RatioPlans } from "./teach-y7-ratio.ts";
 import { y7RoundingPlans } from "./teach-y7-rounding.ts";
 import { y7SimplifyingPlans } from "./teach-y7-simplifying.ts";
+import { y8StandardFormPlans } from "./teach-y8-standard-form.ts";
+import { y8ExpressionsPlans } from "./teach-y8-expressions.ts";
+import { y8AreaPlans } from "./teach-y8-area.ts";
+import { y8PercentagesPlans } from "./teach-y8-percentages.ts";
+import { y8EquationsPlans } from "./teach-y8-equations.ts";
+import { y8ShapesPlans } from "./teach-y8-shapes.ts";
+import { y8GraphsPlans } from "./teach-y8-graphs.ts";
+import { y8RatioPlans } from "./teach-y8-ratio.ts";
+import { y8ConstructionsPlans } from "./teach-y8-constructions.ts";
+import { y8RatesPlans } from "./teach-y8-rates.ts";
+import { y8TransformationsPlans } from "./teach-y8-transformations.ts";
+import { y8DataPlans } from "./teach-y8-data.ts";
 
 /** Each unit's plans, in course order within its strand. */
 const UNITS: readonly TeachPlan[][] = [
@@ -40,6 +52,18 @@ const UNITS: readonly TeachPlan[][] = [
   y7RatioPlans,
   y7AveragesPlans,
   y7ProbabilityPlans,
+  y8StandardFormPlans,
+  y8ExpressionsPlans,
+  y8AreaPlans,
+  y8PercentagesPlans,
+  y8EquationsPlans,
+  y8ShapesPlans,
+  y8GraphsPlans,
+  y8RatioPlans,
+  y8ConstructionsPlans,
+  y8RatesPlans,
+  y8TransformationsPlans,
+  y8DataPlans,
 ];
 
 export const TEACH_PLANS: ReadonlyMap<string, TeachPlan> = new Map(
