@@ -15,7 +15,7 @@ import { wordsHtml } from "./unit-ui.tsx";
 
 const PLANS = [...TEACH_PLANS.values()];
 /** The years whose every lesson has a teacher plan so far. */
-const PLANNED = ["Y7", "Y8"];
+const PLANNED = ["Y7", "Y8", "Y9"];
 const unitsOf = (stages: string[]) =>
   course.sections.filter((s) => stages.includes(s.stage)).flatMap((s) => s.units.map((u) => u.id));
 const SECONDARY = new Set(unitsOf(["Y7", "Y8", "Y9", "GF", "GH"]));
