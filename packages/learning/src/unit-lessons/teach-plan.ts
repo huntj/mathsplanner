@@ -104,8 +104,10 @@ const LETTERS = "ABCDEFGH";
 /** A blank, the width of a short answer, for pupils to fill in. */
 export const BLANK = "$\\underline{\\qquad\\quad}$";
 
-export const stepLine = (s: PlanStep): Words => (s.step ? `${s.step}: ${s.result}` : s.result);
-const stepBlank = (s: PlanStep): Words => (s.step ? `${s.step}: ${BLANK}` : BLANK);
+/** A step and what follows it: a colon after a statement, a space after a question. */
+const lead = (step: Words) => (/[?:]$/.test(step) ? `${step} ` : `${step}: `);
+export const stepLine = (s: PlanStep): Words => (s.step ? `${lead(s.step)}${s.result}` : s.result);
+const stepBlank = (s: PlanStep): Words => (s.step ? `${lead(s.step)}${BLANK}` : BLANK);
 
 const working = (s: PlanStep, shown: "given" | "blank" | "hidden"): TeachLine => ({
   line: stepLine(s),

@@ -14,7 +14,11 @@ import {
 import { wordsHtml } from "./unit-ui.tsx";
 
 const PLANS = [...TEACH_PLANS.values()];
-const Y7_UNITS = new Set(course.sections.find((s) => s.stage === "Y7")?.units.map((u) => u.id));
+/** The years whose every lesson has a teacher plan so far. */
+const PLANNED = ["Y7", "Y8", "Y9"];
+const unitsOf = (stages: string[]) =>
+  course.sections.filter((s) => stages.includes(s.stage)).flatMap((s) => s.units.map((u) => u.id));
+const SECONDARY = new Set(unitsOf(["Y7", "Y8", "Y9", "GF", "GH"]));
 
 /** Every bit of words a plan's screens show, with the lines' blanks too. */
 const wordsOf = (s: TeachSlide): string[] => [
@@ -32,18 +36,18 @@ const wordsOf = (s: TeachSlide): string[] => [
 const where = (p: TeachPlan) => p.lesson;
 
 describe("teacher plans", () => {
-  it("teach Year 7 lessons that have a method card", () => {
+  it("teach secondary lessons that have a method card", () => {
     expect(PLANS.length).toBeGreaterThan(0);
     for (const plan of PLANS) {
       const lesson = lessonById(plan.lesson, true);
       expect(lesson, where(plan)).toBeDefined();
-      expect(Y7_UNITS.has(lesson?.unit ?? ""), where(plan)).toBe(true);
+      expect(SECONDARY.has(lesson?.unit ?? ""), where(plan)).toBe(true);
       expect(lesson?.method?.length, where(plan)).toBeGreaterThan(1);
     }
   });
 
-  it("cover every Year 7 lesson a teacher sees", () => {
-    const lessons = [...Y7_UNITS].flatMap((unit) => lessonsFor(unit, true));
+  it("cover every lesson a teacher sees in the years planned so far", () => {
+    const lessons = unitsOf(PLANNED).flatMap((unit) => lessonsFor(unit, true));
     expect(lessons.length).toBeGreaterThan(0);
     const missing = lessons.map(lessonId).filter((id) => !TEACH_PLANS.has(id));
     expect(missing).toEqual([]);
