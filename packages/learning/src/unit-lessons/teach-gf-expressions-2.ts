@@ -85,8 +85,8 @@ const expand: TeachPlan = {
     { prompt: "$(x + 6)(x + 1)$", changed: "Different numbers.", answer: "$x^2 + 7x + 6$" },
   ],
   unknown: [
-    { prompt: "$(x + 3)(x + \\square) = x^2 + 8x + 15$. Find □.", answer: "5" },
-    { prompt: "$(x - \\square)^2 = x^2 - 10x + 25$. Find □.", answer: "5" },
+    { prompt: "$(x + 3)(x + \\square)$ is $x^2 + 8x + 15$. Find □.", answer: "5" },
+    { prompt: "$(x - \\square)^2$ is $x^2 - 10x + 25$. Find □.", answer: "5" },
     { prompt: "Is $(x + 3)^2 = x^2 + 9$?", answer: "No: $x^2 + 6x + 9$" },
     { prompt: "Two brackets that give $x^2 - 4$?", answer: "$(x + 2)(x - 2)$" },
   ],
@@ -204,8 +204,8 @@ const factoriseQuadratics: TeachPlan = {
     { prompt: "$x^2 + 8x + 15$", changed: "All plus.", answer: "$(x + 3)(x + 5)$" },
   ],
   unknown: [
-    { prompt: "$x^2 + \\square x + 10 = (x + 2)(x + 5)$. Find □.", answer: "7" },
-    { prompt: "$x^2 + 5x + \\square = (x + 2)(x + 3)$. Find □.", answer: "6" },
+    { prompt: "$x^2 + \\square x + 10$ is $(x + 2)(x + 5)$. Find □.", answer: "7" },
+    { prompt: "$x^2 + 5x + \\square$ is $(x + 2)(x + 3)$. Find □.", answer: "6" },
     { prompt: "c is positive and b negative: the signs?", answer: "Both negative" },
     { prompt: "c is negative: the signs?", answer: "One +, one −" },
   ],
@@ -324,7 +324,7 @@ const differenceOfSquares: TeachPlan = {
     { prompt: "$x^2 + 81$", changed: "Plus.", answer: "Doesn't factorise" },
   ],
   unknown: [
-    { prompt: "$x^2 - \\square = (x + 6)(x - 6)$. Find □.", answer: "36" },
+    { prompt: "$x^2 - \\square$ is $(x + 6)(x - 6)$. Find □.", answer: "36" },
     {
       prompt: "Is $x^2 - 10$ a difference of two squares (with whole numbers)?",
       answer: "No: 10 isn't square",
