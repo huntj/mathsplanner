@@ -1,7 +1,8 @@
-// Display questions, in Teach: the teacher picks up to twelve questions, each a skill at a
-// difficulty, and shows them as a grid on the projector. Each answer waits until revealed; New
-// changes a question's numbers; Working opens it large with its solution a step per click. Sets
-// can be saved by name in this browser, and print as a worksheet with an answer sheet.
+// Display questions, in Teach: the teacher adds boxes of questions to the board, each box one
+// question type (a skill) at one difficulty, with one more of the same a click away, and shows them
+// on the projector. Each answer waits until revealed; New changes a question's numbers; Working
+// opens it large with its solution a step per click. Sets can be saved by name in this browser,
+// and print as a worksheet with an answer sheet.
 import type { Depth, Question, Stage } from "@mathsplanner/core";
 import { useEffect, useMemo, useState } from "react";
 import { sectionFor, skillText, strandsOf, YEARS } from "@mathsplanner/learning";
@@ -13,17 +14,19 @@ import {
   worksheetStyles,
 } from "@mathsplanner/render";
 import {
+  countOf,
   depthsOf,
   displayQuestion,
   loadSets,
   MAX_QUESTIONS,
   nearestDepth,
+  newGroup,
   newSeed,
   renamed,
   saveSets,
   withoutSet,
   withSet,
-  type DisplayRow,
+  type DisplayGroup,
   type DisplaySet,
 } from "./display.ts";
 
@@ -116,224 +119,311 @@ function Working({
   );
 }
 
-export function DisplayView({ stage: startStage }: { stage: Stage }) {
+/** How many of a new type to add, at most. */
+const MOST_AT_ONCE = 6;
+
+/**
+ * The window for adding a question type: the year and strand, a topic from the strand's units,
+ * a difficulty and how many, with an example of what the questions will look like.
+ */
+function AddType({
+  stage,
+  strandId,
+  room,
+  onPlace,
+  onAdd,
+  onClose,
+}: {
+  stage: Stage;
+  strandId: string | undefined;
+  room: number;
+  onPlace: (stage: Stage, strand: string | undefined) => void;
+  onAdd: (skill: string, depth: Depth, count: number) => void;
+  onClose: () => void;
+}) {
   const years = YEARS.filter((y) => sectionFor(y.stage));
-  const [stage, setStage] = useState<Stage>(sectionFor(startStage) ? startStage : "Y7");
   const section = sectionFor(stage);
   const strands = useMemo(() => (section ? strandsOf(section) : []), [section]);
-  const [strandId, setStrandId] = useState<string | undefined>(strands[0]?.id);
   const strand = strands.find((s) => s.id === strandId) ?? strands[0];
-  const skillsHere = useMemo(
+  const units = useMemo(
     () =>
-      strand ? strand.section.units.flatMap((u) => u.skills).filter((k) => depthsOf(k).length) : [],
+      (strand?.section.units ?? [])
+        .map((u) => ({ ...u, skills: u.skills.filter((k) => depthsOf(k).length) }))
+        .filter((u) => u.skills.length),
     [strand],
   );
+  const [skill, setSkill] = useState<string | undefined>(units[0]?.skills[0]);
+  const chosen = units.some((u) => u.skills.includes(skill ?? "")) ? skill : units[0]?.skills[0];
+  const depths = chosen ? depthsOf(chosen) : [];
+  const [depth, setDepth] = useState<Depth>(2);
+  const level = chosen ? nearestDepth(chosen, depth) : depth;
+  const most = Math.min(MOST_AT_ONCE, room);
+  const [count, setCount] = useState(Math.min(3, most));
+  const [seed, setSeed] = useState(newSeed);
+  const example = chosen ? displayQuestion({ skill: chosen, depth: level, seed }) : undefined;
 
-  const [rows, setRows] = useState<DisplayRow[]>([]);
-  const [shown, setShown] = useState<ReadonlySet<number>>(new Set());
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="display-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div
+        className="display-panel display-add-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-type-title"
+      >
+        <h2 id="add-type-title">Add a question type</h2>
+        <div className="display-pick">
+          <label className="teach-select">
+            <span>Year</span>
+            <select
+              value={stage}
+              onChange={(e) => {
+                const next = e.target.value as Stage;
+                const s = sectionFor(next);
+                onPlace(next, s ? strandsOf(s)[0]?.id : undefined);
+              }}
+            >
+              {years.map((y) => (
+                <option key={y.stage} value={y.stage}>
+                  {y.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {strand && (
+            <label className="teach-select">
+              <span>Strand</span>
+              <select value={strand.id} onChange={(e) => onPlace(stage, e.target.value)}>
+                {strands.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+
+        <div className="display-add-grid">
+          <fieldset className="display-topics">
+            <legend>Topic</legend>
+            {units.map((u) => (
+              <div key={u.id} className="display-unit">
+                <p className="display-unit-name">{u.name}</p>
+                {u.skills.map((k) => (
+                  <label
+                    key={k}
+                    className={k === chosen ? "display-topic chosen" : "display-topic"}
+                  >
+                    <input
+                      type="radio"
+                      name="topic"
+                      checked={k === chosen}
+                      onChange={() => {
+                        setSkill(k);
+                        setSeed(newSeed());
+                      }}
+                    />
+                    {skillText(k)}
+                  </label>
+                ))}
+              </div>
+            ))}
+          </fieldset>
+
+          <div className="display-add-side">
+            <div className="display-levels" role="group" aria-label="Difficulty">
+              <span>Difficulty</span>
+              {DEPTHS.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={level === d}
+                  disabled={!depths.includes(d)}
+                  title={depths.includes(d) ? `Difficulty ${d}` : "Not available for this topic"}
+                  onClick={() => {
+                    setDepth(d);
+                    setSeed(newSeed());
+                  }}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+            <div className="display-levels" role="group" aria-label="How many questions">
+              <span>How many</span>
+              <button
+                type="button"
+                aria-label="One fewer"
+                disabled={count <= 1}
+                onClick={() => setCount(count - 1)}
+              >
+                −
+              </button>
+              <output className="display-count">{count}</output>
+              <button
+                type="button"
+                aria-label="One more"
+                disabled={count >= most}
+                onClick={() => setCount(count + 1)}
+              >
+                +
+              </button>
+            </div>
+            <p className="display-hint">
+              1 is a first go; 5 is a real stretch. A crossed-out level is one this topic does not
+              have.
+            </p>
+            <div className="display-example">
+              <p className="teach-part">Example</p>
+              {example ? (
+                <Html html={renderQuestion(example)} className="display-question" />
+              ) : (
+                <p className="display-hint">Choose a topic to see an example.</p>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="display-panel-controls">
+          <button
+            type="button"
+            className="button primary"
+            disabled={!chosen || room <= 0}
+            onClick={() => chosen && onAdd(chosen, level, Math.min(count, most))}
+          >
+            Add {Math.min(count, most)} question{Math.min(count, most) === 1 ? "" : "s"}
+          </button>
+          <button type="button" className="button" onClick={onClose}>
+            Cancel
+          </button>
+          <span className="display-hint">
+            {room} more question{room === 1 ? "" : "s"} fit on the board.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Where a question is: its box, and its place in the box. */
+type At = [group: number, index: number];
+const key = ([g, k]: At) => `${g}:${k}`;
+
+export function DisplayView({ stage: startStage }: { stage: Stage }) {
+  const [stage, setStage] = useState<Stage>(sectionFor(startStage) ? startStage : "Y7");
+  const [strandId, setStrandId] = useState<string>();
+  const [groups, setGroups] = useState<DisplayGroup[]>([]);
+  const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
   const [columns, setColumns] = useState<(typeof COLUMNS)[number]>(3);
   const [presenting, setPresenting] = useState(false);
-  const [working, setWorking] = useState<number>();
+  const [adding, setAdding] = useState(false);
+  const [working, setWorking] = useState<At>();
   const [sets, setSets] = useState(loadSets);
   const [name, setName] = useState("");
   const [renaming, setRenaming] = useState<{ from: string; to: string }>();
   const [deleting, setDeleting] = useState<string>();
   const [savedNote, setSavedNote] = useState("");
 
-  const questions = useMemo(() => rows.map(displayQuestion), [rows]);
+  const questions = useMemo(
+    () =>
+      groups.map((g) =>
+        g.seeds.map((seed) => displayQuestion({ skill: g.skill, depth: g.depth, seed })),
+      ),
+    [groups],
+  );
+  const count = countOf(groups);
+  const room = MAX_QUESTIONS - count;
+  /** Each box's first question number. */
+  const starts = groups.map((_, i) => 1 + countOf(groups.slice(0, i)));
 
   const changeSets = (next: DisplaySet[]) => {
     setSets(next);
     saveSets(next);
   };
 
-  const setRow = (i: number, change: Partial<DisplayRow>) => {
-    setRows((rs) => rs.map((r, k) => (k === i ? { ...r, ...change } : r)));
-    setShown((s) => new Set([...s].filter((k) => k !== i)));
+  const change = (next: DisplayGroup[]) => {
+    setGroups(next);
     setSavedNote("");
   };
 
-  const add = () => {
-    const last = rows.at(-1);
-    const skill = last?.skill ?? skillsHere[0];
-    if (!skill || rows.length >= MAX_QUESTIONS) return;
-    const depth = last ? last.depth : (depthsOf(skill)[0] ?? 1);
-    setRows([...rows, { skill, depth, seed: newSeed() }]);
-    setSavedNote("");
+  /** A box's questions changed: forget which of its answers were showing. */
+  const changeGroup = (g: number, group: DisplayGroup | undefined) => {
+    const next = groups.flatMap((x, i) => (i === g ? (group ? [group] : []) : [x]));
+    change(next);
+    setShown(
+      new Set(
+        [...shown]
+          .map((k) => k.split(":").map(Number) as At)
+          .filter(([i]) => i !== g)
+          .map(([i, k]) => key([group || i < g ? i : i - 1, k])),
+      ),
+    );
   };
 
-  const remove = (i: number) => {
-    setRows(rows.filter((_, k) => k !== i));
-    setShown(new Set());
-    setSavedNote("");
-  };
-
-  const allShown = rows.length > 0 && rows.every((_, i) => shown.has(i));
-  const strandName = strand?.name ?? "";
-  const yearName = YEARS.find((y) => y.stage === stage)?.name ?? "";
+  const allKeys = groups.flatMap((g, i) => g.seeds.map((_, k) => key([i, k])));
+  const allShown = count > 0 && allKeys.every((k) => shown.has(k));
 
   const save = () => {
     const trimmed = name.trim();
-    if (!trimmed || rows.length === 0) return;
-    changeSets(withSet(sets, { name: trimmed, stage, strand: strand?.id ?? "", rows }));
+    if (!trimmed || count === 0) return;
+    changeSets(withSet(sets, { name: trimmed, stage, strand: strandId ?? "", groups }));
     setSavedNote(`Saved as “${trimmed}”.`);
   };
 
   const open = (set: DisplaySet) => {
     if (sectionFor(set.stage)) setStage(set.stage);
     setStrandId(set.strand);
-    setRows(set.rows);
+    setGroups(set.groups);
     setName(set.name);
     setShown(new Set());
     setSavedNote("");
   };
 
-  const printable = questions.filter((q): q is Question => q !== undefined);
+  const printable = questions.flat().filter((q): q is Question => q !== undefined);
   const worksheet = useMemo(
     () =>
       printable.length
         ? renderWorksheet(printable, {
             title: name.trim() || "Questions",
-            subtitle: `${yearName} · ${strandName} · ${printable.length} question${printable.length === 1 ? "" : "s"}`,
+            subtitle: `${printable.length} question${printable.length === 1 ? "" : "s"}`,
             answers: true,
             solutions: true,
           })
         : "",
-    [printable.length, questions, name, yearName, strandName],
+    [printable.length, questions, name],
   );
 
-  const workingQuestion = working === undefined ? undefined : questions[working];
+  const workingQuestion = working ? questions[working[0]]?.[working[1]] : undefined;
+
+  const addButton = !presenting && (
+    <button
+      type="button"
+      className="display-add"
+      disabled={room <= 0}
+      onClick={() => setAdding(true)}
+    >
+      <span aria-hidden="true">+</span> Add question type
+      <span className="display-hint">
+        {room > 0
+          ? "Choose a topic and a difficulty"
+          : `The board is full: ${MAX_QUESTIONS} questions`}
+      </span>
+    </button>
+  );
 
   return (
     <>
       <div className={`display${presenting ? " display-presenting" : ""}`}>
         {!presenting && (
-          <aside className="display-builder" aria-label="Choose the questions">
-            <h2>Choose the questions</h2>
-            <div className="display-pick">
-              <label className="teach-select">
-                <span>Year</span>
-                <select
-                  value={stage}
-                  onChange={(e) => {
-                    const next = e.target.value as Stage;
-                    setStage(next);
-                    const s = sectionFor(next);
-                    setStrandId(s ? strandsOf(s)[0]?.id : undefined);
-                  }}
-                >
-                  {years.map((y) => (
-                    <option key={y.stage} value={y.stage}>
-                      {y.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {strand && (
-                <label className="teach-select">
-                  <span>Strand</span>
-                  <select value={strand.id} onChange={(e) => setStrandId(e.target.value)}>
-                    {strands.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-            </div>
-
-            <ol className="display-rows">
-              {rows.map((row, i) => {
-                const depths = depthsOf(row.skill);
-                const inStrand = skillsHere.includes(row.skill);
-                return (
-                  <li key={i} className="display-row">
-                    <div className="display-row-top">
-                      <span className="display-number">{i + 1}</span>
-                      <select
-                        aria-label={`Skill for question ${i + 1}`}
-                        value={row.skill}
-                        onChange={(e) =>
-                          setRow(i, {
-                            skill: e.target.value,
-                            depth: nearestDepth(e.target.value, row.depth),
-                          })
-                        }
-                      >
-                        {!inStrand && <option value={row.skill}>{skillText(row.skill)}</option>}
-                        {strand?.section.units.map((u) => (
-                          <optgroup key={u.id} label={u.name}>
-                            {u.skills
-                              .filter((k) => depthsOf(k).length)
-                              .map((k) => (
-                                <option key={k} value={k}>
-                                  {skillText(k)}
-                                </option>
-                              ))}
-                          </optgroup>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        className="display-remove"
-                        aria-label={`Remove question ${i + 1}`}
-                        onClick={() => remove(i)}
-                      >
-                        ×
-                      </button>
-                    </div>
-                    <div className="display-levels" role="group" aria-label="Difficulty">
-                      <span>Difficulty</span>
-                      {DEPTHS.map((d) => (
-                        <button
-                          key={d}
-                          type="button"
-                          aria-pressed={row.depth === d}
-                          disabled={!depths.includes(d)}
-                          title={
-                            depths.includes(d) ? `Difficulty ${d}` : "Not available for this skill"
-                          }
-                          onClick={() => setRow(i, { depth: d })}
-                        >
-                          {d}
-                        </button>
-                      ))}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-            <div className="display-actions">
-              <button
-                type="button"
-                className="button"
-                disabled={rows.length >= MAX_QUESTIONS}
-                onClick={add}
-              >
-                + Add a question
-              </button>
-              {rows.length > 0 && (
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => {
-                    setRows([]);
-                    setShown(new Set());
-                    setName("");
-                  }}
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-            <p className="display-hint">
-              Difficulty runs from 1 (a first go) to 5 (a real stretch). A crossed-out level is one
-              that skill does not have. Up to {MAX_QUESTIONS} questions.
-            </p>
-
+          <aside className="display-builder" aria-label="Saved sets">
             <section className="display-sets" aria-labelledby="sets-title">
-              <h3 id="sets-title">Saved sets</h3>
+              <h2 id="sets-title">Saved sets</h2>
               <div className="display-save">
                 <label htmlFor="set-name" className="visually-hidden">
                   Name for this set
@@ -351,7 +441,7 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
                 <button
                   type="button"
                   className="button"
-                  disabled={!name.trim() || rows.length === 0}
+                  disabled={!name.trim() || count === 0}
                   onClick={save}
                 >
                   Save
@@ -431,7 +521,7 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
                             {s.name}
                             <span className="display-hint">
                               {" "}
-                              · {s.rows.length} question{s.rows.length === 1 ? "" : "s"}
+                              · {countOf(s.groups)} question{countOf(s.groups) === 1 ? "" : "s"}
                             </span>
                           </button>
                           <button
@@ -455,6 +545,10 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
                 </ul>
               )}
             </section>
+            <p className="display-hint">
+              Add boxes of questions on the board: each box is one topic at one difficulty. Up to{" "}
+              {MAX_QUESTIONS} questions in all.
+            </p>
           </aside>
         )}
 
@@ -463,7 +557,7 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
             <button
               type="button"
               className="button primary"
-              disabled={rows.length === 0}
+              disabled={count === 0}
               onClick={() => setPresenting(!presenting)}
             >
               {presenting ? "Back to choosing" : "Present"}
@@ -471,17 +565,17 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
             <button
               type="button"
               className="button"
-              disabled={rows.length === 0}
-              onClick={() => setShown(allShown ? new Set() : new Set(rows.map((_, i) => i)))}
+              disabled={count === 0}
+              onClick={() => setShown(allShown ? new Set() : new Set(allKeys))}
             >
               {allShown ? "Hide answers" : "Show all answers"}
             </button>
             <button
               type="button"
               className="button"
-              disabled={rows.length === 0}
+              disabled={count === 0}
               onClick={() => {
-                setRows(rows.map((r) => ({ ...r, seed: newSeed() })));
+                change(groups.map((g) => ({ ...g, seeds: g.seeds.map(newSeed) })));
                 setShown(new Set());
               }}
             >
@@ -495,6 +589,19 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
             >
               Print
             </button>
+            {count > 0 && !presenting && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  change([]);
+                  setShown(new Set());
+                  setName("");
+                }}
+              >
+                Clear
+              </button>
+            )}
             <span className="display-columns" role="group" aria-label="Columns">
               <span>Columns</span>
               {COLUMNS.map((c) => (
@@ -509,69 +616,149 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
               ))}
             </span>
           </div>
-          {rows.length === 0 ? (
-            <p className="display-empty">
-              Add a question to start, or open a saved set. Each one can be a different skill and
-              difficulty.
-            </p>
-          ) : (
-            <ol
-              className="display-cards"
-              style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-            >
-              {rows.map((row, i) => {
-                const q = questions[i];
-                return (
-                  <li key={i} className="display-card">
-                    <div className="display-card-head">
-                      <span className="display-number">{i + 1}</span>
-                      <Dots depth={row.depth} />
-                      <span className="display-card-tools">
-                        <button
-                          type="button"
-                          className="mini-button"
-                          onClick={() => setRow(i, { seed: newSeed() })}
-                        >
-                          ↻ New
-                          <span className="visually-hidden"> numbers for question {i + 1}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="mini-button"
-                          disabled={!q}
-                          onClick={() => setWorking(i)}
-                        >
-                          Working<span className="visually-hidden"> for question {i + 1}</span>
-                        </button>
-                      </span>
-                    </div>
-                    {q ? (
-                      <Html html={renderQuestion(q)} className="display-question" />
-                    ) : (
-                      <p className="display-hint">This question could not be made. Try New.</p>
-                    )}
-                    {q &&
-                      (shown.has(i) ? (
-                        <Html html={answerHtml(q)} className="display-answer" />
-                      ) : (
-                        <button
-                          type="button"
-                          className="teach-reveal"
-                          onClick={() => setShown(new Set([...shown, i]))}
-                        >
-                          Show answer
-                        </button>
-                      ))}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
+
+          <div className="display-boxes">
+            {groups.map((group, g) => (
+              <section key={g} className="display-box" aria-label={skillText(group.skill)}>
+                <header className="display-box-head">
+                  <h3>{skillText(group.skill)}</h3>
+                  <Dots depth={group.depth} />
+                  {!presenting && (
+                    <span className="display-card-tools">
+                      <button
+                        type="button"
+                        className="mini-button"
+                        disabled={room <= 0}
+                        onClick={() =>
+                          changeGroup(g, { ...group, seeds: [...group.seeds, newSeed()] })
+                        }
+                      >
+                        + One more
+                      </button>
+                      <button
+                        type="button"
+                        className="mini-button"
+                        onClick={() =>
+                          changeGroup(g, { ...group, seeds: group.seeds.map(newSeed) })
+                        }
+                      >
+                        ↻ New numbers
+                      </button>
+                      <button
+                        type="button"
+                        className="mini-button"
+                        aria-label={`Remove the box: ${skillText(group.skill)}`}
+                        onClick={() => changeGroup(g, undefined)}
+                      >
+                        Remove
+                      </button>
+                    </span>
+                  )}
+                </header>
+                <ol
+                  className="display-cards"
+                  start={starts[g]}
+                  style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+                >
+                  {group.seeds.map((_, k) => {
+                    const q = questions[g]?.[k];
+                    const n = (starts[g] ?? 1) + k;
+                    const at: At = [g, k];
+                    return (
+                      <li key={k} className="display-card">
+                        <div className="display-card-head">
+                          <span className="display-number">{n}</span>
+                          <span className="display-card-tools">
+                            <button
+                              type="button"
+                              className="mini-button"
+                              onClick={() =>
+                                changeGroup(g, {
+                                  ...group,
+                                  seeds: group.seeds.map((s, i) => (i === k ? newSeed() : s)),
+                                })
+                              }
+                            >
+                              ↻ New
+                              <span className="visually-hidden"> numbers for question {n}</span>
+                            </button>
+                            <button
+                              type="button"
+                              className="mini-button"
+                              disabled={!q}
+                              onClick={() => setWorking(at)}
+                            >
+                              Working<span className="visually-hidden"> for question {n}</span>
+                            </button>
+                            {!presenting && group.seeds.length > 1 && (
+                              <button
+                                type="button"
+                                className="display-remove"
+                                aria-label={`Remove question ${n}`}
+                                onClick={() =>
+                                  changeGroup(g, {
+                                    ...group,
+                                    seeds: group.seeds.filter((_, i) => i !== k),
+                                  })
+                                }
+                              >
+                                ×
+                              </button>
+                            )}
+                          </span>
+                        </div>
+                        {q ? (
+                          <Html html={renderQuestion(q)} className="display-question" />
+                        ) : (
+                          <p className="display-hint">This question could not be made. Try New.</p>
+                        )}
+                        {q &&
+                          (shown.has(key(at)) ? (
+                            <Html html={answerHtml(q)} className="display-answer" />
+                          ) : (
+                            <button
+                              type="button"
+                              className="teach-reveal"
+                              onClick={() => setShown(new Set([...shown, key(at)]))}
+                            >
+                              Show answer
+                            </button>
+                          ))}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ))}
+            {addButton}
+            {count === 0 && (
+              <p className="display-empty">
+                Each box is one topic at one difficulty. Add boxes of different topics and
+                difficulties, or open a saved set.
+              </p>
+            )}
+          </div>
         </section>
       </div>
-      {workingQuestion && working !== undefined && (
+      {adding && (
+        <AddType
+          stage={stage}
+          strandId={strandId}
+          room={room}
+          onPlace={(s, strand) => {
+            setStage(s);
+            setStrandId(strand);
+          }}
+          onAdd={(skill, depth, n) => {
+            change(newGroup(groups, skill, depth, n));
+            setAdding(false);
+          }}
+          onClose={() => setAdding(false)}
+        />
+      )}
+      {workingQuestion && working && (
         <Working
-          number={working + 1}
+          number={(starts[working[0]] ?? 1) + working[1]}
           question={workingQuestion}
           onClose={() => setWorking(undefined)}
         />

@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { generators } from "@mathsplanner/generators";
 import {
+  countOf,
   depthsOf,
   displayQuestion,
+  groupsOf,
+  MAX_QUESTIONS,
   nearestDepth,
+  newGroup,
   readSets,
   renamed,
   withoutSet,
@@ -16,7 +20,7 @@ const set = (name: string): DisplaySet => ({
   name,
   stage: "Y8",
   strand: "algebra",
-  rows: [{ skill, depth: depthsOf(skill)[0] ?? 1, seed: 7 }],
+  groups: [{ skill, depth: depthsOf(skill)[0] ?? 1, seeds: [7] }],
 });
 
 describe("display questions", () => {
@@ -47,18 +51,58 @@ describe("display questions", () => {
     expect(withoutSet(sets, "MONDAY STARTER").map((s) => s.name)).toEqual(["year 8 starter"]);
   });
 
-  it("reads back saved sets and drops anything that is not one", () => {
+  it("adds boxes of one topic at one difficulty, up to the limit", () => {
+    const depth = depthsOf(skill)[0] ?? 1;
+    let groups = newGroup([], skill, depth, 3);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.seeds).toHaveLength(3);
+    expect(new Set(groups[0]?.seeds).size).toBe(3);
+    groups = newGroup(groups, skill, depth, 20);
+    expect(countOf(groups)).toBe(MAX_QUESTIONS);
+    expect(newGroup(groups, skill, depth, 1)).toEqual(groups);
+  });
+
+  it("makes a row of questions into boxes, one for each run of the same", () => {
+    const d = depthsOf(skill)[0] ?? 1;
+    const rows = [1, 2, 3].map((seed) => ({ skill, depth: d, seed }));
+    const other = { skill: "no-such-skill", depth: d, seed: 4 };
+    expect(groupsOf([...rows, other, { ...other, seed: 5 }, { skill, depth: d, seed: 1 }])).toEqual(
+      [
+        { skill, depth: d, seeds: [1, 2, 3] },
+        { skill: "no-such-skill", depth: d, seeds: [4, 5] },
+        { skill, depth: d, seeds: [1] },
+      ],
+    );
+  });
+
+  it("reads back saved sets, older ones in rows too, and drops anything that is not one", () => {
+    const d = depthsOf(skill)[0] ?? 1;
     const saved = JSON.stringify([
       set("Good"),
-      { name: "", stage: "Y8", strand: "algebra", rows: [] },
+      { name: "", stage: "Y8", strand: "algebra", groups: [] },
       { name: "Odd rows", stage: "Y8", strand: "algebra", rows: [{ skill, depth: 9, seed: 1 }, 5] },
+      {
+        name: "Older",
+        stage: "Y8",
+        strand: "algebra",
+        rows: [1, 2].map((seed) => ({ skill, depth: d, seed })),
+      },
+      {
+        name: "Too many",
+        stage: "Y8",
+        strand: "algebra",
+        groups: [{ skill, depth: d, seeds: Array.from({ length: 20 }, (_, i) => i) }],
+      },
       "nonsense",
     ]);
     const sets = readSets(saved);
-    expect(sets.map((s) => [s.name, s.rows.length])).toEqual([
+    expect(sets.map((s) => [s.name, countOf(s.groups)])).toEqual([
       ["Good", 1],
       ["Odd rows", 0],
+      ["Older", 2],
+      ["Too many", MAX_QUESTIONS],
     ]);
+    expect(sets[2]?.groups).toEqual([{ skill, depth: d, seeds: [1, 2] }]);
     expect(readSets("{not json")).toEqual([]);
     expect(readSets(null)).toEqual([]);
   });

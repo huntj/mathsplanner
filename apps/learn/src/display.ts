@@ -1,6 +1,7 @@
-// Display questions for Teach: a set of up to twelve questions, each a skill at a difficulty (the
-// generator's depth) with a seed, so the same questions come back. Sets can be saved by name in
-// this browser, for a teacher to open again on the same computer. Nothing about pupils is kept.
+// Display questions for Teach: boxes of questions, each box one skill at one difficulty (the
+// generator's depth), up to twelve questions in all. Each question keeps its seed, so the same
+// questions come back. Sets can be saved by name in this browser, for a teacher to open again on
+// the same computer. Nothing about pupils is kept.
 import type { Depth, Question, Stage } from "@mathsplanner/core";
 import { generators } from "@mathsplanner/generators";
 
@@ -15,11 +16,49 @@ export interface DisplayRow {
   seed: number;
 }
 
+/** A box of questions: one skill at one difficulty, a seed for each question. */
+export interface DisplayGroup {
+  skill: string;
+  depth: Depth;
+  seeds: number[];
+}
+
 export interface DisplaySet {
   name: string;
   stage: Stage;
   strand: string;
-  rows: DisplayRow[];
+  groups: DisplayGroup[];
+}
+
+/** How many questions the boxes hold between them. */
+export const countOf = (groups: readonly DisplayGroup[]) =>
+  groups.reduce((n, g) => n + g.seeds.length, 0);
+
+/** The boxes' questions in order, as rows: one skill, difficulty and seed each. */
+export const rowsOf = (groups: readonly DisplayGroup[]): DisplayRow[] =>
+  groups.flatMap((g) => g.seeds.map((seed) => ({ skill: g.skill, depth: g.depth, seed })));
+
+/** Questions in a row, as boxes: each run of one skill at one difficulty is a box. */
+export function groupsOf(rows: readonly DisplayRow[]): DisplayGroup[] {
+  const groups: DisplayGroup[] = [];
+  for (const r of rows) {
+    const last = groups.at(-1);
+    if (last && last.skill === r.skill && last.depth === r.depth) last.seeds.push(r.seed);
+    else groups.push({ skill: r.skill, depth: r.depth, seeds: [r.seed] });
+  }
+  return groups;
+}
+
+/** A new box of `count` questions, as many as fit under the limit. */
+export function newGroup(
+  groups: readonly DisplayGroup[],
+  skill: string,
+  depth: Depth,
+  count: number,
+): DisplayGroup[] {
+  const room = Math.min(count, MAX_QUESTIONS - countOf(groups));
+  if (room <= 0) return [...groups];
+  return [...groups, { skill, depth, seeds: Array.from({ length: room }, newSeed) }];
 }
 
 const byId = new Map(generators.map((g) => [g.id, g]));
@@ -55,6 +94,36 @@ export function displayQuestion(row: DisplayRow): Question | undefined {
 
 const isDepth = (d: unknown): d is Depth => d === 1 || d === 2 || d === 3 || d === 4 || d === 5;
 
+const isRow = (r: unknown): r is DisplayRow => {
+  if (typeof r !== "object" || r === null) return false;
+  const { skill, depth, seed } = r as Record<string, unknown>;
+  return typeof skill === "string" && byId.has(skill) && isDepth(depth) && typeof seed === "number";
+};
+
+/** A saved set's boxes: its own, or older sets' rows of questions made into boxes. */
+function savedGroups(groups: unknown, rows: unknown): DisplayGroup[] | undefined {
+  if (Array.isArray(groups))
+    return groups.flatMap((g: unknown): DisplayGroup[] => {
+      if (typeof g !== "object" || g === null) return [];
+      const { skill, depth, seeds } = g as Record<string, unknown>;
+      if (!Array.isArray(seeds)) return [];
+      const kept = seeds.filter((seed) => isRow({ skill, depth, seed })) as number[];
+      return kept.length ? [{ skill: skill as string, depth: depth as Depth, seeds: kept }] : [];
+    });
+  if (Array.isArray(rows)) return groupsOf(rows.filter(isRow));
+  return undefined;
+}
+
+/** The first `max` questions of the boxes, dropping any box left empty. */
+function upTo(groups: DisplayGroup[], max: number): DisplayGroup[] {
+  let left = max;
+  return groups.flatMap((g) => {
+    const seeds = g.seeds.slice(0, left);
+    left -= seeds.length;
+    return seeds.length ? [{ ...g, seeds }] : [];
+  });
+}
+
 /** Reads back saved sets, dropping anything that is not a set of known skills. */
 export function readSets(json: string | null): DisplaySet[] {
   try {
@@ -62,21 +131,12 @@ export function readSets(json: string | null): DisplaySet[] {
     if (!Array.isArray(parsed)) return [];
     return parsed.flatMap((s: unknown): DisplaySet[] => {
       if (typeof s !== "object" || s === null) return [];
-      const { name, stage, strand, rows } = s as Record<string, unknown>;
+      const { name, stage, strand, groups, rows } = s as Record<string, unknown>;
       if (typeof name !== "string" || !name.trim() || typeof stage !== "string") return [];
-      if (typeof strand !== "string" || !Array.isArray(rows)) return [];
-      const kept = rows.flatMap((r: unknown): DisplayRow[] => {
-        if (typeof r !== "object" || r === null) return [];
-        const { skill, depth, seed } = r as Record<string, unknown>;
-        return typeof skill === "string" &&
-          byId.has(skill) &&
-          isDepth(depth) &&
-          typeof seed === "number"
-          ? [{ skill, depth, seed }]
-          : [];
-      });
+      const kept = savedGroups(groups, rows);
+      if (typeof strand !== "string" || !kept) return [];
       return [
-        { name: name.trim(), stage: stage as Stage, strand, rows: kept.slice(0, MAX_QUESTIONS) },
+        { name: name.trim(), stage: stage as Stage, strand, groups: upTo(kept, MAX_QUESTIONS) },
       ];
     });
   } catch {
