@@ -118,3 +118,39 @@ Anyone with the link can open it, as nothing in it is private.
    each key stage, before each pull request.
 
 One pull request for Teach a lesson, then one for Display questions.
+
+## Part 2: lessons written for teaching (agreed 1 December 2026)
+
+The first version shows a pupil lesson's screens as a teacher would model them. The owner asked
+for lessons built for teaching instead, in this order. After a review, a hinge question and a
+"Watch out" stage were added, and each stage has a suggested time.
+
+| #   | Stage                 | What it is for                                                    | Shown as                                                    | Time   |
+| --- | --------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- | ------ |
+| 1   | Pre-flight check      | The skills pupils need first, each with a 60-second re-teach note | 3 or 4 questions, answers revealed together                 | 5 min  |
+| 2   | The problem           | A real-world hook, with simple numbers, not solved yet            | The context and picture, and what we need to find           | 3 min  |
+| 3   | I do                  | The problem solved with the method                                | The working a line per click, each step named               | 5 min  |
+| 4   | The method            | The method for any question, and a non-example                    | The method card, and when it does not apply                 | 3 min  |
+| 5   | Hinge question        | Move on, or re-teach                                              | Multiple choice; the notes say what each wrong letter means | 2 min  |
+| 6   | We do                 | Faded examples: the last step blank, then the last two, then all  | Three examples, each blank filled on a click                | 8 min  |
+| 7   | You do                | A twin of the worked example, start to finish                     | One question, its working on clicks                         | 3 min  |
+| 8   | Watch out (optional)  | The common mistake, named                                         | Spot the mistake                                            | 3 min  |
+| 9   | Variation             | (a) one thing changes at a time; (b) the unknown moves            | Grids to show, or print with answers                        | 12 min |
+| 10  | In context (optional) | Back to the problem, then new contexts                            | The first problem answered, then two new ones               | 8 min  |
+| 11  | Exit ticket           | Fluency, the unknown moved, and a context                         | Three questions; printable slips, four to an A4 page        | 5 min  |
+
+Decided with the owner:
+
+- **Year 7 first.** Every Year 7 lesson is written again for teaching, as a teacher plan beside
+  the pupil lesson (`packages/learning/src/unit-lessons/teach-y7-*.ts`). Other years keep the
+  first version until their plans are written.
+- **Only the teacher view changes.** Pupils' lessons stay as they are.
+- **Times and optional stages** show in the list of stages, so a lesson can run over two periods.
+
+The method uses the same words wherever it appears, and **M** pins the method card on screen
+during practice. **Print** gives a handout of the faded examples, the "You do" question, the
+variation sets, the contexts and the exit slips, with an answer page.
+
+A plan is checked by tests: every stage present, three or four pre-flight questions each with a
+re-teach note, a hinge question with one right answer and a meaning for each wrong one, three
+faded examples of at least two lines, a moved-unknown set, and an exit ticket of three questions.

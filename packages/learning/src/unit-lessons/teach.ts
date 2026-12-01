@@ -20,6 +20,10 @@ export interface TeachLine {
   line: Words;
   reason?: Words;
   picture?: Picture;
+  /** Shown from the start, as the given steps of a faded example are. */
+  given?: true;
+  /** Shown from the start with a gap, such as "Take 7 from both sides: ___", until revealed. */
+  blank?: Words;
 }
 
 /** One question in a grid of several, each with its own working and answer. */
@@ -58,6 +62,12 @@ export interface TeachSlide {
   answer?: Words;
   /** For the teacher only: Dot's explainers, and what the screen is for. */
   notes: Words[];
+  /** Labelled boxes, such as a non-example, each with words revealed with the answer. */
+  boxes?: { label: Words; text: Words; reveal?: Words }[];
+  /** In a teacher plan: the stage, its suggested minutes, and whether it can be left out. */
+  stage?: string;
+  minutes?: number;
+  optional?: true;
 }
 
 const graph = (scene: Scene): Picture => ({ kind: "graph", ...scene });

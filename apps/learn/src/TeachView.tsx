@@ -9,12 +9,15 @@ import { sectionFor, strandsOf, YEARS, type Strand } from "@mathsplanner/learnin
 import {
   lessonId,
   lessonsFor,
-  teachSlides,
+  teachLesson,
+  TEACH_PLANS,
+  type TeachLine,
   type TeachSlide,
   type UnitLesson,
 } from "@mathsplanner/learning/unit-lessons";
 import { PictureView, W } from "@mathsplanner/lesson-player";
 import { DisplayView } from "./DisplayView.tsx";
+import { Handout } from "./Handout.tsx";
 import "./teach.css";
 
 const LETTERS = "ABCDEFGH";
@@ -53,8 +56,18 @@ function savePrefs(prefs: Prefs) {
   }
 }
 
-/** Clicks a slide takes: a line of working each, then each item in a grid. */
-const stepsIn = (s: TeachSlide) => s.lines.length + s.items.length;
+/** Lines of working revealed by clicks: all but those given from the start. */
+const revealed = (s: TeachSlide) => s.lines.filter((l) => !l.given).length;
+
+/** Clicks a slide takes: a line of working each, then each item in a grid that has working. */
+const stepsIn = (s: TeachSlide) =>
+  revealed(s) + (s.items.some((i) => i.lines.length) ? s.items.length : 0);
+
+/** Each line's place among the revealed ones, or -1 for a line given from the start. */
+const revealOrder = (s: TeachSlide) => {
+  let n = 0;
+  return s.lines.map((l) => (l.given ? -1 : n++));
+};
 
 /** The years with lessons to teach. */
 const yearsWithLessons = YEARS.filter((y) =>
@@ -80,7 +93,11 @@ function findLesson(id: string | undefined, stage: Stage) {
 /** A slide's picture: once answered its reveal, else the last picture its working has reached. */
 function pictureFor(slide: TeachSlide, step: number, answered: boolean) {
   if (answered && slide.revealPicture) return slide.revealPicture;
-  const reached = [...slide.lines.slice(0, step)].reverse().find((l) => l.picture)?.picture;
+  const order = revealOrder(slide);
+  const reached = [...slide.lines]
+    .filter((_, i) => (order[i] ?? 0) < step)
+    .reverse()
+    .find((l) => l.picture)?.picture;
   return reached ?? slide.picture;
 }
 
@@ -114,8 +131,14 @@ function Slide({
   onItem: (i: number) => void;
 }) {
   const picture = pictureFor(slide, step, answered);
-  const linesShown = Math.min(step, slide.lines.length);
-  const itemsWorked = Math.max(0, step - slide.lines.length);
+  const order = revealOrder(slide);
+  const itemsWorked = Math.max(0, step - revealed(slide));
+  // A line shows once given or revealed; before that a faded example shows it with its gap.
+  const lines = slide.lines.flatMap((l, i): (TeachLine & { state: "shown" | "blank" })[] => {
+    const place = order[i] ?? 0;
+    if (place < step) return [{ ...l, state: "shown" }];
+    return l.blank ? [{ ...l, state: "blank" }] : [];
+  });
   const isProblem = slide.lines.length > 0 || slide.answer !== undefined;
   return (
     <>
@@ -146,6 +169,13 @@ function Slide({
         </div>
       )}
       <Choices slide={slide} answered={answered} />
+      {slide.boxes?.map((b, i) => (
+        <div key={i} className="teach-box">
+          <p className="teach-box-label">{b.label}</p>
+          <W text={b.text} />
+          {answered && b.reveal && <W text={b.reveal} className="teach-box-reveal" />}
+        </div>
+      ))}
       {slide.shown && (
         // Someone's working to check reads down the page; cards to sort or order sit in a row.
         <ol className={slide.wrong === undefined ? "teach-shown teach-cards" : "teach-shown"}>
@@ -156,12 +186,12 @@ function Slide({
           ))}
         </ol>
       )}
-      {linesShown > 0 && (
+      {lines.length > 0 && (
         <ol className="teach-working">
-          {slide.lines.slice(0, linesShown).map((l, i) => (
-            <li key={i}>
-              <W text={l.line} />
-              {l.reason && (
+          {lines.map((l, i) => (
+            <li key={i} className={l.state === "blank" ? "teach-gap" : undefined}>
+              <W text={l.state === "blank" ? (l.blank ?? "") : l.line} />
+              {l.state === "shown" && l.reason && (
                 <span className="teach-reason">
                   {" "}
                   (<W text={l.reason} />)
@@ -224,6 +254,11 @@ function Slide({
             Show the answer (A)
           </button>
         ))}
+      {!slide.answer && slide.boxes?.some((b) => b.reveal) && !answered && (
+        <button type="button" className="teach-reveal" onClick={onAnswer}>
+          Show why (A)
+        </button>
+      )}
       {slide.items.length > 1 && !answered && (
         <button type="button" className="teach-reveal" onClick={onAnswer}>
           Show all answers (A)
@@ -277,11 +312,13 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
   );
   const chosen = lessons.find((l) => lessonId(l.lesson) === lessonKey) ?? lessons[0];
   const lesson: UnitLesson | undefined = chosen?.lesson;
-  const slides = useMemo(() => (lesson ? teachSlides(lesson) : []), [lesson]);
+  const slides = useMemo(() => (lesson ? teachLesson(lesson) : []), [lesson]);
 
   const [at, setAt] = useState({ slide: 0, step: 0 });
   const [answered, setAnswered] = useState(false);
   const [notes, setNotes] = useState(false);
+  /** The method card, pinned on screen during practice. */
+  const [pinned, setPinned] = useState(false);
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   const slide = slides[Math.min(at.slide, slides.length - 1)];
 
@@ -350,19 +387,28 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
         back();
       } else if (e.key === "a" || e.key === "A") setAnswered((a) => !a);
       else if (e.key === "n" || e.key === "N") setNotes((n) => !n);
+      else if (e.key === "m" || e.key === "M") setPinned((m) => !m);
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   });
 
   // The parts of the lesson, each with its first screen and how many screens it has.
-  const parts: { name: string; first: number; count: number }[] = [];
+  const parts: {
+    name: string;
+    first: number;
+    count: number;
+    minutes?: number | undefined;
+    optional?: boolean;
+  }[] = [];
   slides.forEach((s, i) => {
     const name = s.part || "Lesson";
     const last = parts.at(-1);
     if (last && last.name === name) last.count++;
-    else parts.push({ name, first: i, count: 1 });
+    else parts.push({ name, first: i, count: 1, minutes: s.minutes, optional: !!s.optional });
   });
+  const minutes = parts.reduce((sum, p) => sum + (p.minutes ?? 0), 0);
+  const plan = id ? TEACH_PLANS.get(id) : undefined;
 
   const total = slide ? stepsIn(slide) : 0;
   const atEnd = at.slide >= slides.length - 1 && at.step >= total;
@@ -483,6 +529,7 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
                 <h2>
                   <W text={lesson.title} />
                 </h2>
+                {minutes > 0 && <p className="teach-length">About {minutes} minutes</p>}
                 <ol>
                   {parts.map((p) => {
                     const here = at.slide >= p.first && at.slide < p.first + p.count;
@@ -497,8 +544,13 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
                             goTo(p.first);
                           }}
                         >
-                          <span>{p.name}</span>
-                          <span className="teach-count">{p.count}</span>
+                          <span>
+                            {p.name}
+                            {p.optional && <span className="teach-optional"> optional</span>}
+                          </span>
+                          <span className="teach-count">
+                            {p.minutes ? `${p.minutes} min` : p.count}
+                          </span>
                         </button>
                       </li>
                     );
@@ -525,12 +577,28 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
                     }
                   />
                 </div>
+                {pinned && lesson.method && (
+                  <aside className="teach-pin" aria-label="The method">
+                    <p className="teach-box-label">The method</p>
+                    <ol>
+                      {lesson.method.map((m, i) => (
+                        <li key={i}>
+                          <W text={m} />
+                        </li>
+                      ))}
+                    </ol>
+                  </aside>
+                )}
                 {notes && slide.notes.length > 0 && (
                   <aside className="teach-notes">
-                    <strong>Notes for you:</strong>{" "}
-                    {slide.notes.map((n, i) => (
-                      <W key={i} text={`${n} `} />
-                    ))}
+                    <strong>Notes for you</strong>
+                    <ul>
+                      {slide.notes.map((n, i) => (
+                        <li key={i}>
+                          <W text={n} />
+                        </li>
+                      ))}
+                    </ul>
                   </aside>
                 )}
                 <div className="teach-controls">
@@ -559,14 +627,25 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
                       {notes ? "Hide notes" : "Notes (N)"}
                     </button>
                   )}
+                  {lesson.method && (
+                    <button type="button" className="button" onClick={() => setPinned((m) => !m)}>
+                      {pinned ? "Unpin method" : "Method (M)"}
+                    </button>
+                  )}
+                  {plan && (
+                    <button type="button" className="button" onClick={() => window.print()}>
+                      Print handout
+                    </button>
+                  )}
                   <span className="teach-keys">
                     <kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>A</kbd> answer · <kbd>N</kbd> notes
-                    · <kbd>F</kbd> full screen
+                    · <kbd>M</kbd> method · <kbd>F</kbd> full screen
                   </span>
                 </div>
               </main>
             </div>
           )}
+          {plan && lesson && <Handout plan={plan} lesson={lesson} />}
         </>
       )}
     </div>
