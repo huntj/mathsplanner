@@ -20,6 +20,7 @@ import {
   lessonsFor,
   LIVE_REDRAFTS,
   REASONS,
+  PROBLEMS,
   REDRAFT_LESSONS,
   REDRAFTS,
   UNIT_LESSONS,
@@ -303,19 +304,29 @@ describe("the lessons", () => {
 
 /** The parts of the stepped plan, in order, by the tags of their screens. */
 const STEPPED: Record<string, number> = {
-  "The rule": 0,
-  "Check you remember": 1,
-  Method: 2,
-  "Worked example": 2,
-  "Your turn": 2,
-  Practise: 3,
-  Variation: 4,
-  "Spot the mistake": 4,
-  "Exit check": 5,
-  // Where one fits: circle theorems have none.
-  "Real life": 6,
-  Summary: 7,
+  "The problem": 0,
+  "The rule": 1,
+  "Check you remember": 2,
+  Method: 3,
+  "Worked example": 3,
+  "Your turn": 3,
+  Practise: 4,
+  Variation: 5,
+  "Spot the mistake": 5,
+  "Back to the problem": 6,
+  "Exit check": 7,
+  Summary: 8,
 };
+
+describe("real-world problems", () => {
+  const stepped = REDRAFT_LESSONS.filter((l) => l.plan === "stepped").map(lessonId);
+  it("belong to stepped lessons", () => {
+    for (const id of PROBLEMS.keys()) expect(stepped, id).toContain(id);
+  });
+  it("start every stepped lesson", () => {
+    expect(stepped.filter((id) => !PROBLEMS.has(id))).toEqual([]);
+  });
+});
 
 describe.each(ALL_LESSONS.map((l) => [lessonId(l), l] as const))("unit lesson %s", (_, lesson) => {
   it("belongs to a unit on the course, and teaches its skills", () => {
@@ -324,14 +335,17 @@ describe.each(ALL_LESSONS.map((l) => [lessonId(l), l] as const))("unit lesson %s
     expect(lesson.screens.length).toBeGreaterThan(3);
     if (lesson.before) expect(unit?.skills).toContain(lesson.before);
     for (const skill of lesson.teaches ?? []) expect(unit?.skills).toContain(skill);
-    // A lesson on the stepped plan goes rule, check, method, practise, variation, exit check,
-    // a real-life problem where one fits, and a summary.
+    // A lesson on the stepped plan goes problem, rule, check, method, practise, variation, the
+    // problem again, exit check and summary.
     if (lesson.plan === "stepped") {
       const parts = lesson.screens.map((sc) => STEPPED[sc.tag ?? ""] ?? -1);
       expect(parts, "every screen in a part of the plan").not.toContain(-1);
       expect(parts, "the parts in order").toEqual([...parts].sort((x, y) => x - y));
-      for (const part of [0, 1, 2, 3, 4, 5, 7])
-        expect(parts, `part ${part + 1} of the plan`).toContain(part);
+      for (const part of [0, 1, 2, 3, 4, 5, 6, 7, 8])
+        expect(parts, `part ${part} of the plan`).toContain(part);
+      // A real-world problem first, and asked again once, just before the exit check.
+      expect(lesson.screens[0]?.tag, "the problem first").toBe("The problem");
+      expect(parts.filter((p) => p === 0 || p === 6)).toEqual([0, 6]);
       expect(lesson.screens.at(-1)?.tag, "a summary last").toBe("Summary");
       const last = lesson.screens.at(-1);
       expect(last?.kind === "explain" && (last.book ?? []).length > 0, "notes for a book").toBe(
@@ -870,7 +884,7 @@ describe.each(REDRAFT_LESSONS.map((l) => [lessonId(l), l] as const))(
 
     it("asks each question in one short sentence, of 12 words or fewer", () => {
       for (const { s, where } of screens) {
-        const max = s.tag === "Back to the problem" || s.tag === "Real life" ? 25 : 12;
+        const max = s.tag === "Back to the problem" ? 25 : 12;
         const asks: (string | undefined)[] = [];
         if (s.kind === "choice" || s.kind === "answer")
           asks.push([s.title, s.text ?? ""].join(" "));

@@ -1,8 +1,17 @@
-// Helpers for lessons rebuilt on the stepped template (docs/proposals/lesson-stepped.md): the rule
-// and an Explore; a check of what the method needs; the method shown, then typed a line at a
-// time; practice with the unknown moving; new looks and a spot-the-mistake; an exit check; a
-// real-life problem where one fits; and a summary to copy into a book.
-import type { NumberLinePic, RelationPic, Screen, UnitLesson, Variation, Words } from "./types.ts";
+// Helpers for lessons rebuilt on the stepped template (docs/proposals/lesson-stepped.md): a
+// real-world problem; the rule and an Explore; a check of what the method needs; the method shown,
+// then typed a line at a time; practice with the unknown moving; new looks and a
+// spot-the-mistake; the problem again; an exit check; and a summary to copy into a book.
+import { PROBLEMS } from "./problems.ts";
+import type {
+  NumberLinePic,
+  Picture,
+  RelationPic,
+  Screen,
+  UnitLesson,
+  Variation,
+  Words,
+} from "./types.ts";
 
 export const find = (list: readonly UnitLesson[], id: string) => list.find((l) => l.id === id);
 
@@ -13,14 +22,62 @@ export const tagged = (tag: string, screen: Screen): Screen => ({ ...screen, tag
 export const words = (screen: Screen, why: string): Screen => ({ ...screen, wordsOnly: why });
 
 /**
+ * A lesson's real-world problem: shown first, before the rule, and asked again just before the
+ * exit check. Its question is the lesson's own real-life screen, unless `question` replaces it.
+ */
+export interface Problem {
+  /** The problem's name, on both screens; the real-life screen's title if not given. */
+  title?: Words;
+  /** The story and what to find, in a sentence or two. */
+  text: Words[];
+  /** A picture for the first screen; the real-life screen's picture if not given. */
+  picture?: Picture;
+  /** Changes to the real-life screen when it is asked again: its question in its text, say. */
+  back?: Partial<Record<"title" | "text", Words>>;
+  /** The question asked again, for a lesson with no real-life screen of its own. */
+  question?: Screen;
+}
+
+/** Dot's bubble on a problem: the pupil isn't expected to solve it yet. */
+export const PROBLEM_BUBBLE = "We'll come back to this at the end.";
+
+/**
+ * A lesson's screens with its problem first and asked again just before the exit check, in place
+ * of the real-life problem after it.
+ */
+export function withProblem(screens: Screen[], problem: Problem): Screen[] {
+  const own = screens.find((s) => s.tag === "Real life");
+  const question = problem.question ?? own;
+  if (!question) throw new Error(`No question for the problem "${problem.title ?? ""}"`);
+  const title = problem.title ?? question.title;
+  const picture =
+    problem.picture ?? ("picture" in question && question.picture ? question.picture : undefined);
+  const first: Screen = {
+    kind: "explain",
+    tag: "The problem",
+    title,
+    text: problem.text,
+    ...(picture ? { picture } : {}),
+    bubble: PROBLEM_BUBBLE,
+  };
+  const back = { ...question, title, ...problem.back, tag: "Back to the problem" } as Screen;
+  const rest = screens.filter((s) => s !== own);
+  const exit = rest.findIndex((s) => s.tag === "Exit check");
+  if (exit === -1) throw new Error("No exit check to put the problem before");
+  return [first, ...rest.slice(0, exit), back, ...rest.slice(exit)];
+}
+
+/**
  * A lesson on the stepped template, in place of its original: the same unit, id and skill, so a
- * pupil who finished it keeps their progress, with new screens.
+ * pupil who finished it keeps their progress, with new screens. A lesson with a real-world
+ * problem in PROBLEMS starts with it (see `withProblem`).
  */
 export function stepped(
   original: UnitLesson | undefined,
   plan: { method: string[]; variation: Variation; screens: Screen[] },
 ): UnitLesson {
   if (!original) throw new Error("No lesson to rebuild");
+  const problem = original.id ? PROBLEMS.get(original.id) : undefined;
   return {
     unit: original.unit,
     ...(original.id ? { id: original.id } : {}),
@@ -31,8 +88,14 @@ export function stepped(
     plan: "stepped",
     method: plan.method,
     variation: plan.variation,
-    screens: plan.screens,
+    screens: problem ? withProblem(plan.screens, problem) : plan.screens,
   };
+}
+
+/** A stepped lesson built another way, such as a circle theorem, started with its problem too. */
+export function withOwnProblem(lesson: UnitLesson): UnitLesson {
+  const problem = lesson.id ? PROBLEMS.get(lesson.id) : undefined;
+  return problem ? { ...lesson, screens: withProblem(lesson.screens, problem) } : lesson;
 }
 
 /**

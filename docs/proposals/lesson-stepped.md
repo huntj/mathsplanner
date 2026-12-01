@@ -15,8 +15,25 @@ for weaker readers. It keeps everything already agreed:
 
 ## The parts
 
-Every lesson has the same parts, in this order: seven always, and a real-life problem where one fits. Each part has a job, a set of screens to do
-it with, and principles that keep it short and clear.
+Every lesson has the same parts, in this order. Each part has a job, a set of screens to do it
+with, and principles that keep it short and clear. On 1 December 2026 the owner asked for every
+lesson to start with a real-world problem, before the rule, and to come back to it just before the
+exit check (part 0 and part 5½ below). Every year's lessons do.
+
+### 0. The problem
+
+**Job:** start from something real that the lesson will let the pupil solve.
+
+- **One screen:** the problem's name, the story in a sentence or two, and the question, with its
+  picture where it has one. Dot's bubble says "We'll come back to this at the end."
+- The pupil doesn't answer it yet: it is there so the rule has a reason.
+- It is the same problem the pupil solves just before the exit check, with the same name and
+  numbers.
+- The problems are in `unit-lessons/problems-<year>.ts`, by lesson id. A lesson's own real-life
+  question is asked again, retold where it was an exam question. The circle theorems had none, so
+  theirs are new, drawn from their numbers: a carpenter finds a diameter with a set square, two
+  photographers frame a goal, and so on.
+- A picture on the first screen never gives the answer away: a construction shows only its start.
 
 ### 1. The rule
 
@@ -97,6 +114,12 @@ is going.
   on it, one line wrong. The pupil taps the wrong line. It looks like a pupil's book, so it is
   never mistaken for answers to choose from.
 
+### 5½. Back to the problem
+
+**Job:** solve the problem from the start of the lesson, now the pupil can.
+
+- The question from the first screen, with its name, asked in full just before the exit check.
+
 ### 6. Exit check
 
 **Job:** show which pupils need the lesson again.
@@ -104,14 +127,6 @@ is going.
 - Two or three questions, with no hints, and quick to answer (typing or choosing).
 - Each is on its diagram, and they ask for different unknowns.
 - A wrong answer comes back at the end with new numbers.
-
-### 7. A real-life problem (where one fits)
-
-**Job:** use the rule in the world, once the pupil can do it.
-
-- One problem pupils recognise, after the exit check, such as the laptop screen at 110° for
-  angles on a straight line.
-- It is left out where the topic has no honest real-life use, as for circle theorems.
 
 ### 8. Summary
 
@@ -157,6 +172,7 @@ against it.
 
 | Plan item      | For "The angle in a semicircle"                                                                                |
 | -------------- | -------------------------------------------------------------------------------------------------------------- |
+| The problem    | A carpenter finds a circle's diameter with a set square's corner.                                              |
 | The rule       | The angle in a semicircle is 90°.                                                                              |
 | Explore        | Drag C round the circle; watch angles C, A and B.                                                              |
 | Prerequisites  | Spot the diameter; angles in a triangle add up to 180°; missing angle in a right-angled triangle.              |
@@ -169,16 +185,18 @@ against it.
 ## In the code and the tests
 
 - A lesson on this plan sets `plan: "stepped"`. Its screens are tagged with the parts:
+  - The problem;
   - The rule;
   - Check you remember;
   - Method, Worked example and Your turn;
   - Practise;
   - Variation;
+  - Back to the problem;
   - Exit check;
-  - Real life (where it fits);
   - Summary.
 - The tests check:
-  - the parts, in order, with only the real-life problem optional;
+  - the parts, in order;
+  - every lesson has a problem, first, and asks it again just before the exit check;
   - a summary with book notes;
   - a calc screen;
   - at least three changes pointed out;
@@ -206,7 +224,9 @@ against it.
 
 1. **Exit check:** yes, a short check before the summary.
 2. **The real-life problem** comes at the end, after the exit check, where it fits. It won't always
-   apply, as for circle theorems.
+   apply, as for circle theorems. _Changed on 1 December 2026:_ every lesson starts with a
+   real-world problem in place of the rule, which follows it, and the problem comes back just
+   before the exit check. The late real-life problem goes.
 3. **The order of rollout** above is right.
 4. **The prerequisites** checked in the five pilot lessons are good and correct.
 5. **Visuals:** not every question needs one, but a visual is always thought of first.
