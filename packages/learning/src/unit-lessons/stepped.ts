@@ -92,6 +92,12 @@ export function stepped(
   };
 }
 
+/** A stepped lesson built another way, such as a circle theorem, started with its problem too. */
+export function withOwnProblem(lesson: UnitLesson): UnitLesson {
+  const problem = lesson.id ? PROBLEMS.get(lesson.id) : undefined;
+  return problem ? { ...lesson, screens: withProblem(lesson.screens, problem) } : lesson;
+}
+
 /**
  * One of a lesson's own screens with some of its fields changed: its words without the numbers,
  * say, or a diagram added. `tag` picks it out where two screens share a title.

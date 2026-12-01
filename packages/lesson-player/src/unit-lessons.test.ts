@@ -315,9 +315,7 @@ const STEPPED: Record<string, number> = {
   "Spot the mistake": 5,
   "Back to the problem": 6,
   "Exit check": 7,
-  // A lesson not yet moved to starting with a problem has its real-life problem here, where one fits.
-  "Real life": 8,
-  Summary: 9,
+  Summary: 8,
 };
 
 describe("real-world problems", () => {
@@ -325,12 +323,8 @@ describe("real-world problems", () => {
   it("belong to stepped lessons", () => {
     for (const id of PROBLEMS.keys()) expect(stepped, id).toContain(id);
   });
-  it("start every stepped lesson in the years moved so far", () => {
-    const years = ["y7-"];
-    const missing = stepped.filter(
-      (id) => years.some((y) => id.startsWith(y)) && !PROBLEMS.has(id),
-    );
-    expect(missing).toEqual([]);
+  it("start every stepped lesson", () => {
+    expect(stepped.filter((id) => !PROBLEMS.has(id))).toEqual([]);
   });
 });
 
@@ -347,17 +341,11 @@ describe.each(ALL_LESSONS.map((l) => [lessonId(l), l] as const))("unit lesson %s
       const parts = lesson.screens.map((sc) => STEPPED[sc.tag ?? ""] ?? -1);
       expect(parts, "every screen in a part of the plan").not.toContain(-1);
       expect(parts, "the parts in order").toEqual([...parts].sort((x, y) => x - y));
-      for (const part of [1, 2, 3, 4, 5, 7, 9])
+      for (const part of [0, 1, 2, 3, 4, 5, 6, 7, 8])
         expect(parts, `part ${part} of the plan`).toContain(part);
-      // A real-world problem first, and again just before the exit check.
-      if (PROBLEMS.has(lessonId(lesson))) {
-        expect(lesson.screens[0]?.tag, "the problem first").toBe("The problem");
-        expect(
-          parts.filter((p) => p === 6),
-          "the problem again",
-        ).toHaveLength(1);
-        expect(parts, "no real-life problem after the exit check").not.toContain(8);
-      } else expect(parts, "a problem only from PROBLEMS").not.toContain(0);
+      // A real-world problem first, and asked again once, just before the exit check.
+      expect(lesson.screens[0]?.tag, "the problem first").toBe("The problem");
+      expect(parts.filter((p) => p === 0 || p === 6)).toEqual([0, 6]);
       expect(lesson.screens.at(-1)?.tag, "a summary last").toBe("Summary");
       const last = lesson.screens.at(-1);
       expect(last?.kind === "explain" && (last.book ?? []).length > 0, "notes for a book").toBe(
@@ -896,7 +884,7 @@ describe.each(REDRAFT_LESSONS.map((l) => [lessonId(l), l] as const))(
 
     it("asks each question in one short sentence, of 12 words or fewer", () => {
       for (const { s, where } of screens) {
-        const max = s.tag === "Back to the problem" || s.tag === "Real life" ? 25 : 12;
+        const max = s.tag === "Back to the problem" ? 25 : 12;
         const asks: (string | undefined)[] = [];
         if (s.kind === "choice" || s.kind === "answer")
           asks.push([s.title, s.text ?? ""].join(" "));

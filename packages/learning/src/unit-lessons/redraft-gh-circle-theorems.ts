@@ -24,6 +24,7 @@ import {
 } from "./build.ts";
 import { circlePic, type CircleSpec } from "./circle-pictures.ts";
 import { REASON } from "./reasons.ts";
+import { withOwnProblem } from "./stepped.ts";
 import type { DrawingPic, Point, Screen, ShapePic, UnitLesson, Variation } from "./types.ts";
 import { fan } from "./y7-angles.ts";
 
@@ -2081,7 +2082,7 @@ alternateLesson.variation = {
   surface: ["numbers", "where B sits", "steeper chord", "the other chord", "algebra", "same side"],
 };
 
-/** The circle theorems lesson, as six. */
+/** The circle theorems lesson, as six, each starting with its real-world problem. */
 export const circleTheorems: UnitLesson[] = [
   angleAtCentre,
   semicircleLesson,
@@ -2089,4 +2090,4 @@ export const circleTheorems: UnitLesson[] = [
   cyclicLesson,
   tangentsLesson,
   alternateLesson,
-];
+].map(withOwnProblem);

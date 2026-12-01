@@ -18,7 +18,7 @@ for weaker readers. It keeps everything already agreed:
 Every lesson has the same parts, in this order. Each part has a job, a set of screens to do it
 with, and principles that keep it short and clear. On 1 December 2026 the owner asked for every
 lesson to start with a real-world problem, before the rule, and to come back to it just before the
-exit check (part 0 and part 5½ below). The years move to this one at a time: Year 7 first.
+exit check (part 0 and part 5½ below). Every year's lessons do.
 
 ### 0. The problem
 
@@ -29,9 +29,11 @@ exit check (part 0 and part 5½ below). The years move to this one at a time: Ye
 - The pupil doesn't answer it yet: it is there so the rule has a reason.
 - It is the same problem the pupil solves just before the exit check, with the same name and
   numbers.
-- The problems are in `unit-lessons/problems-<year>.ts`, by lesson id. A lesson's real-life
-  question is asked again; where a lesson has none, or it isn't real-world, the problem brings a
-  new question.
+- The problems are in `unit-lessons/problems-<year>.ts`, by lesson id. A lesson's own real-life
+  question is asked again, retold where it was an exam question. The circle theorems had none, so
+  theirs are new, drawn from their numbers: a carpenter finds a diameter with a set square, two
+  photographers frame a goal, and so on.
+- A picture on the first screen never gives the answer away: a construction shows only its start.
 
 ### 1. The rule
 
@@ -126,14 +128,6 @@ is going.
 - Each is on its diagram, and they ask for different unknowns.
 - A wrong answer comes back at the end with new numbers.
 
-### 7. A real-life problem (until a year starts with a problem)
-
-**Job:** use the rule in the world, once the pupil can do it.
-
-- One problem pupils recognise, after the exit check, such as the laptop screen at 110° for
-  angles on a straight line.
-- Once a year's lessons start with a problem (part 0), this one moves to part 5½ instead.
-
 ### 8. Summary
 
 **Job:** finish on what to remember, and give the pupil something to keep.
@@ -199,12 +193,10 @@ against it.
   - Variation;
   - Back to the problem;
   - Exit check;
-  - Real life (until the year starts with a problem);
   - Summary.
 - The tests check:
   - the parts, in order;
-  - in a year that starts with a problem, every lesson has one, first, and asks it again just
-    before the exit check;
+  - every lesson has a problem, first, and asks it again just before the exit check;
   - a summary with book notes;
   - a calc screen;
   - at least three changes pointed out;
