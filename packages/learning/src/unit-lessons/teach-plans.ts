@@ -41,6 +41,17 @@ import { y9SimultaneousPlans } from "./teach-y9-simultaneous.ts";
 import { y9PercentagesPlans } from "./teach-y9-percentages.ts";
 import { y9GraphsPlans } from "./teach-y9-graphs.ts";
 import { y9ProbabilityPlans } from "./teach-y9-probability.ts";
+import { gfCalculationPlans } from "./teach-gf-calculation.ts";
+import { gfExpressions1Plans } from "./teach-gf-expressions-1.ts";
+import { gfFormulaePlans } from "./teach-gf-formulae.ts";
+import { gfStraightLinePlans } from "./teach-gf-straight-line.ts";
+import { gfShapesPlans } from "./teach-gf-shapes.ts";
+import { gfTransformationsPlans } from "./teach-gf-transformations.ts";
+import { gfSimilarityPlans } from "./teach-gf-similarity.ts";
+import { gfAnglesPlans } from "./teach-gf-angles.ts";
+import { gfFactorsPlans } from "./teach-gf-factors.ts";
+import { gfExpressions2Plans } from "./teach-gf-expressions-2.ts";
+import { gfFdpPlans } from "./teach-gf-fdp.ts";
 
 /** Each unit's plans, in course order within its strand. */
 const UNITS: readonly TeachPlan[][] = [
@@ -82,6 +93,17 @@ const UNITS: readonly TeachPlan[][] = [
   y9PercentagesPlans,
   y9GraphsPlans,
   y9ProbabilityPlans,
+  gfCalculationPlans,
+  gfExpressions1Plans,
+  gfFormulaePlans,
+  gfStraightLinePlans,
+  gfShapesPlans,
+  gfTransformationsPlans,
+  gfSimilarityPlans,
+  gfAnglesPlans,
+  gfFactorsPlans,
+  gfExpressions2Plans,
+  gfFdpPlans,
 ];
 
 export const TEACH_PLANS: ReadonlyMap<string, TeachPlan> = new Map(
