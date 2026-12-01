@@ -202,6 +202,40 @@
   max-height: 48vh;
 }
 
+/* A picture beside its working: above it on a narrow screen, to the right on a wide one. */
+.teach-split,
+.teach-split-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  width: 100%;
+}
+
+@media (min-width: 56rem) and (orientation: landscape) {
+  .teach-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr);
+    grid-template-areas: "main picture";
+    align-items: start;
+    column-gap: 2.5rem;
+  }
+
+  .teach-split > .teach-picture {
+    grid-area: picture;
+    width: 100%;
+  }
+
+  .teach-split > .teach-split-main {
+    grid-area: main;
+  }
+
+  .teach-split .teach-picture .pic,
+  .teach-split .teach-picture svg {
+    max-height: 60vh;
+  }
+}
+
 .teach-choices,
 .teach-shown,
 .teach-working,

@@ -3,6 +3,8 @@ import { course } from "@mathsplanner/learning";
 import {
   blanksIn,
   lessonById,
+  lessonId,
+  lessonsFor,
   planSlides,
   STAGES,
   TEACH_PLANS,
@@ -38,6 +40,13 @@ describe("teacher plans", () => {
       expect(Y7_UNITS.has(lesson?.unit ?? ""), where(plan)).toBe(true);
       expect(lesson?.method?.length, where(plan)).toBeGreaterThan(1);
     }
+  });
+
+  it("cover every Year 7 lesson a teacher sees", () => {
+    const lessons = [...Y7_UNITS].flatMap((unit) => lessonsFor(unit, true));
+    expect(lessons.length).toBeGreaterThan(0);
+    const missing = lessons.map(lessonId).filter((id) => !TEACH_PLANS.has(id));
+    expect(missing).toEqual([]);
   });
 
   it("have every stage, filled in as agreed", () => {
