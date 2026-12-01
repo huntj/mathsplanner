@@ -1,7 +1,7 @@
 // Learn Maths: the first visit, the year's strands and each strand's path, lessons, practice and the
 // pupil's page. Progress is kept in this browser and saved after every change. Views are named in
-// the address (#welcome, #year, #practise, #you, and #path/algebra for a strand's path), so the
-// back button works; the strands are the start view.
+// the address (#welcome, #year, #practise, #you, #teach, and #path/algebra for a strand's path), so
+// the back button works; the strands are the start view. Teach, for a class, is in teacher mode.
 import type { Stage } from "@mathsplanner/core";
 import { useEffect, useRef, useState } from "react";
 import { course, sectionFor, skillText, strandIn, unitOf } from "@mathsplanner/learning";
@@ -57,11 +57,12 @@ import { settleStreak } from "@mathsplanner/learning";
 import { SkillSheet, type Start } from "./SkillSheet.tsx";
 import { levelsOf, misconceptionsOf, skillsShowing } from "@mathsplanner/learning";
 import { StrandsView } from "./StrandsView.tsx";
+import { TeachView } from "./TeachView.tsx";
 import { WelcomeView } from "./WelcomeView.tsx";
 import { YearPicker } from "./YearPicker.tsx";
 import { YouView } from "./YouView.tsx";
 
-type View = "path" | "welcome" | "year" | "practise" | "you";
+type View = "path" | "welcome" | "year" | "practise" | "you" | "teach";
 
 /** A view, and for the path the strand open in it (none for the strands themselves). */
 interface Route {
@@ -74,7 +75,11 @@ const routeFromHash = (): Route => {
   if (name.startsWith("path/")) return { view: "path", strand: name.slice("path/".length) };
   return {
     view:
-      name === "welcome" || name === "year" || name === "practise" || name === "you"
+      name === "welcome" ||
+      name === "year" ||
+      name === "practise" ||
+      name === "you" ||
+      name === "teach"
         ? name
         : "path",
   };
@@ -257,6 +262,10 @@ export function App() {
     });
   };
 
+  if (view === "teach" && progress.settings.teacher) {
+    return <TeachView stage={progress.settings.stage ?? "Y7"} onExit={() => go("path")} />;
+  }
+
   if (unitLesson) {
     return (
       <UnitLessonView
@@ -345,6 +354,11 @@ export function App() {
               Teacher
             </button>
           )}
+          {progress.settings.teacher && (
+            <button type="button" className="teacher-chip teach-chip" onClick={() => go("teach")}>
+              Teach
+            </button>
+          )}
         </div>
         <div className="top-stats">
           <span className="stat streak" title="Days in a row you met your goal">
@@ -410,6 +424,7 @@ export function App() {
             go("welcome");
           }}
           onChangeYear={() => go("year")}
+          onTeach={() => go("teach")}
         />
       ) : (
         <main>

@@ -1,7 +1,7 @@
 # Proposal: Teach, a teacher view for the classroom
 
-Status: **draft for the owner's review, 30 November 2026.** Nothing is built yet. A clickable
-mock-up shows both parts with a real Year 7 lesson and real questions.
+Status: **agreed on 1 December 2026**, as in the clickable mock-up, with the owner's answers
+below.
 
 ## In short
 
@@ -21,6 +21,9 @@ screen and a projector. It has two parts:
 - Answers are **hidden until the teacher reveals them**.
 - Display questions are chosen **one by one, with a skill and a difficulty each**.
 - Display questions are laid out **as a grid on one screen**.
+- The Teach button shows **in teacher mode only**.
+- A teacher can keep **several named sets** of display questions, such as "Year 8 starter".
+- A set of display questions also **prints** as a worksheet, with an answer sheet.
 
 ## Teach a lesson
 
@@ -77,9 +80,14 @@ difficulty as dots. "Present" hides the choosing panel so only the questions sho
 - **Working**, which opens the question large with its worked solution a step per click, then
   the answer.
 
-The set is kept on the teacher's computer (in the browser's own storage), so a starter made at
-home is still there on the classroom computer only if it is the same browser. Nothing about
+**Saving.** A set can be saved under a name, such as "Year 8 starter", and opened again later,
+renamed or deleted. Sets are kept on the teacher's computer (in the browser's own storage), so a
+set made at home appears on the classroom computer only if it is the same browser. A set saves
+its skills and difficulties, and the numbers too, so the same questions come back. Nothing about
 pupils is involved.
+
+**Printing.** "Print" makes a worksheet of the set, with a second page of answers, laid out for A4
+by the same code as the question gallery's worksheets.
 
 ## The projector layout
 
@@ -110,10 +118,3 @@ Anyone with the link can open it, as nothing in it is private.
    each key stage, before each pull request.
 
 One pull request for Teach a lesson, then one for Display questions.
-
-## Questions for the owner
-
-1. **Where the Teach button goes:** in teacher mode only (as above), or for everyone.
-2. **Saved sets:** one saved set (as above), or several named sets, such as "Year 8 starter".
-3. **Printing:** whether the display questions should also print as a worksheet with answers,
-   which the gallery can already do.
