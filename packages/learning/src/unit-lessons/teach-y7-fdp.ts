@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Fractions, decimals and percentages: converting between decimals and
 // fractions, percentages, and percentage changes as multipliers. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, dec, fr, hcfOf, range, reject, an } from "./vary.ts";
 
 const decimalsFractions: TeachPlan = {
   lesson: "y7-fdp/decimals-fractions",
@@ -84,31 +85,103 @@ const decimalsFractions: TeachPlan = {
     answer: "$\\frac58$",
   },
   change: [
-    { prompt: "Write 0.5 as a fraction.", answer: "$\\frac12$" },
+    {
+      prompt: "Write 0.5 as a fraction.",
+      answer: "$\\frac12$",
+      vary: (r) => {
+        const n = r.int(1, 9);
+        return { prompt: `Write ${tn(dec(n, 1))} as a fraction.`, answer: `$${fr(n, 10)}$` };
+      },
+    },
     {
       prompt: "Write 0.05 as a fraction.",
       changed: "A 0 holds the tenths.",
       answer: "$\\frac{1}{20}$",
+      vary: (r) => {
+        const n = r.int(1, 9);
+        return { prompt: `Write ${tn(dec(n, 2))} as a fraction.`, answer: `$${fr(n, 100)}$` };
+      },
     },
     {
       prompt: "Write 0.25 as a fraction.",
       changed: "Two digits after the point.",
       answer: "$\\frac14$",
+      vary: (r) => {
+        const n = r.int(11, 99);
+        if (n % 10 === 0) reject();
+        return { prompt: `Write ${tn(dec(n, 2))} as a fraction.`, answer: `$${fr(n, 100)}$` };
+      },
     },
-    { prompt: "Write 0.75 as a fraction.", changed: "Three of those.", answer: "$\\frac34$" },
+    {
+      prompt: "Write 0.75 as a fraction.",
+      changed: "Three of those.",
+      answer: "$\\frac34$",
+      vary: (r) => {
+        const n = r.pick([15, 35, 45, 55, 65, 75, 85, 95, 24, 36, 48, 64, 72, 88]);
+        return { prompt: `Write ${tn(dec(n, 2))} as a fraction.`, answer: `$${fr(n, 100)}$` };
+      },
+    },
     {
       prompt: "Write 0.125 as a fraction.",
       changed: "Three decimal places.",
       answer: "$\\frac18$",
+      vary: (r) => {
+        const n = r.pick([125, 375, 625, 875, 225, 175, 325, 425, 575, 675, 825]);
+        return { prompt: `Write ${tn(dec(n, 3))} as a fraction.`, answer: `$${fr(n, 1000)}$` };
+      },
     },
   ],
   unknown: [
-    { prompt: "Write $\\frac35$ as a decimal.", answer: "$0.6$" },
-    { prompt: "$\\frac{\\square}{4} = 0.75$. What is in the box?", answer: "$3$" },
-    { prompt: "$0.2 = \\frac{1}{\\square}$. What is in the box?", answer: "$5$" },
+    {
+      prompt: "Write $\\frac35$ as a decimal.",
+      answer: "$0.6$",
+      vary: (r) => {
+        const q = r.pick([2, 4, 5, 8, 10, 20, 25]);
+        const p = r.int(1, q - 1);
+        if (hcfOf(p, q) !== 1) reject();
+        return { prompt: `Write $${fr(p, q)}$ as a decimal.`, answer: `$${ln(p / q)}$` };
+      },
+    },
+    {
+      prompt: "$\\frac{\\square}{4} = 0.75$. What is in the box?",
+      answer: "$3$",
+      vary: (r) => {
+        const q = r.pick([2, 4, 5, 8, 10, 20, 25]);
+        const p = r.int(1, q - 1);
+        if (hcfOf(p, q) !== 1) reject();
+        return {
+          prompt: `$\\frac{\\square}{${q}} = ${ln(p / q)}$. What is in the box?`,
+          answer: `$${p}$`,
+        };
+      },
+    },
+    {
+      prompt: "$0.2 = \\frac{1}{\\square}$. What is in the box?",
+      answer: "$5$",
+      vary: (r) => {
+        const q = r.pick([2, 4, 5, 8, 10, 20, 25, 50, 100, 40]);
+        return {
+          prompt: `$${ln(1 / q)} = \\frac{1}{\\square}$. What is in the box?`,
+          answer: `$${q}$`,
+        };
+      },
+    },
     {
       prompt: "Which is bigger: 0.7 or $\\frac23$?",
       answer: "$0.7$, as $\\frac23 = 0.666\\ldots$",
+      vary: (r) => {
+        const q = r.pick([3, 6, 7, 9, 11]);
+        const p = r.int(1, q - 1);
+        if (hcfOf(p, q) !== 1) reject();
+        const x = p / q;
+        const d = dec(Math.round(x * 10) + r.pick([0, 0, 1, -1]), 1);
+        if (d <= 0 || d >= 1 || Math.abs(d - x) > 0.1) reject();
+        const bigger = d > x ? `$${ln(d)}$` : `$${fr(p, q)}$`;
+        return {
+          prompt: `Which is bigger: ${tn(d)} or $${fr(p, q)}$?`,
+          answer: `${bigger}, as $${fr(p, q)} = ${(Math.floor(x * 1000) / 1000).toFixed(3)}\\ldots$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -222,17 +295,93 @@ const percentages: TeachPlan = {
     answer: "$0.6$ and $\\frac35$",
   },
   change: [
-    { prompt: "Write 50% as a fraction.", answer: "$\\frac12$" },
-    { prompt: "Write 25% as a fraction.", changed: "Half as much.", answer: "$\\frac14$" },
-    { prompt: "Write 75% as a fraction.", changed: "Three of those.", answer: "$\\frac34$" },
-    { prompt: "Write 5% as a fraction.", changed: "A tenth of 50%.", answer: "$\\frac{1}{20}$" },
-    { prompt: "Write 150% as a fraction.", changed: "More than the whole.", answer: "$\\frac32$" },
+    {
+      prompt: "Write 50% as a fraction.",
+      answer: "$\\frac12$",
+      vary: (r) => {
+        const n = r.pick([10, 20, 30, 40, 60, 70, 80, 90, 25, 75, 50]);
+        return { prompt: `Write ${n}% as a fraction.`, answer: `$${fr(n, 100)}$` };
+      },
+    },
+    {
+      prompt: "Write 25% as a fraction.",
+      changed: "Half as much.",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const n = r.pick([10, 20, 30, 40, 60, 70, 80, 90, 25, 75, 50]);
+        return { prompt: `Write ${n}% as a fraction.`, answer: `$${fr(n, 100)}$` };
+      },
+    },
+    {
+      prompt: "Write 75% as a fraction.",
+      changed: "Three of those.",
+      answer: "$\\frac34$",
+      vary: (r) => {
+        const n = r.pick([15, 35, 45, 55, 65, 85, 95, 12, 24, 36, 48, 64, 75]);
+        return { prompt: `Write ${n}% as a fraction.`, answer: `$${fr(n, 100)}$` };
+      },
+    },
+    {
+      prompt: "Write 5% as a fraction.",
+      changed: "A tenth of 50%.",
+      answer: "$\\frac{1}{20}$",
+      vary: (r) => {
+        const n = r.int(1, 9);
+        return { prompt: `Write ${n}% as a fraction.`, answer: `$${fr(n, 100)}$` };
+      },
+    },
+    {
+      prompt: "Write 150% as a fraction.",
+      changed: "More than the whole.",
+      answer: "$\\frac32$",
+      vary: (r) => {
+        const n = r.pick([110, 120, 125, 130, 140, 160, 175, 180, 200, 225, 250, 300]);
+        return { prompt: `Write ${n}% as a fraction.`, answer: `$${fr(n, 100)}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Write 0.35 as a percentage.", answer: "$35\\%$" },
-    { prompt: "$\\square\\% = 0.07$. What is in the box?", answer: "$7$" },
-    { prompt: "$\\frac{\\square}{50} = 40\\%$. What is in the box?", answer: "$20$" },
-    { prompt: "What fraction is 12.5%?", answer: "$\\frac18$" },
+    {
+      prompt: "Write 0.35 as a percentage.",
+      answer: "$35\\%$",
+      vary: (r) => {
+        const n = r.int(1, 99);
+        return { prompt: `Write ${tn(dec(n, 2))} as a percentage.`, answer: `$${n}\\%$` };
+      },
+    },
+    {
+      prompt: "$\\square\\% = 0.07$. What is in the box?",
+      answer: "$7$",
+      vary: (r) => {
+        const n = r.int(1, 9);
+        return {
+          prompt: `$\\square\\% = ${ln(dec(n, 2))}$. What is in the box?`,
+          answer: `$${n}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{\\square}{50} = 40\\%$. What is in the box?",
+      answer: "$20$",
+      vary: (r) => {
+        const q = r.pick([10, 20, 25, 50, 200]);
+        const n = r.int(1, 19) * 5;
+        const p = (q * n) / 100;
+        if (!Number.isInteger(p)) reject();
+        return {
+          prompt: `$\\frac{\\square}{${q}} = ${n}\\%$. What is in the box?`,
+          answer: `$${p}$`,
+        };
+      },
+    },
+    {
+      prompt: "What fraction is 12.5%?",
+      answer: "$\\frac18$",
+      vary: (r) => {
+        const n = r.pick([125, 375, 625, 875, 25, 75, 175, 225, 5, 15, 325]);
+        return { prompt: `What fraction is ${tn(dec(n, 1))}%?`, answer: `$${fr(n, 1000)}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -344,29 +493,122 @@ const changes: TeachPlan = {
     answer: "£34.50",
   },
   change: [
-    { prompt: "What is the multiplier for a 10% increase?", answer: "$1.1$" },
+    {
+      prompt: "What is the multiplier for a 10% increase?",
+      answer: "$1.1$",
+      vary: (r) => {
+        const n = r.int(2, 19) * 5;
+        return {
+          prompt: `What is the multiplier for ${an(n)} ${n}% increase?`,
+          answer: `$${ln(dec(100 + n, 2))}$`,
+        };
+      },
+    },
     {
       prompt: "What is the multiplier for a 10% decrease?",
       changed: "Down, not up.",
       answer: "$0.9$",
+      vary: (r) => {
+        const n = r.int(1, 9) * 5;
+        return {
+          prompt: `What is the multiplier for ${an(n)} ${n}% decrease?`,
+          answer: `$${ln(dec(100 - n, 2))}$`,
+        };
+      },
     },
     {
       prompt: "What is the multiplier for a 1% increase?",
       changed: "A small rise.",
       answer: "$1.01$",
+      vary: (r) => {
+        const n = r.int(2, 9);
+        const [word, m] = r.pick([
+          ["increase", 100 + n],
+          ["decrease", 100 - n],
+        ] as const);
+        return {
+          prompt: `What is the multiplier for ${an(n)} ${n}% ${word}?`,
+          answer: `$${ln(dec(m, 2))}$`,
+        };
+      },
     },
-    { prompt: "What is the multiplier for a 50% decrease?", changed: "Half off.", answer: "$0.5$" },
+    {
+      prompt: "What is the multiplier for a 50% decrease?",
+      changed: "Half off.",
+      answer: "$0.5$",
+      vary: (r) => {
+        const n = r.int(10, 19) * 5;
+        return {
+          prompt: `What is the multiplier for ${an(n)} ${n}% decrease?`,
+          answer: `$${ln(dec(100 - n, 2))}$`,
+        };
+      },
+    },
     {
       prompt: "What is the multiplier for a 100% increase?",
       changed: "The whole again.",
       answer: "$2$: it doubles",
+      vary: (r) => {
+        const n = r.pick([100, 200, 300, 400, 150, 250, 120, 175, 110, 125, 500]);
+        const m = dec(100 + n, 2);
+        const note = n === 100 ? ": it doubles" : n === 200 ? ": it trebles" : "";
+        return {
+          prompt: `What is the multiplier for ${an(n)} ${n}% increase?`,
+          answer: `$${ln(m)}$${note}`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "A multiplier is 1.3. Up or down, and by how much?", answer: "Up 30%" },
-    { prompt: "A multiplier is 0.8. Up or down, and by how much?", answer: "Down 20%" },
-    { prompt: "$£80 \\times \\square = £92$. What is in the box?", answer: "$1.15$: up 15%" },
-    { prompt: "A price fell 20% to £40. What was it before?", answer: "£50: $40 \\div 0.8$" },
+    {
+      prompt: "A multiplier is 1.3. Up or down, and by how much?",
+      answer: "Up 30%",
+      vary: (r) => {
+        const n = r.pick([...range(1, 19).map((x) => x * 5), 1, 2, 3, 4, 6, 7, 8, 9]);
+        return {
+          prompt: `A multiplier is ${tn(dec(100 + n, 2))}. Up or down, and by how much?`,
+          answer: `Up ${n}%`,
+        };
+      },
+    },
+    {
+      prompt: "A multiplier is 0.8. Up or down, and by how much?",
+      answer: "Down 20%",
+      vary: (r) => {
+        const n = r.pick([...range(1, 19).map((x) => x * 5), 1, 2, 3, 4, 6, 7, 8, 9]);
+        return {
+          prompt: `A multiplier is ${tn(dec(100 - n, 2))}. Up or down, and by how much?`,
+          answer: `Down ${n}%`,
+        };
+      },
+    },
+    {
+      prompt: "$£80 \\times \\square = £92$. What is in the box?",
+      answer: "$1.15$: up 15%",
+      vary: (r) => {
+        const base = r.int(2, 12) * 20;
+        const n = r.int(1, 8) * 5;
+        const after = (base * (100 + n)) / 100;
+        return {
+          prompt: `$£${base} \\times \\square = £${ln(after)}$. What is in the box?`,
+          answer: `$${ln(dec(100 + n, 2))}$: up ${n}%`,
+        };
+      },
+    },
+    {
+      prompt: "A price fell 20% to £40. What was it before?",
+      answer: "£50: $40 \\div 0.8$",
+      vary: (r) => {
+        const n = r.pick([10, 20, 25, 30, 40, 50, 60, 75]);
+        const before = r.int(2, 20) * 10;
+        const after = (before * (100 - n)) / 100;
+        if (!Number.isInteger(after)) reject();
+        return {
+          prompt: `A price fell ${n}% to £${after}. What was it before?`,
+          answer: `£${before}: $${after} \\div ${ln(dec(100 - n, 2))}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {

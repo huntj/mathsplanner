@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Algebra notation: products, powers, fractions and brackets, and the
 // words of algebra. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { reject, draw, expression, term, VARS } from "./vary.ts";
 
 const products: TeachPlan = {
   lesson: "y7-notation/products",
@@ -81,29 +82,105 @@ const products: TeachPlan = {
     answer: "$3mn$ and $12c$",
   },
   change: [
-    { prompt: "Write $3 \\times a$ the short way.", answer: "$3a$" },
+    {
+      prompt: "Write $3 \\times a$ the short way.",
+      answer: "$3a$",
+      vary: (r) => {
+        const [k, v] = [r.int(2, 12), r.pick(VARS)];
+        return { prompt: `Write $${k} \\times ${v}$ the short way.`, answer: `$${k}${v}$` };
+      },
+    },
     {
       prompt: "Write $a \\times 3$ the short way.",
       changed: "The number comes second.",
       answer: "$3a$",
+      vary: (r) => {
+        const [k, v] = [r.int(2, 12), r.pick(VARS)];
+        return { prompt: `Write $${v} \\times ${k}$ the short way.`, answer: `$${k}${v}$` };
+      },
     },
     {
       prompt: "Write $3 \\times a \\times b$ the short way.",
       changed: "A second letter.",
       answer: "$3ab$",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        const [v, w] = draw(r, VARS, 2, (x, y) => x < y);
+        return {
+          prompt: `Write $${k} \\times ${v} \\times ${w}$ the short way.`,
+          answer: `$${k}${v}${w}$`,
+        };
+      },
     },
     {
       prompt: "Write $3 \\times a \\times 4$ the short way.",
       changed: "A second number.",
       answer: "$12a$",
+      vary: (r) => {
+        const [k, j, v] = [r.int(2, 9), r.int(2, 9), r.pick(VARS)];
+        return {
+          prompt: `Write $${k} \\times ${v} \\times ${j}$ the short way.`,
+          answer: `$${k * j}${v}$`,
+        };
+      },
     },
-    { prompt: "Write $1 \\times a$ the short way.", changed: "The number is 1.", answer: "$a$" },
+    {
+      prompt: "Write $1 \\times a$ the short way.",
+      changed: "The number is 1.",
+      answer: "$a$",
+      vary: (r) => {
+        const v = r.pick(VARS);
+        const [left, right] = r.pick([
+          ["1", v],
+          [v, "1"],
+        ] as const);
+        return { prompt: `Write $${left} \\times ${right}$ the short way.`, answer: `$${v}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Write $5xy$ with × signs.", answer: "$5 \\times x \\times y$" },
-    { prompt: "$\\square \\times a \\times 3 = 12a$. What is in the box?", answer: "$4$" },
-    { prompt: "$2 \\times \\square \\times 5 = 10t$. What is in the box?", answer: "$t$" },
-    { prompt: "If $a = 2$, what is $5a$?", answer: "$10$" },
+    {
+      prompt: "Write $5xy$ with × signs.",
+      answer: "$5 \\times x \\times y$",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        const [v, w] = draw(r, VARS, 2, (x, y) => x < y);
+        return {
+          prompt: `Write $${k}${v}${w}$ with × signs.`,
+          answer: `$${k} \\times ${v} \\times ${w}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square \\times a \\times 3 = 12a$. What is in the box?",
+      answer: "$4$",
+      vary: (r) => {
+        const [j, k, v] = [r.int(2, 9), r.int(2, 9), r.pick(VARS)];
+        return {
+          prompt: `$\\square \\times ${v} \\times ${k} = ${j * k}${v}$. What is in the box?`,
+          answer: `$${j}$`,
+        };
+      },
+    },
+    {
+      prompt: "$2 \\times \\square \\times 5 = 10t$. What is in the box?",
+      answer: "$t$",
+      vary: (r) => {
+        const [j, k, v] = [r.int(2, 9), r.int(2, 9), r.pick(VARS)];
+        return {
+          prompt: `$${j} \\times \\square \\times ${k} = ${j * k}${v}$. What is in the box?`,
+          answer: `$${v}$`,
+        };
+      },
+    },
+    {
+      prompt: "If $a = 2$, what is $5a$?",
+      answer: "$10$",
+      vary: (r) => {
+        const [k, n, v] = [r.int(2, 12), r.int(2, 12), r.pick(VARS)];
+        return { prompt: `If $${v} = ${n}$, what is $${k}${v}$?`, answer: `$${k * n}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -209,35 +286,101 @@ const powers: TeachPlan = {
     answer: "$p^2q$ and $4m^2$",
   },
   change: [
-    { prompt: "Write $a \\times a$ with a power.", answer: "$a^2$" },
+    {
+      prompt: "Write $a \\times a$ with a power.",
+      answer: "$a^2$",
+      vary: (r) => {
+        const v = r.pick(VARS);
+        return { prompt: `Write $${v} \\times ${v}$ with a power.`, answer: `$${v}^2$` };
+      },
+    },
     {
       prompt: "Write $a \\times a \\times a$ with a power.",
       changed: "One more a.",
       answer: "$a^3$",
+      vary: (r) => {
+        const [v, n] = [r.pick(VARS), r.int(3, 6)];
+        return {
+          prompt: `Write $${Array(n).fill(v).join(" \\times ")}$ with a power.`,
+          answer: `$${v}^${n}$`,
+        };
+      },
     },
     {
       prompt: "Write $a + a + a$ the short way.",
       changed: "Adding, not multiplying.",
       answer: "$3a$",
+      vary: (r) => {
+        const [v, n] = [r.pick(VARS), r.int(2, 6)];
+        return {
+          prompt: `Write $${Array(n).fill(v).join(" + ")}$ the short way.`,
+          answer: `$${n}${v}$`,
+        };
+      },
     },
     {
       prompt: "Write $3 \\times a \\times a$ with a power.",
       changed: "A number in front.",
       answer: "$3a^2$",
+      vary: (r) => {
+        const [k, v] = [r.int(2, 9), r.pick(VARS)];
+        return {
+          prompt: `Write $${k} \\times ${v} \\times ${v}$ with a power.`,
+          answer: `$${k}${v}^2$`,
+        };
+      },
     },
     {
       prompt: "Write $3a \\times 3a$ with a power.",
       changed: "Both parts are squared.",
       answer: "$9a^2$",
+      vary: (r) => {
+        const [k, v] = [r.int(2, 9), r.pick(VARS)];
+        return {
+          prompt: `Write $${k}${v} \\times ${k}${v}$ with a power.`,
+          answer: `$${k * k}${v}^2$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Write $x^3$ without a power.", answer: "$x \\times x \\times x$" },
-    { prompt: "If $n = 3$, what is $n^2$?", answer: "$9$" },
-    { prompt: "If $n = 3$, what is $2n^2$?", answer: "$18$" },
+    {
+      prompt: "Write $x^3$ without a power.",
+      answer: "$x \\times x \\times x$",
+      vary: (r) => {
+        const [v, n] = [r.pick(VARS), r.int(2, 5)];
+        return {
+          prompt: `Write $${v}^${n}$ without a power.`,
+          answer: `$${Array(n).fill(v).join(" \\times ")}$`,
+        };
+      },
+    },
+    {
+      prompt: "If $n = 3$, what is $n^2$?",
+      answer: "$9$",
+      vary: (r) => {
+        const [v, n] = [r.pick(VARS), r.int(2, 12)];
+        return { prompt: `If $${v} = ${n}$, what is $${v}^2$?`, answer: `$${n * n}$` };
+      },
+    },
+    {
+      prompt: "If $n = 3$, what is $2n^2$?",
+      answer: "$18$",
+      vary: (r) => {
+        const [v, n, k] = [r.pick(VARS), r.int(2, 9), r.int(2, 5)];
+        return { prompt: `If $${v} = ${n}$, what is $${k}${v}^2$?`, answer: `$${k * n * n}$` };
+      },
+    },
     {
       prompt: "$a^{\\square} = a \\times a \\times a \\times a$. What is in the box?",
       answer: "$4$",
+      vary: (r) => {
+        const [v, n] = [r.pick(VARS), r.int(2, 7)];
+        return {
+          prompt: `$${v}^{\\square} = ${Array(n).fill(v).join(" \\times ")}$. What is in the box?`,
+          answer: `$${n}$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -349,33 +492,121 @@ const fractionsBrackets: TeachPlan = {
     answer: "$3(p + 4)$ and $\\frac{q}{10}$",
   },
   change: [
-    { prompt: "Write 'times x by 2, then add 3'.", answer: "$2x + 3$" },
+    {
+      prompt: "Write 'times x by 2, then add 3'.",
+      answer: "$2x + 3$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 12), r.pick(VARS)];
+        return {
+          prompt: `Write 'times ${v} by ${k}, then add ${c}'.`,
+          answer: `$${k}${v} + ${c}$`,
+        };
+      },
+    },
     {
       prompt: "Write 'add 3 to x, then times by 2'.",
       changed: "The order swaps.",
       answer: "$2(x + 3)$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 12), r.pick(VARS)];
+        return {
+          prompt: `Write 'add ${c} to ${v}, then times by ${k}'.`,
+          answer: `$${k}(${v} + ${c})$`,
+        };
+      },
     },
     {
       prompt: "Write 'add 3 to x, then divide by 2'.",
       changed: "Divide, not times.",
       answer: "$\\frac{x + 3}{2}$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 12), r.pick(VARS)];
+        return {
+          prompt: `Write 'add ${c} to ${v}, then divide by ${k}'.`,
+          answer: `$\\frac{${v} + ${c}}{${k}}$`,
+        };
+      },
     },
     {
       prompt: "Write 'divide x by 2, then add 3'.",
       changed: "The order swaps again.",
       answer: "$\\frac{x}{2} + 3$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 12), r.pick(VARS)];
+        return {
+          prompt: `Write 'divide ${v} by ${k}, then add ${c}'.`,
+          answer: `$\\frac{${v}}{${k}} + ${c}$`,
+        };
+      },
     },
     {
       prompt: "Write 'take 3 from x, then times by 2'.",
       changed: "Take away, not add.",
       answer: "$2(x - 3)$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 12), r.pick(VARS)];
+        return {
+          prompt: `Write 'take ${c} from ${v}, then times by ${k}'.`,
+          answer: `$${k}(${v} - ${c})$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Say $5(y - 2)$ in words.", answer: "Take 2 from y, then times by 5" },
-    { prompt: "Say $\\frac{n}{3} + 1$ in words.", answer: "Divide n by 3, then add 1" },
-    { prompt: "If $x = 4$, what is $2(x + 3)$?", answer: "$14$" },
-    { prompt: "If $x = 4$, what is $\\frac{x + 8}{3}$?", answer: "$4$" },
+    {
+      prompt: "Say $5(y - 2)$ in words.",
+      answer: "Take 2 from y, then times by 5",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 12), r.pick(VARS)];
+        const [sign, words] = r.pick([
+          ["-", `Take ${c} from ${v}`],
+          ["+", `Add ${c} to ${v}`],
+        ] as const);
+        return {
+          prompt: `Say $${k}(${v} ${sign} ${c})$ in words.`,
+          answer: `${words}, then times by ${k}`,
+        };
+      },
+    },
+    {
+      prompt: "Say $\\frac{n}{3} + 1$ in words.",
+      answer: "Divide n by 3, then add 1",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 12), r.pick(VARS)];
+        const [sign, words] = r.pick([
+          ["+", `add ${c}`],
+          ["-", `take away ${c}`],
+        ] as const);
+        return {
+          prompt: `Say $\\frac{${v}}{${k}} ${sign} ${c}$ in words.`,
+          answer: `Divide ${v} by ${k}, then ${words}`,
+        };
+      },
+    },
+    {
+      prompt: "If $x = 4$, what is $2(x + 3)$?",
+      answer: "$14$",
+      vary: (r) => {
+        const [k, c, n, v] = [r.int(2, 9), r.int(1, 9), r.int(1, 9), r.pick(VARS)];
+        return {
+          prompt: `If $${v} = ${n}$, what is $${k}(${v} + ${c})$?`,
+          answer: `$${k * (n + c)}$`,
+        };
+      },
+    },
+    {
+      prompt: "If $x = 4$, what is $\\frac{x + 8}{3}$?",
+      answer: "$4$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 12), r.pick(VARS)];
+        const n = k * r.int(1, 6) - c;
+        if (n < 1) reject();
+        return {
+          prompt: `If $${v} = ${n}$, what is $\\frac{${v} + ${c}}{${k}}$?`,
+          answer: `$${(n + c) / k}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -482,17 +713,148 @@ const words: TeachPlan = {
     answer: "Expression, equation, inequality",
   },
   change: [
-    { prompt: "Name $x + 4$.", answer: "An expression" },
-    { prompt: "Name $x + 4 = 9$.", changed: "An = sign now.", answer: "An equation" },
-    { prompt: "Name $x + 4 < 9$.", changed: "A < sign now.", answer: "An inequality" },
-    { prompt: "How many terms in $x + 4$?", changed: "Count the terms.", answer: "2" },
-    { prompt: "How many terms in $3x^2 - x + 4$?", changed: "More terms.", answer: "3" },
+    {
+      prompt: "Name $x + 4$.",
+      answer: "An expression",
+      vary: (r) => {
+        const [k, c, v] = [r.int(1, 9), r.int(1, 12), r.pick(VARS)];
+        return { prompt: `Name $${term(k, v)} + ${c}$.`, answer: "An expression" };
+      },
+    },
+    {
+      prompt: "Name $x + 4 = 9$.",
+      changed: "An = sign now.",
+      answer: "An equation",
+      vary: (r) => {
+        const [k, c, n, v] = [r.int(1, 9), r.int(1, 12), r.int(1, 9), r.pick(VARS)];
+        return { prompt: `Name $${term(k, v)} + ${c} = ${k * n + c}$.`, answer: "An equation" };
+      },
+    },
+    {
+      prompt: "Name $x + 4 < 9$.",
+      changed: "A < sign now.",
+      answer: "An inequality",
+      vary: (r) => {
+        const [k, c, n, v] = [r.int(1, 9), r.int(1, 12), r.int(1, 9), r.pick(VARS)];
+        const sign = r.pick(["<", ">", "\\le", "\\ge"]);
+        return {
+          prompt: `Name $${term(k, v)} + ${c} ${sign} ${k * n + c}$.`,
+          answer: "An inequality",
+        };
+      },
+    },
+    {
+      prompt: "How many terms in $x + 4$?",
+      changed: "Count the terms.",
+      answer: "2",
+      vary: (r) => {
+        const [k, c, v] = [r.int(1, 9), r.int(1, 12), r.pick(VARS)];
+        const shown = r.pick([
+          expression([
+            [k, v],
+            [c, ""],
+          ]),
+          expression([
+            [c, ""],
+            [-k, v],
+          ]),
+          expression([
+            [k, `${v}^2`],
+            [c, v],
+          ]),
+        ]);
+        return { prompt: `How many terms in $${shown}$?`, answer: "2" };
+      },
+    },
+    {
+      prompt: "How many terms in $3x^2 - x + 4$?",
+      changed: "More terms.",
+      answer: "3",
+      vary: (r) => {
+        const [a, b, c, v] = [r.int(1, 9), r.int(1, 9), r.int(1, 12), r.pick(VARS)];
+        const n = r.int(3, 4);
+        const terms: [number, string][] = [
+          [a, `${v}^2`],
+          [-b, v],
+          [c, ""],
+          [r.int(2, 5), `${v}^3`],
+        ];
+        return { prompt: `How many terms in $${expression(terms.slice(0, n))}$?`, answer: `${n}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Make $2y + 1$ into an equation.", answer: "Such as $2y + 1 = 9$" },
-    { prompt: "Make $2y + 1$ into an inequality.", answer: "Such as $2y + 1 > 9$" },
-    { prompt: "Write an expression with 3 terms.", answer: "Such as $a + 2b - 5$" },
-    { prompt: "Which term in $7 - 3k + k^2$ has a minus sign?", answer: "$-3k$" },
+    {
+      prompt: "Make $2y + 1$ into an equation.",
+      answer: "Such as $2y + 1 = 9$",
+      vary: (r) => {
+        const [k, c, n, v] = [r.int(2, 9), r.int(1, 12), r.int(1, 9), r.pick(VARS)];
+        return {
+          prompt: `Make $${k}${v} + ${c}$ into an equation.`,
+          answer: `Such as $${k}${v} + ${c} = ${k * n + c}$`,
+        };
+      },
+    },
+    {
+      prompt: "Make $2y + 1$ into an inequality.",
+      answer: "Such as $2y + 1 > 9$",
+      vary: (r) => {
+        const [k, c, n, v] = [r.int(2, 9), r.int(1, 12), r.int(1, 9), r.pick(VARS)];
+        const sign = r.pick(["<", ">"]);
+        return {
+          prompt: `Make $${k}${v} + ${c}$ into an inequality.`,
+          answer: `Such as $${k}${v} + ${c} ${sign} ${k * n + c}$`,
+        };
+      },
+    },
+    {
+      prompt: "Write an expression with 3 terms.",
+      answer: "Such as $a + 2b - 5$",
+      vary: (r) => {
+        const n = r.int(2, 5);
+        const [v, w] = draw(r, VARS, 2, (x, y) => x < y);
+        const terms: [number, string][] = [
+          [1, v],
+          [r.int(2, 5), w],
+          [-r.int(1, 9), ""],
+          [r.int(2, 4), `${v}^2`],
+          [-r.int(2, 6), `${v}${w}`],
+        ];
+        return {
+          prompt: `Write an expression with ${n} terms.`,
+          answer: `Such as $${expression(terms.slice(0, n))}$`,
+        };
+      },
+    },
+    {
+      prompt: "Which term in $7 - 3k + k^2$ has a minus sign?",
+      answer: "$-3k$",
+      vary: (r) => {
+        const [c, j, v] = [r.int(1, 12), r.int(2, 9), r.pick(VARS)];
+        const order = r.pick([
+          [
+            [c, ""],
+            [-j, v],
+            [1, `${v}^2`],
+          ],
+          [
+            [1, `${v}^2`],
+            [c, ""],
+            [-j, v],
+          ],
+          [
+            [j, v],
+            [-c, ""],
+            [1, `${v}^2`],
+          ],
+        ] as [number, string][][]);
+        const minus = order.find(([n]) => n < 0);
+        return {
+          prompt: `Which term in $${expression(order)}$ has a minus sign?`,
+          answer: `$${minus ? term(minus[0], minus[1]) : ""}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {

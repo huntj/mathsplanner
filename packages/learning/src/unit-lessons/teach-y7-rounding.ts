@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Rounding and estimating: decimal places, significant figures,
 // estimating, and error intervals. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, dec, fixed, reject, sf, near } from "./vary.ts";
 
 const decimalPlaces: TeachPlan = {
   lesson: "y7-rounding/decimal-places",
@@ -84,31 +85,102 @@ const decimalPlaces: TeachPlan = {
     answer: "$8.62$",
   },
   change: [
-    { prompt: "Round 3.141 to 1 decimal place.", answer: "$3.1$" },
-    { prompt: "Round 3.141 to 2 decimal places.", changed: "One more place.", answer: "$3.14$" },
+    {
+      prompt: "Round 3.141 to 1 decimal place.",
+      answer: "$3.1$",
+      vary: (r) => {
+        const [w, a, b, c] = [r.int(1, 20), r.int(0, 8), r.int(0, 4), r.int(1, 9)];
+        const x = dec(w * 1000 + a * 100 + b * 10 + c, 3);
+        return { prompt: `Round ${tn(x)} to 1 decimal place.`, answer: `$${fixed(x, 1)}$` };
+      },
+    },
+    {
+      prompt: "Round 3.141 to 2 decimal places.",
+      changed: "One more place.",
+      answer: "$3.14$",
+      vary: (r) => {
+        const [w, a, b, c] = [r.int(1, 20), r.int(0, 9), r.int(0, 9), r.int(1, 4)];
+        const x = dec(w * 1000 + a * 100 + b * 10 + c, 3);
+        return { prompt: `Round ${tn(x)} to 2 decimal places.`, answer: `$${fixed(x, 2)}$` };
+      },
+    },
     {
       prompt: "Round 3.146 to 2 decimal places.",
       changed: "The next digit is 6.",
       answer: "$3.15$",
+      vary: (r) => {
+        const [w, a, b, c] = [r.int(1, 20), r.int(0, 9), r.int(0, 8), r.int(5, 9)];
+        const x = dec(w * 1000 + a * 100 + b * 10 + c, 3);
+        return { prompt: `Round ${tn(x)} to 2 decimal places.`, answer: `$${fixed(x, 2)}$` };
+      },
     },
     {
       prompt: "Round 3.196 to 2 decimal places.",
       changed: "Rounding up past a 9.",
       answer: "$3.20$",
+      vary: (r) => {
+        const [w, a, c] = [r.int(1, 20), r.int(0, 8), r.int(5, 9)];
+        const x = dec(w * 1000 + a * 100 + 90 + c, 3);
+        return { prompt: `Round ${tn(x)} to 2 decimal places.`, answer: `$${fixed(x, 2)}$` };
+      },
     },
-    { prompt: "Round 3.196 to 1 decimal place.", changed: "Fewer places.", answer: "$3.2$" },
+    {
+      prompt: "Round 3.196 to 1 decimal place.",
+      changed: "Fewer places.",
+      answer: "$3.2$",
+      vary: (r) => {
+        const [w, a, c] = [r.int(1, 20), r.int(0, 8), r.int(0, 9)];
+        const x = dec(w * 1000 + a * 100 + 90 + c, 3);
+        return { prompt: `Round ${tn(x)} to 1 decimal place.`, answer: `$${fixed(x, 1)}$` };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "A number rounds to 4.7 to 1 decimal place. Give one it could be.",
       answer: "Any from 4.65 up to (not including) 4.75",
+      vary: (r) => {
+        const n = r.int(11, 199);
+        if (n % 10 === 0) reject();
+        return {
+          prompt: `A number rounds to ${tn(dec(n, 1))} to 1 decimal place. Give one it could be.`,
+          answer: `Any from ${tn(dec(n * 10 - 5, 2))} up to (not including) ${tn(dec(n * 10 + 5, 2))}`,
+        };
+      },
     },
     {
       prompt: "4.3□ rounds to 4.4 to 1 decimal place. Which digits could go in the box?",
       answer: "5, 6, 7, 8 or 9",
+      vary: (r) => {
+        const [w, a] = [r.int(1, 20), r.int(0, 8)];
+        const up = r.bool();
+        const target = dec(w * 10 + a + (up ? 1 : 0), 1);
+        return {
+          prompt: `${w}.${a}□ rounds to ${fixed(target, 1)} to 1 decimal place. Which digits could go in the box?`,
+          answer: up ? "5, 6, 7, 8 or 9" : "0, 1, 2, 3 or 4",
+        };
+      },
     },
-    { prompt: "Round 12.04 to 1 decimal place.", answer: "$12.0$" },
-    { prompt: "What is the biggest 2-decimal-place number that rounds to 0.3?", answer: "$0.34$" },
+    {
+      prompt: "Round 12.04 to 1 decimal place.",
+      answer: "$12.0$",
+      vary: (r) => {
+        const [w, c] = [r.int(1, 99), r.int(1, 4)];
+        return { prompt: `Round ${w}.0${c} to 1 decimal place.`, answer: `$${w}.0$` };
+      },
+    },
+    {
+      prompt: "What is the biggest 2-decimal-place number that rounds to 0.3?",
+      answer: "$0.34$",
+      vary: (r) => {
+        const n = r.int(1, 99);
+        if (n % 10 === 0) reject();
+        return {
+          prompt: `What is the biggest 2-decimal-place number that rounds to ${tn(dec(n, 1))}?`,
+          answer: `$${ln(dec(n * 10 + 4, 2))}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -223,37 +295,101 @@ const sigFigs: TeachPlan = {
     answer: "$0.074$",
   },
   change: [
-    { prompt: "Round 4362 to 1 significant figure.", answer: "$4000$" },
+    {
+      prompt: "Round 4362 to 1 significant figure.",
+      answer: "$4000$",
+      vary: (r) => {
+        const n = r.int(1001, 9949);
+        return { prompt: `Round ${n} to 1 significant figure.`, answer: `$${ln(sf(n, 1))}$` };
+      },
+    },
     {
       prompt: "Round 4362 to 2 significant figures.",
       changed: "One more figure.",
       answer: "$4400$",
+      vary: (r) => {
+        const n = r.int(1001, 9949);
+        return { prompt: `Round ${n} to 2 significant figures.`, answer: `$${ln(sf(n, 2))}$` };
+      },
     },
     {
       prompt: "Round 4362 to 3 significant figures.",
       changed: "Another figure.",
       answer: "$4360$",
+      vary: (r) => {
+        const n = r.int(1001, 9994);
+        return { prompt: `Round ${n} to 3 significant figures.`, answer: `$${ln(sf(n, 3))}$` };
+      },
     },
-    { prompt: "Round 0.4362 to 1 significant figure.", changed: "A decimal.", answer: "$0.4$" },
+    {
+      prompt: "Round 0.4362 to 1 significant figure.",
+      changed: "A decimal.",
+      answer: "$0.4$",
+      vary: (r) => {
+        const x = dec(r.int(1001, 9499), 4);
+        return { prompt: `Round ${tn(x)} to 1 significant figure.`, answer: `$${ln(sf(x, 1))}$` };
+      },
+    },
     {
       prompt: "Round 0.004362 to 1 significant figure.",
       changed: "Zeros come first.",
       answer: "$0.004$",
+      vary: (r) => {
+        const x = dec(r.int(1001, 9499), 6);
+        return { prompt: `Round ${tn(x)} to 1 significant figure.`, answer: `$${ln(sf(x, 1))}$` };
+      },
     },
   ],
   unknown: [
     {
       prompt: "A number rounds to 300 to 1 significant figure. Give one it could be.",
       answer: "Any from 250 up to (not including) 350",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const size = r.pick([10, 100, 1000]);
+        return {
+          prompt: `A number rounds to ${tn(d * size)} to 1 significant figure. Give one it could be.`,
+          answer: `Any from ${tn((d - 0.5) * size)} up to (not including) ${tn((d + 0.5) * size)}`,
+        };
+      },
     },
-    { prompt: "Round 0.0999 to 1 significant figure.", answer: "$0.1$" },
+    {
+      prompt: "Round 0.0999 to 1 significant figure.",
+      answer: "$0.1$",
+      vary: (r) => {
+        const x = r.pick([
+          0.0999, 0.096, 0.97, 9.8, 0.0097, 99.5, 0.98, 9.96, 0.0995, 96, 995, 0.00099, 0.95, 9.5,
+        ]);
+        return { prompt: `Round ${tn(x)} to 1 significant figure.`, answer: `$${ln(sf(x, 1))}$` };
+      },
+    },
     {
       prompt: "A number rounds to 5.6 to 2 significant figures. What is the smallest it could be?",
       answer: "$5.55$",
+      vary: (r) => {
+        const n = r.int(11, 99);
+        const places = r.pick([0, 1, 2]);
+        if (n % 10 === 0) reject();
+        return {
+          prompt: `A number rounds to ${tn(dec(n, places))} to 2 significant figures. What is the smallest it could be?`,
+          answer: `$${ln(dec(n * 10 - 5, places + 1))}$`,
+        };
+      },
     },
     {
       prompt: "0.06□ rounds to 0.07 to 1 significant figure. Which digits could go in the box?",
       answer: "5, 6, 7, 8 or 9",
+      vary: (r) => {
+        const a = r.int(1, 8);
+        const places = r.pick([1, 2, 3]);
+        const up = r.bool();
+        const shown = `0.${"0".repeat(places - 1)}${a}`;
+        const target = dec(a + (up ? 1 : 0), places);
+        return {
+          prompt: `${shown}□ rounds to ${tn(target)} to 1 significant figure. Which digits could go in the box?`,
+          answer: up ? "5, 6, 7, 8 or 9" : "0, 1, 2, 3 or 4",
+        };
+      },
     },
   ],
   contexts: [
@@ -367,20 +503,113 @@ const estimating: TeachPlan = {
     answer: "About 100",
   },
   change: [
-    { prompt: "Estimate $31 \\times 49$.", answer: "About 1500" },
-    { prompt: "Estimate $310 \\times 49$.", changed: "Ten times bigger.", answer: "About 15 000" },
-    { prompt: "Estimate $3.1 \\times 49$.", changed: "Ten times smaller.", answer: "About 150" },
-    { prompt: "Estimate $31 \\times 0.49$.", changed: "A decimal.", answer: "About 15" },
-    { prompt: "Estimate $31 \\div 0.49$.", changed: "Divide by the decimal.", answer: "About 60" },
+    {
+      prompt: "Estimate $31 \\times 49$.",
+      answer: "About 1500",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9) * 10, r.int(2, 9) * 10];
+        return {
+          prompt: `Estimate $${near(r, a)} \\times ${near(r, b)}$.`,
+          answer: `About ${tn(a * b)}`,
+        };
+      },
+    },
+    {
+      prompt: "Estimate $310 \\times 49$.",
+      changed: "Ten times bigger.",
+      answer: "About 15 000",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9) * 100, r.int(2, 9) * 10];
+        return {
+          prompt: `Estimate $${near(r, a)} \\times ${near(r, b)}$.`,
+          answer: `About ${tn(a * b)}`,
+        };
+      },
+    },
+    {
+      prompt: "Estimate $3.1 \\times 49$.",
+      changed: "Ten times smaller.",
+      answer: "About 150",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9) * 10];
+        return {
+          prompt: `Estimate $${ln(near(r, a))} \\times ${near(r, b)}$.`,
+          answer: `About ${tn(a * b)}`,
+        };
+      },
+    },
+    {
+      prompt: "Estimate $31 \\times 0.49$.",
+      changed: "A decimal.",
+      answer: "About 15",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9) * 10, dec(r.int(2, 9), 1)];
+        return {
+          prompt: `Estimate $${near(r, a)} \\times ${ln(near(r, b))}$.`,
+          answer: `About ${tn(Number((a * b).toFixed(6)))}`,
+        };
+      },
+    },
+    {
+      prompt: "Estimate $31 \\div 0.49$.",
+      changed: "Divide by the decimal.",
+      answer: "About 60",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9) * 10, r.pick([0.2, 0.4, 0.5])];
+        const q = Number((a / b).toFixed(6));
+        if (!Number.isInteger(q)) reject();
+        return {
+          prompt: `Estimate $${near(r, a)} \\div ${ln(near(r, b))}$.`,
+          answer: `About ${tn(q)}`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$19 \\times \\square \\approx 400$. What could the box be?", answer: "About 20" },
-    { prompt: "Which is the best estimate of $0.52 \\times 41$: 2, 20 or 200?", answer: "20" },
+    {
+      prompt: "$19 \\times \\square \\approx 400$. What could the box be?",
+      answer: "About 20",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9) * 10, r.int(2, 9) * 10];
+        return {
+          prompt: `$${near(r, a)} \\times \\square \\approx ${ln(a * b)}$. What could the box be?`,
+          answer: `About ${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Which is the best estimate of $0.52 \\times 41$: 2, 20 or 200?",
+      answer: "20",
+      vary: (r) => {
+        const [a, b] = [dec(r.int(2, 9), 1), r.int(2, 9) * 10];
+        const e = Number((a * b).toFixed(6));
+        const options = [e / 10, e, e * 10].map((x) => tn(Number(x.toFixed(6))));
+        return {
+          prompt: `Which is the best estimate of $${ln(near(r, a))} \\times ${near(r, b)}$: ${options[0] ?? ""}, ${options[1] ?? ""} or ${options[2] ?? ""}?`,
+          answer: tn(e),
+        };
+      },
+    },
     {
       prompt: "A product is about 3000. One number is 58. About what is the other?",
       answer: "About 50",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9) * 10, r.int(2, 9) * 10];
+        return {
+          prompt: `A product is about ${tn(a * b)}. One number is ${near(r, a)}. About what is the other?`,
+          answer: `About ${b}`,
+        };
+      },
     },
-    { prompt: "About what is $\\sqrt{99}$?", answer: "About 10" },
+    {
+      prompt: "About what is $\\sqrt{99}$?",
+      answer: "About 10",
+      vary: (r) => {
+        const k = r.int(3, 15);
+        const n = k * k + r.pick([-2, -1, 1, 2]);
+        return { prompt: `About what is $\\sqrt{${n}}$?`, answer: `About ${k}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -498,36 +727,113 @@ const errorIntervals: TeachPlan = {
     {
       prompt: "x is 7 to the nearest whole number. Write its error interval.",
       answer: "$6.5 \\le x < 7.5$",
+      vary: (r) => {
+        const n = r.int(2, 30);
+        return {
+          prompt: `x is ${n} to the nearest whole number. Write its error interval.`,
+          answer: `$${ln(n - 0.5)} \\le x < ${ln(n + 0.5)}$`,
+        };
+      },
     },
     {
       prompt: "x is 70 to the nearest 10. Write its error interval.",
       changed: "A bigger step.",
       answer: "$65 \\le x < 75$",
+      vary: (r) => {
+        const n = r.int(2, 30) * 10;
+        return {
+          prompt: `x is ${n} to the nearest 10. Write its error interval.`,
+          answer: `$${n - 5} \\le x < ${n + 5}$`,
+        };
+      },
     },
     {
       prompt: "x is 700 to the nearest 100. Write its error interval.",
       changed: "Bigger again.",
       answer: "$650 \\le x < 750$",
+      vary: (r) => {
+        const n = r.int(2, 30) * 100;
+        return {
+          prompt: `x is ${tn(n)} to the nearest 100. Write its error interval.`,
+          answer: `$${ln(n - 50)} \\le x < ${ln(n + 50)}$`,
+        };
+      },
     },
     {
       prompt: "x is 0.7 to 1 decimal place. Write its error interval.",
       changed: "A smaller step.",
       answer: "$0.65 \\le x < 0.75$",
+      vary: (r) => {
+        const n = r.int(1, 99);
+        if (n % 10 === 0) reject();
+        return {
+          prompt: `x is ${tn(dec(n, 1))} to 1 decimal place. Write its error interval.`,
+          answer: `$${ln(dec(n * 10 - 5, 2))} \\le x < ${ln(dec(n * 10 + 5, 2))}$`,
+        };
+      },
     },
     {
       prompt: "x is 7.0 to 1 decimal place. Write its error interval.",
       changed: "The 0 shows the step.",
       answer: "$6.95 \\le x < 7.05$",
+      vary: (r) => {
+        const n = r.int(1, 20);
+        return {
+          prompt: `x is ${n}.0 to 1 decimal place. Write its error interval.`,
+          answer: `$${ln(dec(n * 100 - 5, 2))} \\le x < ${ln(dec(n * 100 + 5, 2))}$`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "An error interval is $15 \\le x < 25$. What was x rounded to?",
       answer: "20, to the nearest 10",
+      vary: (r) => {
+        const size = r.pick([10, 100]);
+        const n = r.int(2, 20) * size;
+        return {
+          prompt: `An error interval is $${ln(n - size / 2)} \\le x < ${ln(n + size / 2)}$. What was x rounded to?`,
+          answer: `${tn(n)}, to the nearest ${size}`,
+        };
+      },
     },
-    { prompt: "An error interval is $45 \\le y < 55$. What is the rounded value?", answer: "$50$" },
-    { prompt: "What is the upper bound of 3.6, to 1 decimal place?", answer: "$3.65$" },
-    { prompt: "What is the lower bound of 200, to the nearest 100?", answer: "$150$" },
+    {
+      prompt: "An error interval is $45 \\le y < 55$. What is the rounded value?",
+      answer: "$50$",
+      vary: (r) => {
+        const size = r.pick([1, 10, 100]);
+        const n = r.int(2, 20) * size;
+        return {
+          prompt: `An error interval is $${ln(n - size / 2)} \\le y < ${ln(n + size / 2)}$. What is the rounded value?`,
+          answer: `$${ln(n)}$`,
+        };
+      },
+    },
+    {
+      prompt: "What is the upper bound of 3.6, to 1 decimal place?",
+      answer: "$3.65$",
+      vary: (r) => {
+        const n = r.int(11, 199);
+        if (n % 10 === 0) reject();
+        return {
+          prompt: `What is the upper bound of ${tn(dec(n, 1))}, to 1 decimal place?`,
+          answer: `$${ln(dec(n * 10 + 5, 2))}$`,
+        };
+      },
+    },
+    {
+      prompt: "What is the lower bound of 200, to the nearest 100?",
+      answer: "$150$",
+      vary: (r) => {
+        const size = r.pick([10, 100]);
+        const n = r.int(2, 20) * size;
+        return {
+          prompt: `What is the lower bound of ${tn(n)}, to the nearest ${size}?`,
+          answer: `$${ln(n - size / 2)}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {

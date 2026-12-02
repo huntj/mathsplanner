@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Powers and roots: squares, cubes, higher powers, and estimating roots
 // that are not exact. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, dec, range, reject, draw } from "./vary.ts";
 
 const squares: TeachPlan = {
   lesson: "y7-powers/squares",
@@ -82,17 +83,94 @@ const squares: TeachPlan = {
     answer: "$49$ and $8$",
   },
   change: [
-    { prompt: "Work out $5^2$.", answer: "$25$" },
-    { prompt: "Work out $50^2$.", changed: "Ten times bigger.", answer: "$2500$" },
-    { prompt: "Work out $0.5^2$.", changed: "A decimal.", answer: "$0.25$" },
-    { prompt: "Work out $(-5)^2$.", changed: "A negative.", answer: "$25$" },
-    { prompt: "Work out $\\sqrt{25}$.", changed: "Back the other way.", answer: "$5$" },
+    {
+      prompt: "Work out $5^2$.",
+      answer: "$25$",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `Work out $${n}^2$.`, answer: `$${n * n}$` };
+      },
+    },
+    {
+      prompt: "Work out $50^2$.",
+      changed: "Ten times bigger.",
+      answer: "$2500$",
+      vary: (r) => {
+        const n = r.int(2, 12) * 10;
+        return { prompt: `Work out $${n}^2$.`, answer: `$${ln(n * n)}$` };
+      },
+    },
+    {
+      prompt: "Work out $0.5^2$.",
+      changed: "A decimal.",
+      answer: "$0.25$",
+      vary: (r) => {
+        const n = r.int(1, 9);
+        return { prompt: `Work out $0.${n}^2$.`, answer: `$${ln(dec(n * n, 2))}$` };
+      },
+    },
+    {
+      prompt: "Work out $(-5)^2$.",
+      changed: "A negative.",
+      answer: "$25$",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `Work out $(-${n})^2$.`, answer: `$${n * n}$` };
+      },
+    },
+    {
+      prompt: "Work out $\\sqrt{25}$.",
+      changed: "Back the other way.",
+      answer: "$5$",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `Work out $\\sqrt{${n * n}}$.`, answer: `$${n}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\square^2 = 121$. What is in the box?", answer: "$11$" },
-    { prompt: "$\\sqrt{\\square} = 9$. What is in the box?", answer: "$81$" },
-    { prompt: "A square has an area of 100 cm². How long is a side?", answer: "10 cm" },
-    { prompt: "Which two square numbers add to 25?", answer: "9 and 16" },
+    {
+      prompt: "$\\square^2 = 121$. What is in the box?",
+      answer: "$11$",
+      vary: (r) => {
+        const n = r.int(4, 20);
+        return { prompt: `$\\square^2 = ${n * n}$. What is in the box?`, answer: `$${n}$` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{\\square} = 9$. What is in the box?",
+      answer: "$81$",
+      vary: (r) => {
+        const n = r.int(3, 15);
+        return { prompt: `$\\sqrt{\\square} = ${n}$. What is in the box?`, answer: `$${n * n}$` };
+      },
+    },
+    {
+      prompt: "A square has an area of 100 cm². How long is a side?",
+      answer: "10 cm",
+      vary: (r) => {
+        const n = r.int(3, 15);
+        const unit = r.pick(["cm", "m", "mm"]);
+        return {
+          prompt: `A square has an area of ${n * n} ${unit}². How long is a side?`,
+          answer: `${n} ${unit}`,
+        };
+      },
+    },
+    {
+      prompt: "Which two square numbers add to 25?",
+      answer: "9 and 16",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x < y);
+        const s = a * a + b * b;
+        const ways = range(1, 9).filter((x) => {
+          const y = Math.sqrt(s - x * x);
+          return x * x < s && Number.isInteger(y) && x < y;
+        });
+        if (ways.length !== 1) reject();
+        return { prompt: `Which two square numbers add to ${s}?`, answer: `${a * a} and ${b * b}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -196,17 +274,94 @@ const cubes: TeachPlan = {
     answer: "$64$ and $5$",
   },
   change: [
-    { prompt: "Work out $2^3$.", answer: "$8$" },
-    { prompt: "Work out $20^3$.", changed: "Ten times bigger.", answer: "$8000$" },
-    { prompt: "Work out $(-2)^3$.", changed: "A negative.", answer: "$-8$" },
-    { prompt: "Work out $0.2^3$.", changed: "A decimal.", answer: "$0.008$" },
-    { prompt: "Work out $\\sqrt[3]{8}$.", changed: "Back the other way.", answer: "$2$" },
+    {
+      prompt: "Work out $2^3$.",
+      answer: "$8$",
+      vary: (r) => {
+        const n = r.pick([2, 3, 4, 5, 6, 7, 8, 9, 10]);
+        return { prompt: `Work out $${n}^3$.`, answer: `$${n ** 3}$` };
+      },
+    },
+    {
+      prompt: "Work out $20^3$.",
+      changed: "Ten times bigger.",
+      answer: "$8000$",
+      vary: (r) => {
+        const n = r.int(1, 9) * 10;
+        return { prompt: `Work out $${n}^3$.`, answer: `$${ln(n ** 3)}$` };
+      },
+    },
+    {
+      prompt: "Work out $(-2)^3$.",
+      changed: "A negative.",
+      answer: "$-8$",
+      vary: (r) => {
+        const n = r.int(1, 10);
+        return { prompt: `Work out $(-${n})^3$.`, answer: `$${ln(-(n ** 3))}$` };
+      },
+    },
+    {
+      prompt: "Work out $0.2^3$.",
+      changed: "A decimal.",
+      answer: "$0.008$",
+      vary: (r) => {
+        const n = r.int(1, 9);
+        return { prompt: `Work out $0.${n}^3$.`, answer: `$${ln(dec(n ** 3, 3))}$` };
+      },
+    },
+    {
+      prompt: "Work out $\\sqrt[3]{8}$.",
+      changed: "Back the other way.",
+      answer: "$2$",
+      vary: (r) => {
+        const n = r.int(1, 10);
+        return { prompt: `Work out $\\sqrt[3]{${n ** 3}}$.`, answer: `$${n}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\square^3 = 1000$. What is in the box?", answer: "$10$" },
-    { prompt: "$\\sqrt[3]{\\square} = 3$. What is in the box?", answer: "$27$" },
-    { prompt: "A cube has a volume of 125 cm³. How long is an edge?", answer: "5 cm" },
-    { prompt: "$\\square^3 = -27$. What is in the box?", answer: "$-3$" },
+    {
+      prompt: "$\\square^3 = 1000$. What is in the box?",
+      answer: "$10$",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `$\\square^3 = ${ln(n ** 3)}$. What is in the box?`, answer: `$${n}$` };
+      },
+    },
+    {
+      prompt: "$\\sqrt[3]{\\square} = 3$. What is in the box?",
+      answer: "$27$",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return {
+          prompt: `$\\sqrt[3]{\\square} = ${n}$. What is in the box?`,
+          answer: `$${ln(n ** 3)}$`,
+        };
+      },
+    },
+    {
+      prompt: "A cube has a volume of 125 cm³. How long is an edge?",
+      answer: "5 cm",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        const unit = r.pick(["cm", "m", "mm"]);
+        return {
+          prompt: `A cube has a volume of ${tn(n ** 3)} ${unit}³. How long is an edge?`,
+          answer: `${n} ${unit}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square^3 = -27$. What is in the box?",
+      answer: "$-3$",
+      vary: (r) => {
+        const n = r.int(1, 10);
+        return {
+          prompt: `$\\square^3 = ${ln(-(n ** 3))}$. What is in the box?`,
+          answer: `$${-n}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -311,17 +466,101 @@ const higher: TeachPlan = {
     answer: "$128$ and $2$",
   },
   change: [
-    { prompt: "Work out $2^4$.", answer: "$16$" },
-    { prompt: "Work out $2^5$.", changed: "One more 2.", answer: "$32$" },
-    { prompt: "Work out $2^6$.", changed: "Another 2.", answer: "$64$" },
-    { prompt: "Work out $4^3$.", changed: "Base 4, power 3.", answer: "$64$" },
-    { prompt: "Work out $8^2$.", changed: "Base 8, power 2.", answer: "$64$" },
+    {
+      prompt: "Work out $2^4$.",
+      answer: "$16$",
+      vary: (r) => {
+        const a = r.int(2, 5);
+        const b = r.int(4, 6);
+        if (a ** b > 1000) reject();
+        return { prompt: `Work out $${a}^${b}$.`, answer: `$${a ** b}$` };
+      },
+    },
+    {
+      prompt: "Work out $2^5$.",
+      changed: "One more 2.",
+      answer: "$32$",
+      vary: (r) => {
+        const a = r.int(2, 5);
+        const b = r.int(3, 7);
+        if (a ** b > 1100) reject();
+        return { prompt: `Work out $${a}^${b}$.`, answer: `$${ln(a ** b)}$` };
+      },
+    },
+    {
+      prompt: "Work out $2^6$.",
+      changed: "Another 2.",
+      answer: "$64$",
+      vary: (r) => {
+        const b = r.int(4, 10);
+        return { prompt: `Work out $2^{${b}}$.`, answer: `$${ln(2 ** b)}$` };
+      },
+    },
+    {
+      prompt: "Work out $4^3$.",
+      changed: "Base 4, power 3.",
+      answer: "$64$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(3, 4)];
+        if (a ** b > 1000) reject();
+        return { prompt: `Work out $${a}^${b}$.`, answer: `$${a ** b}$` };
+      },
+    },
+    {
+      prompt: "Work out $8^2$.",
+      changed: "Base 8, power 2.",
+      answer: "$64$",
+      vary: (r) => {
+        const a = r.int(11, 20);
+        return { prompt: `Work out $${a}^2$.`, answer: `$${a * a}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$2^{\\square} = 32$. What is in the box?", answer: "$5$" },
-    { prompt: "$\\square^4 = 16$. What is in the box?", answer: "$2$" },
-    { prompt: "$10^{\\square} = 1\\,000\\,000$. What is in the box?", answer: "$6$" },
-    { prompt: "$3^{\\square} = 243$. What is in the box?", answer: "$5$" },
+    {
+      prompt: "$2^{\\square} = 32$. What is in the box?",
+      answer: "$5$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 5), r.int(3, 9)];
+        if (a ** b > 1100) reject();
+        return {
+          prompt: `$${a}^{\\square} = ${ln(a ** b)}$. What is in the box?`,
+          answer: `$${b}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square^4 = 16$. What is in the box?",
+      answer: "$2$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 6), r.int(3, 5)];
+        if (a ** b > 1300) reject();
+        return { prompt: `$\\square^${b} = ${ln(a ** b)}$. What is in the box?`, answer: `$${a}$` };
+      },
+    },
+    {
+      prompt: "$10^{\\square} = 1\\,000\\,000$. What is in the box?",
+      answer: "$6$",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return {
+          prompt: `$10^{\\square} = ${ln(10 ** k)}$. What is in the box?`,
+          answer: `$${k}$`,
+        };
+      },
+    },
+    {
+      prompt: "$3^{\\square} = 243$. What is in the box?",
+      answer: "$5$",
+      vary: (r) => {
+        const [a, b] = [r.int(3, 6), r.int(3, 6)];
+        if (a ** b > 1300) reject();
+        return {
+          prompt: `$${a}^{\\square} = ${ln(a ** b)}$. What is in the box?`,
+          answer: `$${b}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -431,32 +670,119 @@ const exact: TeachPlan = {
     answer: "About 5.5",
   },
   change: [
-    { prompt: "Between which whole numbers is $\\sqrt{50}$?", answer: "7 and 8" },
+    {
+      prompt: "Between which whole numbers is $\\sqrt{50}$?",
+      answer: "7 and 8",
+      vary: (r) => {
+        const n = r.int(10, 99);
+        const k = Math.floor(Math.sqrt(n));
+        if (k * k === n) reject();
+        return {
+          prompt: `Between which whole numbers is $\\sqrt{${n}}$?`,
+          answer: `${k} and ${k + 1}`,
+        };
+      },
+    },
     {
       prompt: "Between which whole numbers is $\\sqrt{80}$?",
       changed: "Nearer 81 now.",
       answer: "8 and 9, just under 9",
+      vary: (r) => {
+        const k = r.int(4, 12);
+        const n = k * k - r.int(1, 2);
+        return {
+          prompt: `Between which whole numbers is $\\sqrt{${n}}$?`,
+          answer: `${k - 1} and ${k}, just under ${k}`,
+        };
+      },
     },
     {
       prompt: "Between which whole numbers is $\\sqrt{120}$?",
       changed: "A bigger number.",
       answer: "10 and 11",
+      vary: (r) => {
+        const n = r.int(101, 399);
+        const k = Math.floor(Math.sqrt(n));
+        if (k * k === n) reject();
+        return {
+          prompt: `Between which whole numbers is $\\sqrt{${n}}$?`,
+          answer: `${k} and ${k + 1}`,
+        };
+      },
     },
-    { prompt: "What is $\\sqrt{121}$?", changed: "A square number.", answer: "Exactly 11" },
+    {
+      prompt: "What is $\\sqrt{121}$?",
+      changed: "A square number.",
+      answer: "Exactly 11",
+      vary: (r) => {
+        const k = r.int(4, 20);
+        return { prompt: `What is $\\sqrt{${k * k}}$?`, answer: `Exactly ${k}` };
+      },
+    },
     {
       prompt: "Between which whole numbers is $\\sqrt{3}$?",
       changed: "A small number.",
       answer: "1 and 2",
+      vary: (r) => {
+        const n = r.pick([2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15]);
+        const k = Math.floor(Math.sqrt(n));
+        return {
+          prompt: `Between which whole numbers is $\\sqrt{${n}}$?`,
+          answer: `${k} and ${k + 1}`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "$\\sqrt{\\square}$ is between 5 and 6. Give a whole number for the box.",
       answer: "Any from 26 to 35",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return {
+          prompt: `$\\sqrt{\\square}$ is between ${k} and ${k + 1}. Give a whole number for the box.`,
+          answer: `Any from ${k * k + 1} to ${(k + 1) ** 2 - 1}`,
+        };
+      },
     },
-    { prompt: "Which is bigger: $\\sqrt{50}$ or 7?", answer: "$\\sqrt{50}$, as $7^2 = 49$" },
-    { prompt: "$\\sqrt{\\square} = 12$. What is in the box?", answer: "$144$" },
-    { prompt: "Is $\\sqrt{45}$ nearer 6 or 7?", answer: "7: 45 is nearer 49 than 36" },
+    {
+      prompt: "Which is bigger: $\\sqrt{50}$ or 7?",
+      answer: "$\\sqrt{50}$, as $7^2 = 49$",
+      vary: (r) => {
+        const k = r.int(3, 12);
+        const n = k * k + r.pick([-2, -1, 1, 2]);
+        const answer = n > k * k ? `$\\sqrt{${n}}$` : `${k}`;
+        return {
+          prompt: `Which is bigger: $\\sqrt{${n}}$ or ${k}?`,
+          answer: `${answer}, as $${k}^2 = ${k * k}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\sqrt{\\square} = 12$. What is in the box?",
+      answer: "$144$",
+      vary: (r) => {
+        const k = r.int(4, 20);
+        return { prompt: `$\\sqrt{\\square} = ${k}$. What is in the box?`, answer: `$${k * k}$` };
+      },
+    },
+    {
+      prompt: "Is $\\sqrt{45}$ nearer 6 or 7?",
+      answer: "7: 45 is nearer 49 than 36",
+      vary: (r) => {
+        const k = r.int(3, 11);
+        const n = r.int(k * k + 1, (k + 1) ** 2 - 1);
+        const low = n - k * k;
+        const high = (k + 1) ** 2 - n;
+        if (low === high) reject();
+        const near = low < high ? k : k + 1;
+        const other = low < high ? (k + 1) ** 2 : k * k;
+        return {
+          prompt: `Is $\\sqrt{${n}}$ nearer ${k} or ${k + 1}?`,
+          answer: `${near}: ${n} is nearer ${near * near} than ${other}`,
+        };
+      },
+    },
   ],
   contexts: [
     {

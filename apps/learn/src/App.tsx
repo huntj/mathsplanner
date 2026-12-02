@@ -156,12 +156,15 @@ export function App() {
   }, [progress]);
 
   const theme = progress.settings.theme;
+  const teaching = view === "teach" && progress.settings.teacher;
   useEffect(() => {
+    // Teach sets its own room lighting, and puts the theme back on the way out.
+    if (teaching) return;
     const root = document.documentElement;
     if (theme !== "system") root.setAttribute("data-theme", theme);
     else if (initialTheme) root.setAttribute("data-theme", initialTheme);
     else root.removeAttribute("data-theme");
-  }, [theme]);
+  }, [theme, teaching]);
 
   const go = (next: View, strand?: string) => {
     location.hash = next !== "path" ? next : strand ? `path/${strand}` : "";

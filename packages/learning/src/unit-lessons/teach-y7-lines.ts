@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Lines, symmetry and measuring: the words for lines and angles,
 // symmetry, measuring, and scale drawings. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, dec, draw, An } from "./vary.ts";
 
 const words: TeachPlan = {
   lesson: "y7-lines/words",
@@ -92,8 +93,23 @@ const words: TeachPlan = {
     answer: "Parallel; perpendicular; a right angle at R",
   },
   change: [
-    { prompt: "What type of angle is 80°?", answer: "Acute" },
-    { prompt: "What type of angle is 100°?", changed: "Past a right angle.", answer: "Obtuse" },
+    {
+      prompt: "What type of angle is 80°?",
+      answer: "Acute",
+      vary: (r) => {
+        const a = r.int(5, 89);
+        return { prompt: `What type of angle is ${a}°?`, answer: "Acute" };
+      },
+    },
+    {
+      prompt: "What type of angle is 100°?",
+      changed: "Past a right angle.",
+      answer: "Obtuse",
+      vary: (r) => {
+        const a = r.int(91, 179);
+        return { prompt: `What type of angle is ${a}°?`, answer: "Obtuse" };
+      },
+    },
     {
       prompt: "What type of angle is 90°?",
       changed: "Exactly a quarter turn.",
@@ -104,11 +120,36 @@ const words: TeachPlan = {
       prompt: "What type of angle is 190°?",
       changed: "Just past a straight line.",
       answer: "Reflex",
+      vary: (r) => {
+        const a = r.int(181, 359);
+        return { prompt: `What type of angle is ${a}°?`, answer: "Reflex" };
+      },
     },
   ],
   unknown: [
-    { prompt: "Give an obtuse angle.", answer: "Any between 90° and 180°, such as 120°" },
-    { prompt: "In ∠XYZ, which point is the corner?", answer: "Y" },
+    {
+      prompt: "Give an obtuse angle.",
+      answer: "Any between 90° and 180°, such as 120°",
+      vary: (r) => {
+        const [kind, from, to, example] = r.pick([
+          ["an acute", 0, 90, r.int(2, 8) * 10],
+          ["an obtuse", 90, 180, r.int(10, 17) * 10],
+          ["a reflex", 180, 360, r.int(19, 35) * 10],
+        ] as const);
+        return {
+          prompt: `Give ${kind} angle.`,
+          answer: `Any between ${from}° and ${to}°, such as ${example}°`,
+        };
+      },
+    },
+    {
+      prompt: "In ∠XYZ, which point is the corner?",
+      answer: "Y",
+      vary: (r) => {
+        const [a, b, c] = draw(r, [..."ABCDEFGHJKLMNPQRSTUVWXYZ"], 3);
+        return { prompt: `In ∠${a}${b}${c}, which point is the corner?`, answer: b };
+      },
+    },
     { prompt: "Two lines never meet. What are they?", answer: "Parallel" },
     { prompt: "Two lines meet at 90°. What are they?", answer: "Perpendicular" },
   ],
@@ -230,7 +271,28 @@ const symmetry: TeachPlan = {
     answer: "8 lines; order 8",
   },
   change: [
-    { prompt: "A square: lines of symmetry and order?", answer: "4 lines; order 4" },
+    {
+      prompt: "A square: lines of symmetry and order?",
+      answer: "4 lines; order 4",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["An equilateral triangle", 3],
+          ["A regular pentagon", 5],
+          ["A regular hexagon", 6],
+          ["A regular octagon", 8],
+          ["A regular decagon", 10],
+          ["A regular heptagon", 7],
+          ["A regular nonagon", 9],
+          ["A regular 12-sided shape", 12],
+          ["A square", 4],
+          ["A regular 20-sided shape", 20],
+        ] as const);
+        return {
+          prompt: `${name}: lines of symmetry and order?`,
+          answer: `${n} lines; order ${n}`,
+        };
+      },
+    },
     {
       prompt: "A rectangle: lines of symmetry and order?",
       changed: "Longer than it is wide.",
@@ -257,9 +319,29 @@ const symmetry: TeachPlan = {
       prompt: "A shape has rotational symmetry of order 1. What does that mean?",
       answer: "It only fits once in a turn: no rotational symmetry",
     },
-    { prompt: "A regular polygon has 7 lines of symmetry. How many sides?", answer: "7" },
+    {
+      prompt: "A regular polygon has 7 lines of symmetry. How many sides?",
+      answer: "7",
+      vary: (r) => {
+        const n = r.int(3, 20);
+        return {
+          prompt: `A regular polygon has ${n} lines of symmetry. How many sides?`,
+          answer: `${n}`,
+        };
+      },
+    },
     { prompt: "Name a triangle with exactly 1 line of symmetry.", answer: "An isosceles triangle" },
-    { prompt: "A shape fits 4 times in a turn. How far does it turn each time?", answer: "90°" },
+    {
+      prompt: "A shape fits 4 times in a turn. How far does it turn each time?",
+      answer: "90°",
+      vary: (r) => {
+        const n = r.pick([2, 3, 4, 5, 6, 8, 9, 10, 12, 18]);
+        return {
+          prompt: `A shape fits ${n} times in a turn. How far does it turn each time?`,
+          answer: `${360 / n}°`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -378,33 +460,116 @@ const measuring: TeachPlan = {
     answer: "80°",
   },
   change: [
-    { prompt: "What angle do clock hands make at 3 o'clock?", answer: "90°" },
+    {
+      prompt: "What angle do clock hands make at 3 o'clock?",
+      answer: "90°",
+      vary: (r) => {
+        const h = r.int(1, 11);
+        return {
+          prompt: `What angle do clock hands make at ${h} o'clock?`,
+          answer: `${30 * Math.min(h, 12 - h)}°`,
+        };
+      },
+    },
     {
       prompt: "What angle do clock hands make at 2 o'clock?",
       changed: "One hour less.",
       answer: "60°",
+      vary: (r) => {
+        const h = r.int(1, 11);
+        return {
+          prompt: `What angle do clock hands make at ${h} o'clock?`,
+          answer: `${30 * Math.min(h, 12 - h)}°`,
+        };
+      },
     },
     {
       prompt: "What angle do clock hands make at 1 o'clock?",
       changed: "One hour less again.",
       answer: "30°",
+      vary: (r) => {
+        const h = r.int(1, 11);
+        return {
+          prompt: `What angle do clock hands make at ${h} o'clock?`,
+          answer: `${30 * Math.min(h, 12 - h)}°`,
+        };
+      },
     },
     {
       prompt: "What angle do clock hands make at 5 o'clock?",
       changed: "Past a right angle.",
       answer: "150°",
+      vary: (r) => {
+        const h = r.int(1, 11);
+        return {
+          prompt: `What angle do clock hands make at ${h} o'clock?`,
+          answer: `${30 * Math.min(h, 12 - h)}°`,
+        };
+      },
     },
     {
       prompt: "What angle do clock hands make at 6 o'clock?",
       changed: "The hands are opposite.",
       answer: "180°",
+      vary: (r) => {
+        const h = r.int(1, 11);
+        return {
+          prompt: `What angle do clock hands make at ${h} o'clock?`,
+          answer: `${30 * Math.min(h, 12 - h)}°`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Which reading fits an acute angle: 35° or 145°?", answer: "35°" },
-    { prompt: "A line is 6.4 cm long. How many millimetres?", answer: "64 mm" },
-    { prompt: "An angle is three right angles. How big is it?", answer: "270°" },
-    { prompt: "At what time do the clock hands make 150°?", answer: "5 o'clock (or 7 o'clock)" },
+    {
+      prompt: "Which reading fits an acute angle: 35° or 145°?",
+      answer: "35°",
+      vary: (r) => {
+        const a = r.int(5, 85);
+        const kind = r.pick(["an acute", "an obtuse"]);
+        const [p, q] = r.bool() ? [a, 180 - a] : [180 - a, a];
+        return {
+          prompt: `Which reading fits ${kind} angle: ${p}° or ${q}°?`,
+          answer: `${kind === "an acute" ? a : 180 - a}°`,
+        };
+      },
+    },
+    {
+      prompt: "A line is 6.4 cm long. How many millimetres?",
+      answer: "64 mm",
+      vary: (r) => {
+        const n = r.int(11, 150);
+        return {
+          prompt: `A line is ${tn(dec(n, 1))} cm long. How many millimetres?`,
+          answer: `${n} mm`,
+        };
+      },
+    },
+    {
+      prompt: "An angle is three right angles. How big is it?",
+      answer: "270°",
+      vary: (r) => {
+        const [words, size] = r.pick([
+          ["two right angles", 180],
+          ["four right angles", 360],
+          ["half a right angle", 45],
+          ["one and a half right angles", 135],
+          ["a third of a right angle", 30],
+        ] as const);
+        return { prompt: `An angle is ${words}. How big is it?`, answer: `${size}°` };
+      },
+    },
+    {
+      prompt: "At what time do the clock hands make 150°?",
+      answer: "5 o'clock (or 7 o'clock)",
+      vary: (r) => {
+        const k = r.int(1, 5);
+        return {
+          prompt: `At what time do the clock hands make ${30 * k}°?`,
+          answer: `${k} o'clock (or ${12 - k} o'clock)`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -510,33 +675,113 @@ const scale: TeachPlan = {
     answer: "5.5 cm",
   },
   change: [
-    { prompt: "Scale 1 cm to 2 km. 3 cm on the map is how far?", answer: "6 km" },
+    {
+      prompt: "Scale 1 cm to 2 km. 3 cm on the map is how far?",
+      answer: "6 km",
+      vary: (r) => {
+        const [s, m] = [r.int(2, 9), r.int(2, 12)];
+        return {
+          prompt: `Scale 1 cm to ${s} km. ${m} cm on the map is how far?`,
+          answer: `${s * m} km`,
+        };
+      },
+    },
     {
       prompt: "Scale 1 cm to 2 km. 6 cm on the map is how far?",
       changed: "Double the map length.",
       answer: "12 km",
+      vary: (r) => {
+        const [s, m] = [r.int(2, 9), r.int(2, 12)];
+        return {
+          prompt: `Scale 1 cm to ${s} km. ${m} cm on the map is how far?`,
+          answer: `${s * m} km`,
+        };
+      },
     },
     {
       prompt: "Scale 1 cm to 4 km. 3 cm on the map is how far?",
       changed: "Double the scale.",
       answer: "12 km",
+      vary: (r) => {
+        const [s, m] = [r.int(2, 9), r.int(2, 12)];
+        return {
+          prompt: `Scale 1 cm to ${s} km. ${m} cm on the map is how far?`,
+          answer: `${s * m} km`,
+        };
+      },
     },
     {
       prompt: "Scale 1 cm to 2 km. 10 km is how far on the map?",
       changed: "Real to map now.",
       answer: "5 cm",
+      vary: (r) => {
+        const [s, m] = [r.int(2, 9), r.int(2, 12)];
+        return {
+          prompt: `Scale 1 cm to ${s} km. ${s * m} km is how far on the map?`,
+          answer: `${m} cm`,
+        };
+      },
     },
     {
       prompt: "Scale 1 cm to 500 m. 3 cm on the map is how far?",
       changed: "Metres, not km.",
       answer: "1500 m, which is 1.5 km",
+      vary: (r) => {
+        const [s, m] = [r.pick([200, 250, 400, 500, 600, 750, 800]), r.int(2, 9)];
+        const metres = s * m;
+        return {
+          prompt: `Scale 1 cm to ${s} m. ${m} cm on the map is how far?`,
+          answer: `${tn(metres)} m, which is ${tn(metres / 1000)} km`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "5 cm on a map is 20 km. What is the scale?", answer: "1 cm to 4 km" },
-    { prompt: "Scale 1 cm to 10 m. A path is 75 m. How long on the plan?", answer: "7.5 cm" },
-    { prompt: "A 3 cm line stands for 600 m. What does 1 cm stand for?", answer: "200 m" },
-    { prompt: "Scale 1 cm to 25 km. A road is 8 cm on the map. How long is it?", answer: "200 km" },
+    {
+      prompt: "5 cm on a map is 20 km. What is the scale?",
+      answer: "1 cm to 4 km",
+      vary: (r) => {
+        const [s, m] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `${m} cm on a map is ${s * m} km. What is the scale?`,
+          answer: `1 cm to ${s} km`,
+        };
+      },
+    },
+    {
+      prompt: "Scale 1 cm to 10 m. A path is 75 m. How long on the plan?",
+      answer: "7.5 cm",
+      vary: (r) => {
+        const s = r.pick([2, 5, 10, 20]);
+        const d = r.int(3, 40) * (s / 2);
+        return {
+          prompt: `Scale 1 cm to ${s} m. A path is ${tn(d)} m. How long on the plan?`,
+          answer: `${tn(d / s)} cm`,
+        };
+      },
+    },
+    {
+      prompt: "A 3 cm line stands for 600 m. What does 1 cm stand for?",
+      answer: "200 m",
+      vary: (r) => {
+        const [m, s] = [r.int(2, 9), r.int(1, 9) * 100];
+        return {
+          prompt: `${An(m)} ${m} cm line stands for ${tn(m * s)} m. What does 1 cm stand for?`,
+          answer: `${s} m`,
+        };
+      },
+    },
+    {
+      prompt: "Scale 1 cm to 25 km. A road is 8 cm on the map. How long is it?",
+      answer: "200 km",
+      vary: (r) => {
+        const [s, m] = [r.pick([15, 20, 25, 50, 75]), r.int(2, 12)];
+        return {
+          prompt: `Scale 1 cm to ${s} km. A road is ${m} cm on the map. How long is it?`,
+          answer: `${s * m} km`,
+        };
+      },
+    },
   ],
   contexts: [
     {

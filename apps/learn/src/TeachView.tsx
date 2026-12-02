@@ -7,10 +7,14 @@ import type { Stage } from "@mathsplanner/core";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { sectionFor, strandsOf, YEARS, type Strand } from "@mathsplanner/learning";
 import {
+  copiesOf,
   lessonId,
   lessonsFor,
+  MAX_COPIES,
   teachLesson,
   TEACH_PLANS,
+  type Copy,
+  type TeachItem,
   type TeachLine,
   type TeachSlide,
   type UnitLesson,
@@ -31,7 +35,11 @@ interface Prefs {
   stage?: Stage;
   /** Teaching a lesson, or showing display questions. */
   tab: "lesson" | "questions";
+  /** How many questions "More like this" shows. */
+  copies: number;
 }
+
+const COPIES = 6;
 
 function loadPrefs(): Prefs {
   try {
@@ -40,11 +48,15 @@ function loadPrefs(): Prefs {
       scale: typeof saved.scale === "number" ? Math.min(1.6, Math.max(0.7, saved.scale)) : 1,
       dark: saved.dark === true,
       tab: saved.tab === "questions" ? "questions" : "lesson",
+      copies:
+        typeof saved.copies === "number" && saved.copies >= 1 && saved.copies <= MAX_COPIES
+          ? Math.round(saved.copies)
+          : COPIES,
       ...(typeof saved.lesson === "string" ? { lesson: saved.lesson } : {}),
       ...(typeof saved.stage === "string" ? { stage: saved.stage } : {}),
     };
   } catch {
-    return { scale: 1, dark: false, tab: "lesson" };
+    return { scale: 1, dark: false, tab: "lesson", copies: COPIES };
   }
 }
 
@@ -54,6 +66,14 @@ function savePrefs(prefs: Prefs) {
   } catch {
     // Storage may be blocked; the view still works without remembering.
   }
+}
+
+/** A set with one number added, or taken out if it was there. */
+function toggle(set: ReadonlySet<number>, i: number): Set<number> {
+  const next = new Set(set);
+  if (next.has(i)) next.delete(i);
+  else next.add(i);
+  return next;
 }
 
 /** Lines of working revealed by clicks: all but those given from the start. */
@@ -122,6 +142,7 @@ function Slide({
   open,
   onAnswer,
   onItem,
+  onMore,
 }: {
   slide: TeachSlide;
   step: number;
@@ -129,6 +150,7 @@ function Slide({
   open: ReadonlySet<number>;
   onAnswer: () => void;
   onItem: (i: number) => void;
+  onMore: (i: number) => void;
 }) {
   const picture = pictureFor(slide, step, answered);
   const order = revealOrder(slide);
@@ -156,6 +178,7 @@ function Slide({
       itemsWorked={itemsWorked}
       onAnswer={onAnswer}
       onItem={onItem}
+      onMore={onMore}
     />
   );
   return (
@@ -203,6 +226,7 @@ function SlideBody({
   itemsWorked,
   onAnswer,
   onItem,
+  onMore,
 }: {
   slide: TeachSlide;
   lines: (TeachLine & { state: "shown" | "blank" })[];
@@ -211,6 +235,7 @@ function SlideBody({
   itemsWorked: number;
   onAnswer: () => void;
   onItem: (i: number) => void;
+  onMore: (i: number) => void;
 }) {
   return (
     <>
@@ -285,6 +310,19 @@ function SlideBody({
                     <span className="teach-item-reveal">Tap to show the answer</span>
                   )}
                 </button>
+                {item.vary && (
+                  <button
+                    type="button"
+                    className="teach-more"
+                    aria-label={`More like question ${i + 1}`}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      onMore(i);
+                    }}
+                  >
+                    <span aria-hidden="true">⤢</span> More like this
+                  </button>
+                )}
               </li>
             );
           })}
@@ -310,6 +348,101 @@ function SlideBody({
           Show all answers (A)
         </button>
       )}
+    </>
+  );
+}
+
+/**
+ * One question from a variation set, expanded: up to ten more like it with new numbers, each
+ * with its answer to reveal. The teacher picks how many, and can ask for new numbers.
+ */
+function MoreLike({
+  item,
+  number,
+  copies,
+  count,
+  open,
+  onCount,
+  onNew,
+  onItem,
+  onAll,
+  onClose,
+}: {
+  item: TeachItem;
+  number: number;
+  copies: readonly Copy[];
+  count: number;
+  open: ReadonlySet<number>;
+  onCount: (n: number) => void;
+  onNew: () => void;
+  onItem: (i: number) => void;
+  onAll: () => void;
+  onClose: () => void;
+}) {
+  const shown = copies.slice(0, count);
+  return (
+    <>
+      <h1 className="teach-title teach-more-title">
+        More like question {number}: <W text={item.prompt} className="teach-like" />
+      </h1>
+      <div className="teach-more-bar">
+        <span className="teach-more-label" id="teach-how-many">
+          How many?
+        </span>
+        <span className="teach-counts" role="group" aria-labelledby="teach-how-many">
+          {copies.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-pressed={i + 1 === shown.length}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                onCount(i + 1);
+              }}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </span>
+        <button
+          type="button"
+          className="button"
+          onClick={(e) => {
+            e.currentTarget.blur();
+            onNew();
+          }}
+        >
+          New numbers
+        </button>
+        {shown.some((_, i) => !open.has(i)) && (
+          <button type="button" className="teach-reveal" onClick={onAll}>
+            Show all answers (A)
+          </button>
+        )}
+        <button type="button" className="button" onClick={onClose}>
+          ‹ Back to the set (Esc)
+        </button>
+      </div>
+      <ol className="teach-items teach-copies">
+        {shown.map((c, i) => (
+          <li key={`${i}-${c.prompt}`}>
+            <button type="button" className="teach-item" onClick={() => onItem(i)}>
+              <span className="teach-item-number">{i + 1}</span>
+              <W text={c.prompt} className="teach-item-prompt" />
+              {c.picture && (
+                <span className="teach-item-picture">
+                  <PictureView picture={c.picture} />
+                </span>
+              )}
+              {open.has(i) ? (
+                <W text={c.answer} className="teach-item-answer" />
+              ) : (
+                <span className="teach-item-reveal">Tap to show the answer</span>
+              )}
+            </button>
+          </li>
+        ))}
+      </ol>
     </>
   );
 }
@@ -366,6 +499,12 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
   /** The method card, pinned on screen during practice. */
   const [pinned, setPinned] = useState(false);
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
+  /** A question expanded into more like it: which one, a round of numbers, answers shown. */
+  const [more, setMore] = useState<{
+    item: number;
+    round: number;
+    open: ReadonlySet<number>;
+  } | null>(null);
   const slide = slides[Math.min(at.slide, slides.length - 1)];
 
   const update = (next: Partial<Prefs>) =>
@@ -381,6 +520,7 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
     setAt({ slide: 0, step: 0 });
     setAnswered(false);
     setOpen(new Set());
+    setMore(null);
     if (id) update({ lesson: id, stage });
   }, [id]);
 
@@ -399,14 +539,44 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
     setAt({ slide: slideIndex, step });
     setAnswered(false);
     setOpen(new Set());
+    setMore(null);
   };
+
+  const moreItem = more ? slide?.items[more.item] : undefined;
+  const copies = useMemo(
+    () =>
+      more && moreItem
+        ? copiesOf(moreItem, MAX_COPIES, `${id ?? ""}|${at.slide}|${more.item}|${more.round}`)
+        : [],
+    [moreItem, more?.item, more?.round, id, at.slide],
+  );
+  const copyCount = Math.min(prefs.copies, copies.length);
+  const setCopiesOpen = (next: (o: ReadonlySet<number>) => Set<number>) =>
+    setMore((m) => (m ? { ...m, open: next(m.open) } : m));
 
   const forward = () => {
     if (!slide) return;
+    // With a question expanded, a click shows the next answer.
+    if (more) {
+      const next = [...Array(copyCount).keys()].find((i) => !more.open.has(i));
+      if (next !== undefined) setCopiesOpen((o) => new Set(o).add(next));
+      return;
+    }
     if (at.step < stepsIn(slide)) setAt({ ...at, step: at.step + 1 });
     else if (at.slide < slides.length - 1) goTo(at.slide + 1);
   };
   const back = () => {
+    if (more) {
+      const last = Math.max(-1, ...[...more.open].filter((i) => i < copyCount));
+      if (last < 0) setMore(null);
+      else
+        setCopiesOpen((o) => {
+          const next = new Set(o);
+          next.delete(last);
+          return next;
+        });
+      return;
+    }
     if (at.step > 0) setAt({ ...at, step: at.step - 1 });
     else if (at.slide > 0) {
       const previous = slides[at.slide - 1];
@@ -425,6 +595,14 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
       if (e.key === "f" || e.key === "F") return fullScreen();
       // Display questions has its own keys, in its working panel.
       if (prefs.tab !== "lesson") return;
+      if (more && e.key === "Escape") return setMore(null);
+      if (more && (e.key === "a" || e.key === "A")) {
+        return setCopiesOpen((o) =>
+          [...Array(copyCount).keys()].every((i) => o.has(i))
+            ? new Set()
+            : new Set(Array(copyCount).keys()),
+        );
+      }
       if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
         e.preventDefault();
         forward();
@@ -457,7 +635,8 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
   const plan = id ? TEACH_PLANS.get(id) : undefined;
 
   const total = slide ? stepsIn(slide) : 0;
-  const atEnd = at.slide >= slides.length - 1 && at.step >= total;
+  const copiesShown = more ? [...more.open].filter((i) => i < copyCount).length : 0;
+  const atEnd = more ? copiesShown >= copyCount : at.slide >= slides.length - 1 && at.step >= total;
 
   return (
     <div className="teach" style={{ "--teach-scale": prefs.scale } as CSSProperties}>
@@ -606,22 +785,34 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
               <main className="teach-stage">
                 <div className="teach-slide" aria-live="polite">
                   <p className="teach-part">{slide.part || lesson.title.replace(/\$/g, "")}</p>
-                  <Slide
-                    key={`${id}-${at.slide}`}
-                    slide={slide}
-                    step={at.step}
-                    answered={answered}
-                    open={open}
-                    onAnswer={() => setAnswered(true)}
-                    onItem={(i) =>
-                      setOpen((o) => {
-                        const next = new Set(o);
-                        if (next.has(i)) next.delete(i);
-                        else next.add(i);
-                        return next;
-                      })
-                    }
-                  />
+                  {more && moreItem ? (
+                    <MoreLike
+                      key={`${id}-${at.slide}-${more.item}`}
+                      item={moreItem}
+                      number={more.item + 1}
+                      copies={copies}
+                      count={copyCount}
+                      open={more.open}
+                      onCount={(n) => update({ copies: n })}
+                      onNew={() =>
+                        setMore((m) => (m ? { ...m, round: m.round + 1, open: new Set() } : m))
+                      }
+                      onItem={(i) => setCopiesOpen((o) => toggle(o, i))}
+                      onAll={() => setCopiesOpen(() => new Set(Array(copyCount).keys()))}
+                      onClose={() => setMore(null)}
+                    />
+                  ) : (
+                    <Slide
+                      key={`${id}-${at.slide}`}
+                      slide={slide}
+                      step={at.step}
+                      answered={answered}
+                      open={open}
+                      onAnswer={() => setAnswered(true)}
+                      onItem={(i) => setOpen((o) => toggle(o, i))}
+                      onMore={(i) => setMore({ item: i, round: 0, open: new Set() })}
+                    />
+                  )}
                 </div>
                 {pinned && lesson.method && (
                   <aside className="teach-pin" aria-label="The method">
@@ -651,7 +842,7 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
                   <button
                     type="button"
                     className="button"
-                    disabled={at.slide === 0 && at.step === 0}
+                    disabled={!more && at.slide === 0 && at.step === 0}
                     onClick={back}
                   >
                     ‹ Back
@@ -662,11 +853,13 @@ export function TeachView({ stage: startStage, onExit }: { stage: Stage; onExit:
                     disabled={atEnd}
                     onClick={forward}
                   >
-                    {at.step < total ? "Next step ›" : "Next screen ›"}
+                    {more ? "Next answer ›" : at.step < total ? "Next step ›" : "Next screen ›"}
                   </button>
                   <span className="teach-status">
                     Screen {at.slide + 1} of {slides.length}
-                    {total > 0 && ` · step ${at.step} of ${total}`}
+                    {more
+                      ? ` · ${copiesShown} of ${copyCount} answers`
+                      : total > 0 && ` · step ${at.step} of ${total}`}
                   </span>
                   {slide.notes.length > 0 && (
                     <button type="button" className="button" onClick={() => setNotes((n) => !n)}>
