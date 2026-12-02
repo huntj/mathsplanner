@@ -51,7 +51,7 @@ type More = Partial<Pick<CircleSpec, "tap" | "sides">>;
 
 // The angle at the centre: arc AB faces `turn`; C sits at `c` (on the minor arc, the angle at C
 // stands on the reflex angle).
-function centre(
+export function centre(
   angle: number,
   labels: [atCentre: string, atC: string],
   opts: { turn?: number; c?: number } = {},
@@ -69,7 +69,7 @@ function centre(
 }
 
 // The angle in a semicircle: diameter AB at `turn`, C placed so that angle CAB is `a`.
-function semicircle(
+export function semicircle(
   a: number,
   labels: { A?: string; B?: string; C?: string },
   opts: { turn?: number; below?: boolean } = {},
@@ -90,7 +90,7 @@ function semicircle(
 
 // Angles in the same segment: chord AB faces `turn`; C and D on the major arc, both standing on
 // AB, each `angle` (half of the angle at the centre).
-function bowtie(
+export function bowtie(
   angle: number,
   labels: [atC: string, atD: string],
   opts: { turn?: number; c?: number; d?: number; dOpposite?: boolean } = {},
@@ -112,7 +112,7 @@ function bowtie(
 }
 
 // A cyclic quadrilateral ABCD with angle DAB = a and angle ABC = b, drawn exactly.
-function cyclic(
+export function cyclic(
   a: number,
   b: number,
   labels: { A?: string; B?: string; C?: string; D?: string },
@@ -135,7 +135,7 @@ function cyclic(
 }
 
 // Two tangents from P touch the circle at A and B; angle APB is `p`.
-function kite(
+export function kite(
   p: number,
   labels: { P?: string; O?: string; A?: string; B?: string },
   turn = 0,
@@ -164,7 +164,7 @@ function kite(
 
 // The alternate segment: the tangent at T (at the bottom) and chord TA make angle x on the right;
 // B is on the far arc, so angle TBA is x too. Angle BAT is (270 − b) ÷ 2.
-function alternate(
+export function alternate(
   x: number,
   labels: { tangent?: string; B?: string; A?: string; T?: string },
   b = 150,

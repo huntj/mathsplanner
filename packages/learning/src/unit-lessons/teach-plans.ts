@@ -78,6 +78,17 @@ import { gfProofPlans } from "./teach-gf-proof.ts";
 import { gfVectorsPlans } from "./teach-gf-vectors.ts";
 import { ghSurdsPlans } from "./teach-gh-surds.ts";
 import { ghExpressionsPlans } from "./teach-gh-expressions.ts";
+import { ghTransformationsPlans } from "./teach-gh-transformations.ts";
+import { ghFdpPlans } from "./teach-gh-fdp.ts";
+import { ghQuadraticsPlans } from "./teach-gh-quadratics.ts";
+import { ghProbabilityPlans } from "./teach-gh-probability.ts";
+import { ghEquationsPlans } from "./teach-gh-equations.ts";
+import { ghTrigonometryPlans } from "./teach-gh-trigonometry.ts";
+import { ghSequencesPlans } from "./teach-gh-sequences.ts";
+import { ghProportionPlans } from "./teach-gh-proportion.ts";
+import { ghDataPlans } from "./teach-gh-data.ts";
+import { ghGraphsPlans } from "./teach-gh-graphs.ts";
+import { ghCirclesPlans } from "./teach-gh-circles.ts";
 
 /** Each unit's plans, in course order within its strand. */
 const UNITS: readonly TeachPlan[][] = [
@@ -156,6 +167,17 @@ const UNITS: readonly TeachPlan[][] = [
   gfVectorsPlans,
   ghSurdsPlans,
   ghExpressionsPlans,
+  ghTransformationsPlans,
+  ghFdpPlans,
+  ghQuadraticsPlans,
+  ghProbabilityPlans,
+  ghEquationsPlans,
+  ghTrigonometryPlans,
+  ghSequencesPlans,
+  ghProportionPlans,
+  ghDataPlans,
+  ghGraphsPlans,
+  ghCirclesPlans,
 ];
 
 export const TEACH_PLANS: ReadonlyMap<string, TeachPlan> = new Map(
