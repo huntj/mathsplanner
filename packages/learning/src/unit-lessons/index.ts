@@ -96,6 +96,7 @@ export { REASON, REASONS } from "./reasons.ts";
 export * from "./teach.ts";
 export * from "./teach-plan.ts";
 export * from "./teach-plans.ts";
+export { copiesOf, MAX_COPIES, type Copy, type Vary } from "./vary.ts";
 export { PROBLEMS } from "./problems.ts";
 export type { Problem } from "./stepped.ts";
 

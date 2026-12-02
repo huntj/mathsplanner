@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Probability: the probability scale, experiments, and probabilities
 // that add up to 1. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, dec, fr, reject, list } from "./vary.ts";
 
 const scale: TeachPlan = {
   lesson: "y7-probability/scale",
@@ -81,24 +82,109 @@ const scale: TeachPlan = {
   },
   change: [
     { prompt: "Describe a probability of 0.", answer: "Impossible" },
-    { prompt: "Describe a probability of 0.2.", changed: "A little above 0.", answer: "Unlikely" },
-    { prompt: "Describe a probability of 0.5.", changed: "Halfway.", answer: "An even chance" },
-    { prompt: "Describe a probability of 0.75.", changed: "Above halfway.", answer: "Likely" },
+    {
+      prompt: "Describe a probability of 0.2.",
+      changed: "A little above 0.",
+      answer: "Unlikely",
+      vary: (r) => {
+        const p = r.pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.01]);
+        return { prompt: `Describe a probability of ${tn(p)}.`, answer: "Unlikely" };
+      },
+    },
+    {
+      prompt: "Describe a probability of 0.5.",
+      changed: "Halfway.",
+      answer: "An even chance",
+      vary: (r) => {
+        const p = r.pick([
+          "$\\frac12$",
+          "50%",
+          "$\\frac{2}{4}$",
+          "$\\frac{3}{6}$",
+          "$\\frac{5}{10}$",
+          "0.50",
+        ]);
+        return { prompt: `Describe a probability of ${p}.`, answer: "An even chance" };
+      },
+    },
+    {
+      prompt: "Describe a probability of 0.75.",
+      changed: "Above halfway.",
+      answer: "Likely",
+      vary: (r) => {
+        const p = r.pick([0.55, 0.6, 0.65, 0.7, 0.8, 0.85, 0.9, 0.95, 0.99, 0.75]);
+        return { prompt: `Describe a probability of ${tn(p)}.`, answer: "Likely" };
+      },
+    },
     { prompt: "Describe a probability of 1.", changed: "The top.", answer: "Certain" },
   ],
   unknown: [
     {
       prompt: "Give a probability for an event that is likely.",
       answer: "Any between 0.5 and 1, such as 0.8",
+      vary: (r) => {
+        const [word, answer] = r.pick([
+          ["unlikely", `Any between 0 and 0.5, such as ${r.pick(["0.1", "0.2", "0.3"])}`],
+          ["likely", `Any between 0.5 and 1, such as ${r.pick(["0.7", "0.8", "0.9"])}`],
+          ["impossible", "0"],
+          ["certain", "1"],
+          ["an even chance", "0.5"],
+        ] as const);
+        return { prompt: `Give a probability for an event that is ${word}.`, answer };
+      },
     },
     {
       prompt: "Give an event with a probability of 0.",
       answer: "Such as rolling a 7 on a normal dice",
     },
-    { prompt: "Which word fits a probability of $\\frac12$?", answer: "An even chance" },
+    {
+      prompt: "Which word fits a probability of $\\frac12$?",
+      answer: "An even chance",
+      vary: (r) => {
+        const q = r.int(3, 12);
+        const p = r.int(0, q);
+        const word =
+          p === 0
+            ? "Impossible"
+            : p === q
+              ? "Certain"
+              : 2 * p === q
+                ? "An even chance"
+                : 2 * p < q
+                  ? "Unlikely"
+                  : "Likely";
+        return { prompt: `Which word fits a probability of $\\frac{${p}}{${q}}$?`, answer: word };
+      },
+    },
     {
       prompt: "Put 0.3, $\\frac34$ and 0.05 in order, least likely first.",
       answer: "0.05, 0.3, $\\frac34$",
+      vary: (r) => {
+        const [p, q] = r.pick([
+          [1, 4],
+          [3, 4],
+          [1, 5],
+          [2, 5],
+          [3, 5],
+          [4, 5],
+          [1, 10],
+          [7, 10],
+          [1, 2],
+        ] as const);
+        const a = dec(r.int(1, 9), 1);
+        const b = dec(r.int(1, 9), 2);
+        const items = [
+          { v: a, s: tn(a) },
+          { v: p / q, s: `$\\frac{${p}}{${q}}$` },
+          { v: b, s: tn(b) },
+        ];
+        if (new Set(items.map((i) => i.v)).size < 3) reject();
+        const sorted = [...items].sort((x, y) => x.v - y.v).map((i) => i.s);
+        return {
+          prompt: `Put ${items[0]?.s ?? ""}, ${items[1]?.s ?? ""} and ${items[2]?.s ?? ""} in order, least likely first.`,
+          answer: sorted.join(", "),
+        };
+      },
     },
   ],
   contexts: [
@@ -206,39 +292,129 @@ const experiments: TeachPlan = {
     answer: "$0.45$",
   },
   change: [
-    { prompt: "Red 20 times in 50 spins. Estimate P(red).", answer: "$0.4$" },
+    {
+      prompt: "Red 20 times in 50 spins. Estimate P(red).",
+      answer: "$0.4$",
+      vary: (r) => {
+        const n = r.pick([20, 25, 40, 50, 200]);
+        const k = r.int(1, n - 1);
+        const p = k / n;
+        if (!Number.isInteger(p * 100)) reject();
+        return { prompt: `Red ${k} times in ${n} spins. Estimate P(red).`, answer: `$${ln(p)}$` };
+      },
+    },
     {
       prompt: "Red 40 times in 100 spins. Estimate P(red).",
       changed: "More trials.",
       answer: "$0.4$",
+      vary: (r) => {
+        const k = r.int(1, 9) * 10;
+        return {
+          prompt: `Red ${k} times in 100 spins. Estimate P(red).`,
+          answer: `$${ln(k / 100)}$`,
+        };
+      },
     },
     {
       prompt: "Red 45 times in 100 spins. Estimate P(red).",
       changed: "A different count.",
       answer: "$0.45$",
+      vary: (r) => {
+        const k = r.int(1, 99);
+        if (k % 10 === 0) reject();
+        return {
+          prompt: `Red ${k} times in 100 spins. Estimate P(red).`,
+          answer: `$${ln(k / 100)}$`,
+        };
+      },
     },
     {
       prompt: "P(red) = 0.45. How many reds in 200 spins?",
       changed: "Now predict.",
       answer: "About 90",
+      vary: (r) => {
+        const p = dec(r.int(1, 19) * 5, 2);
+        const n = r.pick([20, 40, 60, 200, 300, 400]);
+        const e = Number((p * n).toFixed(6));
+        if (!Number.isInteger(e)) reject();
+        return { prompt: `P(red) = ${tn(p)}. How many reds in ${n} spins?`, answer: `About ${e}` };
+      },
     },
     {
       prompt: "P(red) = 0.45. How many reds in 1000 spins?",
       changed: "More spins.",
       answer: "About 450",
+      vary: (r) => {
+        const p = dec(r.int(1, 99), 2);
+        const n = r.pick([1000, 2000, 500]);
+        const e = Number((p * n).toFixed(6));
+        if (!Number.isInteger(e)) reject();
+        return {
+          prompt: `P(red) = ${tn(p)}. How many reds in ${tn(n)} spins?`,
+          answer: `About ${tn(e)}`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "P(win) was estimated as 0.2 from 50 games. How many wins were there?",
       answer: "10",
+      vary: (r) => {
+        const p = dec(r.int(1, 9), 1);
+        const n = r.pick([20, 30, 40, 50, 60, 80, 100]);
+        return {
+          prompt: `P(win) was estimated as ${tn(p)} from ${n} games. How many wins were there?`,
+          answer: `${Math.round(p * n)}`,
+        };
+      },
     },
-    { prompt: "P(six) is $\\frac16$. How many rolls would give about 30 sixes?", answer: "180" },
+    {
+      prompt: "P(six) is $\\frac16$. How many rolls would give about 30 sixes?",
+      answer: "180",
+      vary: (r) => {
+        const [what, tries, plural, q] = r.pick([
+          ["six", "rolls", "sixes", 6],
+          ["a 1", "rolls", "1s", 6],
+          ["heads", "flips", "heads", 2],
+          ["red", "spins", "reds", 4],
+          ["a win", "games", "wins", 5],
+        ] as const);
+        const k = r.int(2, 12) * 5;
+        return {
+          prompt: `P(${what}) is $\\frac{1}{${q}}$. How many ${tries} would give about ${k} ${plural}?`,
+          answer: `${k * q}`,
+        };
+      },
+    },
     {
       prompt: "Which estimate is more reliable: 3 out of 10, or 300 out of 1000?",
       answer: "300 out of 1000: more trials",
+      vary: (r) => {
+        const [n, big] = [r.pick([10, 20, 5]), r.pick([500, 1000, 2000])];
+        const k = r.int(1, n - 1);
+        const kb = Math.round((k / n) * big) + r.int(-20, 20);
+        const first = r.bool();
+        const small = `${k} out of ${n}`;
+        const large = `${kb} out of ${tn(big)}`;
+        return {
+          prompt: `Which estimate is more reliable: ${first ? small : large}, or ${first ? large : small}?`,
+          answer: `${large}: more trials`,
+        };
+      },
     },
-    { prompt: "P(late) = 0.1. How many late days would you expect in 20?", answer: "2" },
+    {
+      prompt: "P(late) = 0.1. How many late days would you expect in 20?",
+      answer: "2",
+      vary: (r) => {
+        const p = dec(r.int(1, 5), 1);
+        const n = r.pick([10, 20, 30, 40, 50, 60, 100]);
+        return {
+          prompt: `P(late) = ${tn(p)}. How many late days would you expect in ${n}?`,
+          answer: `${Math.round(p * n)}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -350,36 +526,127 @@ const sumToOne: TeachPlan = {
     answer: "$0.4$",
   },
   change: [
-    { prompt: "P(A) = 0.3. Find P(not A).", answer: "$0.7$" },
+    {
+      prompt: "P(A) = 0.3. Find P(not A).",
+      answer: "$0.7$",
+      vary: (r) => {
+        const p = dec(r.int(1, 99), 2);
+        return {
+          prompt: `P(A) = ${tn(p)}. Find P(not A).`,
+          answer: `$${ln(dec(100 - Math.round(p * 100), 2))}$`,
+        };
+      },
+    },
     {
       prompt: "P(A) = 0.3, P(B) = 0.4, the rest C. Find P(C).",
       changed: "Three outcomes.",
       answer: "$0.3$",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 6), r.int(1, 6)];
+        if (a + b >= 10) reject();
+        return {
+          prompt: `P(A) = 0.${a}, P(B) = 0.${b}, the rest C. Find P(C).`,
+          answer: `$${ln(dec(10 - a - b, 1))}$`,
+        };
+      },
     },
     {
       prompt: "P(A) = 0.3, P(B) = 0.4, P(C) = 0.2, the rest D. Find P(D).",
       changed: "Four outcomes.",
       answer: "$0.1$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(5, 40), r.int(5, 40), r.int(5, 30)];
+        if (a + b + c >= 100) reject();
+        return {
+          prompt: `P(A) = ${tn(dec(a, 2))}, P(B) = ${tn(dec(b, 2))}, P(C) = ${tn(dec(c, 2))}, the rest D. Find P(D).`,
+          answer: `$${ln(dec(100 - a - b - c, 2))}$`,
+        };
+      },
     },
     {
       prompt: "P(A) = $\\frac15$, P(B) = $\\frac25$, the rest C. Find P(C).",
       changed: "Fractions.",
       answer: "$\\frac25$",
+      vary: (r) => {
+        const q = r.int(5, 12);
+        const [a, b] = [r.int(1, q - 2), r.int(1, q - 2)];
+        if (a + b >= q) reject();
+        return {
+          prompt: `P(A) = $${fr(a, q)}$, P(B) = $${fr(b, q)}$, the rest C. Find P(C).`,
+          answer: `$${fr(q - a - b, q)}$`,
+        };
+      },
     },
     {
       prompt: "P(A) = P(B) = x, P(C) = 0.4. Find x.",
       changed: "Two equal unknowns.",
       answer: "$0.3$",
+      vary: (r) => {
+        const c = r.int(1, 9);
+        return {
+          prompt: `P(A) = P(B) = x, P(C) = 0.${c}. Find x.`,
+          answer: `$${ln(dec((10 - c) * 5, 2))}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "P(not win) = 0.65. Find P(win).", answer: "0.35" },
-    { prompt: "Outcomes A, B and C are equally likely. Find each.", answer: "$\\frac13$" },
+    {
+      prompt: "P(not win) = 0.65. Find P(win).",
+      answer: "0.35",
+      vary: (r) => {
+        const p = r.int(1, 99);
+        return {
+          prompt: `P(not win) = ${tn(dec(p, 2))}. Find P(win).`,
+          answer: tn(dec(100 - p, 2)),
+        };
+      },
+    },
+    {
+      prompt: "Outcomes A, B and C are equally likely. Find each.",
+      answer: "$\\frac13$",
+      vary: (r) => {
+        const n = r.int(2, 8);
+        const names = [..."ABCDEFGH"].slice(0, n);
+        return {
+          prompt: `Outcomes ${list(names, "and")} are equally likely. Find each.`,
+          answer: `$${fr(1, n)}$`,
+        };
+      },
+    },
     {
       prompt: "A spinner has only red and blue. Red is twice as likely as blue. Find P(red).",
       answer: "$\\frac23$",
+      vary: (r) => {
+        const [word, k] = r.pick([
+          ["three times", 3],
+          ["four times", 4],
+          ["five times", 5],
+          ["twice", 2],
+        ] as const);
+        const [first, second] = r.pick([
+          ["Red", "blue"],
+          ["Blue", "red"],
+        ] as const);
+        return {
+          prompt: `A spinner has only red and blue. ${first} is ${word} as likely as ${second}. Find P(${first.toLowerCase()}).`,
+          answer: `$${fr(k, k + 1)}$`,
+        };
+      },
     },
-    { prompt: "Can P(A) = 0.6 and P(not A) = 0.5?", answer: "No: they must add to 1" },
+    {
+      prompt: "Can P(A) = 0.6 and P(not A) = 0.5?",
+      answer: "No: they must add to 1",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        const b = 10 - a + r.pick([-2, -1, 0, 1, 2]);
+        if (b < 1 || b > 9) reject();
+        return {
+          prompt: `Can P(A) = 0.${a} and P(not A) = 0.${b}?`,
+          answer: a + b === 10 ? "Yes: they add to 1" : "No: they must add to 1",
+        };
+      },
+    },
   ],
   contexts: [
     {

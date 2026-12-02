@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Units and measures: metric units, area and volume units, and time.
 // See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, dec, reject } from "./vary.ts";
 
 const metric: TeachPlan = {
   lesson: "y7-measures/metric",
@@ -81,17 +82,103 @@ const metric: TeachPlan = {
     answer: "4500 g",
   },
   change: [
-    { prompt: "Convert 3 m to centimetres.", answer: "300 cm" },
-    { prompt: "Convert 3 km to metres.", changed: "Kilometres now.", answer: "3000 m" },
-    { prompt: "Convert 3 kg to grams.", changed: "Mass, not length.", answer: "3000 g" },
-    { prompt: "Convert 3 mm to centimetres.", changed: "Small to big.", answer: "0.3 cm" },
-    { prompt: "Convert 3000 ml to litres.", changed: "Small to big again.", answer: "3 l" },
+    {
+      prompt: "Convert 3 m to centimetres.",
+      answer: "300 cm",
+      vary: (r) => {
+        const x = r.bool() ? r.int(2, 15) : dec(r.int(11, 99), 1);
+        return {
+          prompt: `Convert ${tn(x)} m to centimetres.`,
+          answer: `${tn(Number((x * 100).toFixed(6)))} cm`,
+        };
+      },
+    },
+    {
+      prompt: "Convert 3 km to metres.",
+      changed: "Kilometres now.",
+      answer: "3000 m",
+      vary: (r) => {
+        const x = r.bool() ? r.int(2, 15) : dec(r.int(11, 99), 1);
+        return {
+          prompt: `Convert ${tn(x)} km to metres.`,
+          answer: `${tn(Number((x * 1000).toFixed(6)))} m`,
+        };
+      },
+    },
+    {
+      prompt: "Convert 3 kg to grams.",
+      changed: "Mass, not length.",
+      answer: "3000 g",
+      vary: (r) => {
+        const x = r.bool() ? r.int(2, 15) : dec(r.int(11, 99), 1);
+        return {
+          prompt: `Convert ${tn(x)} kg to grams.`,
+          answer: `${tn(Number((x * 1000).toFixed(6)))} g`,
+        };
+      },
+    },
+    {
+      prompt: "Convert 3 mm to centimetres.",
+      changed: "Small to big.",
+      answer: "0.3 cm",
+      vary: (r) => {
+        const n = r.int(1, 99);
+        if (n % 10 === 0) reject();
+        return { prompt: `Convert ${n} mm to centimetres.`, answer: `${tn(dec(n, 1))} cm` };
+      },
+    },
+    {
+      prompt: "Convert 3000 ml to litres.",
+      changed: "Small to big again.",
+      answer: "3 l",
+      vary: (r) => {
+        const n = r.int(2, 30) * 500;
+        return { prompt: `Convert ${tn(n)} ml to litres.`, answer: `${tn(n / 1000)} l` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "□ cm = 2.4 m. What is in the box?", answer: "240" },
-    { prompt: "5000 g = □ kg. What is in the box?", answer: "5" },
-    { prompt: "Which is longer: 0.5 km or 450 m?", answer: "0.5 km, which is 500 m" },
-    { prompt: "1.2 litres take away 350 ml. How much is left?", answer: "850 ml" },
+    {
+      prompt: "□ cm = 2.4 m. What is in the box?",
+      answer: "240",
+      vary: (r) => {
+        const n = r.int(11, 99);
+        if (n % 10 === 0) reject();
+        return { prompt: `□ cm = ${tn(dec(n, 1))} m. What is in the box?`, answer: `${n * 10}` };
+      },
+    },
+    {
+      prompt: "5000 g = □ kg. What is in the box?",
+      answer: "5",
+      vary: (r) => {
+        const n = r.int(2, 40) * 500;
+        return { prompt: `${tn(n)} g = □ kg. What is in the box?`, answer: tn(n / 1000) };
+      },
+    },
+    {
+      prompt: "Which is longer: 0.5 km or 450 m?",
+      answer: "0.5 km, which is 500 m",
+      vary: (r) => {
+        const k = r.int(1, 9);
+        const m = k * 100 + r.pick([-50, -40, -30, 30, 40, 50]);
+        const longer =
+          k * 100 > m ? `0.${k} km, which is ${k * 100} m` : `${m} m: 0.${k} km is ${k * 100} m`;
+        return { prompt: `Which is longer: 0.${k} km or ${m} m?`, answer: longer };
+      },
+    },
+    {
+      prompt: "1.2 litres take away 350 ml. How much is left?",
+      answer: "850 ml",
+      vary: (r) => {
+        const l = r.int(11, 30);
+        const ml = r.int(1, 9) * 50;
+        const left = l * 100 - ml;
+        return {
+          prompt: `${tn(dec(l, 1))} litres take away ${ml} ml. How much is left?`,
+          answer: `${tn(left)} ml`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -195,17 +282,92 @@ const areaVolume: TeachPlan = {
     answer: "600 mm²",
   },
   change: [
-    { prompt: "How many cm in 1 m?", answer: "100" },
-    { prompt: "How many cm² in 1 m²?", changed: "Area now.", answer: "10 000" },
-    { prompt: "How many cm³ in 1 m³?", changed: "Volume now.", answer: "1 000 000" },
-    { prompt: "How many mm² in 1 cm²?", changed: "Smaller units.", answer: "100" },
-    { prompt: "How many mm³ in 1 cm³?", changed: "Volume in small units.", answer: "1000" },
+    {
+      prompt: "How many cm in 1 m?",
+      answer: "100",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `How many cm in ${n} m?`, answer: tn(n * 100) };
+      },
+    },
+    {
+      prompt: "How many cm² in 1 m²?",
+      changed: "Area now.",
+      answer: "10 000",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `How many cm² in ${n} m²?`, answer: tn(n * 10000) };
+      },
+    },
+    {
+      prompt: "How many cm³ in 1 m³?",
+      changed: "Volume now.",
+      answer: "1 000 000",
+      vary: (r) => {
+        const n = r.int(2, 9);
+        return { prompt: `How many cm³ in ${n} m³?`, answer: tn(n * 1000000) };
+      },
+    },
+    {
+      prompt: "How many mm² in 1 cm²?",
+      changed: "Smaller units.",
+      answer: "100",
+      vary: (r) => {
+        const n = r.int(2, 20);
+        return { prompt: `How many mm² in ${n} cm²?`, answer: tn(n * 100) };
+      },
+    },
+    {
+      prompt: "How many mm³ in 1 cm³?",
+      changed: "Volume in small units.",
+      answer: "1000",
+      vary: (r) => {
+        const n = r.int(2, 20);
+        return { prompt: `How many mm³ in ${n} cm³?`, answer: tn(n * 1000) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "□ cm² = 1 m². What is in the box?", answer: "10 000" },
-    { prompt: "3000 mm² = □ cm². What is in the box?", answer: "30" },
-    { prompt: "1 litre is 1000 cm³. How many litres are in 1 m³?", answer: "1000" },
-    { prompt: "Which is bigger: 2 m² or 15 000 cm²?", answer: "2 m², which is 20 000 cm²" },
+    {
+      prompt: "□ cm² = 1 m². What is in the box?",
+      answer: "10 000",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `□ cm² = ${n} m². What is in the box?`, answer: tn(n * 10000) };
+      },
+    },
+    {
+      prompt: "3000 mm² = □ cm². What is in the box?",
+      answer: "30",
+      vary: (r) => {
+        const n = r.int(2, 90);
+        return { prompt: `${tn(n * 100)} mm² = □ cm². What is in the box?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "1 litre is 1000 cm³. How many litres are in 1 m³?",
+      answer: "1000",
+      vary: (r) => {
+        const n = r.int(2, 9);
+        return {
+          prompt: `1 litre is 1000 cm³. How many litres are in ${n} m³?`,
+          answer: tn(n * 1000),
+        };
+      },
+    },
+    {
+      prompt: "Which is bigger: 2 m² or 15 000 cm²?",
+      answer: "2 m², which is 20 000 cm²",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        const b = a * 10000 + r.pick([-5000, -3000, 3000, 5000, 8000]);
+        const answer =
+          a * 10000 > b
+            ? `${a} m², which is ${tn(a * 10000)} cm²`
+            : `${tn(b)} cm²: ${a} m² is ${tn(a * 10000)} cm²`;
+        return { prompt: `Which is bigger: ${a} m² or ${tn(b)} cm²?`, answer };
+      },
+    },
   ],
   contexts: [
     {
@@ -312,28 +474,105 @@ const time: TeachPlan = {
     answer: "4 hours 18 minutes",
   },
   change: [
-    { prompt: "Write 1.5 hours in hours and minutes.", answer: "1 h 30 min" },
+    {
+      prompt: "Write 1.5 hours in hours and minutes.",
+      answer: "1 h 30 min",
+      vary: (r) => {
+        const h = r.int(1, 9);
+        return { prompt: `Write ${h}.5 hours in hours and minutes.`, answer: `${h} h 30 min` };
+      },
+    },
     {
       prompt: "Write 1.25 hours in hours and minutes.",
       changed: "A quarter, not a half.",
       answer: "1 h 15 min",
+      vary: (r) => {
+        const h = r.int(1, 9);
+        return { prompt: `Write ${h}.25 hours in hours and minutes.`, answer: `${h} h 15 min` };
+      },
     },
     {
       prompt: "Write 1.75 hours in hours and minutes.",
       changed: "Three quarters.",
       answer: "1 h 45 min",
+      vary: (r) => {
+        const h = r.int(1, 9);
+        return { prompt: `Write ${h}.75 hours in hours and minutes.`, answer: `${h} h 45 min` };
+      },
     },
-    { prompt: "Write 1.1 hours in hours and minutes.", changed: "A tenth.", answer: "1 h 6 min" },
-    { prompt: "Write 90 minutes in hours.", changed: "The other way round.", answer: "1.5 hours" },
+    {
+      prompt: "Write 1.1 hours in hours and minutes.",
+      changed: "A tenth.",
+      answer: "1 h 6 min",
+      vary: (r) => {
+        const [h, t] = [r.int(1, 9), r.pick([1, 2, 3, 4, 6, 7, 8, 9])];
+        return {
+          prompt: `Write ${h}.${t} hours in hours and minutes.`,
+          answer: `${h} h ${6 * t} min`,
+        };
+      },
+    },
+    {
+      prompt: "Write 90 minutes in hours.",
+      changed: "The other way round.",
+      answer: "1.5 hours",
+      vary: (r) => {
+        const m = r.pick([30, 45, 75, 105, 120, 135, 150, 165, 180, 210, 225, 36, 84]);
+        return { prompt: `Write ${m} minutes in hours.`, answer: `${tn(m / 60)} hours` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "□ minutes = 2.5 hours. What is in the box?", answer: "150" },
-    { prompt: "45 minutes = □ hours. What is in the box?", answer: "0.75" },
+    {
+      prompt: "□ minutes = 2.5 hours. What is in the box?",
+      answer: "150",
+      vary: (r) => {
+        const q = r.pick([0.5, 1.5, 2.5, 3.5, 1.25, 2.75, 0.75, 1.2, 3.25, 4.5, 0.1]);
+        return {
+          prompt: `□ minutes = ${tn(q)} hours. What is in the box?`,
+          answer: `${Math.round(q * 60)}`,
+        };
+      },
+    },
+    {
+      prompt: "45 minutes = □ hours. What is in the box?",
+      answer: "0.75",
+      vary: (r) => {
+        const m = r.pick([15, 30, 45, 6, 12, 18, 24, 36, 42, 48, 54, 90]);
+        return { prompt: `${m} minutes = □ hours. What is in the box?`, answer: tn(m / 60) };
+      },
+    },
     {
       prompt: "A train leaves at 10:50 and arrives at 12:15. How long is the journey?",
       answer: "1 h 25 min",
+      vary: (r) => {
+        const start = r.int(6 * 12, 20 * 12) * 5;
+        const length = r.int(7, 40) * 5;
+        const clock = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+        if (Math.floor(start / 60) === Math.floor((start + length) / 60)) reject();
+        const h = Math.floor(length / 60);
+        const mins = length % 60;
+        return {
+          prompt: `A train leaves at ${clock(start)} and arrives at ${clock(start + length)}. How long is the journey?`,
+          answer: h ? `${h} h ${mins} min` : `${mins} min`,
+        };
+      },
     },
-    { prompt: "A walk ends at 3:10 after 1 hour 45 minutes. When did it start?", answer: "1:25" },
+    {
+      prompt: "A walk ends at 3:10 after 1 hour 45 minutes. When did it start?",
+      answer: "1:25",
+      vary: (r) => {
+        const end = r.int(2 * 12, 11 * 12) * 5;
+        const [h, mins] = [r.int(1, 2), r.pick([15, 20, 25, 35, 40, 45, 50])];
+        const start = end - h * 60 - mins;
+        const clock = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+        if (start < 60 || end % 60 >= mins) reject();
+        return {
+          prompt: `A walk ends at ${clock(end)} after ${h} hour${h > 1 ? "s" : ""} ${mins} minutes. When did it start?`,
+          answer: clock(start),
+        };
+      },
+    },
   ],
   contexts: [
     {

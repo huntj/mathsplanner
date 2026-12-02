@@ -6,6 +6,7 @@
 // ticket. Each stage has a suggested time; Watch out and In context can be left out.
 import type { Picture, UnitLesson, Words } from "./types.ts";
 import type { TeachItem, TeachLine, TeachSlide } from "./teach.ts";
+import type { Vary } from "./vary.ts";
 
 /** A line of working: what is done, in the method's words, and what it gives. */
 export interface PlanStep {
@@ -31,6 +32,8 @@ export interface PlanItem {
   picture?: Picture;
   changed?: Words;
   answer: Words;
+  /** The same question with new numbers, for a teacher to show more like it. */
+  vary?: Vary;
 }
 
 export interface TeachPlan {
@@ -156,6 +159,7 @@ const setItem = (i: PlanItem): TeachItem => ({
   ...(i.changed ? { changed: i.changed } : {}),
   lines: [],
   answer: i.answer,
+  ...(i.vary ? { vary: i.vary } : {}),
 });
 
 /** A teacher plan, stage by stage, as screens to show a class. */

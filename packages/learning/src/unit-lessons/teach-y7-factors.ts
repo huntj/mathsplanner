@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Factors, multiples and primes: factors and primes, prime factors, the
 // highest common factor and the lowest common multiple. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { hcfOf, lcmOf, range, reject, draw, pf, factors, isPrime, list } from "./vary.ts";
 
 const primes: TeachPlan = {
   lesson: "y7-factors/primes",
@@ -92,17 +93,58 @@ const primes: TeachPlan = {
       changed: "An even number.",
       answer: "Yes: the only even prime",
     },
-    { prompt: "Is 9 a prime number?", changed: "An odd number.", answer: "No: $3 \\times 3$" },
-    { prompt: "Is 11 a prime number?", changed: "Another odd number.", answer: "Yes" },
+    {
+      prompt: "Is 9 a prime number?",
+      changed: "An odd number.",
+      answer: "No: $3 \\times 3$",
+      vary: (r) => {
+        const n = r.pick([9, 15, 21, 25, 27, 33, 35, 39, 45, 49, 55, 63, 65, 77]);
+        const p = factors(n)[1] ?? n;
+        return { prompt: `Is ${n} a prime number?`, answer: `No: $${p} \\times ${n / p}$` };
+      },
+    },
+    {
+      prompt: "Is 11 a prime number?",
+      changed: "Another odd number.",
+      answer: "Yes",
+      vary: (r) => {
+        const n = r.pick(range(13, 97).filter(isPrime));
+        return { prompt: `Is ${n} a prime number?`, answer: "Yes" };
+      },
+    },
     {
       prompt: "Is 51 a prime number?",
       changed: "A bigger odd number.",
       answer: "No: $3 \\times 17$",
+      vary: (r) => {
+        const n = r.pick([51, 57, 69, 87, 91, 93, 111, 117, 119, 133, 143, 161]);
+        const p = factors(n)[1] ?? n;
+        return { prompt: `Is ${n} a prime number?`, answer: `No: $${p} \\times ${n / p}$` };
+      },
     },
   ],
   unknown: [
-    { prompt: "Write the first four multiples of 7.", answer: "7, 14, 21, 28" },
-    { prompt: "Which number has the factors 1, 2, 4 and 8?", answer: "$8$" },
+    {
+      prompt: "Write the first four multiples of 7.",
+      answer: "7, 14, 21, 28",
+      vary: (r) => {
+        const n = r.int(3, 15);
+        return {
+          prompt: `Write the first four multiples of ${n}.`,
+          answer: [1, 2, 3, 4].map((k) => k * n).join(", "),
+        };
+      },
+    },
+    {
+      prompt: "Which number has the factors 1, 2, 4 and 8?",
+      answer: "$8$",
+      vary: (r) => {
+        const n = r.int(6, 50);
+        const fs = factors(n);
+        if (fs.length < 4 || fs.length > 6) reject();
+        return { prompt: `Which number has the factors ${list(fs, "and")}?`, answer: `$${n}$` };
+      },
+    },
     {
       prompt: "Find a number with exactly three factors.",
       answer: "A prime squared, such as 4, 9 or 25",
@@ -110,6 +152,15 @@ const primes: TeachPlan = {
     {
       prompt: "6 is a factor of a number, and that number is a factor of 30. What could it be?",
       answer: "6 or 30",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        const k = r.pick([2, 3, 4, 5, 6]);
+        const can = factors(k).map((x) => x * a);
+        return {
+          prompt: `${a} is a factor of a number, and that number is a factor of ${a * k}. What could it be?`,
+          answer: list(can),
+        };
+      },
     },
   ],
   contexts: [
@@ -230,29 +281,113 @@ const primeFactors: TeachPlan = {
     answer: "$2^2 \\times 5^2$",
   },
   change: [
-    { prompt: "Write 12 as a product of primes.", answer: "$2^2 \\times 3$" },
+    {
+      prompt: "Write 12 as a product of primes.",
+      answer: "$2^2 \\times 3$",
+      vary: (r) => {
+        const [p, q] = draw(r, [2, 3, 5, 7], 2);
+        const n = p * p * q;
+        return { prompt: `Write ${n} as a product of primes.`, answer: `$${pf(n)}$` };
+      },
+    },
     {
       prompt: "Write 24 as a product of primes.",
       changed: "Double it.",
       answer: "$2^3 \\times 3$",
+      vary: (r) => {
+        const p = r.pick([2, 3, 5]);
+        const q = r.pick([2, 3, 5, 7, 11, 13].filter((x) => x !== p));
+        const n = p ** 3 * q;
+        if (n > 400) reject();
+        return { prompt: `Write ${n} as a product of primes.`, answer: `$${pf(n)}$` };
+      },
     },
     {
       prompt: "Write 48 as a product of primes.",
       changed: "Double again.",
       answer: "$2^4 \\times 3$",
+      vary: (r) => {
+        const p = r.pick([2, 2, 3]);
+        const q = r.pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31].filter((x) => x !== p));
+        const n = p ** 4 * q;
+        if (n > 500) reject();
+        return { prompt: `Write ${n} as a product of primes.`, answer: `$${pf(n)}$` };
+      },
     },
     {
       prompt: "Write 72 as a product of primes.",
       changed: "24 times 3 instead.",
       answer: "$2^3 \\times 3^2$",
+      vary: (r) => {
+        const [p, q] = draw(r, [2, 3, 5, 7, 11], 2, (x, y) => x < y);
+        const [i, j] = r.pick([
+          [3, 2],
+          [2, 2],
+          [2, 3],
+        ] as const);
+        const n = p ** i * q ** j;
+        if (n > 500) reject();
+        return { prompt: `Write ${n} as a product of primes.`, answer: `$${pf(n)}$` };
+      },
     },
-    { prompt: "Write 7 as a product of primes.", changed: "A prime.", answer: "$7$: it is prime" },
+    {
+      prompt: "Write 7 as a product of primes.",
+      changed: "A prime.",
+      answer: "$7$: it is prime",
+      vary: (r) => {
+        const n = r.pick(range(2, 97).filter(isPrime));
+        return { prompt: `Write ${n} as a product of primes.`, answer: `$${n}$: it is prime` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "What number is $2^2 \\times 3 \\times 7$?", answer: "$84$" },
-    { prompt: "$2^3 \\times \\square = 40$. What is in the box?", answer: "$5$" },
-    { prompt: "$\\square^2 \\times 3 = 75$. What is in the box?", answer: "$5$" },
-    { prompt: "A number is $2 \\times 3^2 \\times 5$. What is it?", answer: "$90$" },
+    {
+      prompt: "What number is $2^2 \\times 3 \\times 7$?",
+      answer: "$84$",
+      vary: (r) => {
+        const n = r.pick([2, 4, 8]) * r.pick([3, 9]) * r.pick([1, 5, 7, 11]);
+        if (n > 400) reject();
+        return { prompt: `What number is $${pf(n)}$?`, answer: `$${n}$` };
+      },
+    },
+    {
+      prompt: "$2^3 \\times \\square = 40$. What is in the box?",
+      answer: "$5$",
+      vary: (r) => {
+        const [base, power] = r.pick([
+          [2, 2],
+          [2, 3],
+          [3, 2],
+          [2, 4],
+          [5, 2],
+        ] as const);
+        const p = r.pick([3, 5, 7, 11].filter((x) => x !== base));
+        return {
+          prompt: `$${base}^${power} \\times \\square = ${base ** power * p}$. What is in the box?`,
+          answer: `$${p}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square^2 \\times 3 = 75$. What is in the box?",
+      answer: "$5$",
+      vary: (r) => {
+        const [p, q] = draw(r, [2, 3, 5, 7], 2);
+        return {
+          prompt: `$\\square^2 \\times ${q} = ${p * p * q}$. What is in the box?`,
+          answer: `$${p}$`,
+        };
+      },
+    },
+    {
+      prompt: "A number is $2 \\times 3^2 \\times 5$. What is it?",
+      answer: "$90$",
+      vary: (r) => {
+        const n = r.pick([2, 4]) * r.pick([3, 9]) * r.pick([5, 7, 25]);
+        if (n > 500) reject();
+        return { prompt: `A number is $${pf(n)}$. What is it?`, answer: `$${n}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -374,25 +509,92 @@ const hcf: TeachPlan = {
     answer: "$10$",
   },
   change: [
-    { prompt: "What is the HCF of 8 and 12?", answer: "$4$" },
-    { prompt: "What is the HCF of 8 and 16?", changed: "One divides the other.", answer: "$8$" },
-    { prompt: "What is the HCF of 7 and 13?", changed: "Two primes.", answer: "$1$" },
+    {
+      prompt: "What is the HCF of 8 and 12?",
+      answer: "$4$",
+      vary: (r) => {
+        const h = r.int(2, 6);
+        const [a, b] = draw(r, range(2, 5), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return { prompt: `What is the HCF of ${h * a} and ${h * b}?`, answer: `$${h}$` };
+      },
+    },
+    {
+      prompt: "What is the HCF of 8 and 16?",
+      changed: "One divides the other.",
+      answer: "$8$",
+      vary: (r) => {
+        const [a, k] = [r.int(3, 15), r.int(2, 4)];
+        return { prompt: `What is the HCF of ${a} and ${a * k}?`, answer: `$${a}$` };
+      },
+    },
+    {
+      prompt: "What is the HCF of 7 and 13?",
+      changed: "Two primes.",
+      answer: "$1$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(5, 30), 2, (x, y) => x < y && hcfOf(x, y) === 1 && y - x > 2);
+        return { prompt: `What is the HCF of ${a} and ${b}?`, answer: "$1$" };
+      },
+    },
     {
       prompt: "What is the HCF of 14 and 21?",
       changed: "Both in the 7 times table.",
       answer: "$7$",
+      vary: (r) => {
+        const h = r.pick([5, 7, 11, 13]);
+        const [a, b] = draw(r, range(2, 5), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return { prompt: `What is the HCF of ${h * a} and ${h * b}?`, answer: `$${h}$` };
+      },
     },
-    { prompt: "What is the HCF of 28 and 42?", changed: "Double each number.", answer: "$14$" },
+    {
+      prompt: "What is the HCF of 28 and 42?",
+      changed: "Double each number.",
+      answer: "$14$",
+      vary: (r) => {
+        const h = r.pick([12, 14, 15, 18, 21]);
+        const [a, b] = draw(r, range(2, 5), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return { prompt: `What is the HCF of ${h * a} and ${h * b}?`, answer: `$${h}$` };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "The HCF of 12 and a number is 4. What could the number be?",
       answer: "Such as 8, 16 or 20",
+      vary: (r) => {
+        const h = r.int(2, 9);
+        const a = r.pick([2, 3, 5]);
+        const others = range(1, 12)
+          .filter((x) => hcfOf(x, a) === 1)
+          .slice(0, 4)
+          .map((x) => x * h);
+        return {
+          prompt: `The HCF of ${h * a} and a number is ${h}. What could the number be?`,
+          answer: `Such as ${list(others.slice(1, 4))}`,
+        };
+      },
     },
-    { prompt: "Two numbers under 20 have an HCF of 5. Give a pair.", answer: "Such as 10 and 15" },
+    {
+      prompt: "Two numbers under 20 have an HCF of 5. Give a pair.",
+      answer: "Such as 10 and 15",
+      vary: (r) => {
+        const h = r.int(2, 12);
+        return {
+          prompt: `Two numbers under ${4 * h} have an HCF of ${h}. Give a pair.`,
+          answer: `Such as ${2 * h} and ${3 * h}`,
+        };
+      },
+    },
     {
       prompt: "The HCF of 18 and a number is 9. What could the number be?",
       answer: "Such as 9, 27 or 45",
+      vary: (r) => {
+        const h = r.int(3, 15);
+        return {
+          prompt: `The HCF of ${2 * h} and a number is ${h}. What could the number be?`,
+          answer: `Such as ${h}, ${3 * h} or ${5 * h}`,
+        };
+      },
     },
     { prompt: "Write two numbers with an HCF of 1.", answer: "Such as 8 and 9" },
   ],
@@ -514,26 +716,107 @@ const lcm: TeachPlan = {
     answer: "$24$",
   },
   change: [
-    { prompt: "What is the LCM of 4 and 6?", answer: "$12$" },
+    {
+      prompt: "What is the LCM of 4 and 6?",
+      answer: "$12$",
+      vary: (r) => {
+        const h = r.int(2, 4);
+        const [a, b] = draw(r, range(2, 5), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return { prompt: `What is the LCM of ${h * a} and ${h * b}?`, answer: `$${h * a * b}$` };
+      },
+    },
     {
       prompt: "What is the LCM of 6 and 10?",
       changed: "Multiplying gives 60: is that the lowest?",
       answer: "$30$",
+      vary: (r) => {
+        const h = r.int(2, 5);
+        const [a, b] = draw(r, range(2, 7), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return { prompt: `What is the LCM of ${h * a} and ${h * b}?`, answer: `$${h * a * b}$` };
+      },
     },
-    { prompt: "What is the LCM of 3 and 5?", changed: "Two primes.", answer: "$15$" },
-    { prompt: "What is the LCM of 4 and 8?", changed: "One divides the other.", answer: "$8$" },
-    { prompt: "What is the LCM of 4, 6 and 8?", changed: "Three numbers.", answer: "$24$" },
+    {
+      prompt: "What is the LCM of 3 and 5?",
+      changed: "Two primes.",
+      answer: "$15$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 12), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return { prompt: `What is the LCM of ${a} and ${b}?`, answer: `$${a * b}$` };
+      },
+    },
+    {
+      prompt: "What is the LCM of 4 and 8?",
+      changed: "One divides the other.",
+      answer: "$8$",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 12), r.int(2, 4)];
+        return { prompt: `What is the LCM of ${a} and ${a * k}?`, answer: `$${a * k}$` };
+      },
+    },
+    {
+      prompt: "What is the LCM of 4, 6 and 8?",
+      changed: "Three numbers.",
+      answer: "$24$",
+      vary: (r) => {
+        const [a, b, c] = draw(r, range(2, 12), 3, (x, y, z) => x < y && y < z);
+        const l = lcmOf(lcmOf(a, b), c);
+        if (l > 120 || l === a * b * c) reject();
+        return { prompt: `What is the LCM of ${a}, ${b} and ${c}?`, answer: `$${l}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "The LCM of 3 and a number is 12. What could the number be?", answer: "4 or 12" },
-    { prompt: "Give two numbers with an LCM of 20.", answer: "Such as 4 and 5" },
+    {
+      prompt: "The LCM of 3 and a number is 12. What could the number be?",
+      answer: "4 or 12",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        const l = a * r.int(2, 5);
+        const can = factors(l).filter((n) => lcmOf(a, n) === l);
+        if (can.length < 2) reject();
+        return {
+          prompt: `The LCM of ${a} and a number is ${l}. What could the number be?`,
+          answer: list(can),
+        };
+      },
+    },
+    {
+      prompt: "Give two numbers with an LCM of 20.",
+      answer: "Such as 4 and 5",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return {
+          prompt: `Give two numbers with an LCM of ${a * b}.`,
+          answer: `Such as ${a} and ${b}`,
+        };
+      },
+    },
     {
       prompt: "The LCM of 6 and a number is 30. What could the number be?",
       answer: "5, 10, 15 or 30",
+      vary: (r) => {
+        const a = r.pick([4, 6, 8, 9, 10, 12]);
+        const l = a * r.pick([2, 3, 5, 7]);
+        const can = factors(l).filter((n) => lcmOf(a, n) === l);
+        if (can.length < 2) reject();
+        return {
+          prompt: `The LCM of ${a} and a number is ${l}. What could the number be?`,
+          answer: list(can),
+        };
+      },
     },
     {
       prompt: "Is 36 a common multiple of 4 and 6? Is it the lowest?",
       answer: "Yes; no, the lowest is 12",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 10), 2, (x, y) => x < y && hcfOf(x, y) > 1 && y % x !== 0);
+        const l = lcmOf(a, b);
+        const m = l * r.int(2, 4);
+        return {
+          prompt: `Is ${m} a common multiple of ${a} and ${b}? Is it the lowest?`,
+          answer: `Yes; no, the lowest is ${l}`,
+        };
+      },
     },
   ],
   contexts: [

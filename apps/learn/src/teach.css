@@ -312,6 +312,101 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
 }
 
+/* A card and, under it, its "More like this" button. */
+.teach-items > li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.teach-items > li > .teach-item {
+  flex: 1;
+}
+
+.teach-more {
+  align-self: flex-start;
+  padding: 0.25rem 0.7rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--teach-accent);
+  font-family: var(--display);
+  font-size: 0.5em;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teach-more:hover {
+  border-color: var(--teach-accent);
+}
+
+/* The question being expanded, beside a smaller title, so ten copies fit below. */
+.teach-more-title {
+  font-size: 0.75em;
+}
+
+.teach-like {
+  font-family: var(--body);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.teach-more-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+}
+
+.teach-more-bar .button,
+.teach-more-bar .teach-reveal {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.55em;
+}
+
+/* Up to ten copies: smaller cards, more to a row, so a set of ten fits one screen. */
+.teach-copies {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: 0.5rem;
+}
+
+.teach-copies .teach-item {
+  padding: 0.6rem 0.8rem;
+  font-size: 0.75em;
+}
+
+.teach-more-label {
+  font-family: var(--display);
+  font-size: 0.55em;
+  font-weight: 700;
+}
+
+.teach-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.teach-counts button {
+  min-width: 2.2rem;
+  min-height: 2.2rem;
+  padding: 0 0.4rem;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 0.5em;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teach-counts button[aria-pressed="true"] {
+  border-color: var(--teach-accent);
+  background: var(--teach-accent);
+  color: var(--surface);
+}
+
 .teach-item {
   display: flex;
   flex-direction: column;

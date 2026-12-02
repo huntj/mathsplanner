@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Simplifying and substituting: like terms, expanding a bracket,
 // substituting, and formulae. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { ln, hcfOf, range, draw, term, VARS } from "./vary.ts";
 
 const likeTerms: TeachPlan = {
   lesson: "y7-simplifying/like-terms",
@@ -85,25 +86,113 @@ const likeTerms: TeachPlan = {
     answer: "$5c + 6d$",
   },
   change: [
-    { prompt: "Simplify $3a + 4a$.", answer: "$7a$" },
-    { prompt: "Simplify $3a - 4a$.", changed: "Take away.", answer: "$-a$" },
+    {
+      prompt: "Simplify $3a + 4a$.",
+      answer: "$7a$",
+      vary: (r) => {
+        const [j, k, v] = [r.int(2, 12), r.int(2, 12), r.pick(VARS)];
+        return { prompt: `Simplify $${j}${v} + ${k}${v}$.`, answer: `$${j + k}${v}$` };
+      },
+    },
+    {
+      prompt: "Simplify $3a - 4a$.",
+      changed: "Take away.",
+      answer: "$-a$",
+      vary: (r) => {
+        const j = r.int(2, 9);
+        const k = r.int(j + 1, 12);
+        const v = r.pick(VARS);
+        return { prompt: `Simplify $${j}${v} - ${k}${v}$.`, answer: `$${term(j - k, v)}$` };
+      },
+    },
     {
       prompt: "Simplify $3a + 4b$.",
       changed: "Different letters.",
       answer: "$3a + 4b$: no like terms",
+      vary: (r) => {
+        const [j, k] = [r.int(2, 12), r.int(2, 12)];
+        const [v, w] = draw(r, VARS, 2, (x, y) => x < y);
+        const sign = r.pick(["+", "-"]);
+        return {
+          prompt: `Simplify $${j}${v} ${sign} ${k}${w}$.`,
+          answer: `$${j}${v} ${sign} ${k}${w}$: no like terms`,
+        };
+      },
     },
-    { prompt: "Simplify $3a + 4b + a$.", changed: "One more a.", answer: "$4a + 4b$" },
+    {
+      prompt: "Simplify $3a + 4b + a$.",
+      changed: "One more a.",
+      answer: "$4a + 4b$",
+      vary: (r) => {
+        const [j, k, m] = [r.int(2, 9), r.int(2, 9), r.int(1, 5)];
+        const [v, w] = draw(r, VARS, 2, (x, y) => x < y);
+        return {
+          prompt: `Simplify $${j}${v} + ${k}${w} + ${term(m, v)}$.`,
+          answer: `$${j + m}${v} + ${k}${w}$`,
+        };
+      },
+    },
     {
       prompt: "Simplify $3a^2 + 4a$.",
       changed: "One is squared.",
       answer: "$3a^2 + 4a$: not like terms",
+      vary: (r) => {
+        const [j, k, v] = [r.int(2, 9), r.int(2, 9), r.pick(VARS)];
+        const sign = r.pick(["+", "-"]);
+        return {
+          prompt: `Simplify $${j}${v}^2 ${sign} ${k}${v}$.`,
+          answer: `$${j}${v}^2 ${sign} ${k}${v}$: not like terms`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "$5x + \\square = 8x$. What is in the box?", answer: "$3x$" },
-    { prompt: "$\\square - 2y = 4y$. What is in the box?", answer: "$6y$" },
-    { prompt: "Write three terms that simplify to $6k$.", answer: "Such as $2k + 3k + k$" },
-    { prompt: "$4a + 3b + \\square = 4a + 7b$. What is in the box?", answer: "$4b$" },
+    {
+      prompt: "$5x + \\square = 8x$. What is in the box?",
+      answer: "$3x$",
+      vary: (r) => {
+        const [j, k, v] = [r.int(2, 9), r.int(2, 9), r.pick(VARS)];
+        return {
+          prompt: `$${j}${v} + \\square = ${j + k}${v}$. What is in the box?`,
+          answer: `$${k}${v}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square - 2y = 4y$. What is in the box?",
+      answer: "$6y$",
+      vary: (r) => {
+        const [j, k, v] = [r.int(2, 9), r.int(2, 9), r.pick(VARS)];
+        return {
+          prompt: `$\\square - ${j}${v} = ${k}${v}$. What is in the box?`,
+          answer: `$${j + k}${v}$`,
+        };
+      },
+    },
+    {
+      prompt: "Write three terms that simplify to $6k$.",
+      answer: "Such as $2k + 3k + k$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 6), r.int(1, 6), r.int(1, 6)];
+        const v = r.pick(VARS);
+        return {
+          prompt: `Write three terms that simplify to $${a + b + c}${v}$.`,
+          answer: `Such as $${term(a, v)} + ${term(b, v)} + ${term(c, v)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$4a + 3b + \\square = 4a + 7b$. What is in the box?",
+      answer: "$4b$",
+      vary: (r) => {
+        const [j, k, m] = [r.int(2, 9), r.int(1, 9), r.int(2, 9)];
+        const [v, w] = draw(r, VARS, 2, (x, y) => x < y);
+        return {
+          prompt: `$${j}${v} + ${term(k, w)} + \\square = ${j}${v} + ${k + m}${w}$. What is in the box?`,
+          answer: `$${m}${w}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -209,17 +298,99 @@ const expand: TeachPlan = {
     answer: "$12k - 8$",
   },
   change: [
-    { prompt: "Expand $3(x + 2)$.", answer: "$3x + 6$" },
-    { prompt: "Expand $3(x - 2)$.", changed: "A minus inside.", answer: "$3x - 6$" },
-    { prompt: "Expand $3(2x - 2)$.", changed: "A number with the x.", answer: "$6x - 6$" },
-    { prompt: "Expand $x(x - 2)$.", changed: "A letter outside.", answer: "$x^2 - 2x$" },
-    { prompt: "Expand $-3(x - 2)$.", changed: "A negative outside.", answer: "$-3x + 6$" },
+    {
+      prompt: "Expand $3(x + 2)$.",
+      answer: "$3x + 6$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 9), r.pick(VARS)];
+        return { prompt: `Expand $${k}(${v} + ${c})$.`, answer: `$${k}${v} + ${k * c}$` };
+      },
+    },
+    {
+      prompt: "Expand $3(x - 2)$.",
+      changed: "A minus inside.",
+      answer: "$3x - 6$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 9), r.pick(VARS)];
+        return { prompt: `Expand $${k}(${v} - ${c})$.`, answer: `$${k}${v} - ${k * c}$` };
+      },
+    },
+    {
+      prompt: "Expand $3(2x - 2)$.",
+      changed: "A number with the x.",
+      answer: "$6x - 6$",
+      vary: (r) => {
+        const [k, j, c, v] = [r.int(2, 9), r.int(2, 6), r.int(1, 9), r.pick(VARS)];
+        return { prompt: `Expand $${k}(${j}${v} - ${c})$.`, answer: `$${k * j}${v} - ${k * c}$` };
+      },
+    },
+    {
+      prompt: "Expand $x(x - 2)$.",
+      changed: "A letter outside.",
+      answer: "$x^2 - 2x$",
+      vary: (r) => {
+        const [c, v] = [r.int(1, 12), r.pick(VARS)];
+        const sign = r.pick(["+", "-"]);
+        return { prompt: `Expand $${v}(${v} ${sign} ${c})$.`, answer: `$${v}^2 ${sign} ${c}${v}$` };
+      },
+    },
+    {
+      prompt: "Expand $-3(x - 2)$.",
+      changed: "A negative outside.",
+      answer: "$-3x + 6$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 9), r.pick(VARS)];
+        return { prompt: `Expand $-${k}(${v} - ${c})$.`, answer: `$-${k}${v} + ${k * c}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\square(x + 4) = 2x + 8$. What is in the box?", answer: "$2$" },
-    { prompt: "$5(\\square + 1) = 10y + 5$. What is in the box?", answer: "$2y$" },
-    { prompt: "$3(x - \\square) = 3x - 12$. What is in the box?", answer: "$4$" },
-    { prompt: "Write $6x + 9$ with a bracket.", answer: "$3(2x + 3)$" },
+    {
+      prompt: "$\\square(x + 4) = 2x + 8$. What is in the box?",
+      answer: "$2$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 9), r.pick(VARS)];
+        return {
+          prompt: `$\\square(${v} + ${c}) = ${k}${v} + ${k * c}$. What is in the box?`,
+          answer: `$${k}$`,
+        };
+      },
+    },
+    {
+      prompt: "$5(\\square + 1) = 10y + 5$. What is in the box?",
+      answer: "$2y$",
+      vary: (r) => {
+        const [k, j, c, v] = [r.int(2, 9), r.int(2, 5), r.int(1, 9), r.pick(VARS)];
+        return {
+          prompt: `$${k}(\\square + ${c}) = ${k * j}${v} + ${k * c}$. What is in the box?`,
+          answer: `$${j}${v}$`,
+        };
+      },
+    },
+    {
+      prompt: "$3(x - \\square) = 3x - 12$. What is in the box?",
+      answer: "$4$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(2, 9), r.pick(VARS)];
+        return {
+          prompt: `$${k}(${v} - \\square) = ${k}${v} - ${k * c}$. What is in the box?`,
+          answer: `$${c}$`,
+        };
+      },
+    },
+    {
+      prompt: "Write $6x + 9$ with a bracket.",
+      answer: "$3(2x + 3)$",
+      vary: (r) => {
+        const h = r.int(2, 6);
+        const [a, b] = draw(r, range(2, 7), 2, (x, y) => hcfOf(x, y) === 1);
+        const v = r.pick(VARS);
+        return {
+          prompt: `Write $${h * a}${v} + ${h * b}$ with a bracket.`,
+          answer: `$${h}(${a}${v} + ${b})$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -335,20 +506,103 @@ const substitute: TeachPlan = {
     answer: "$-2$",
   },
   change: [
-    { prompt: "If $n = 4$, what is $3n$?", answer: "$12$" },
-    { prompt: "If $n = 4$, what is $3n + 2$?", changed: "Add 2.", answer: "$14$" },
-    { prompt: "If $n = 4$, what is $3(n + 2)$?", changed: "Brackets.", answer: "$18$" },
-    { prompt: "If $n = -4$, what is $3n + 2$?", changed: "A negative value.", answer: "$-10$" },
-    { prompt: "If $n = 4$, what is $3n^2$?", changed: "Squared.", answer: "$48$" },
+    {
+      prompt: "If $n = 4$, what is $3n$?",
+      answer: "$12$",
+      vary: (r) => {
+        const [k, n, v] = [r.int(2, 12), r.int(2, 12), r.pick(VARS)];
+        return { prompt: `If $${v} = ${n}$, what is $${k}${v}$?`, answer: `$${k * n}$` };
+      },
+    },
+    {
+      prompt: "If $n = 4$, what is $3n + 2$?",
+      changed: "Add 2.",
+      answer: "$14$",
+      vary: (r) => {
+        const [k, n, c, v] = [r.int(2, 9), r.int(2, 9), r.int(1, 12), r.pick(VARS)];
+        return { prompt: `If $${v} = ${n}$, what is $${k}${v} + ${c}$?`, answer: `$${k * n + c}$` };
+      },
+    },
+    {
+      prompt: "If $n = 4$, what is $3(n + 2)$?",
+      changed: "Brackets.",
+      answer: "$18$",
+      vary: (r) => {
+        const [k, n, c, v] = [r.int(2, 9), r.int(2, 9), r.int(1, 9), r.pick(VARS)];
+        return {
+          prompt: `If $${v} = ${n}$, what is $${k}(${v} + ${c})$?`,
+          answer: `$${k * (n + c)}$`,
+        };
+      },
+    },
+    {
+      prompt: "If $n = -4$, what is $3n + 2$?",
+      changed: "A negative value.",
+      answer: "$-10$",
+      vary: (r) => {
+        const [k, n, c, v] = [r.int(2, 9), r.int(1, 9), r.int(1, 12), r.pick(VARS)];
+        return {
+          prompt: `If $${v} = -${n}$, what is $${k}${v} + ${c}$?`,
+          answer: `$${ln(c - k * n)}$`,
+        };
+      },
+    },
+    {
+      prompt: "If $n = 4$, what is $3n^2$?",
+      changed: "Squared.",
+      answer: "$48$",
+      vary: (r) => {
+        const [k, n, v] = [r.int(2, 6), r.int(2, 9), r.pick(VARS)];
+        return { prompt: `If $${v} = ${n}$, what is $${k}${v}^2$?`, answer: `$${k * n * n}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$2x + 1 = 9$. What is x?", answer: "$4$" },
-    { prompt: "If $a = 3$, $a + \\square = 10$. What is in the box?", answer: "$7$" },
+    {
+      prompt: "$2x + 1 = 9$. What is x?",
+      answer: "$4$",
+      vary: (r) => {
+        const [k, n, c, v] = [r.int(2, 9), r.int(1, 12), r.int(1, 12), r.pick(VARS)];
+        return { prompt: `$${k}${v} + ${c} = ${k * n + c}$. What is ${v}?`, answer: `$${n}$` };
+      },
+    },
+    {
+      prompt: "If $a = 3$, $a + \\square = 10$. What is in the box?",
+      answer: "$7$",
+      vary: (r) => {
+        const [n, t, v] = [r.int(2, 12), r.int(13, 30), r.pick(VARS)];
+        return {
+          prompt: `If $${v} = ${n}$, $${v} + \\square = ${t}$. What is in the box?`,
+          answer: `$${t - n}$`,
+        };
+      },
+    },
     {
       prompt: "Find a value of k that makes $5k$ bigger than 30.",
       answer: "Any above 6, such as 7",
+      vary: (r) => {
+        const [j, m, v] = [r.int(2, 9), r.int(2, 12), r.pick(VARS)];
+        return {
+          prompt: `Find a value of ${v} that makes $${j}${v}$ bigger than ${j * m}.`,
+          answer: `Any above ${m}, such as ${m + 1}`,
+        };
+      },
     },
-    { prompt: "If $x = 2$, which is bigger: $x^2$ or $2x$?", answer: "Neither: both are 4" },
+    {
+      prompt: "If $x = 2$, which is bigger: $x^2$ or $2x$?",
+      answer: "Neither: both are 4",
+      vary: (r) => {
+        const [n, k, v] = [r.int(1, 9), r.int(2, 9), r.pick(VARS)];
+        const [sq, times] = [n * n, k * n];
+        const answer =
+          sq === times
+            ? `Neither: both are ${sq}`
+            : sq > times
+              ? `$${v}^2$: ${sq} is more than ${times}`
+              : `$${k}${v}$: ${times} is more than ${sq}`;
+        return { prompt: `If $${v} = ${n}$, which is bigger: $${v}^2$ or $${k}${v}$?`, answer };
+      },
+    },
   ],
   contexts: [
     {
@@ -458,33 +712,96 @@ const formulae: TeachPlan = {
     answer: "$24$",
   },
   change: [
-    { prompt: "$A = lw$. Find A when $l = 4$ and $w = 3$.", answer: "$12$" },
+    {
+      prompt: "$A = lw$. Find A when $l = 4$ and $w = 3$.",
+      answer: "$12$",
+      vary: (r) => {
+        const [l, w] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `$A = lw$. Find A when $l = ${l}$ and $w = ${w}$.`, answer: `$${l * w}$` };
+      },
+    },
     {
       prompt: "$A = lw$. Find A when $l = 8$ and $w = 3$.",
       changed: "The length doubles.",
       answer: "$24$",
+      vary: (r) => {
+        const [l, w] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `$A = lw$. Find A when $l = ${l}$ and $w = ${w}$.`, answer: `$${l * w}$` };
+      },
     },
     {
       prompt: "$A = lw$. Find A when $l = 8$ and $w = 6$.",
       changed: "The width doubles too.",
       answer: "$48$",
+      vary: (r) => {
+        const [l, w] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `$A = lw$. Find A when $l = ${l}$ and $w = ${w}$.`, answer: `$${l * w}$` };
+      },
     },
     {
       prompt: "$P = 2l + 2w$. Find P when $l = 8$ and $w = 6$.",
       changed: "Perimeter, not area.",
       answer: "$28$",
+      vary: (r) => {
+        const [l, w] = [r.int(2, 15), r.int(2, 15)];
+        return {
+          prompt: `$P = 2l + 2w$. Find P when $l = ${l}$ and $w = ${w}$.`,
+          answer: `$${2 * l + 2 * w}$`,
+        };
+      },
     },
     {
       prompt: "$A = lw$. Find w when $A = 48$ and $l = 8$.",
       changed: "Now find the width.",
       answer: "$6$",
+      vary: (r) => {
+        const [l, w] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `$A = lw$. Find w when $A = ${l * w}$ and $l = ${l}$.`, answer: `$${w}$` };
+      },
     },
   ],
   unknown: [
-    { prompt: "$s = \\frac{d}{t}$. Find s when $d = 120$ and $t = 4$.", answer: "$30$" },
-    { prompt: "$s = \\frac{d}{t}$. Find d when $s = 30$ and $t = 2$.", answer: "$60$" },
-    { prompt: "$s = \\frac{d}{t}$. Find t when $s = 30$ and $d = 90$.", answer: "$3$" },
-    { prompt: "$A = lw$. A is 36 and l is 9. What is w?", answer: "$4$" },
+    {
+      prompt: "$s = \\frac{d}{t}$. Find s when $d = 120$ and $t = 4$.",
+      answer: "$30$",
+      vary: (r) => {
+        const [s, t] = [r.int(2, 12) * 5, r.int(2, 6)];
+        return {
+          prompt: `$s = \\frac{d}{t}$. Find s when $d = ${s * t}$ and $t = ${t}$.`,
+          answer: `$${s}$`,
+        };
+      },
+    },
+    {
+      prompt: "$s = \\frac{d}{t}$. Find d when $s = 30$ and $t = 2$.",
+      answer: "$60$",
+      vary: (r) => {
+        const [s, t] = [r.int(2, 12) * 5, r.int(2, 6)];
+        return {
+          prompt: `$s = \\frac{d}{t}$. Find d when $s = ${s}$ and $t = ${t}$.`,
+          answer: `$${s * t}$`,
+        };
+      },
+    },
+    {
+      prompt: "$s = \\frac{d}{t}$. Find t when $s = 30$ and $d = 90$.",
+      answer: "$3$",
+      vary: (r) => {
+        const [s, t] = [r.int(2, 12) * 5, r.int(2, 6)];
+        return {
+          prompt: `$s = \\frac{d}{t}$. Find t when $s = ${s}$ and $d = ${s * t}$.`,
+          answer: `$${t}$`,
+        };
+      },
+    },
+    {
+      prompt: "$A = lw$. A is 36 and l is 9. What is w?",
+      answer: "$4$",
+      vary: (r) => {
+        const [l, w] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `$A = lw$. A is ${l * w} and l is ${l}. What is w?`, answer: `$${w}$` };
+      },
+    },
   ],
   contexts: [
     {

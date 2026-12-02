@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Sequences and equations: term-to-term rules, position-to-term rules,
 // one-step and two-step equations. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, dec, mix, range, reject, draw, expression } from "./vary.ts";
 
 const termToTerm: TeachPlan = {
   lesson: "y7-equations/term-to-term",
@@ -85,23 +86,116 @@ const termToTerm: TeachPlan = {
     answer: "12, 36, 108",
   },
   change: [
-    { prompt: "3, 7, 11, … what comes next?", answer: "$15$" },
-    { prompt: "3, 8, 13, … what comes next?", changed: "A bigger gap.", answer: "$18$" },
-    { prompt: "13, 8, 3, … what comes next?", changed: "Going down.", answer: "$-2$" },
+    {
+      prompt: "3, 7, 11, … what comes next?",
+      answer: "$15$",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 20), r.int(2, 9)];
+        return {
+          prompt: `${a}, ${a + d}, ${a + 2 * d}, … what comes next?`,
+          answer: `$${a + 3 * d}$`,
+        };
+      },
+    },
+    {
+      prompt: "3, 8, 13, … what comes next?",
+      changed: "A bigger gap.",
+      answer: "$18$",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 20), r.int(2, 12)];
+        return {
+          prompt: `${a}, ${a + d}, ${a + 2 * d}, … what comes next?`,
+          answer: `$${a + 3 * d}$`,
+        };
+      },
+    },
+    {
+      prompt: "13, 8, 3, … what comes next?",
+      changed: "Going down.",
+      answer: "$-2$",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const a = 2 * d + r.int(1, d - 1);
+        return {
+          prompt: `${a}, ${a - d}, ${a - 2 * d}, … what comes next?`,
+          answer: `$${ln(a - 3 * d)}$`,
+        };
+      },
+    },
     {
       prompt: "3, 6, 12, … what comes next?",
       changed: "The gaps grow.",
       answer: "$24$: double each time",
+      vary: (r) => {
+        const [a, m] = [r.int(1, 9), r.int(2, 4)];
+        const rule = m === 2 ? "double each time" : `times by ${m} each time`;
+        return {
+          prompt: `${a}, ${a * m}, ${a * m * m}, … what comes next?`,
+          answer: `$${a * m ** 3}$: ${rule}`,
+        };
+      },
     },
-    { prompt: "0.5, 1, 1.5, … what comes next?", changed: "Decimals.", answer: "$2$" },
+    {
+      prompt: "0.5, 1, 1.5, … what comes next?",
+      changed: "Decimals.",
+      answer: "$2$",
+      vary: (r) => {
+        const d = r.pick([0.5, 0.2, 0.25, 0.1, 1.5]);
+        const a = dec(r.int(1, 20), 1);
+        const t = (k: number) => Number((a + k * d).toFixed(6));
+        return {
+          prompt: `${tn(t(0))}, ${tn(t(1))}, ${tn(t(2))}, … what comes next?`,
+          answer: `$${ln(t(3))}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "The rule is 'add 5' and the 3rd term is 17. What is the 1st term?", answer: "$7$" },
-    { prompt: "__, 9, 15, 21: what is the first term?", answer: "$3$" },
-    { prompt: "4, __, 16, 22: what goes in the gap?", answer: "$10$" },
+    {
+      prompt: "The rule is 'add 5' and the 3rd term is 17. What is the 1st term?",
+      answer: "$7$",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 20), r.int(2, 9)];
+        return {
+          prompt: `The rule is 'add ${d}' and the 3rd term is ${a + 2 * d}. What is the 1st term?`,
+          answer: `$${a}$`,
+        };
+      },
+    },
+    {
+      prompt: "__, 9, 15, 21: what is the first term?",
+      answer: "$3$",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 20), r.int(2, 9)];
+        return {
+          prompt: `__, ${a + d}, ${a + 2 * d}, ${a + 3 * d}: what is the first term?`,
+          answer: `$${a}$`,
+        };
+      },
+    },
+    {
+      prompt: "4, __, 16, 22: what goes in the gap?",
+      answer: "$10$",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 20), r.int(2, 9)];
+        return {
+          prompt: `${a}, __, ${a + 2 * d}, ${a + 3 * d}: what goes in the gap?`,
+          answer: `$${a + d}$`,
+        };
+      },
+    },
     {
       prompt: "A sequence starts 2 and the 3rd term is 18. Give a rule.",
       answer: "Add 8, or times by 3",
+      vary: (r) => {
+        const [a, m] = [r.int(1, 5), r.int(2, 4)];
+        const t = a * m * m;
+        if ((t - a) % 2 !== 0) reject();
+        return {
+          prompt: `A sequence starts ${a} and the 3rd term is ${t}. Give a rule.`,
+          answer: `Add ${(t - a) / 2}, or times by ${m}`,
+        };
+      },
     },
   ],
   contexts: [
@@ -208,36 +302,121 @@ const positionToTerm: TeachPlan = {
     answer: "$83$",
   },
   change: [
-    { prompt: "The nth term is $2n$. What is the 5th term?", answer: "$10$" },
+    {
+      prompt: "The nth term is $2n$. What is the 5th term?",
+      answer: "$10$",
+      vary: (r) => {
+        const [k, n] = [r.int(2, 9), r.int(3, 12)];
+        return {
+          prompt: `The nth term is $${k}n$. What is the ${n}th term?`,
+          answer: `$${k * n}$`,
+        };
+      },
+    },
     {
       prompt: "The nth term is $2n + 3$. What is the 5th term?",
       changed: "Add 3.",
       answer: "$13$",
+      vary: (r) => {
+        const [k, c, n] = [r.int(2, 9), r.int(1, 12), r.int(4, 12)];
+        return {
+          prompt: `The nth term is $${k}n + ${c}$. What is the ${n}th term?`,
+          answer: `$${k * n + c}$`,
+        };
+      },
     },
     {
       prompt: "The nth term is $2n - 3$. What is the 5th term?",
       changed: "Take 3.",
       answer: "$7$",
+      vary: (r) => {
+        const [k, c, n] = [r.int(2, 9), r.int(1, 12), r.int(4, 12)];
+        return {
+          prompt: `The nth term is $${k}n - ${c}$. What is the ${n}th term?`,
+          answer: `$${ln(k * n - c)}$`,
+        };
+      },
     },
     {
       prompt: "The nth term is $5n - 3$. What is the 5th term?",
       changed: "A bigger gap.",
       answer: "$22$",
+      vary: (r) => {
+        const [k, c, n] = [r.int(3, 9), r.int(1, 9), r.int(4, 12)];
+        return {
+          prompt: `The nth term is $${k}n - ${c}$. What is the ${n}th term?`,
+          answer: `$${ln(k * n - c)}$`,
+        };
+      },
     },
     {
       prompt: "The nth term is $5n - 3$. What is the 50th term?",
       changed: "Further along.",
       answer: "$247$",
+      vary: (r) => {
+        const [k, c, n] = [r.int(2, 9), r.int(1, 9), r.pick([20, 30, 40, 50, 60, 100])];
+        return {
+          prompt: `The nth term is $${k}n - ${c}$. What is the ${n}th term?`,
+          answer: `$${k * n - c}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Which nth term gives 4, 7, 10, …: $3n + 1$ or $n + 3$?", answer: "$3n + 1$" },
-    { prompt: "The nth term is $2n + 1$. Which term is 41?", answer: "The 20th" },
+    {
+      prompt: "Which nth term gives 4, 7, 10, …: $3n + 1$ or $n + 3$?",
+      answer: "$3n + 1$",
+      vary: (r) => {
+        const [k, c] = draw(r, range(2, 9), 2);
+        const right = `${k}n + ${c}`;
+        const wrong = `${c}n + ${k}`;
+        const [p, q] = r.bool() ? [right, wrong] : [wrong, right];
+        return {
+          prompt: `Which nth term gives ${k + c}, ${2 * k + c}, ${3 * k + c}, …: $${p}$ or $${q}$?`,
+          answer: `$${right}$`,
+        };
+      },
+    },
+    {
+      prompt: "The nth term is $2n + 1$. Which term is 41?",
+      answer: "The 20th",
+      vary: (r) => {
+        const [k, c, n] = [r.int(2, 9), r.int(1, 9), r.int(8, 30)];
+        return {
+          prompt: `The nth term is $${k}n + ${c}$. Which term is ${k * n + c}?`,
+          answer: `The ${n}th`,
+        };
+      },
+    },
     {
       prompt: "Is 50 in the sequence $3n + 2$?",
       answer: "Yes: $3n = 48$ gives $n = 16$, the 16th term",
+      vary: (r) => {
+        const [k, c] = [r.int(3, 9), r.int(1, 9)];
+        const t = r.int(30, 99);
+        const n = (t - c) / k;
+        return {
+          prompt: `Is ${t} in the sequence $${k}n + ${c}$?`,
+          answer: Number.isInteger(n)
+            ? `Yes: $${k}n = ${t - c}$ gives $n = ${n}$, the ${n}th term`
+            : `No: $${k}n = ${t - c}$ gives $n = ${ln(Number(n.toFixed(2)))}${Number.isInteger(n * 100) ? "" : "\\ldots"}$, not a whole number`,
+        };
+      },
     },
-    { prompt: "The gap is 5 and the first term is 7. What is the nth term?", answer: "$5n + 2$" },
+    {
+      prompt: "The gap is 5 and the first term is 7. What is the nth term?",
+      answer: "$5n + 2$",
+      vary: (r) => {
+        const [d, a] = [r.int(2, 9), r.int(1, 15)];
+        return {
+          prompt: `The gap is ${d} and the first term is ${a}. What is the nth term?`,
+          answer: `$${expression([
+            [d, "n"],
+            [a - d, ""],
+          ])}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -349,17 +528,96 @@ const oneStep: TeachPlan = {
     answer: "$x = 8$",
   },
   change: [
-    { prompt: "Solve $x + 5 = 12$.", answer: "$x = 7$" },
-    { prompt: "Solve $x - 5 = 12$.", changed: "Take away, not add.", answer: "$x = 17$" },
-    { prompt: "Solve $5x = 12$.", changed: "Times, not add.", answer: "$x = 2.4$" },
-    { prompt: "Solve $\\frac{x}{5} = 12$.", changed: "Divide, not times.", answer: "$x = 60$" },
-    { prompt: "Solve $12 = x + 5$.", changed: "x is on the right.", answer: "$x = 7$" },
+    {
+      prompt: "Solve $x + 5 = 12$.",
+      answer: "$x = 7$",
+      vary: (r) => {
+        const [a, x] = [r.int(2, 15), r.int(1, 20)];
+        return { prompt: `Solve $x + ${a} = ${x + a}$.`, answer: `$x = ${x}$` };
+      },
+    },
+    {
+      prompt: "Solve $x - 5 = 12$.",
+      changed: "Take away, not add.",
+      answer: "$x = 17$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 15), r.int(1, 20)];
+        return { prompt: `Solve $x - ${a} = ${b}$.`, answer: `$x = ${a + b}$` };
+      },
+    },
+    {
+      prompt: "Solve $5x = 12$.",
+      changed: "Times, not add.",
+      answer: "$x = 2.4$",
+      vary: (r) => {
+        const a = r.pick([2, 4, 5, 8, 10]);
+        const b = r.int(a + 1, 40);
+        if (b % a === 0) reject();
+        return { prompt: `Solve $${a}x = ${b}$.`, answer: `$x = ${ln(b / a)}$` };
+      },
+    },
+    {
+      prompt: "Solve $\\frac{x}{5} = 12$.",
+      changed: "Divide, not times.",
+      answer: "$x = 60$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 15)];
+        return { prompt: `Solve $\\frac{x}{${a}} = ${b}$.`, answer: `$x = ${a * b}$` };
+      },
+    },
+    {
+      prompt: "Solve $12 = x + 5$.",
+      changed: "x is on the right.",
+      answer: "$x = 7$",
+      vary: (r) => {
+        const [a, x] = [r.int(2, 15), r.int(1, 20)];
+        return { prompt: `Solve $${x + a} = x + ${a}$.`, answer: `$x = ${x}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$x + \\square = 20$ and $x = 13$. What is in the box?", answer: "$7$" },
-    { prompt: "$\\square x = 36$ and $x = 4$. What is in the box?", answer: "$9$" },
-    { prompt: "Write an equation whose answer is $x = 6$.", answer: "Such as $x + 2 = 8$" },
-    { prompt: "Solve $x + 3 = 1$.", answer: "$x = -2$" },
+    {
+      prompt: "$x + \\square = 20$ and $x = 13$. What is in the box?",
+      answer: "$7$",
+      vary: (r) => {
+        const [x, a] = [r.int(2, 20), r.int(2, 15)];
+        return {
+          prompt: `$x + \\square = ${x + a}$ and $x = ${x}$. What is in the box?`,
+          answer: `$${a}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square x = 36$ and $x = 4$. What is in the box?",
+      answer: "$9$",
+      vary: (r) => {
+        const [x, a] = [r.int(2, 12), r.int(2, 12)];
+        return {
+          prompt: `$\\square x = ${x * a}$ and $x = ${x}$. What is in the box?`,
+          answer: `$${a}$`,
+        };
+      },
+    },
+    {
+      prompt: "Write an equation whose answer is $x = 6$.",
+      answer: "Such as $x + 2 = 8$",
+      vary: (r) => {
+        const [x, c] = [r.int(-5, 20), r.int(1, 9)];
+        return {
+          prompt: `Write an equation whose answer is $x = ${ln(x)}$.`,
+          answer: `Such as $x + ${c} = ${ln(x + c)}$`,
+        };
+      },
+    },
+    {
+      prompt: "Solve $x + 3 = 1$.",
+      answer: "$x = -2$",
+      vary: (r) => {
+        const b = r.int(0, 9);
+        const a = r.int(b + 1, 15);
+        return { prompt: `Solve $x + ${a} = ${b}$.`, answer: `$x = ${ln(b - a)}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -466,30 +724,103 @@ const twoStep: TeachPlan = {
     answer: "$x = 4$",
   },
   change: [
-    { prompt: "Solve $3x + 2 = 20$.", answer: "$x = 6$" },
+    {
+      prompt: "Solve $3x + 2 = 20$.",
+      answer: "$x = 6$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 15), r.int(1, 12)];
+        return { prompt: `Solve $${a}x + ${b} = ${a * x + b}$.`, answer: `$x = ${x}$` };
+      },
+    },
     {
       prompt: "Solve $3x - 2 = 20$.",
       changed: "Take away instead of add.",
       answer: "$x = 7\\frac13$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 6), r.int(1, 15), r.int(5, 40)];
+        if ((b + c) % a === 0) reject();
+        return { prompt: `Solve $${a}x - ${b} = ${c}$.`, answer: `$x = ${mix(b + c, a)}$` };
+      },
     },
     {
       prompt: "Solve $3(x + 2) = 21$.",
       changed: "Brackets: now the × comes off first.",
       answer: "$x = 5$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 12)];
+        return { prompt: `Solve $${a}(x + ${b}) = ${a * (x + b)}$.`, answer: `$x = ${x}$` };
+      },
     },
-    { prompt: "Solve $20 = 3x + 2$.", changed: "x is on the right.", answer: "$x = 6$" },
-    { prompt: "Solve $3x + 20 = 2$.", changed: "A negative answer.", answer: "$x = -6$" },
+    {
+      prompt: "Solve $20 = 3x + 2$.",
+      changed: "x is on the right.",
+      answer: "$x = 6$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 15), r.int(1, 12)];
+        return { prompt: `Solve $${a * x + b} = ${a}x + ${b}$.`, answer: `$x = ${x}$` };
+      },
+    },
+    {
+      prompt: "Solve $3x + 20 = 2$.",
+      changed: "A negative answer.",
+      answer: "$x = -6$",
+      vary: (r) => {
+        const [a, x] = [r.int(2, 9), r.int(1, 9)];
+        const c = r.int(0, 12);
+        const b = a * x + c;
+        return { prompt: `Solve $${a}x + ${b} = ${c}$.`, answer: `$x = -${x}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$2x + \\square = 15$ and $x = 4$. What is in the box?", answer: "$7$" },
-    { prompt: "$\\square x - 1 = 19$ and $x = 5$. What is in the box?", answer: "$4$" },
+    {
+      prompt: "$2x + \\square = 15$ and $x = 4$. What is in the box?",
+      answer: "$7$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 15), r.int(1, 12)];
+        return {
+          prompt: `$${a}x + \\square = ${a * x + b}$ and $x = ${x}$. What is in the box?`,
+          answer: `$${b}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square x - 1 = 19$ and $x = 5$. What is in the box?",
+      answer: "$4$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(2, 12)];
+        return {
+          prompt: `$\\square x - ${b} = ${a * x - b}$ and $x = ${x}$. What is in the box?`,
+          answer: `$${a}$`,
+        };
+      },
+    },
     {
       prompt: "Write a two-step equation whose answer is $x = 3$.",
       answer: "Such as $2x + 1 = 7$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(-3, 12)];
+        return {
+          prompt: `Write a two-step equation whose answer is $x = ${ln(x)}$.`,
+          answer: `Such as $${a}x + ${b} = ${ln(a * x + b)}$`,
+        };
+      },
     },
     {
       prompt: "I think of a number, times it by 4 and add 1. I get 33. What was my number?",
       answer: "$8$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 15), r.int(2, 15)];
+        const [words, out] = r.pick([
+          [`add ${b}`, a * x + b],
+          [`take away ${b}`, a * x - b],
+        ] as const);
+        if (out < 1) reject();
+        return {
+          prompt: `I think of a number, times it by ${a} and ${words}. I get ${out}. What was my number?`,
+          answer: `$${x}$`,
+        };
+      },
     },
   ],
   contexts: [

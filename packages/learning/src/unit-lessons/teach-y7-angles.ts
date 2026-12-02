@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Angle facts: angles at a point, on a straight line, at crossing lines,
 // in a triangle, in any polygon, and in regular polygons. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { range, reject, draw, SHAPES, REGULAR, an } from "./vary.ts";
 
 const fullTurn: TeachPlan = {
   lesson: "y7-angles/full-turn",
@@ -90,33 +91,119 @@ const fullTurn: TeachPlan = {
     answer: "$130°$",
   },
   change: [
-    { prompt: "Angles at a point: 100°, 120° and x. Find x.", answer: "$140°$" },
+    {
+      prompt: "Angles at a point: 100°, 120° and x. Find x.",
+      answer: "$140°$",
+      vary: (r) => {
+        const [a, b] = [r.int(4, 18) * 10, r.int(4, 18) * 10];
+        if (a + b >= 340) reject();
+        return {
+          prompt: `Angles at a point: ${a}°, ${b}° and x. Find x.`,
+          answer: `$${360 - a - b}°$`,
+        };
+      },
+    },
     {
       prompt: "Angles at a point: 100°, 120°, 90° and x. Find x.",
       changed: "A fourth angle.",
       answer: "$50°$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(30, 150), r.int(30, 150), r.pick([90, 60, 45, 80])];
+        if (a + b + c >= 345) reject();
+        return {
+          prompt: `Angles at a point: ${a}°, ${b}°, ${c}° and x. Find x.`,
+          answer: `$${360 - a - b - c}°$`,
+        };
+      },
     },
     {
       prompt: "Angles at a point: 100°, x and x. Find x.",
       changed: "Two equal unknowns.",
       answer: "$130°$",
+      vary: (r) => {
+        const a = r.int(5, 32) * 10;
+        return {
+          prompt: `Angles at a point: ${a}°, x and x. Find x.`,
+          answer: `$${(360 - a) / 2}°$`,
+        };
+      },
     },
     {
       prompt: "Angles at a point: x, x and x. Find x.",
       changed: "All three equal.",
       answer: "$120°$",
+      vary: (r) => {
+        const n = r.pick([2, 4, 5, 6, 8, 9, 10, 12]);
+        return {
+          prompt: `Angles at a point: ${Array(n).fill("x").join(", ").replace(/, x$/, " and x")}. Find x.`,
+          answer: `$${360 / n}°$`,
+        };
+      },
     },
     {
       prompt: "Angles at a point: x, 2x and 90°. Find x.",
       changed: "One is twice the other.",
       answer: "$90°$",
+      vary: (r) => {
+        const [k, a] = [r.int(2, 5), r.int(3, 21) * 10];
+        const x = (360 - a) / (1 + k);
+        if (!Number.isInteger(x)) reject();
+        return { prompt: `Angles at a point: x, ${k}x and ${a}°. Find x.`, answer: `$${x}°$` };
+      },
     },
   ],
   unknown: [
-    { prompt: "Four equal angles meet at a point. How big is each?", answer: "$90°$" },
-    { prompt: "Angles at a point are 70°, 150° and one more. What is it?", answer: "$140°$" },
-    { prompt: "How many 45° angles fit round a point?", answer: "8" },
-    { prompt: "Angles at a point: x, x + 20° and 100°. Find x.", answer: "$120°$" },
+    {
+      prompt: "Four equal angles meet at a point. How big is each?",
+      answer: "$90°$",
+      vary: (r) => {
+        const [word, n] = r.pick([
+          ["Three", 3],
+          ["Five", 5],
+          ["Six", 6],
+          ["Eight", 8],
+          ["Nine", 9],
+          ["Ten", 10],
+          ["Twelve", 12],
+          ["Two", 2],
+        ] as const);
+        return {
+          prompt: `${word} equal angles meet at a point. How big is each?`,
+          answer: `$${360 / n}°$`,
+        };
+      },
+    },
+    {
+      prompt: "Angles at a point are 70°, 150° and one more. What is it?",
+      answer: "$140°$",
+      vary: (r) => {
+        const [a, b] = [r.int(20, 200), r.int(20, 120)];
+        if (a + b >= 340) reject();
+        return {
+          prompt: `Angles at a point are ${a}°, ${b}° and one more. What is it?`,
+          answer: `$${360 - a - b}°$`,
+        };
+      },
+    },
+    {
+      prompt: "How many 45° angles fit round a point?",
+      answer: "8",
+      vary: (r) => {
+        const a = r.pick([90, 60, 40, 30, 20, 120, 36, 72, 24, 15]);
+        return { prompt: `How many ${a}° angles fit round a point?`, answer: `${360 / a}` };
+      },
+    },
+    {
+      prompt: "Angles at a point: x, x + 20° and 100°. Find x.",
+      answer: "$120°$",
+      vary: (r) => {
+        const [c, d] = [r.int(1, 6) * 10, r.int(5, 20) * 10];
+        return {
+          prompt: `Angles at a point: x, x + ${c}° and ${d}°. Find x.`,
+          answer: `$${(360 - c - d) / 2}°$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -230,11 +317,26 @@ const halfTurn: TeachPlan = {
     answer: "$55°$",
   },
   change: [
-    { prompt: "On a straight line: 100° and x. Find x.", answer: "$80°$" },
+    {
+      prompt: "On a straight line: 100° and x. Find x.",
+      answer: "$80°$",
+      vary: (r) => {
+        const a = r.int(10, 170);
+        return { prompt: `On a straight line: ${a}° and x. Find x.`, answer: `$${180 - a}°$` };
+      },
+    },
     {
       prompt: "On a straight line: 100°, 30° and x. Find x.",
       changed: "Another angle.",
       answer: "$50°$",
+      vary: (r) => {
+        const [a, b] = [r.int(20, 120), r.int(10, 60)];
+        if (a + b >= 170) reject();
+        return {
+          prompt: `On a straight line: ${a}°, ${b}° and x. Find x.`,
+          answer: `$${180 - a - b}°$`,
+        };
+      },
     },
     {
       prompt: "On a straight line: x and x. Find x.",
@@ -245,21 +347,71 @@ const halfTurn: TeachPlan = {
       prompt: "On a straight line: x, x and x. Find x.",
       changed: "Three equal angles.",
       answer: "$60°$",
+      vary: (r) => {
+        const n = r.pick([2, 4, 5, 6, 9, 10]);
+        return {
+          prompt: `On a straight line: ${Array(n).fill("x").join(", ").replace(/, x$/, " and x")}. Find x.`,
+          answer: `$${180 / n}°$`,
+        };
+      },
     },
     {
       prompt: "On a straight line: x and 2x. Find x.",
       changed: "One is twice the other.",
       answer: "$60°$",
+      vary: (r) => {
+        const k = r.pick([3, 4, 5, 8, 9, 11, 14, 17]);
+        return {
+          prompt: `On a straight line: x and ${k}x. Find x.`,
+          answer: `$${180 / (1 + k)}°$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "$x + 40° = 180°$. Find x.", answer: "$140°$" },
+    {
+      prompt: "$x + 40° = 180°$. Find x.",
+      answer: "$140°$",
+      vary: (r) => {
+        const a = r.int(10, 170);
+        return { prompt: `$x + ${a}° = 180°$. Find x.`, answer: `$${180 - a}°$` };
+      },
+    },
     {
       prompt: "On a straight line, one angle is 3 times the other. Find both.",
       answer: "45° and 135°",
+      vary: (r) => {
+        const k = r.pick([2, 4, 5, 8, 9, 11]);
+        const x = 180 / (k + 1);
+        return {
+          prompt: `On a straight line, one angle is ${k} times the other. Find both.`,
+          answer: `${x}° and ${k * x}°`,
+        };
+      },
     },
-    { prompt: "Can 100° and 90° sit together on a straight line?", answer: "No: they make 190°" },
-    { prompt: "On a straight line: 25°, x and 25°. Find x.", answer: "$130°$" },
+    {
+      prompt: "Can 100° and 90° sit together on a straight line?",
+      answer: "No: they make 190°",
+      vary: (r) => {
+        const a = r.int(5, 17) * 10;
+        const b = 180 - a + r.pick([-20, -10, 0, 10, 20]);
+        return {
+          prompt: `Can ${a}° and ${b}° sit together on a straight line?`,
+          answer: a + b === 180 ? "Yes: they make 180°" : `No: they make ${a + b}°`,
+        };
+      },
+    },
+    {
+      prompt: "On a straight line: 25°, x and 25°. Find x.",
+      answer: "$130°$",
+      vary: (r) => {
+        const a = r.int(5, 85);
+        return {
+          prompt: `On a straight line: ${a}°, x and ${a}°. Find x.`,
+          answer: `$${180 - 2 * a}°$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -377,11 +529,28 @@ const crossing: TeachPlan = {
     answer: "130°, 50° and 50°",
   },
   change: [
-    { prompt: "Two lines cross at 40°. What is the angle opposite?", answer: "$40°$" },
+    {
+      prompt: "Two lines cross at 40°. What is the angle opposite?",
+      answer: "$40°$",
+      vary: (r) => {
+        const a = r.int(10, 85);
+        return {
+          prompt: `Two lines cross at ${a}°. What is the angle opposite?`,
+          answer: `$${a}°$`,
+        };
+      },
+    },
     {
       prompt: "Two lines cross at 40°. What is the angle next to it?",
       changed: "Next to, not opposite.",
       answer: "$140°$",
+      vary: (r) => {
+        const a = r.int(10, 85);
+        return {
+          prompt: `Two lines cross at ${a}°. What is the angle next to it?`,
+          answer: `$${180 - a}°$`,
+        };
+      },
     },
     {
       prompt: "Two lines cross at 90°. What are the other three?",
@@ -392,16 +561,48 @@ const crossing: TeachPlan = {
       prompt: "Two lines cross at 165°. What is the angle opposite?",
       changed: "An obtuse angle.",
       answer: "$165°$",
+      vary: (r) => {
+        const a = r.int(95, 175);
+        return {
+          prompt: `Two lines cross at ${a}°. What is the angle opposite?`,
+          answer: `$${a}°$`,
+        };
+      },
     },
     {
       prompt: "Two lines cross at 165°. What is the angle next to it?",
       changed: "Next to it again.",
       answer: "$15°$",
+      vary: (r) => {
+        const a = r.int(95, 175);
+        return {
+          prompt: `Two lines cross at ${a}°. What is the angle next to it?`,
+          answer: `$${180 - a}°$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Opposite angles are 3x and 60°. Find x.", answer: "$20°$" },
-    { prompt: "Angles next to each other are x and x + 40°. Find x.", answer: "$70°$" },
+    {
+      prompt: "Opposite angles are 3x and 60°. Find x.",
+      answer: "$20°$",
+      vary: (r) => {
+        const [k, x] = [r.int(2, 6), r.int(5, 30)];
+        if (k * x >= 180) reject();
+        return { prompt: `Opposite angles are ${k}x and ${k * x}°. Find x.`, answer: `$${x}°$` };
+      },
+    },
+    {
+      prompt: "Angles next to each other are x and x + 40°. Find x.",
+      answer: "$70°$",
+      vary: (r) => {
+        const d = r.int(1, 14) * 10;
+        return {
+          prompt: `Angles next to each other are x and x + ${d}°. Find x.`,
+          answer: `$${(180 - d) / 2}°$`,
+        };
+      },
+    },
     { prompt: "All four angles at a crossing are equal. How big is each?", answer: "$90°$" },
     { prompt: "What do all four angles at a crossing add up to?", answer: "$360°$" },
   ],
@@ -518,21 +719,53 @@ const triangle: TeachPlan = {
     answer: "$57°$",
   },
   change: [
-    { prompt: "A triangle has angles of 60° and 60°. Find the third.", answer: "$60°$" },
+    {
+      prompt: "A triangle has angles of 60° and 60°. Find the third.",
+      answer: "$60°$",
+      vary: (r) => {
+        const [a, b] = [r.int(30, 80), r.int(30, 80)];
+        return {
+          prompt: `A triangle has angles of ${a}° and ${b}°. Find the third.`,
+          answer: `$${180 - a - b}°$`,
+        };
+      },
+    },
     {
       prompt: "A triangle has angles of 90° and 60°. Find the third.",
       changed: "A right angle.",
       answer: "$30°$",
+      vary: (r) => {
+        const b = r.int(10, 80);
+        return {
+          prompt: `A triangle has angles of 90° and ${b}°. Find the third.`,
+          answer: `$${90 - b}°$`,
+        };
+      },
     },
     {
       prompt: "A triangle has angles of 100° and 60°. Find the third.",
       changed: "An obtuse angle.",
       answer: "$20°$",
+      vary: (r) => {
+        const a = r.int(95, 150);
+        const b = r.int(10, 170 - a);
+        return {
+          prompt: `A triangle has angles of ${a}° and ${b}°. Find the third.`,
+          answer: `$${180 - a - b}°$`,
+        };
+      },
     },
     {
       prompt: "An isosceles triangle has a top angle of 100°. Find the base angles.",
       changed: "Two equal angles.",
       answer: "40° each",
+      vary: (r) => {
+        const a = r.int(5, 34) * 4 + r.pick([0, 2]);
+        return {
+          prompt: `An isosceles triangle has a top angle of ${a}°. Find the base angles.`,
+          answer: `${(180 - a) / 2}° each`,
+        };
+      },
     },
     {
       prompt: "An equilateral triangle: find each angle.",
@@ -541,13 +774,36 @@ const triangle: TeachPlan = {
     },
   ],
   unknown: [
-    { prompt: "A triangle's angles are x, 2x and 3x. Find them.", answer: "30°, 60° and 90°" },
+    {
+      prompt: "A triangle's angles are x, 2x and 3x. Find them.",
+      answer: "30°, 60° and 90°",
+      vary: (r) => {
+        const [k, m] = draw(r, range(2, 7), 2, (p, q) => p < q);
+        const x = 180 / (1 + k + m);
+        if (!Number.isInteger(x)) reject();
+        return {
+          prompt: `A triangle's angles are x, ${k}x and ${m}x. Find them.`,
+          answer: `${x}°, ${k * x}° and ${m * x}°`,
+        };
+      },
+    },
     { prompt: "A right-angled triangle is isosceles. Find its other angles.", answer: "45° each" },
     {
       prompt: "Can a triangle have two obtuse angles?",
       answer: "No: two would add to more than 180°",
     },
-    { prompt: "A triangle has angles of 25° and 100°. Find the third.", answer: "$55°$" },
+    {
+      prompt: "A triangle has angles of 25° and 100°. Find the third.",
+      answer: "$55°$",
+      vary: (r) => {
+        const [a, b] = [r.int(10, 60), r.int(91, 140)];
+        if (a + b >= 175) reject();
+        return {
+          prompt: `A triangle has angles of ${a}° and ${b}°. Find the third.`,
+          answer: `$${180 - a - b}°$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -662,17 +918,101 @@ const polygons: TeachPlan = {
     answer: "$1440°$",
   },
   change: [
-    { prompt: "Angle sum of a triangle?", answer: "$180°$" },
-    { prompt: "Angle sum of a quadrilateral?", changed: "One more side.", answer: "$360°$" },
-    { prompt: "Angle sum of a pentagon?", changed: "One more side.", answer: "$540°$" },
-    { prompt: "Angle sum of a hexagon?", changed: "One more side.", answer: "$720°$" },
-    { prompt: "Angle sum of a 12-sided shape?", changed: "Many more sides.", answer: "$1800°$" },
+    {
+      prompt: "Angle sum of a triangle?",
+      answer: "$180°$",
+      vary: (r) => {
+        const [name, n] = r.pick(SHAPES);
+        return { prompt: `Angle sum of ${name}?`, answer: `$${(n - 2) * 180}°$` };
+      },
+    },
+    {
+      prompt: "Angle sum of a quadrilateral?",
+      changed: "One more side.",
+      answer: "$360°$",
+      vary: (r) => {
+        const [name, n] = r.pick(SHAPES);
+        return { prompt: `Angle sum of ${name}?`, answer: `$${(n - 2) * 180}°$` };
+      },
+    },
+    {
+      prompt: "Angle sum of a pentagon?",
+      changed: "One more side.",
+      answer: "$540°$",
+      vary: (r) => {
+        const [name, n] = r.pick(SHAPES);
+        return { prompt: `Angle sum of ${name}?`, answer: `$${(n - 2) * 180}°$` };
+      },
+    },
+    {
+      prompt: "Angle sum of a hexagon?",
+      changed: "One more side.",
+      answer: "$720°$",
+      vary: (r) => {
+        const [name, n] = r.pick(SHAPES);
+        return { prompt: `Angle sum of ${name}?`, answer: `$${(n - 2) * 180}°$` };
+      },
+    },
+    {
+      prompt: "Angle sum of a 12-sided shape?",
+      changed: "Many more sides.",
+      answer: "$1800°$",
+      vary: (r) => {
+        const n = r.int(9, 25);
+        return { prompt: `Angle sum of ${an(n)} ${n}-sided shape?`, answer: `$${(n - 2) * 180}°$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A polygon's angles add to 900°. How many sides?", answer: "7" },
-    { prompt: "A polygon's angles add to 1260°. How many sides?", answer: "9" },
-    { prompt: "Three angles of a quadrilateral are 90°. What is the fourth?", answer: "$90°$" },
-    { prompt: "A quadrilateral's angles are x, x, 2x and 2x. Find x.", answer: "$60°$" },
+    {
+      prompt: "A polygon's angles add to 900°. How many sides?",
+      answer: "7",
+      vary: (r) => {
+        const n = r.int(4, 20);
+        return {
+          prompt: `A polygon's angles add to ${(n - 2) * 180}°. How many sides?`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "A polygon's angles add to 1260°. How many sides?",
+      answer: "9",
+      vary: (r) => {
+        const n = r.int(4, 20);
+        return {
+          prompt: `A polygon's angles add to ${(n - 2) * 180}°. How many sides?`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "Three angles of a quadrilateral are 90°. What is the fourth?",
+      answer: "$90°$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(60, 130), r.int(60, 130), r.int(60, 130)];
+        if (a + b + c >= 350) reject();
+        return {
+          prompt: `Three angles of a quadrilateral are ${a}°, ${b}° and ${c}°. What is the fourth?`,
+          answer: `$${360 - a - b - c}°$`,
+        };
+      },
+    },
+    {
+      prompt: "A quadrilateral's angles are x, x, 2x and 2x. Find x.",
+      answer: "$60°$",
+      vary: (r) => {
+        const ks = [1, r.int(1, 3), r.int(1, 4), r.int(2, 5)];
+        const total = ks.reduce((s, k) => s + k, 0);
+        const x = 360 / total;
+        if (!Number.isInteger(x)) reject();
+        const names = ks.map((k) => (k === 1 ? "x" : `${k}x`));
+        return {
+          prompt: `A quadrilateral's angles are ${names.slice(0, 3).join(", ")} and ${names[3] ?? ""}. Find x.`,
+          answer: `$${x}°$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -778,36 +1118,114 @@ const regular: TeachPlan = {
     answer: "36° and 144°",
   },
   change: [
-    { prompt: "An equilateral triangle: exterior and interior angles?", answer: "120° and 60°" },
+    {
+      prompt: "An equilateral triangle: exterior and interior angles?",
+      answer: "120° and 60°",
+      vary: (r) => {
+        const [name, n] = r.pick(REGULAR);
+        return {
+          prompt: `${name}: exterior and interior angles?`,
+          answer: `${360 / n}° and ${180 - 360 / n}°`,
+        };
+      },
+    },
     {
       prompt: "A square: exterior and interior angles?",
       changed: "One more side.",
       answer: "90° and 90°",
+      vary: (r) => {
+        const [name, n] = r.pick(REGULAR);
+        return {
+          prompt: `${name}: exterior and interior angles?`,
+          answer: `${360 / n}° and ${180 - 360 / n}°`,
+        };
+      },
     },
     {
       prompt: "A regular pentagon: exterior and interior angles?",
       changed: "One more side.",
       answer: "72° and 108°",
+      vary: (r) => {
+        const [name, n] = r.pick(REGULAR);
+        return {
+          prompt: `${name}: exterior and interior angles?`,
+          answer: `${360 / n}° and ${180 - 360 / n}°`,
+        };
+      },
     },
     {
       prompt: "A regular hexagon: exterior and interior angles?",
       changed: "One more side.",
       answer: "60° and 120°",
+      vary: (r) => {
+        const [name, n] = r.pick(REGULAR);
+        return {
+          prompt: `${name}: exterior and interior angles?`,
+          answer: `${360 / n}° and ${180 - 360 / n}°`,
+        };
+      },
     },
     {
       prompt: "A regular 12-sided shape: exterior and interior angles?",
       changed: "Many more sides.",
       answer: "30° and 150°",
+      vary: (r) => {
+        const n = r.pick([15, 18, 20, 24, 30, 36, 40, 45, 60, 72]);
+        return {
+          prompt: `A regular ${n}-sided shape: exterior and interior angles?`,
+          answer: `${360 / n}° and ${180 - 360 / n}°`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "A regular polygon's exterior angle is 40°. How many sides?", answer: "9" },
-    { prompt: "A regular polygon's interior angle is 150°. How many sides?", answer: "12" },
+    {
+      prompt: "A regular polygon's exterior angle is 40°. How many sides?",
+      answer: "9",
+      vary: (r) => {
+        const n = r.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]);
+        return {
+          prompt: `A regular polygon's exterior angle is ${360 / n}°. How many sides?`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "A regular polygon's interior angle is 150°. How many sides?",
+      answer: "12",
+      vary: (r) => {
+        const n = r.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]);
+        return {
+          prompt: `A regular polygon's interior angle is ${180 - 360 / n}°. How many sides?`,
+          answer: `${n}`,
+        };
+      },
+    },
     {
       prompt: "Can a regular polygon have an exterior angle of 50°?",
       answer: "No: $360 \\div 50$ is not a whole number",
+      vary: (r) => {
+        const a = r.int(7, 130);
+        const n = 360 / a;
+        return {
+          prompt: `Can a regular polygon have an exterior angle of ${a}°?`,
+          answer: Number.isInteger(n)
+            ? `Yes: $360 \\div ${a} = ${n}$ sides`
+            : `No: $360 \\div ${a}$ is not a whole number`,
+        };
+      },
     },
-    { prompt: "A regular polygon's interior angle is 140°. How many sides?", answer: "9" },
+    {
+      prompt: "A regular polygon's interior angle is 140°. How many sides?",
+      answer: "9",
+      vary: (r) => {
+        const n = r.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]);
+        return {
+          prompt: `A regular polygon's interior angle is ${180 - 360 / n}°. How many sides?`,
+          answer: `${n}`,
+        };
+      },
+    },
   ],
   contexts: [
     {

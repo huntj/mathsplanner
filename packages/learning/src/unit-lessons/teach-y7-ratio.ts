@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Ratio: writing ratios, sharing, part to whole, a ratio as n : 1, one
 // quantity as a fraction of another, and fractions greater than 1. See teach-plan.ts.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, hcfOf, range, reject, draw, factors } from "./vary.ts";
 
 const notation: TeachPlan = {
   lesson: "y7-ratio/notation",
@@ -78,17 +79,126 @@ const notation: TeachPlan = {
     answer: "4 : 3",
   },
   change: [
-    { prompt: "Simplify 10 : 5.", answer: "2 : 1" },
-    { prompt: "Simplify 5 : 10.", changed: "The order swaps.", answer: "1 : 2" },
-    { prompt: "Simplify 10 : 15.", changed: "A different second part.", answer: "2 : 3" },
-    { prompt: "Simplify 10 : 15 : 20.", changed: "Three parts.", answer: "2 : 3 : 4" },
-    { prompt: "Simplify 1 m : 50 cm.", changed: "Different units.", answer: "2 : 1" },
+    {
+      prompt: "Simplify 10 : 5.",
+      answer: "2 : 1",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `Simplify ${a * k}\u00a0:\u00a0${k}.`, answer: `${a}\u00a0:\u00a01` };
+      },
+    },
+    {
+      prompt: "Simplify 5 : 10.",
+      changed: "The order swaps.",
+      answer: "1 : 2",
+      vary: (r) => {
+        const [b, k] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `Simplify ${k}\u00a0:\u00a0${b * k}.`, answer: `1\u00a0:\u00a0${b}` };
+      },
+    },
+    {
+      prompt: "Simplify 10 : 15.",
+      changed: "A different second part.",
+      answer: "2 : 3",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        const k = r.int(2, 9);
+        return {
+          prompt: `Simplify ${a * k}\u00a0:\u00a0${b * k}.`,
+          answer: `${a}\u00a0:\u00a0${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Simplify 10 : 15 : 20.",
+      changed: "Three parts.",
+      answer: "2 : 3 : 4",
+      vary: (r) => {
+        const [a, b, c] = draw(r, range(1, 7), 3, (x, y, z) => hcfOf(hcfOf(x, y), z) === 1);
+        const k = r.int(2, 8);
+        return {
+          prompt: `Simplify ${a * k}\u00a0:\u00a0${b * k}\u00a0:\u00a0${c * k}.`,
+          answer: `${a}\u00a0:\u00a0${b}\u00a0:\u00a0${c}`,
+        };
+      },
+    },
+    {
+      prompt: "Simplify 1 m : 50 cm.",
+      changed: "Different units.",
+      answer: "2 : 1",
+      vary: (r) => {
+        const [big, small, size] = r.pick([
+          ["m", "cm", 100],
+          ["kg", "g", 1000],
+          ["£", "p", 100],
+          ["km", "m", 1000],
+          ["hours", "minutes", 60],
+        ] as const);
+        const x = r.int(1, 4);
+        const y = r.pick(factors(size * x).filter((f) => f > 1 && f < size * x && f % 5 === 0));
+        const h = hcfOf(size * x, y);
+        const first = big === "£" ? `£${x}` : `${x} ${big === "hours" && x === 1 ? "hour" : big}`;
+        const second = small === "p" ? `${y}p` : `${y} ${small}`;
+        return {
+          prompt: `Simplify ${first}\u00a0:\u00a0${second}.`,
+          answer: `${(size * x) / h}\u00a0:\u00a0${y / h}`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "6 : □ = 2 : 5. What is in the box?", answer: "15" },
-    { prompt: "□ : 12 = 3 : 4. What is in the box?", answer: "9" },
-    { prompt: "A ratio simplifies to 1 : 3. Give one it could be.", answer: "Such as 4 : 12" },
-    { prompt: "Is 9 : 12 the same as 3 : 4?", answer: "Yes: both divided by 3" },
+    {
+      prompt: "6 : □ = 2 : 5. What is in the box?",
+      answer: "15",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        const k = r.int(2, 9);
+        return {
+          prompt: `${a * k}\u00a0:\u00a0□ = ${a}\u00a0:\u00a0${b}. What is in the box?`,
+          answer: `${b * k}`,
+        };
+      },
+    },
+    {
+      prompt: "□ : 12 = 3 : 4. What is in the box?",
+      answer: "9",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        const k = r.int(2, 9);
+        return {
+          prompt: `□\u00a0:\u00a0${b * k} = ${a}\u00a0:\u00a0${b}. What is in the box?`,
+          answer: `${a * k}`,
+        };
+      },
+    },
+    {
+      prompt: "A ratio simplifies to 1 : 3. Give one it could be.",
+      answer: "Such as 4 : 12",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        const k = r.int(2, 9);
+        return {
+          prompt: `A ratio simplifies to ${a}\u00a0:\u00a0${b}. Give one it could be.`,
+          answer: `Such as ${a * k}\u00a0:\u00a0${b * k}`,
+        };
+      },
+    },
+    {
+      prompt: "Is 9 : 12 the same as 3 : 4?",
+      answer: "Yes: both divided by 3",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        const k = r.int(2, 9);
+        const same = r.bool(0.7);
+        const second = same ? b * k : b * k + r.pick([-1, 1]);
+        return {
+          prompt: `Is ${a * k}\u00a0:\u00a0${second} the same as ${a}\u00a0:\u00a0${b}?`,
+          answer: same
+            ? `Yes: both divided by ${k}`
+            : `No: ${a * k}\u00a0:\u00a0${b * k} is the same as ${a}\u00a0:\u00a0${b}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -197,17 +307,118 @@ const sharing: TeachPlan = {
     answer: "30 and 18",
   },
   change: [
-    { prompt: "Share 24 in the ratio 1 : 1.", answer: "12 and 12" },
-    { prompt: "Share 24 in the ratio 1 : 2.", changed: "Unequal shares.", answer: "8 and 16" },
-    { prompt: "Share 24 in the ratio 1 : 3.", changed: "More parts.", answer: "6 and 18" },
-    { prompt: "Share 24 in the ratio 3 : 1.", changed: "The order swaps.", answer: "18 and 6" },
-    { prompt: "Share 24 in the ratio 1 : 2 : 3.", changed: "Three people.", answer: "4, 8 and 12" },
+    {
+      prompt: "Share 24 in the ratio 1 : 1.",
+      answer: "12 and 12",
+      vary: (r) => {
+        const t = r.int(3, 30) * 2;
+        return {
+          prompt: `Share ${t} in the ratio 1\u00a0:\u00a01.`,
+          answer: `${t / 2} and ${t / 2}`,
+        };
+      },
+    },
+    {
+      prompt: "Share 24 in the ratio 1 : 2.",
+      changed: "Unequal shares.",
+      answer: "8 and 16",
+      vary: (r) => {
+        const [a, b, k] = [1, r.int(2, 5), r.int(2, 12)];
+        return {
+          prompt: `Share ${(a + b) * k} in the ratio ${a}\u00a0:\u00a0${b}.`,
+          answer: `${a * k} and ${b * k}`,
+        };
+      },
+    },
+    {
+      prompt: "Share 24 in the ratio 1 : 3.",
+      changed: "More parts.",
+      answer: "6 and 18",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 7), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const k = r.int(2, 12);
+        return {
+          prompt: `Share ${(a + b) * k} in the ratio ${a}\u00a0:\u00a0${b}.`,
+          answer: `${a * k} and ${b * k}`,
+        };
+      },
+    },
+    {
+      prompt: "Share 24 in the ratio 3 : 1.",
+      changed: "The order swaps.",
+      answer: "18 and 6",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 7), 2, (x, y) => x > y && hcfOf(x, y) === 1);
+        const k = r.int(2, 12);
+        return {
+          prompt: `Share ${(a + b) * k} in the ratio ${a}\u00a0:\u00a0${b}.`,
+          answer: `${a * k} and ${b * k}`,
+        };
+      },
+    },
+    {
+      prompt: "Share 24 in the ratio 1 : 2 : 3.",
+      changed: "Three people.",
+      answer: "4, 8 and 12",
+      vary: (r) => {
+        const [a, b, c] = draw(r, range(1, 6), 3, (x, y, z) => hcfOf(hcfOf(x, y), z) === 1);
+        const k = r.int(2, 8);
+        return {
+          prompt: `Share ${(a + b + c) * k} in the ratio ${a}\u00a0:\u00a0${b}\u00a0:\u00a0${c}.`,
+          answer: `${a * k}, ${b * k} and ${c * k}`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "In 2 : 3, the larger share is 30. What is the total?", answer: "50" },
-    { prompt: "In 1 : 4, the smaller share is 7. What is the larger?", answer: "28" },
-    { prompt: "The shares are 12 and 18. What is the ratio?", answer: "2 : 3" },
-    { prompt: "35 shared as 2 : □ gives 10 and 25. What is in the box?", answer: "5" },
+    {
+      prompt: "In 2 : 3, the larger share is 30. What is the total?",
+      answer: "50",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const k = r.int(2, 12);
+        return {
+          prompt: `In ${a}\u00a0:\u00a0${b}, the larger share is ${b * k}. What is the total?`,
+          answer: `${(a + b) * k}`,
+        };
+      },
+    },
+    {
+      prompt: "In 1 : 4, the smaller share is 7. What is the larger?",
+      answer: "28",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const k = r.int(2, 12);
+        return {
+          prompt: `In ${a}\u00a0:\u00a0${b}, the smaller share is ${a * k}. What is the larger?`,
+          answer: `${b * k}`,
+        };
+      },
+    },
+    {
+      prompt: "The shares are 12 and 18. What is the ratio?",
+      answer: "2 : 3",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        const k = r.int(2, 9);
+        return {
+          prompt: `The shares are ${a * k} and ${b * k}. What is the ratio?`,
+          answer: `${a}\u00a0:\u00a0${b}`,
+        };
+      },
+    },
+    {
+      prompt: "35 shared as 2 : □ gives 10 and 25. What is in the box?",
+      answer: "5",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        const k = r.int(2, 9);
+        return {
+          prompt: `${(a + b) * k} shared as ${a}\u00a0:\u00a0□ gives ${a * k} and ${b * k}. What is in the box?`,
+          answer: `${b}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -322,36 +533,117 @@ const partWhole: TeachPlan = {
     answer: "15",
   },
   change: [
-    { prompt: "Red : blue = 1 : 1. What fraction is red?", answer: "$\\frac12$" },
+    {
+      prompt: "Red : blue = 1 : 1. What fraction is red?",
+      answer: "$\\frac12$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        return {
+          prompt: `Red\u00a0:\u00a0blue = ${a}\u00a0:\u00a0${b}. What fraction is red?`,
+          answer: `$${fr(a, a + b)}$`,
+        };
+      },
+    },
     {
       prompt: "Red : blue = 1 : 2. What fraction is red?",
       changed: "More blue.",
       answer: "$\\frac13$",
+      vary: (r) => {
+        const b = r.int(2, 9);
+        return {
+          prompt: `Red\u00a0:\u00a0blue = 1\u00a0:\u00a0${b}. What fraction is red?`,
+          answer: `$${fr(1, 1 + b)}$`,
+        };
+      },
     },
     {
       prompt: "Red : blue = 2 : 1. What fraction is red?",
       changed: "The order swaps.",
       answer: "$\\frac23$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x > y && hcfOf(x, y) === 1);
+        return {
+          prompt: `Red\u00a0:\u00a0blue = ${a}\u00a0:\u00a0${b}. What fraction is red?`,
+          answer: `$${fr(a, a + b)}$`,
+        };
+      },
     },
     {
       prompt: "Red : blue : green = 1 : 2 : 3. What fraction is red?",
       changed: "Three colours.",
       answer: "$\\frac16$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 5), r.int(1, 5), r.int(1, 5)];
+        const [colour, part] = r.pick([
+          ["red", a],
+          ["blue", b],
+          ["green", c],
+        ] as const);
+        return {
+          prompt: `Red\u00a0:\u00a0blue\u00a0:\u00a0green = ${a}\u00a0:\u00a0${b}\u00a0:\u00a0${c}. What fraction is ${colour}?`,
+          answer: `$${fr(part, a + b + c)}$`,
+        };
+      },
     },
     {
       prompt: "Red : all counters = 1 : 3. What fraction is red?",
       changed: "Part to whole already.",
       answer: "$\\frac13$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 12), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return {
+          prompt: `Red\u00a0:\u00a0all counters = ${a}\u00a0:\u00a0${b}. What fraction is red?`,
+          answer: `$${fr(a, b)}$`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "$\\frac25$ of the beads are red; the rest are blue. Write red : blue.",
       answer: "2 : 3",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 12), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return {
+          prompt: `$${fr(p, q)}$ of the beads are red; the rest are blue. Write red\u00a0:\u00a0blue.`,
+          answer: `${p}\u00a0:\u00a0${q - p}`,
+        };
+      },
     },
-    { prompt: "$\\frac38$ of a class are boys. Write boys : girls.", answer: "3 : 5" },
-    { prompt: "Girls : boys = 4 : 5, and there are 20 girls. How many pupils?", answer: "45" },
-    { prompt: "Squash is $\\frac14$ of a drink. Write squash : water.", answer: "1 : 3" },
+    {
+      prompt: "$\\frac38$ of a class are boys. Write boys : girls.",
+      answer: "3 : 5",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 12), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return {
+          prompt: `$${fr(p, q)}$ of a class are boys. Write boys\u00a0:\u00a0girls.`,
+          answer: `${p}\u00a0:\u00a0${q - p}`,
+        };
+      },
+    },
+    {
+      prompt: "Girls : boys = 4 : 5, and there are 20 girls. How many pupils?",
+      answer: "45",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        const k = r.int(2, 6);
+        return {
+          prompt: `Girls\u00a0:\u00a0boys = ${a}\u00a0:\u00a0${b}, and there are ${a * k} girls. How many pupils?`,
+          answer: `${(a + b) * k}`,
+        };
+      },
+    },
+    {
+      prompt: "Squash is $\\frac14$ of a drink. Write squash : water.",
+      answer: "1 : 3",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 10), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return {
+          prompt: `Squash is $${fr(p, q)}$ of a drink. Write squash\u00a0:\u00a0water.`,
+          answer: `${p}\u00a0:\u00a0${q - p}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -459,28 +751,130 @@ const division: TeachPlan = {
     answer: "12 : 1",
   },
   change: [
-    { prompt: "Write 10 : 2 in the form n : 1.", answer: "5 : 1" },
+    {
+      prompt: "Write 10 : 2 in the form n : 1.",
+      answer: "5 : 1",
+      vary: (r) => {
+        const [n, b] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `Write ${n * b}\u00a0:\u00a0${b} in the form n\u00a0:\u00a01.`,
+          answer: `${n}\u00a0:\u00a01`,
+        };
+      },
+    },
     {
       prompt: "Write 10 : 4 in the form n : 1.",
       changed: "Not a whole number now.",
       answer: "2.5 : 1",
+      vary: (r) => {
+        const b = r.pick([2, 4, 5]);
+        const a = r.int(b + 1, 5 * b);
+        if (a % b === 0) reject();
+        return {
+          prompt: `Write ${a}\u00a0:\u00a0${b} in the form n\u00a0:\u00a01.`,
+          answer: `${tn(a / b)}\u00a0:\u00a01`,
+        };
+      },
     },
-    { prompt: "Write 2 : 10 in the form 1 : n.", changed: "The other form.", answer: "1 : 5" },
-    { prompt: "Write 4 : 10 in the form 1 : n.", changed: "A decimal again.", answer: "1 : 2.5" },
+    {
+      prompt: "Write 2 : 10 in the form 1 : n.",
+      changed: "The other form.",
+      answer: "1 : 5",
+      vary: (r) => {
+        const [a, n] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `Write ${a}\u00a0:\u00a0${a * n} in the form 1\u00a0:\u00a0n.`,
+          answer: `1\u00a0:\u00a0${n}`,
+        };
+      },
+    },
+    {
+      prompt: "Write 4 : 10 in the form 1 : n.",
+      changed: "A decimal again.",
+      answer: "1 : 2.5",
+      vary: (r) => {
+        const a = r.pick([2, 4, 5]);
+        const b = r.int(a + 1, 5 * a);
+        if (b % a === 0) reject();
+        return {
+          prompt: `Write ${a}\u00a0:\u00a0${b} in the form 1\u00a0:\u00a0n.`,
+          answer: `1\u00a0:\u00a0${tn(b / a)}`,
+        };
+      },
+    },
     {
       prompt: "Write 1 kg : 200 g in the form n : 1.",
       changed: "Different units.",
       answer: "5 : 1",
+      vary: (r) => {
+        const [big, small, size] = r.pick([
+          ["kg", "g", 1000],
+          ["m", "cm", 100],
+          ["km", "m", 1000],
+          ["litre", "ml", 1000],
+        ] as const);
+        const y = r.pick(factors(size).filter((f) => f > 1 && f < size && f % 10 === 0));
+        return {
+          prompt: `Write 1 ${big}\u00a0:\u00a0${y} ${small} in the form n\u00a0:\u00a01.`,
+          answer: `${size / y}\u00a0:\u00a01`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "□ : 4 = 3 : 1. What is in the box?", answer: "12" },
-    { prompt: "6 : □ = 1.5 : 1. What is in the box?", answer: "4" },
+    {
+      prompt: "□ : 4 = 3 : 1. What is in the box?",
+      answer: "12",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `□\u00a0:\u00a0${b} = ${a}\u00a0:\u00a01. What is in the box?`,
+          answer: `${a * b}`,
+        };
+      },
+    },
+    {
+      prompt: "6 : □ = 1.5 : 1. What is in the box?",
+      answer: "4",
+      vary: (r) => {
+        const q = r.pick([1.5, 2.5, 0.5, 1.25, 3.5, 0.25, 4.5]);
+        const b = r.int(2, 12);
+        const a = q * b;
+        if (!Number.isInteger(a)) reject();
+        return {
+          prompt: `${a}\u00a0:\u00a0□ = ${tn(q)}\u00a0:\u00a01. What is in the box?`,
+          answer: `${b}`,
+        };
+      },
+    },
     {
       prompt: "A map's scale is 1 : 25 000. What does 1 cm stand for?",
       answer: "25 000 cm, which is 250 m",
+      vary: (r) => {
+        const n = r.pick([5000, 10000, 20000, 50000, 100000, 200000, 250000, 2500, 40000]);
+        const m = n / 100;
+        const real = m >= 1000 ? `${tn(m / 1000)} km` : `${tn(m)} m`;
+        return {
+          prompt: `A map's scale is 1\u00a0:\u00a0${tn(n)}. What does 1 cm stand for?`,
+          answer: `${tn(n)} cm, which is ${real}`,
+        };
+      },
     },
-    { prompt: "Which is bigger: 3 : 1 or 7 : 2?", answer: "7 : 2, which is 3.5 : 1" },
+    {
+      prompt: "Which is bigger: 3 : 1 or 7 : 2?",
+      answer: "7 : 2, which is 3.5 : 1",
+      vary: (r) => {
+        const [a, d] = [r.int(2, 6), r.pick([2, 4, 5])];
+        const c = a * d + r.pick([-1, 1]);
+        const big = c / d > a;
+        return {
+          prompt: `Which is bigger: ${a}\u00a0:\u00a01 or ${c}\u00a0:\u00a0${d}?`,
+          answer: big
+            ? `${c}\u00a0:\u00a0${d}, which is ${tn(c / d)}\u00a0:\u00a01`
+            : `${a}\u00a0:\u00a01: ${c}\u00a0:\u00a0${d} is ${tn(c / d)}\u00a0:\u00a01`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -593,33 +987,118 @@ const fractionOf: TeachPlan = {
     answer: "$\\frac15$",
   },
   change: [
-    { prompt: "What fraction of an hour is 15 minutes?", answer: "$\\frac14$" },
+    {
+      prompt: "What fraction of an hour is 15 minutes?",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const m = r.pick([5, 10, 12, 15, 20, 25, 35, 40, 45, 50]);
+        return { prompt: `What fraction of an hour is ${m} minutes?`, answer: `$${fr(m, 60)}$` };
+      },
+    },
     {
       prompt: "What fraction of an hour is 30 minutes?",
       changed: "Double the part.",
       answer: "$\\frac12$",
+      vary: (r) => {
+        const m = r.pick([6, 10, 12, 20, 24, 36, 40, 48, 54, 15]);
+        return { prompt: `What fraction of an hour is ${m} minutes?`, answer: `$${fr(m, 60)}$` };
+      },
     },
     {
       prompt: "What fraction of 2 hours is 30 minutes?",
       changed: "Double the whole.",
       answer: "$\\frac14$",
+      vary: (r) => {
+        const h = r.int(2, 4);
+        const m = r.pick([10, 15, 20, 30, 40, 45, 60]);
+        return {
+          prompt: `What fraction of ${h} hours is ${m} minutes?`,
+          answer: `$${fr(m, h * 60)}$`,
+        };
+      },
     },
     {
       prompt: "What fraction of 2 hours is 90 minutes?",
       changed: "A bigger part.",
       answer: "$\\frac34$",
+      vary: (r) => {
+        const h = r.int(2, 4);
+        const m = r.pick([70, 75, 80, 90, 100, 105, 135, 150]);
+        if (m >= h * 60) reject();
+        return {
+          prompt: `What fraction of ${h} hours is ${m} minutes?`,
+          answer: `$${fr(m, h * 60)}$`,
+        };
+      },
     },
     {
       prompt: "What fraction of a day is 2 hours?",
       changed: "A day is the whole.",
       answer: "$\\frac{1}{12}$",
+      vary: (r) => {
+        const h = r.pick([1, 3, 4, 6, 8, 9, 12, 16, 18, 20]);
+        return {
+          prompt: `What fraction of a day is ${h} hour${h > 1 ? "s" : ""}?`,
+          answer: `$${fr(h, 24)}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "□ minutes is $\\frac13$ of an hour. What is in the box?", answer: "20" },
-    { prompt: "250 g is □ of 1 kg. What fraction?", answer: "$\\frac14$" },
-    { prompt: "What fraction of 1 m is 1 cm?", answer: "$\\frac{1}{100}$" },
-    { prompt: "What fraction of £1.50 is 60p?", answer: "$\\frac25$" },
+    {
+      prompt: "□ minutes is $\\frac13$ of an hour. What is in the box?",
+      answer: "20",
+      vary: (r) => {
+        const [p, q] = r.pick([
+          [1, 4],
+          [3, 4],
+          [2, 3],
+          [1, 5],
+          [2, 5],
+          [1, 6],
+          [5, 6],
+          [1, 10],
+          [3, 10],
+          [1, 12],
+          [5, 12],
+        ] as const);
+        return {
+          prompt: `□ minutes is $${fr(p, q)}$ of an hour. What is in the box?`,
+          answer: `${(60 * p) / q}`,
+        };
+      },
+    },
+    {
+      prompt: "250 g is □ of 1 kg. What fraction?",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const g = r.pick([100, 200, 500, 750, 125, 400, 600, 50, 20, 800]);
+        return { prompt: `${g} g is □ of 1 kg. What fraction?`, answer: `$${fr(g, 1000)}$` };
+      },
+    },
+    {
+      prompt: "What fraction of 1 m is 1 cm?",
+      answer: "$\\frac{1}{100}$",
+      vary: (r) => {
+        const [n, small, size] = r.pick([
+          [r.int(2, 99), "cm", 100],
+          [r.int(1, 9), "mm", 1000],
+          [r.int(2, 9), "mm", 100],
+        ] as const);
+        const big = size === 100 && small === "mm" ? "10 cm" : "1 m";
+        return { prompt: `What fraction of ${big} is ${n} ${small}?`, answer: `$${fr(n, size)}$` };
+      },
+    },
+    {
+      prompt: "What fraction of £1.50 is 60p?",
+      answer: "$\\frac25$",
+      vary: (r) => {
+        const b = r.pick([120, 150, 200, 250, 300, 80, 90]);
+        const a = r.pick(factors(b).filter((f) => f >= 10 && f < b));
+        const money = (p: number) => (p >= 100 ? `£${(p / 100).toFixed(2)}` : `${p}p`);
+        return { prompt: `What fraction of ${money(b)} is ${money(a)}?`, answer: `$${fr(a, b)}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -734,22 +1213,118 @@ const moreThanOne: TeachPlan = {
     answer: "$1\\frac34$",
   },
   change: [
-    { prompt: "What fraction of 20 is 10?", answer: "$\\frac12$" },
-    { prompt: "What fraction of 20 is 20?", changed: "The same amount.", answer: "$1$" },
-    { prompt: "What fraction of 20 is 30?", changed: "More than the whole.", answer: "$\\frac32$" },
-    { prompt: "What fraction of 20 is 40?", changed: "Double the whole.", answer: "$2$" },
-    { prompt: "What fraction of 20 is 50?", changed: "More again.", answer: "$\\frac52$" },
+    {
+      prompt: "What fraction of 20 is 10?",
+      answer: "$\\frac12$",
+      vary: (r) => {
+        const b = r.int(2, 12) * 2;
+        const a = r.int(1, b - 1);
+        return { prompt: `What fraction of ${b} is ${a}?`, answer: `$${fr(a, b)}$` };
+      },
+    },
+    {
+      prompt: "What fraction of 20 is 20?",
+      changed: "The same amount.",
+      answer: "$1$",
+      vary: (r) => {
+        const b = r.int(3, 50);
+        return { prompt: `What fraction of ${b} is ${b}?`, answer: "$1$" };
+      },
+    },
+    {
+      prompt: "What fraction of 20 is 30?",
+      changed: "More than the whole.",
+      answer: "$\\frac32$",
+      vary: (r) => {
+        const b = r.int(2, 12) * 2;
+        const a = r.int(b + 1, 2 * b - 1);
+        return { prompt: `What fraction of ${b} is ${a}?`, answer: `$${fr(a, b)}$` };
+      },
+    },
+    {
+      prompt: "What fraction of 20 is 40?",
+      changed: "Double the whole.",
+      answer: "$2$",
+      vary: (r) => {
+        const [b, k] = [r.int(2, 15), r.int(2, 5)];
+        return { prompt: `What fraction of ${b} is ${b * k}?`, answer: `$${k}$` };
+      },
+    },
+    {
+      prompt: "What fraction of 20 is 50?",
+      changed: "More again.",
+      answer: "$\\frac52$",
+      vary: (r) => {
+        const b = r.int(2, 12) * 2;
+        const a = r.int(2 * b + 1, 3 * b - 1);
+        return { prompt: `What fraction of ${b} is ${a}?`, answer: `$${fr(a, b)}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "□ is $\\frac32$ of 40. What is in the box?", answer: "60" },
-    { prompt: "45 is □ of 30. What fraction?", answer: "$\\frac32$" },
+    {
+      prompt: "□ is $\\frac32$ of 40. What is in the box?",
+      answer: "60",
+      vary: (r) => {
+        const [p, q] = draw(r, range(2, 9), 2, (x, y) => x > y && hcfOf(x, y) === 1);
+        const b = q * r.int(2, 10);
+        return {
+          prompt: `□ is $${fr(p, q)}$ of ${b}. What is in the box?`,
+          answer: `${(p * b) / q}`,
+        };
+      },
+    },
+    {
+      prompt: "45 is □ of 30. What fraction?",
+      answer: "$\\frac32$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(2, 9), 2, (x, y) => x > y && hcfOf(x, y) === 1);
+        const k = r.int(2, 10);
+        return { prompt: `${p * k} is □ of ${q * k}. What fraction?`, answer: `$${fr(p, q)}$` };
+      },
+    },
     {
       prompt: "A price rose from £20 to £25. What fraction of the old price is the new one?",
       answer: "$\\frac54$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(2, 9), 2, (x, y) => x > y && hcfOf(x, y) === 1);
+        const k = r.int(2, 10);
+        return {
+          prompt: `A price rose from £${q * k} to £${p * k}. What fraction of the old price is the new one?`,
+          answer: `$${fr(p, q)}$`,
+        };
+      },
     },
     {
       prompt: "Which is bigger: $\\frac74$ of 12 or $\\frac32$ of 12?",
       answer: "$\\frac74$ of 12: 21 against 18",
+      vary: (r) => {
+        const b = r.pick([12, 24, 36, 60, 30, 20]);
+        const options = [
+          [3, 2],
+          [5, 4],
+          [7, 4],
+          [4, 3],
+          [5, 3],
+          [6, 5],
+          [7, 6],
+          [9, 4],
+          [7, 3],
+        ].filter(([, q]) => b % (q ?? 1) === 0);
+        const [one, two] = draw(
+          r,
+          options,
+          2,
+          (x, y) => (x[0] ?? 0) * (y[1] ?? 1) !== (y[0] ?? 0) * (x[1] ?? 1),
+        );
+        const value = ([p, q]: number[]) => ((p ?? 0) * b) / (q ?? 1);
+        const name = ([p, q]: number[]) => `$\\frac{${p ?? 0}}{${q ?? 1}}$ of ${b}`;
+        const [big, small] = value(one) > value(two) ? [one, two] : [two, one];
+        return {
+          prompt: `Which is bigger: ${name(one)} or ${name(two)}?`,
+          answer: `${name(big)}: ${value(big)} against ${value(small)}`,
+        };
+      },
     },
   ],
   contexts: [

@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Place value and ordering: what a digit is worth, ordering negatives,
 // ordering decimals, and the signs for comparing. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, dec, range, DIGITS, draw, an, An } from "./vary.ts";
 
 const value: TeachPlan = {
   lesson: "y7-place-value/value",
@@ -92,24 +93,121 @@ const value: TeachPlan = {
     answer: "$0.9$",
   },
   change: [
-    { prompt: "What is the 5 worth in 503?", answer: "$500$" },
+    {
+      prompt: "What is the 5 worth in 503?",
+      answer: "$500$",
+      vary: (r) => {
+        const [a, c] = draw(r, DIGITS, 2);
+        return { prompt: `What is the ${a} worth in ${a}0${c}?`, answer: `$${a * 100}$` };
+      },
+    },
     {
       prompt: "What is the 5 worth in 5.03?",
       changed: "The same digits, with a point.",
       answer: "$5$",
+      vary: (r) => {
+        const [a, c] = draw(r, DIGITS, 2);
+        return { prompt: `What is the ${a} worth in ${a}.0${c}?`, answer: `$${a}$` };
+      },
     },
-    { prompt: "What is the 3 worth in 5.03?", changed: "Now the last digit.", answer: "$0.03$" },
-    { prompt: "What is the 3 worth in 5.3?", changed: "The 0 has gone.", answer: "$0.3$" },
-    { prompt: "What is the 3 worth in 53?", changed: "No point now.", answer: "$3$" },
+    {
+      prompt: "What is the 3 worth in 5.03?",
+      changed: "Now the last digit.",
+      answer: "$0.03$",
+      vary: (r) => {
+        const [a, c] = draw(r, DIGITS, 2);
+        return { prompt: `What is the ${c} worth in ${a}.0${c}?`, answer: `$${ln(dec(c, 2))}$` };
+      },
+    },
+    {
+      prompt: "What is the 3 worth in 5.3?",
+      changed: "The 0 has gone.",
+      answer: "$0.3$",
+      vary: (r) => {
+        const [a, c] = draw(r, DIGITS, 2);
+        return { prompt: `What is the ${c} worth in ${a}.${c}?`, answer: `$${ln(dec(c, 1))}$` };
+      },
+    },
+    {
+      prompt: "What is the 3 worth in 53?",
+      changed: "No point now.",
+      answer: "$3$",
+      vary: (r) => {
+        const [a, c] = draw(r, DIGITS, 2);
+        return { prompt: `What is the ${c} worth in ${a}${c}?`, answer: `$${c}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "What is the 6 worth in 3602?", answer: "$600$" },
-    { prompt: "Which digit in 4.73 is worth 0.03?", answer: "The 3" },
-    { prompt: "In 58 214, which column is the 8 in?", answer: "Thousands" },
-    { prompt: "A 4 in a number is worth 400. Which column is it in?", answer: "Hundreds" },
+    {
+      prompt: "What is the 6 worth in 3602?",
+      answer: "$600$",
+      vary: (r) => {
+        const [p, q, s] = draw(r, DIGITS, 3);
+        const z = r.pick([0, ...DIGITS.filter((x) => x !== p && x !== q && x !== s)]);
+        return { prompt: `What is the ${q} worth in ${p}${q}${z}${s}?`, answer: `$${q * 100}$` };
+      },
+    },
+    {
+      prompt: "Which digit in 4.73 is worth 0.03?",
+      answer: "The 3",
+      vary: (r) => {
+        const [p, q, s] = draw(r, DIGITS, 3);
+        return {
+          prompt: `Which digit in ${p}.${q}${s} is worth ${tn(dec(s, 2))}?`,
+          answer: `The ${s}`,
+        };
+      },
+    },
+    {
+      prompt: "In 58 214, which column is the 8 in?",
+      answer: "Thousands",
+      vary: (r) => {
+        const ds = draw(r, DIGITS, 5);
+        const [column, at] = r.pick([
+          ["Ten thousands", 0],
+          ["Thousands", 1],
+          ["Hundreds", 2],
+          ["Tens", 3],
+        ] as const);
+        return {
+          prompt: `In ${tn(Number(ds.join("")))}, which column is the ${ds[at] ?? 0} in?`,
+          answer: column,
+        };
+      },
+    },
+    {
+      prompt: "A 4 in a number is worth 400. Which column is it in?",
+      answer: "Hundreds",
+      vary: (r) => {
+        const a = r.pick(DIGITS);
+        const [column, size] = r.pick([
+          ["Tens", 10],
+          ["Hundreds", 100],
+          ["Thousands", 1000],
+          ["Ten thousands", 10000],
+        ] as const);
+        return {
+          prompt: `${An(a)} ${a} in a number is worth ${tn(a * size)}. Which column is it in?`,
+          answer: column,
+        };
+      },
+    },
     {
       prompt: "Write a number in which a 7 is worth 0.7.",
       answer: "Any with 7 tenths, such as 3.7",
+      vary: (r) => {
+        const [a, w] = draw(r, DIGITS, 2);
+        const [column, places] = r.pick([
+          ["tenths", 1],
+          ["hundredths", 2],
+        ] as const);
+        const example = places === 1 ? `${w}.${a}` : `${w}.0${a}`;
+        return {
+          prompt: `Write a number in which ${an(a)} ${a} is worth ${tn(dec(a, places))}.`,
+          answer: `Any with ${a} ${column}, such as ${example}`,
+        };
+      },
     },
   ],
   contexts: [
@@ -240,27 +338,111 @@ const negatives: TeachPlan = {
     answer: "$-8, -2, 0, 3, 5$",
   },
   change: [
-    { prompt: "Which is smaller: −5 or −2?", answer: "$-5$" },
-    { prompt: "Which is bigger: −5 or −2?", changed: "Now the bigger one.", answer: "$-2$" },
+    {
+      prompt: "Which is smaller: −5 or −2?",
+      answer: "$-5$",
+      vary: (r) => {
+        const [c, a] = draw(r, DIGITS, 2, (x, y) => x < y);
+        return { prompt: `Which is smaller: −${a} or −${c}?`, answer: `$-${a}$` };
+      },
+    },
+    {
+      prompt: "Which is bigger: −5 or −2?",
+      changed: "Now the bigger one.",
+      answer: "$-2$",
+      vary: (r) => {
+        const [c, a] = draw(r, DIGITS, 2, (x, y) => x < y);
+        return { prompt: `Which is bigger: −${a} or −${c}?`, answer: `$-${c}$` };
+      },
+    },
     {
       prompt: "Which is bigger: −50 or −2?",
       changed: "One is much further from 0.",
       answer: "$-2$",
+      vary: (r) => {
+        const a = r.pick(DIGITS) * 10;
+        const c = r.pick(DIGITS);
+        return { prompt: `Which is bigger: −${a} or −${c}?`, answer: `$-${c}$` };
+      },
     },
-    { prompt: "Which is bigger: −5 or 2?", changed: "Now one is positive.", answer: "$2$" },
-    { prompt: "Which is bigger: −0.5 or −2?", changed: "Now a decimal.", answer: "$-0.5$" },
+    {
+      prompt: "Which is bigger: −5 or 2?",
+      changed: "Now one is positive.",
+      answer: "$2$",
+      vary: (r) => {
+        const [a, c] = [r.pick(DIGITS), r.pick(DIGITS)];
+        return { prompt: `Which is bigger: −${a} or ${c}?`, answer: `$${c}$` };
+      },
+    },
+    {
+      prompt: "Which is bigger: −0.5 or −2?",
+      changed: "Now a decimal.",
+      answer: "$-0.5$",
+      vary: (r) => {
+        const [a, c] = [r.pick(DIGITS), r.pick(DIGITS)];
+        return { prompt: `Which is bigger: −0.${a} or −${c}?`, answer: `$-0.${a}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Which is smallest: −6, 1 or −9?", answer: "$-9$" },
-    { prompt: "Write a number between −7 and −4.", answer: "$-6$ or $-5$, or a decimal between" },
+    {
+      prompt: "Which is smallest: −6, 1 or −9?",
+      answer: "$-9$",
+      vary: (r) => {
+        const [a, c] = draw(r, range(2, 9), 2);
+        const p = r.pick(DIGITS);
+        return {
+          prompt: `Which is smallest: −${a}, ${p} or −${c}?`,
+          answer: `$-${Math.max(a, c)}$`,
+        };
+      },
+    },
+    {
+      prompt: "Write a number between −7 and −4.",
+      answer: "$-6$ or $-5$, or a decimal between",
+      vary: (r) => {
+        const a = r.int(4, 20);
+        return {
+          prompt: `Write a number between −${a} and −${a - 3}.`,
+          answer: `$-${a - 1}$ or $-${a - 2}$, or a decimal between`,
+        };
+      },
+    },
     {
       prompt: "Write a number that is smaller than −3.",
       answer: "Any further below 0, such as $-10$",
+      vary: (r) => {
+        const a = r.int(2, 20);
+        return {
+          prompt: `Write a number that is smaller than −${a}.`,
+          answer: `Any further below 0, such as $-${a + r.int(1, 10)}$`,
+        };
+      },
     },
-    { prompt: "It is −2 °C. It gets 6 degrees colder. What is it now?", answer: "$-8$ °C" },
+    {
+      prompt: "It is −2 °C. It gets 6 degrees colder. What is it now?",
+      answer: "$-8$ °C",
+      vary: (r) => {
+        const a = r.int(1, 8);
+        const c = r.int(a + 1, 12);
+        return {
+          prompt: `It is −${a} °C. It gets ${c} degrees colder. What is it now?`,
+          answer: `$-${a + c}$ °C`,
+        };
+      },
+    },
     {
       prompt: "Fill the gap so the list is in order: −7, ___, −1, 4",
       answer: "Any between −7 and −1, such as $-3$",
+      vary: (r) => {
+        const c = r.int(1, 5);
+        const a = r.int(c + 3, 12);
+        const p = r.pick(DIGITS);
+        return {
+          prompt: `Fill the gap so the list is in order: −${a}, ___, −${c}, ${p}`,
+          answer: `Any between −${a} and −${c}, such as $-${r.int(c + 1, a - 1)}$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -381,30 +563,107 @@ const decimals: TeachPlan = {
     answer: "$0.07, 0.7, 0.75$",
   },
   change: [
-    { prompt: "Which is bigger: 0.6 or 0.56?", answer: "$0.6$" },
-    { prompt: "Which is bigger: 0.6 or 0.65?", changed: "Now the tenths match.", answer: "$0.65$" },
+    {
+      prompt: "Which is bigger: 0.6 or 0.56?",
+      answer: "$0.6$",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        const [p, c] = [r.int(1, a - 1), r.pick(DIGITS)];
+        return { prompt: `Which is bigger: 0.${a} or 0.${p}${c}?`, answer: `$0.${a}$` };
+      },
+    },
+    {
+      prompt: "Which is bigger: 0.6 or 0.65?",
+      changed: "Now the tenths match.",
+      answer: "$0.65$",
+      vary: (r) => {
+        const [a, c] = [r.pick(DIGITS), r.pick(DIGITS)];
+        return { prompt: `Which is bigger: 0.${a} or 0.${a}${c}?`, answer: `$0.${a}${c}$` };
+      },
+    },
     {
       prompt: "Which is bigger: 0.06 or 0.065?",
       changed: "Both are smaller now.",
       answer: "$0.065$",
+      vary: (r) => {
+        const [a, c] = [r.pick(DIGITS), r.pick(DIGITS)];
+        return { prompt: `Which is bigger: 0.0${a} or 0.0${a}${c}?`, answer: `$0.0${a}${c}$` };
+      },
     },
-    { prompt: "Which is bigger: 6.5 or 6.45?", changed: "Ones in front.", answer: "$6.5$" },
+    {
+      prompt: "Which is bigger: 6.5 or 6.45?",
+      changed: "Ones in front.",
+      answer: "$6.5$",
+      vary: (r) => {
+        const w = r.pick(DIGITS);
+        const a = r.int(2, 9);
+        const [p, c] = [r.int(1, a - 1), r.pick(DIGITS)];
+        return { prompt: `Which is bigger: ${w}.${a} or ${w}.${p}${c}?`, answer: `$${w}.${a}$` };
+      },
+    },
     {
       prompt: "Which is bigger: 6.5 or 6.500?",
       changed: "Extra zeros.",
       answer: "Neither: they are equal",
+      vary: (r) => {
+        const [w, a] = [r.pick(DIGITS), r.pick(DIGITS)];
+        const zeros = r.pick(["0", "00"]);
+        return {
+          prompt: `Which is bigger: ${w}.${a} or ${w}.${a}${zeros}?`,
+          answer: "Neither: they are equal",
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Which is smallest: 0.3, 0.28 or 0.305?", answer: "$0.28$" },
-    { prompt: "Write a decimal between 0.4 and 0.5.", answer: "Any, such as $0.45$" },
+    {
+      prompt: "Which is smallest: 0.3, 0.28 or 0.305?",
+      answer: "$0.28$",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        const [c, e] = [r.pick(DIGITS), r.pick(DIGITS)];
+        return {
+          prompt: `Which is smallest: 0.${a}, 0.${a - 1}${c} or 0.${a}0${e}?`,
+          answer: `$0.${a - 1}${c}$`,
+        };
+      },
+    },
+    {
+      prompt: "Write a decimal between 0.4 and 0.5.",
+      answer: "Any, such as $0.45$",
+      vary: (r) => {
+        const w = r.pick([0, 0, ...DIGITS]);
+        const a = r.int(1, 8);
+        return {
+          prompt: `Write a decimal between ${w}.${a} and ${w}.${a + 1}.`,
+          answer: `Any, such as $${w}.${a}${r.pick(DIGITS)}$`,
+        };
+      },
+    },
     {
       prompt: "2.3_ is bigger than 2.35. Which digits could go in the gap?",
       answer: "6, 7, 8 or 9",
+      vary: (r) => {
+        const [w, a] = [r.pick(DIGITS), r.pick(DIGITS)];
+        const c = r.int(2, 7);
+        const can = range(c + 1, 9);
+        return {
+          prompt: `${w}.${a}_ is bigger than ${w}.${a}${c}. Which digits could go in the gap?`,
+          answer: `${can.slice(0, -1).join(", ")} or 9`,
+        };
+      },
     },
     {
       prompt: "Fill the gap so the list is in order: 0.1, 0.15, ___, 0.3",
       answer: "Any between, such as $0.2$",
+      vary: (r) => {
+        const w = r.int(0, 5);
+        const a = r.int(1, 7);
+        return {
+          prompt: `Fill the gap so the list is in order: ${w}.${a}, ${w}.${a}5, ___, ${w}.${a + 2}`,
+          answer: `Any between, such as $${w}.${a + 1}$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -518,29 +777,121 @@ const signs: TeachPlan = {
     answer: "$-4 > -9$",
   },
   change: [
-    { prompt: "Put $<$ or $>$ between 5 and 2.", answer: "$5 > 2$" },
+    {
+      prompt: "Put $<$ or $>$ between 5 and 2.",
+      answer: "$5 > 2$",
+      vary: (r) => {
+        const [c, a] = draw(r, range(1, 20), 2, (x, y) => x < y);
+        return { prompt: `Put $<$ or $>$ between ${a} and ${c}.`, answer: `$${a} > ${c}$` };
+      },
+    },
     {
       prompt: "Put $<$ or $>$ between 2 and 5.",
       changed: "The numbers swap places.",
       answer: "$2 < 5$",
+      vary: (r) => {
+        const [c, a] = draw(r, range(1, 20), 2, (x, y) => x < y);
+        return { prompt: `Put $<$ or $>$ between ${c} and ${a}.`, answer: `$${c} < ${a}$` };
+      },
     },
-    { prompt: "Put $<$ or $>$ between −2 and −5.", changed: "Now negatives.", answer: "$-2 > -5$" },
+    {
+      prompt: "Put $<$ or $>$ between −2 and −5.",
+      changed: "Now negatives.",
+      answer: "$-2 > -5$",
+      vary: (r) => {
+        const [c, a] = draw(r, range(1, 12), 2, (x, y) => x < y);
+        return { prompt: `Put $<$ or $>$ between −${c} and −${a}.`, answer: `$-${c} > -${a}$` };
+      },
+    },
     {
       prompt: "Put $<$ or $>$ between 0.2 and 0.15.",
       changed: "Now decimals.",
       answer: "$0.2 > 0.15$",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        const c = r.int(1, 9);
+        return {
+          prompt: `Put $<$ or $>$ between 0.${a} and 0.${a - 1}${c}.`,
+          answer: `$0.${a} > 0.${a - 1}${c}$`,
+        };
+      },
     },
     {
       prompt: "Which sign goes between $2 + 3$ and 5?",
       changed: "The same value.",
       answer: "$2 + 3 = 5$",
+      vary: (r) => {
+        const [p, q] = [r.int(2, 12), r.int(2, 12)];
+        return {
+          prompt: `Which sign goes between $${p} + ${q}$ and ${p + q}?`,
+          answer: `$${p} + ${q} = ${p + q}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Write a number to make $\\square > 7$ true.", answer: "Any above 7, such as 8" },
-    { prompt: "Write a number to make $-3 < \\square$ true.", answer: "Any above −3, such as 0" },
-    { prompt: "Write 'at least 16' for an age a.", answer: "$a \\ge 16$" },
-    { prompt: "Say $t < 10$ in words.", answer: "t is less than 10; 10 itself is not allowed" },
+    {
+      prompt: "Write a number to make $\\square > 7$ true.",
+      answer: "Any above 7, such as 8",
+      vary: (r) => {
+        const a = r.int(2, 50);
+        return {
+          prompt: `Write a number to make $\\square > ${a}$ true.`,
+          answer: `Any above ${a}, such as ${a + r.int(1, 5)}`,
+        };
+      },
+    },
+    {
+      prompt: "Write a number to make $-3 < \\square$ true.",
+      answer: "Any above −3, such as 0",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Write a number to make $-${a} < \\square$ true.`,
+          answer: `Any above −${a}, such as ${r.pick([0, a, -(a - 1)].map(tn))}`,
+        };
+      },
+    },
+    {
+      prompt: "Write 'at least 16' for an age a.",
+      answer: "$a \\ge 16$",
+      vary: (r) => {
+        const [words, sign] = r.pick([
+          ["at least", "\\ge"],
+          ["at most", "\\le"],
+          ["more than", ">"],
+          ["less than", "<"],
+        ] as const);
+        const [thing, letter, n, unit] = r.pick([
+          ["an age", "a", r.int(5, 18), ""],
+          ["a height", "h", r.int(10, 20) * 10, " cm"],
+          ["a speed", "s", r.int(2, 7) * 10, " mph"],
+          ["a number of people", "p", r.int(3, 30), ""],
+        ] as const);
+        return {
+          prompt: `Write '${words} ${n}${unit}' for ${thing} ${letter}.`,
+          answer: `$${letter} ${sign} ${n}$`,
+        };
+      },
+    },
+    {
+      prompt: "Say $t < 10$ in words.",
+      answer: "t is less than 10; 10 itself is not allowed",
+      vary: (r) => {
+        const letter = r.pick(["t", "x", "n", "h", "w"]);
+        const n = r.int(2, 30);
+        const [sign, words, allowed] = r.pick([
+          ["<", "is less than", "is not"],
+          [">", "is more than", "is not"],
+          ["\\le", "is less than or equal to", "is"],
+          ["\\ge", "is more than or equal to", "is"],
+        ] as const);
+        return {
+          prompt: `Say $${letter} ${sign} ${n}$ in words.`,
+          answer: `${letter} ${words} ${n}; ${n} itself ${allowed} allowed`,
+        };
+      },
+    },
   ],
   contexts: [
     {

@@ -1,0 +1,228 @@
+// Variation questions with new numbers: a teacher expands a question in a variation set and
+// shows up to ten more like it. Each question that can vary has a pattern, a function from a
+// seeded source of random numbers to the same question with new numbers and its answer. The
+// helpers here print those numbers the way the plans do: plain text uses a real minus sign and
+// spaces between thousands, and maths for KaTeX uses LaTeX.
+import { createRng, frac, Reject, toLatex, type Num, type Rng } from "@mathsplanner/core";
+
+export { expression, frac, reject, term } from "@mathsplanner/core";
+import type { Picture, Words } from "./types.ts";
+
+/** A question with new numbers, and its answer. */
+export interface Copy {
+  prompt: Words;
+  picture?: Picture;
+  answer: Words;
+}
+
+/**
+ * A pattern for a question: the same question with new numbers. It may throw Reject (as
+ * `r.distinct` and `reject` do) when the numbers drawn don't suit, and new ones are drawn.
+ */
+export type Vary = (r: Rng) => Copy;
+
+/** The most copies a teacher can show at once. */
+export const MAX_COPIES = 10;
+
+/**
+ * Up to `count` copies of a question, different from it and from each other. The same seed gives
+ * the same copies, so a teacher can go back to them.
+ */
+export function copiesOf(
+  item: { prompt: Words; vary?: Vary },
+  count: number,
+  seed: string,
+): Copy[] {
+  const { vary } = item;
+  if (!vary) return [];
+  // Draw plenty, then choose copies that share as few numbers as possible, so a set of ten
+  // doesn't keep coming back to the same few.
+  const pool: Copy[] = [];
+  const seen = new Set([item.prompt]);
+  for (let i = 0; pool.length < count * 6 && i < count * 40; i++) {
+    let copy: Copy;
+    try {
+      copy = vary(createRng(`${seed}|${i}`));
+    } catch (e) {
+      if (e instanceof Reject) continue;
+      throw e;
+    }
+    if (seen.has(copy.prompt)) continue;
+    seen.add(copy.prompt);
+    pool.push(copy);
+  }
+  const used = new Map<string, number>();
+  const copies: Copy[] = [];
+  while (copies.length < count && pool.length > 0) {
+    let best = 0;
+    let bestScore = Infinity;
+    pool.forEach((c, i) => {
+      const score = numbersIn(c.prompt).reduce((s, n) => s + (used.get(n) ?? 0), 0);
+      if (score < bestScore) [best, bestScore] = [i, score];
+    });
+    const [chosen] = pool.splice(best, 1);
+    if (!chosen) break;
+    copies.push(chosen);
+    for (const n of numbersIn(chosen.prompt)) used.set(n, (used.get(n) ?? 0) + 1);
+  }
+  return copies;
+}
+
+/** The numbers written in a question, each once. */
+const numbersIn = (text: string) => [...new Set(text.match(/\d+(?:\.\d+)?/g) ?? [])];
+
+/** A number without floating-point dust: 0.1 + 0.2 prints as 0.3. */
+const clean = (x: number) => {
+  const s = String(Number(x.toFixed(10)));
+  return s === "-0" ? "0" : s;
+};
+
+/** Digits of a whole part, grouped in threes from 10 000 up with `sep`. */
+const grouped = (s: string, sep: string) => {
+  const [whole = "", part] = s.split(".");
+  const w = whole.length >= 5 ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, sep) : whole;
+  return part === undefined ? w : `${w}.${part}`;
+};
+
+/** A number in plain text: −5, 0.25, 58 214. */
+export function tn(x: number): string {
+  const s = clean(x);
+  const body = grouped(s.replace(/^-/, ""), " ");
+  return s.startsWith("-") ? `−${body}` : body;
+}
+
+/** A number as LaTeX, for between dollar signs: -5, 0.25, 58\,214. */
+export function ln(x: number): string {
+  const s = clean(x);
+  const body = grouped(s.replace(/^-/, ""), "\\,");
+  return s.startsWith("-") ? `-${body}` : body;
+}
+
+/** A number as LaTeX, bracketed when negative: (-3). */
+export const lb = (x: number) => (x < 0 ? `(${ln(x)})` : ln(x));
+
+/** n tenths, hundredths…: dec(503, 2) is 5.03, with no floating-point error. */
+export const dec = (n: number, places: number) => Number((n / 10 ** places).toFixed(places));
+
+/** A fraction as LaTeX in lowest terms, \frac{3}{4}; a whole number if it is one. */
+export const fr = (n: Num, den: Num = 1) => toLatex(frac(n, den));
+
+/** A fraction as a mixed number in LaTeX, 2\frac{1}{4}. */
+export const mix = (n: Num, den: Num = 1) => toLatex(frac(n, den), { form: "mixed" });
+
+/** Rounds to a number of decimal places, halves away from zero, exactly. */
+export const round = (x: number, places = 0) => frac(x).round(places).toNumber();
+
+/** Rounds to a number of significant figures, halves away from zero, exactly. */
+export const sf = (x: number, figures: number) => frac(x).roundSf(figures).toNumber();
+
+/** A number rounded and printed to exactly `places` places: 3.10. */
+export const fixed = (x: number, places: number) => round(x, places).toFixed(places);
+
+/**
+ * A number near x, a number with one significant figure such as 40 or 0.5, that still rounds to
+ * x to 1 significant figure: 43 or 37 for 40, 0.52 for 0.5. For 1 or 10 it only goes up.
+ */
+export function near(r: Rng, x: number): number {
+  const step = 10 ** (Math.floor(Math.log10(Math.abs(x)) + 1e-9) - 1);
+  const leading = Math.round(x / step / 10);
+  const down = leading === 1 ? 1 : r.pick([1, -1]);
+  return Number((x + down * r.int(1, 4) * step).toFixed(10));
+}
+
+/** The highest common factor of two whole numbers. */
+export function hcfOf(a: number, c: number): number {
+  let [x, y] = [Math.abs(a), Math.abs(c)];
+  while (y) [x, y] = [y, x % y];
+  return x;
+}
+
+/** The lowest common multiple of two whole numbers. */
+export const lcmOf = (a: number, c: number) => Math.abs(a * c) / hcfOf(a, c);
+
+/** The whole numbers from a to b, inclusive. */
+export const range = (a: number, c: number) => Array.from({ length: c - a + 1 }, (_, i) => a + i);
+
+type Tuple<T, N extends number, A extends T[] = []> = A["length"] extends N
+  ? A
+  : Tuple<T, N, [...A, T]>;
+
+/** n different items, as `r.distinct` draws them, typed as n items. */
+export const draw = <T, N extends number>(
+  r: Rng,
+  items: readonly T[],
+  n: N,
+  accept?: (...picked: T[]) => boolean,
+) => r.distinct(items, n, accept) as Tuple<T, N>;
+
+/** The digits 1 to 9. */
+export const DIGITS = range(1, 9);
+
+/** A whole number as a product of primes in LaTeX, with powers: 2^3 \times 3. */
+export function pf(n: number): string {
+  const parts: string[] = [];
+  let rest = n;
+  for (let p = 2; p * p <= rest; p++) {
+    let k = 0;
+    while (rest % p === 0) {
+      rest /= p;
+      k++;
+    }
+    if (k) parts.push(k > 1 ? `${p}^${k}` : `${p}`);
+  }
+  if (rest > 1) parts.push(`${rest}`);
+  return parts.join(" \\times ");
+}
+
+/** The factors of a whole number, from smallest to largest. */
+export const factors = (n: number) => range(1, n).filter((x) => n % x === 0);
+
+/** Whether a whole number is prime. */
+export const isPrime = (n: number) => n > 1 && factors(n).length === 2;
+
+/** Items as a list in words: "4, 8 or 12". */
+export const list = (items: readonly (string | number)[], last = "or") =>
+  items.length < 2
+    ? String(items[0] ?? "")
+    : `${items.slice(0, -1).join(", ")} ${last} ${String(items.at(-1))}`;
+
+/** Letters for algebra. */
+export const VARS = ["a", "b", "c", "k", "m", "n", "p", "t", "x", "y"] as const;
+
+/** Polygons by name, with their number of sides. */
+export const SHAPES = [
+  ["a triangle", 3],
+  ["a quadrilateral", 4],
+  ["a pentagon", 5],
+  ["a hexagon", 6],
+  ["a heptagon", 7],
+  ["an octagon", 8],
+  ["a nonagon", 9],
+  ["a decagon", 10],
+  ["a 12-sided shape", 12],
+  ["a 20-sided shape", 20],
+] as const;
+
+/** Regular polygons by name, with their number of sides; each divides 360 exactly. */
+export const REGULAR = [
+  ["An equilateral triangle", 3],
+  ["A square", 4],
+  ["A regular pentagon", 5],
+  ["A regular hexagon", 6],
+  ["A regular octagon", 8],
+  ["A regular nonagon", 9],
+  ["A regular decagon", 10],
+  ["A regular 12-sided shape", 12],
+  ["A regular 18-sided shape", 18],
+  ["A regular 20-sided shape", 20],
+] as const;
+
+/** "a" or "an" before a number as it is said: an 8, an 11, an 18 000, a 7. */
+export function an(n: number): string {
+  const s = String(Math.abs(Math.trunc(n)));
+  const eleven = /^1[18]$/.test(s.slice(0, 2)) && s.length % 3 === 2;
+  return s.startsWith("8") || eleven ? "an" : "a";
+}
+
+/** "A" or "An" before a number, to start a sentence. */
+export const An = (n: number) => (an(n) === "an" ? "An" : "A");

@@ -14,6 +14,7 @@ import type {
   Words,
   WorkingLine,
 } from "./types.ts";
+import type { Vary } from "./vary.ts";
 
 /** A line of working, with the reason a pupil would write, and a picture that goes with it. */
 export interface TeachLine {
@@ -36,6 +37,8 @@ export interface TeachItem {
   options?: Words[];
   lines: TeachLine[];
   answer: Words;
+  /** The same question with new numbers, for a teacher to show more like it. */
+  vary?: Vary;
 }
 
 export interface TeachSlide {

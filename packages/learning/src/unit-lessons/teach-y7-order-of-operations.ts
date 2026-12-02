@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Order of operations: brackets, powers and roots, reciprocals, and using
 // a calculator well. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { ln, dec, fr, hcfOf, range, reject, draw } from "./vary.ts";
 
 const brackets: TeachPlan = {
   lesson: "y7-order-of-operations/brackets",
@@ -81,19 +82,97 @@ const brackets: TeachPlan = {
     answer: "$13$",
   },
   change: [
-    { prompt: "Work out $2 + 3 \\times 4$.", answer: "$14$" },
-    { prompt: "Work out $(2 + 3) \\times 4$.", changed: "Brackets round the +.", answer: "$20$" },
-    { prompt: "Work out $2 \\times 3 + 4$.", changed: "The × moves to the front.", answer: "$10$" },
-    { prompt: "Work out $2 \\times (3 + 4)$.", changed: "Brackets again.", answer: "$14$" },
-    { prompt: "Work out $2 + 3 - 4$.", changed: "Only + and −.", answer: "$1$" },
+    {
+      prompt: "Work out $2 + 3 \\times 4$.",
+      answer: "$14$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 12), r.int(2, 9), r.int(2, 9)];
+        return { prompt: `Work out $${a} + ${b} \\times ${c}$.`, answer: `$${a + b * c}$` };
+      },
+    },
+    {
+      prompt: "Work out $(2 + 3) \\times 4$.",
+      changed: "Brackets round the +.",
+      answer: "$20$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 12), r.int(2, 9), r.int(2, 9)];
+        return { prompt: `Work out $(${a} + ${b}) \\times ${c}$.`, answer: `$${(a + b) * c}$` };
+      },
+    },
+    {
+      prompt: "Work out $2 \\times 3 + 4$.",
+      changed: "The × moves to the front.",
+      answer: "$10$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 9), r.int(2, 9), r.int(2, 12)];
+        return { prompt: `Work out $${a} \\times ${b} + ${c}$.`, answer: `$${a * b + c}$` };
+      },
+    },
+    {
+      prompt: "Work out $2 \\times (3 + 4)$.",
+      changed: "Brackets again.",
+      answer: "$14$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 9), r.int(2, 9), r.int(2, 9)];
+        return { prompt: `Work out $${a} \\times (${b} + ${c})$.`, answer: `$${a * (b + c)}$` };
+      },
+    },
+    {
+      prompt: "Work out $2 + 3 - 4$.",
+      changed: "Only + and −.",
+      answer: "$1$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 12), r.int(2, 12)];
+        const c = r.int(2, a + b - 1);
+        return { prompt: `Work out $${a} + ${b} - ${c}$.`, answer: `$${a + b - c}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$5 + \\square \\times 2 = 17$. What is in the box?", answer: "$6$" },
-    { prompt: "$(\\square + 3) \\times 4 = 28$. What is in the box?", answer: "$4$" },
-    { prompt: "Put brackets in $3 + 5 \\times 2$ to make 16.", answer: "$(3 + 5) \\times 2$" },
+    {
+      prompt: "$5 + \\square \\times 2 = 17$. What is in the box?",
+      answer: "$6$",
+      vary: (r) => {
+        const [a, x, c] = [r.int(2, 12), r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$${a} + \\square \\times ${c} = ${a + x * c}$. What is in the box?`,
+          answer: `$${x}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(\\square + 3) \\times 4 = 28$. What is in the box?",
+      answer: "$4$",
+      vary: (r) => {
+        const [x, a, c] = [r.int(1, 9), r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$(\\square + ${a}) \\times ${c} = ${(x + a) * c}$. What is in the box?`,
+          answer: `$${x}$`,
+        };
+      },
+    },
+    {
+      prompt: "Put brackets in $3 + 5 \\times 2$ to make 16.",
+      answer: "$(3 + 5) \\times 2$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 9), r.int(2, 9), r.int(2, 6)];
+        return {
+          prompt: `Put brackets in $${a} + ${b} \\times ${c}$ to make ${(a + b) * c}.`,
+          answer: `$(${a} + ${b}) \\times ${c}$`,
+        };
+      },
+    },
     {
       prompt: "Put + and × in $4 \\; \\square \\; 3 \\; \\square \\; 2$ to make 10.",
       answer: "$4 + 3 \\times 2$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 9), r.int(2, 9), r.int(2, 9)];
+        if (a * b + c === a + b * c) reject();
+        return {
+          prompt: `Put + and × in $${a} \\; \\square \\; ${b} \\; \\square \\; ${c}$ to make ${a + b * c}.`,
+          answer: `$${a} + ${b} \\times ${c}$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -200,17 +279,97 @@ const powers: TeachPlan = {
     answer: "$53$",
   },
   change: [
-    { prompt: "Work out $3^2 + 2^2$.", answer: "$13$" },
-    { prompt: "Work out $3^2 - 2^2$.", changed: "Take away.", answer: "$5$" },
-    { prompt: "Work out $(3 - 2)^2$.", changed: "Brackets round the −.", answer: "$1$" },
-    { prompt: "Work out $4 \\times 3^2$.", changed: "A × in front.", answer: "$36$" },
-    { prompt: "Work out $(4 \\times 3)^2$.", changed: "Brackets round the ×.", answer: "$144$" },
+    {
+      prompt: "Work out $3^2 + 2^2$.",
+      answer: "$13$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `Work out $${a}^2 + ${c}^2$.`, answer: `$${a * a + c * c}$` };
+      },
+    },
+    {
+      prompt: "Work out $3^2 - 2^2$.",
+      changed: "Take away.",
+      answer: "$5$",
+      vary: (r) => {
+        const [c, a] = draw(r, range(2, 10), 2, (x, y) => x < y);
+        return { prompt: `Work out $${a}^2 - ${c}^2$.`, answer: `$${a * a - c * c}$` };
+      },
+    },
+    {
+      prompt: "Work out $(3 - 2)^2$.",
+      changed: "Brackets round the −.",
+      answer: "$1$",
+      vary: (r) => {
+        const [c, a] = draw(r, range(1, 12), 2, (x, y) => x < y);
+        return { prompt: `Work out $(${a} - ${c})^2$.`, answer: `$${(a - c) ** 2}$` };
+      },
+    },
+    {
+      prompt: "Work out $4 \\times 3^2$.",
+      changed: "A × in front.",
+      answer: "$36$",
+      vary: (r) => {
+        const [k, a] = [r.int(2, 6), r.int(2, 6)];
+        return { prompt: `Work out $${k} \\times ${a}^2$.`, answer: `$${k * a * a}$` };
+      },
+    },
+    {
+      prompt: "Work out $(4 \\times 3)^2$.",
+      changed: "Brackets round the ×.",
+      answer: "$144$",
+      vary: (r) => {
+        const [k, a] = [r.int(2, 6), r.int(2, 5)];
+        return { prompt: `Work out $(${k} \\times ${a})^2$.`, answer: `$${(k * a) ** 2}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\square^2 + 1 = 26$. What is in the box?", answer: "$5$" },
-    { prompt: "$2 \\times \\square^2 = 50$. What is in the box?", answer: "$5$" },
-    { prompt: "$\\sqrt{\\square} + 3 = 7$. What is in the box?", answer: "$16$" },
-    { prompt: "$10 - \\square^2 = 1$. What is in the box?", answer: "$3$" },
+    {
+      prompt: "$\\square^2 + 1 = 26$. What is in the box?",
+      answer: "$5$",
+      vary: (r) => {
+        const [x, c] = [r.int(2, 12), r.int(1, 20)];
+        return {
+          prompt: `$\\square^2 + ${c} = ${x * x + c}$. What is in the box?`,
+          answer: `$${x}$`,
+        };
+      },
+    },
+    {
+      prompt: "$2 \\times \\square^2 = 50$. What is in the box?",
+      answer: "$5$",
+      vary: (r) => {
+        const [k, x] = [r.int(2, 5), r.int(2, 10)];
+        return {
+          prompt: `$${k} \\times \\square^2 = ${k * x * x}$. What is in the box?`,
+          answer: `$${x}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\sqrt{\\square} + 3 = 7$. What is in the box?",
+      answer: "$16$",
+      vary: (r) => {
+        const [x, c] = [r.int(2, 12), r.int(1, 9)];
+        return {
+          prompt: `$\\sqrt{\\square} + ${c} = ${x + c}$. What is in the box?`,
+          answer: `$${x * x}$`,
+        };
+      },
+    },
+    {
+      prompt: "$10 - \\square^2 = 1$. What is in the box?",
+      answer: "$3$",
+      vary: (r) => {
+        const x = r.int(2, 9);
+        const c = r.int(1, 15);
+        return {
+          prompt: `$${x * x + c} - \\square^2 = ${c}$. What is in the box?`,
+          answer: `$${x}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -326,25 +485,100 @@ const reciprocals: TeachPlan = {
     answer: "$\\frac53$",
   },
   change: [
-    { prompt: "What is the reciprocal of 5?", answer: "$\\frac15$" },
+    {
+      prompt: "What is the reciprocal of 5?",
+      answer: "$\\frac15$",
+      vary: (r) => {
+        const n = r.int(2, 20);
+        return { prompt: `What is the reciprocal of ${n}?`, answer: `$${fr(1, n)}$` };
+      },
+    },
     {
       prompt: "What is the reciprocal of $\\frac15$?",
       changed: "Now the other way round.",
       answer: "$5$",
+      vary: (r) => {
+        const n = r.int(2, 20);
+        return { prompt: `What is the reciprocal of $${fr(1, n)}$?`, answer: `$${n}$` };
+      },
     },
     {
       prompt: "What is the reciprocal of $\\frac23$?",
       changed: "A top that isn't 1.",
       answer: "$\\frac32$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(2, 11), 2, (x, y) => hcfOf(x, y) === 1);
+        return { prompt: `What is the reciprocal of $${fr(p, q)}$?`, answer: `$${fr(q, p)}$` };
+      },
     },
-    { prompt: "What is the reciprocal of 0.5?", changed: "A decimal.", answer: "$2$" },
+    {
+      prompt: "What is the reciprocal of 0.5?",
+      changed: "A decimal.",
+      answer: "$2$",
+      vary: (r) => {
+        const [x, back] = r.pick([
+          ["0.5", "2"],
+          ["0.25", "4"],
+          ["0.2", "5"],
+          ["0.1", "10"],
+          ["0.125", "8"],
+          ["0.4", "\\frac{5}{2}"],
+          ["0.75", "\\frac{4}{3}"],
+          ["0.05", "20"],
+          ["0.01", "100"],
+          ["0.02", "50"],
+          ["0.6", "\\frac{5}{3}"],
+        ] as const);
+        return { prompt: `What is the reciprocal of ${x}?`, answer: `$${back}$` };
+      },
+    },
     { prompt: "What is the reciprocal of 1?", changed: "1 itself.", answer: "$1$" },
   ],
   unknown: [
-    { prompt: "$\\square \\times \\frac38 = 1$. What is in the box?", answer: "$\\frac83$" },
-    { prompt: "The reciprocal of a number is $\\frac14$. What is the number?", answer: "$4$" },
-    { prompt: "$6 \\div \\square = 12$. What is in the box?", answer: "$\\frac12$" },
-    { prompt: "$\\frac12 \\div \\square = 2$. What is in the box?", answer: "$\\frac14$" },
+    {
+      prompt: "$\\square \\times \\frac38 = 1$. What is in the box?",
+      answer: "$\\frac83$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(2, 12), 2, (x, y) => hcfOf(x, y) === 1);
+        return {
+          prompt: `$\\square \\times ${fr(p, q)} = 1$. What is in the box?`,
+          answer: `$${fr(q, p)}$`,
+        };
+      },
+    },
+    {
+      prompt: "The reciprocal of a number is $\\frac14$. What is the number?",
+      answer: "$4$",
+      vary: (r) => {
+        const n = r.int(2, 20);
+        return {
+          prompt: `The reciprocal of a number is $${fr(1, n)}$. What is the number?`,
+          answer: `$${n}$`,
+        };
+      },
+    },
+    {
+      prompt: "$6 \\div \\square = 12$. What is in the box?",
+      answer: "$\\frac12$",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 12), r.int(2, 5)];
+        return {
+          prompt: `$${a} \\div \\square = ${a * k}$. What is in the box?`,
+          answer: `$${fr(1, k)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac12 \\div \\square = 2$. What is in the box?",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 6), r.int(2, 6)];
+        return {
+          prompt: `$${fr(1, a)} \\div \\square = ${k}$. What is in the box?`,
+          answer: `$${fr(1, a * k)}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -454,35 +688,127 @@ const calculator: TeachPlan = {
     answer: "£26.67 each, near enough",
   },
   change: [
-    { prompt: "Work out $\\frac{20 + 30}{2}$.", answer: "$25$" },
+    {
+      prompt: "Work out $\\frac{20 + 30}{2}$.",
+      answer: "$25$",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9) * 10, r.int(1, 9) * 10];
+        const c = r.pick([2, 4, 5, 10].filter((x) => (a + b) % x === 0));
+        return { prompt: `Work out $\\frac{${a} + ${b}}{${c}}$.`, answer: `$${(a + b) / c}$` };
+      },
+    },
     {
       prompt: "Work out $20 + \\frac{30}{2}$.",
       changed: "Only the 30 is divided.",
       answer: "$35$",
+      vary: (r) => {
+        const [a, c] = [r.int(1, 9) * 10, r.pick([2, 3, 5, 10])];
+        const b = c * r.int(2, 9);
+        return { prompt: `Work out $${a} + \\frac{${b}}{${c}}$.`, answer: `$${a + b / c}$` };
+      },
     },
     {
       prompt: "Work out $\\frac{20 + 30}{2 + 3}$.",
       changed: "A sum on the bottom too.",
       answer: "$10$",
+      vary: (r) => {
+        const [c, d] = [r.int(1, 6), r.int(1, 6)];
+        const total = (c + d) * r.int(2, 12);
+        const a = r.int(1, total - 1);
+        return {
+          prompt: `Work out $\\frac{${a} + ${total - a}}{${c} + ${d}}$.`,
+          answer: `$${total / (c + d)}$`,
+        };
+      },
     },
     {
       prompt: "Work out $20 + \\frac{30}{2 + 3}$.",
       changed: "Only the 30 is divided again.",
       answer: "$26$",
+      vary: (r) => {
+        const [a, c, d] = [r.int(2, 30), r.int(1, 6), r.int(1, 6)];
+        const b = (c + d) * r.int(2, 9);
+        return {
+          prompt: `Work out $${a} + \\frac{${b}}{${c} + ${d}}$.`,
+          answer: `$${a + b / (c + d)}$`,
+        };
+      },
     },
     {
       prompt: "Work out $\\frac{20 \\times 30}{2 \\times 3}$.",
       changed: "Times now.",
       answer: "$100$",
+      vary: (r) => {
+        const [c, d] = [r.int(2, 6), r.int(2, 6)];
+        const [a, b] = [c * r.pick([5, 10, 20]), d * r.pick([5, 10, 20])];
+        return {
+          prompt: `Work out $\\frac{${a} \\times ${b}}{${c} \\times ${d}}$.`,
+          answer: `$${(a * b) / (c * d)}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "$\\frac{\\square + 20}{5} = 9$. What is in the box?", answer: "$25$" },
-    { prompt: "$\\frac{60}{\\square} = 2.5$. What is in the box?", answer: "$24$" },
-    { prompt: "Eggs come in boxes of 6. How many boxes hold 50 eggs?", answer: "9 boxes" },
+    {
+      prompt: "$\\frac{\\square + 20}{5} = 9$. What is in the box?",
+      answer: "$25$",
+      vary: (r) => {
+        const [a, c, y] = [r.int(1, 9) * 5, r.int(2, 9), r.int(3, 12)];
+        if (c * y <= a) reject();
+        return {
+          prompt: `$\\frac{\\square + ${a}}{${c}} = ${y}$. What is in the box?`,
+          answer: `$${c * y - a}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{60}{\\square} = 2.5$. What is in the box?",
+      answer: "$24$",
+      vary: (r) => {
+        const q = r.pick([0.5, 1.5, 2.5, 1.25, 0.75, 3.5, 1.2, 0.4]);
+        const x = r.int(2, 40);
+        const a = Number((x * q).toFixed(6));
+        if (!Number.isInteger(a) || a < 2) reject();
+        return {
+          prompt: `$\\frac{${a}}{\\square} = ${ln(q)}$. What is in the box?`,
+          answer: `$${x}$`,
+        };
+      },
+    },
+    {
+      prompt: "Eggs come in boxes of 6. How many boxes hold 50 eggs?",
+      answer: "9 boxes",
+      vary: (r) => {
+        const [things, box, size] = r.pick([
+          ["Eggs", "boxes", r.pick([6, 12])],
+          ["Cakes", "trays", r.pick([8, 9, 12])],
+          ["Tennis balls", "tubes", r.pick([3, 4])],
+          ["Pencils", "packs", r.pick([10, 12])],
+          ["Biscuits", "tins", r.pick([15, 20])],
+        ] as const);
+        const n = size * r.int(3, 12) + r.int(1, size - 1);
+        return {
+          prompt: `${things} come in ${box} of ${size}. How many ${box} hold ${n} ${things.toLowerCase()}?`,
+          answer: `${Math.ceil(n / size)} ${box}`,
+        };
+      },
+    },
     {
       prompt: "Which is the best estimate of $\\frac{39.6 \\times 5.2}{1.9}$: 10, 100 or 1000?",
       answer: "100",
+      vary: (r) => {
+        const a = r.int(1, 9) * r.pick([10, 100]);
+        const [b, c] = [r.int(2, 9), r.int(2, 9)];
+        const answer = (a * b) / c;
+        if (![10, 100, 1000].includes(answer)) reject();
+        // Within 8% either way, so each still rounds to the same 1 significant figure.
+        const close = (x: number) =>
+          dec(x * 10 + r.pick([-1, 1]) * r.int(1, Math.max(1, Math.round(x * 0.8))), 1);
+        return {
+          prompt: `Which is the best estimate of $\\frac{${ln(close(a))} \\times ${ln(close(b))}}{${ln(close(c))}}$: 10, 100 or 1000?`,
+          answer: `${answer}`,
+        };
+      },
     },
   ],
   contexts: [

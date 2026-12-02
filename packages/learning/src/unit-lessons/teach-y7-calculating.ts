@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Calculating: negative numbers, decimals, fractions, mixed numbers and
 // inverse operations. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, dec, fr, mix, hcfOf, range, DIGITS, reject, draw, frac } from "./vary.ts";
 
 const line = (min: number, max: number, marks: number[]) => ({
   kind: "number-line" as const,
@@ -96,19 +97,96 @@ const negatives: TeachPlan = {
     answer: "$9$ and $-18$",
   },
   change: [
-    { prompt: "Work out $-2 - 3$.", answer: "$-5$" },
-    { prompt: "Work out $-2 + 3$.", changed: "Add, not take away.", answer: "$1$" },
-    { prompt: "Work out $-2 - (-3)$.", changed: "Take away a negative.", answer: "$1$" },
-    { prompt: "Work out $-2 \\times -3$.", changed: "Now times.", answer: "$6$" },
-    { prompt: "Work out $-2 \\times 3$.", changed: "One sign is positive.", answer: "$-6$" },
+    {
+      prompt: "Work out $-2 - 3$.",
+      answer: "$-5$",
+      vary: (r) => {
+        const [a, c] = [r.int(1, 12), r.int(1, 12)];
+        return { prompt: `Work out $-${a} - ${c}$.`, answer: `$${ln(-a - c)}$` };
+      },
+    },
+    {
+      prompt: "Work out $-2 + 3$.",
+      changed: "Add, not take away.",
+      answer: "$1$",
+      vary: (r) => {
+        const a = r.int(1, 11);
+        const c = r.int(a + 1, 15);
+        return { prompt: `Work out $-${a} + ${c}$.`, answer: `$${c - a}$` };
+      },
+    },
+    {
+      prompt: "Work out $-2 - (-3)$.",
+      changed: "Take away a negative.",
+      answer: "$1$",
+      vary: (r) => {
+        const a = r.int(1, 11);
+        const c = r.int(a + 1, 15);
+        return { prompt: `Work out $-${a} - (-${c})$.`, answer: `$${c - a}$` };
+      },
+    },
+    {
+      prompt: "Work out $-2 \\times -3$.",
+      changed: "Now times.",
+      answer: "$6$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `Work out $-${a} \\times -${c}$.`, answer: `$${a * c}$` };
+      },
+    },
+    {
+      prompt: "Work out $-2 \\times 3$.",
+      changed: "One sign is positive.",
+      answer: "$-6$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `Work out $-${a} \\times ${c}$.`, answer: `$${ln(-a * c)}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$-4 + \\square = 3$. What is in the box?", answer: "$7$" },
-    { prompt: "$\\square - 5 = -8$. What is in the box?", answer: "$-3$" },
-    { prompt: "$\\square \\times -2 = 10$. What is in the box?", answer: "$-5$" },
+    {
+      prompt: "$-4 + \\square = 3$. What is in the box?",
+      answer: "$7$",
+      vary: (r) => {
+        const [a, c] = [r.int(1, 12), r.int(1, 12)];
+        return { prompt: `$-${a} + \\square = ${c}$. What is in the box?`, answer: `$${a + c}$` };
+      },
+    },
+    {
+      prompt: "$\\square - 5 = -8$. What is in the box?",
+      answer: "$-3$",
+      vary: (r) => {
+        const a = r.int(2, 11);
+        const c = r.int(a + 1, 15);
+        return {
+          prompt: `$\\square - ${a} = -${c}$. What is in the box?`,
+          answer: `$${ln(a - c)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square \\times -2 = 10$. What is in the box?",
+      answer: "$-5$",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$\\square \\times -${a} = ${a * k}$. What is in the box?`,
+          answer: `$-${k}$`,
+        };
+      },
+    },
     {
       prompt: "Two numbers multiply to make −12 and add to make 1. What are they?",
       answer: "$4$ and $-3$",
+      vary: (r) => {
+        const q = r.int(2, 8);
+        const p = r.int(q + 1, 10);
+        return {
+          prompt: `Two numbers multiply to make −${p * q} and add to make ${p - q}. What are they?`,
+          answer: `$${p}$ and $-${q}$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -219,21 +297,101 @@ const decimals: TeachPlan = {
     answer: "$8.6$",
   },
   change: [
-    { prompt: "Work out $0.2 \\times 3$.", answer: "$0.6$" },
-    { prompt: "Work out $0.2 \\times 0.3$.", changed: "Both are decimals.", answer: "$0.06$" },
+    {
+      prompt: "Work out $0.2 \\times 3$.",
+      answer: "$0.6$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `Work out $0.${a} \\times ${c}$.`, answer: `$${ln(dec(a * c, 1))}$` };
+      },
+    },
+    {
+      prompt: "Work out $0.2 \\times 0.3$.",
+      changed: "Both are decimals.",
+      answer: "$0.06$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `Work out $0.${a} \\times 0.${c}$.`, answer: `$${ln(dec(a * c, 2))}$` };
+      },
+    },
     {
       prompt: "Work out $0.02 \\times 0.3$.",
       changed: "One more decimal place.",
       answer: "$0.006$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `Work out $0.0${a} \\times 0.${c}$.`, answer: `$${ln(dec(a * c, 3))}$` };
+      },
     },
-    { prompt: "Work out $0.2 + 0.3$.", changed: "Add, not times.", answer: "$0.5$" },
-    { prompt: "Work out $0.2 + 0.03$.", changed: "Different numbers of places.", answer: "$0.23$" },
+    {
+      prompt: "Work out $0.2 + 0.3$.",
+      changed: "Add, not times.",
+      answer: "$0.5$",
+      vary: (r) => {
+        const a = r.int(1, 8);
+        const c = r.int(1, 9 - a);
+        return { prompt: `Work out $0.${a} + 0.${c}$.`, answer: `$0.${a + c}$` };
+      },
+    },
+    {
+      prompt: "Work out $0.2 + 0.03$.",
+      changed: "Different numbers of places.",
+      answer: "$0.23$",
+      vary: (r) => {
+        const [a, c] = [r.pick(DIGITS), r.pick(DIGITS)];
+        return { prompt: `Work out $0.${a} + 0.0${c}$.`, answer: `$0.${a}${c}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$1.5 + \\square = 4.2$. What is in the box?", answer: "$2.7$" },
-    { prompt: "$\\square \\times 3 = 0.9$. What is in the box?", answer: "$0.3$" },
-    { prompt: "$6.4 - \\square = 3.75$. What is in the box?", answer: "$2.65$" },
-    { prompt: "Two decimals multiply to 0.12. Give a pair.", answer: "Such as $0.3 \\times 0.4$" },
+    {
+      prompt: "$1.5 + \\square = 4.2$. What is in the box?",
+      answer: "$2.7$",
+      vary: (r) => {
+        const x = r.int(11, 59);
+        const y = x + r.int(11, 39);
+        if (y % 10 >= x % 10) reject();
+        return {
+          prompt: `$${ln(dec(x, 1))} + \\square = ${ln(dec(y, 1))}$. What is in the box?`,
+          answer: `$${ln(dec(y - x, 1))}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square \\times 3 = 0.9$. What is in the box?",
+      answer: "$0.3$",
+      vary: (r) => {
+        const [a, c] = [r.int(1, 9), r.int(2, 9)];
+        return {
+          prompt: `$\\square \\times ${c} = ${ln(dec(a * c, 1))}$. What is in the box?`,
+          answer: `$0.${a}$`,
+        };
+      },
+    },
+    {
+      prompt: "$6.4 - \\square = 3.75$. What is in the box?",
+      answer: "$2.65$",
+      vary: (r) => {
+        const x = r.int(31, 99);
+        const y = r.int(101, x * 10 - 50);
+        if (y % 10 === 0) reject();
+        return {
+          prompt: `$${ln(dec(x, 1))} - \\square = ${ln(dec(y, 2))}$. What is in the box?`,
+          answer: `$${ln(dec(x * 10 - y, 2))}$`,
+        };
+      },
+    },
+    {
+      prompt: "Two decimals multiply to 0.12. Give a pair.",
+      answer: "Such as $0.3 \\times 0.4$",
+      vary: (r) => {
+        const [p, q] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `Two decimals multiply to ${tn(dec(p * q, 2))}. Give a pair.`,
+          answer: `Such as $0.${p} \\times 0.${q}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -343,34 +501,121 @@ const fractions: TeachPlan = {
     answer: "$\\frac{7}{20}$",
   },
   change: [
-    { prompt: "Work out $\\frac12 + \\frac14$.", answer: "$\\frac34$" },
-    { prompt: "Work out $\\frac12 - \\frac14$.", changed: "Take away now.", answer: "$\\frac14$" },
+    {
+      prompt: "Work out $\\frac12 + \\frac14$.",
+      answer: "$\\frac34$",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 6), r.int(2, 3)];
+        return {
+          prompt: `Work out $${fr(1, a)} + ${fr(1, k * a)}$.`,
+          answer: `$${fr(frac(1, a).add(frac(1, k * a)))}$`,
+        };
+      },
+    },
+    {
+      prompt: "Work out $\\frac12 - \\frac14$.",
+      changed: "Take away now.",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 6), r.int(2, 3)];
+        return {
+          prompt: `Work out $${fr(1, a)} - ${fr(1, k * a)}$.`,
+          answer: `$${fr(frac(1, a).sub(frac(1, k * a)))}$`,
+        };
+      },
+    },
     {
       prompt: "Work out $\\frac12 \\times \\frac14$.",
       changed: "Times now.",
       answer: "$\\frac18$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `Work out $${fr(1, a)} \\times ${fr(1, c)}$.`,
+          answer: `$${fr(1, a * c)}$`,
+        };
+      },
     },
     {
       prompt: "Work out $\\frac12 + \\frac13$.",
       changed: "Thirds, not quarters.",
       answer: "$\\frac56$",
+      vary: (r) => {
+        const [a, c] = draw(r, range(2, 7), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return {
+          prompt: `Work out $${fr(1, a)} + ${fr(1, c)}$.`,
+          answer: `$${fr(frac(1, a).add(frac(1, c)))}$`,
+        };
+      },
     },
     {
       prompt: "Work out $\\frac23 + \\frac13$.",
       changed: "Same-size parts already.",
       answer: "$1$",
+      vary: (r) => {
+        const d = r.int(3, 12);
+        const n = r.int(1, d - 1);
+        if (hcfOf(n, d) !== 1) reject();
+        return { prompt: `Work out $${fr(d - n, d)} + ${fr(n, d)}$.`, answer: "$1$" };
+      },
     },
   ],
   unknown: [
-    { prompt: "$\\frac14 + \\square = \\frac34$. What is in the box?", answer: "$\\frac12$" },
-    { prompt: "$\\frac56 - \\square = \\frac13$. What is in the box?", answer: "$\\frac12$" },
+    {
+      prompt: "$\\frac14 + \\square = \\frac34$. What is in the box?",
+      answer: "$\\frac12$",
+      vary: (r) => {
+        const d = r.int(4, 12);
+        const [p, q] = draw(
+          r,
+          range(1, d - 1),
+          2,
+          (x, y) => x < y && hcfOf(x, d) === 1 && hcfOf(y, d) === 1,
+        );
+        return {
+          prompt: `$${fr(p, d)} + \\square = ${fr(q, d)}$. What is in the box?`,
+          answer: `$${fr(q - p, d)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac56 - \\square = \\frac13$. What is in the box?",
+      answer: "$\\frac12$",
+      vary: (r) => {
+        const a = r.int(2, 4);
+        const d = a * r.int(2, 3);
+        const p = r.int(d / a + 1, d - 1);
+        if (hcfOf(p, d) !== 1) reject();
+        return {
+          prompt: `$${fr(p, d)} - \\square = ${fr(1, a)}$. What is in the box?`,
+          answer: `$${fr(frac(p, d).sub(frac(1, a)))}$`,
+        };
+      },
+    },
     {
       prompt: "$\\frac23 \\times \\square = \\frac{2}{15}$. What is in the box?",
       answer: "$\\frac15$",
+      vary: (r) => {
+        const q = r.int(3, 7);
+        const p = r.int(2, q - 1);
+        const c = r.int(2, 6);
+        if (hcfOf(p, q) !== 1) reject();
+        return {
+          prompt: `$${fr(p, q)} \\times \\square = ${fr(p, q * c)}$. What is in the box?`,
+          answer: `$${fr(1, c)}$`,
+        };
+      },
     },
     {
       prompt: "Two different unit fractions add to $\\frac34$. What are they?",
       answer: "$\\frac12$ and $\\frac14$",
+      vary: (r) => {
+        const [a, c] = draw(r, range(2, 8), 2, (x, y) => x < y);
+        return {
+          prompt: `Two different unit fractions add to $${fr(frac(1, a).add(frac(1, c)))}$. What are they?`,
+          answer: `Such as $${fr(1, a)}$ and $${fr(1, c)}$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -495,35 +740,157 @@ const mixed: TeachPlan = {
     answer: "$4\\frac14$",
   },
   change: [
-    { prompt: "Work out $1\\frac14 + 1\\frac14$.", answer: "$2\\frac12$" },
+    {
+      prompt: "Work out $1\\frac14 + 1\\frac14$.",
+      answer: "$2\\frac12$",
+      vary: (r) => {
+        const d = r.int(4, 10);
+        const n = r.int(1, Math.floor((d - 1) / 2));
+        const [w, v] = [r.int(1, 5), r.int(1, 5)];
+        if (hcfOf(n, d) !== 1) reject();
+        return {
+          prompt: `Work out $${mix(frac(n, d).add(w))} + ${mix(frac(n, d).add(v))}$.`,
+          answer: `$${mix(frac(2 * n, d).add(w + v))}$`,
+        };
+      },
+    },
     {
       prompt: "Work out $1\\frac34 + 1\\frac34$.",
       changed: "The fractions add to more than 1.",
       answer: "$3\\frac12$",
+      vary: (r) => {
+        const d = r.int(3, 10);
+        const n = r.int(Math.floor(d / 2) + 1, d - 1);
+        const [w, v] = [r.int(1, 5), r.int(1, 5)];
+        if (hcfOf(n, d) !== 1) reject();
+        return {
+          prompt: `Work out $${mix(frac(n, d).add(w))} + ${mix(frac(n, d).add(v))}$.`,
+          answer: `$${mix(frac(2 * n, d).add(w + v))}$`,
+        };
+      },
     },
     {
       prompt: "Work out $1\\frac34 - 1\\frac14$.",
       changed: "Take away now.",
       answer: "$\\frac12$",
+      vary: (r) => {
+        const d = r.int(4, 10);
+        const [q, p] = draw(
+          r,
+          range(1, d - 1),
+          2,
+          (x, y) => x < y && hcfOf(x, d) === 1 && hcfOf(y, d) === 1,
+        );
+        const w = r.int(1, 6);
+        return {
+          prompt: `Work out $${mix(frac(p, d).add(w))} - ${mix(frac(q, d).add(w))}$.`,
+          answer: `$${fr(p - q, d)}$`,
+        };
+      },
     },
     {
       prompt: "Work out $2\\frac14 - 1\\frac34$.",
       changed: "Borrowing is needed.",
       answer: "$\\frac12$",
+      vary: (r) => {
+        const d = r.int(4, 10);
+        const [q, p] = draw(
+          r,
+          range(1, d - 1),
+          2,
+          (x, y) => x < y && hcfOf(x, d) === 1 && hcfOf(y, d) === 1,
+        );
+        const w = r.int(1, 6);
+        return {
+          prompt: `Work out $${mix(frac(q, d).add(w + 1))} - ${mix(frac(p, d).add(w))}$.`,
+          answer: `$${fr(d + q - p, d)}$`,
+        };
+      },
     },
     {
       prompt: "Work out $2\\frac14 - 1\\frac13$.",
       changed: "Different-size parts.",
       answer: "$\\frac{11}{12}$",
+      vary: (r) => {
+        const [d, e] = draw(r, range(2, 6), 2, (x, y) => hcfOf(x, y) === 1);
+        const p = r.int(1, d - 1);
+        const q = r.int(1, e - 1);
+        if (hcfOf(p, d) !== 1 || hcfOf(q, e) !== 1 || frac(p, d).ge(frac(q, e))) reject();
+        const w = r.int(1, 5);
+        const big = frac(p, d).add(w + 1);
+        const small = frac(q, e).add(w);
+        return {
+          prompt: `Work out $${mix(big)} - ${mix(small)}$.`,
+          answer: `$${mix(big.sub(small))}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Write $2\\frac13$ as an improper fraction.", answer: "$\\frac73$" },
-    { prompt: "$1\\frac12 + \\square = 4$. What is in the box?", answer: "$2\\frac12$" },
-    { prompt: "$\\square - 1\\frac14 = 2\\frac12$. What is in the box?", answer: "$3\\frac34$" },
+    {
+      prompt: "Write $2\\frac13$ as an improper fraction.",
+      answer: "$\\frac73$",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const n = r.int(1, d - 1);
+        const w = r.int(1, 6);
+        if (hcfOf(n, d) !== 1) reject();
+        return {
+          prompt: `Write $${mix(frac(n, d).add(w))}$ as an improper fraction.`,
+          answer: `$${fr(w * d + n, d)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$1\\frac12 + \\square = 4$. What is in the box?",
+      answer: "$2\\frac12$",
+      vary: (r) => {
+        const d = r.int(2, 8);
+        const n = r.int(1, d - 1);
+        const w = r.int(1, 5);
+        const total = w + r.int(2, 4);
+        if (hcfOf(n, d) !== 1) reject();
+        const given = frac(n, d).add(w);
+        return {
+          prompt: `$${mix(given)} + \\square = ${total}$. What is in the box?`,
+          answer: `$${mix(frac(total).sub(given))}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square - 1\\frac14 = 2\\frac12$. What is in the box?",
+      answer: "$3\\frac34$",
+      vary: (r) => {
+        const [d, e] = [r.pick([2, 4, 8]), r.pick([2, 4, 8])];
+        const p = r.int(1, d - 1);
+        const q = r.int(1, e - 1);
+        if (hcfOf(p, d) !== 1 || hcfOf(q, e) !== 1) reject();
+        const a = frac(p, d).add(r.int(1, 4));
+        const c = frac(q, e).add(r.int(1, 4));
+        return {
+          prompt: `$\\square - ${mix(a)} = ${mix(c)}$. What is in the box?`,
+          answer: `$${mix(a.add(c))}$`,
+        };
+      },
+    },
     {
       prompt: "Two mixed numbers add to $5\\frac12$. Give a pair.",
       answer: "Such as $2\\frac14 + 3\\frac14$",
+      vary: (r) => {
+        const d = r.pick([2, 3, 4, 5]);
+        const [w, v] = [r.int(1, 4), r.int(1, 4)];
+        const total = frac(1, d)
+          .mul(r.int(1, d - 1) * 2)
+          .add(w + v);
+        const part = frac(r.int(1, d - 1), d);
+        const first = part.add(w);
+        const second = total.sub(first);
+        if (second.isInteger() || second.lt(1) || first.isInteger() || total.isInteger()) reject();
+        return {
+          prompt: `Two mixed numbers add to $${mix(total)}$. Give a pair.`,
+          answer: `Such as $${mix(first)} + ${mix(second)}$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -639,29 +1006,109 @@ const inverse: TeachPlan = {
     answer: "$7$",
   },
   change: [
-    { prompt: "× 4, then − 3, gives 25. What went in?", answer: "$7$" },
+    {
+      prompt: "× 4, then − 3, gives 25. What went in?",
+      answer: "$7$",
+      vary: (r) => {
+        const [a, c, x] = [r.int(2, 9), r.int(1, 9), r.int(2, 12)];
+        return {
+          prompt: `× ${a}, then − ${c}, gives ${a * x - c}. What went in?`,
+          answer: `$${x}$`,
+        };
+      },
+    },
     {
       prompt: "− 3, then × 4, gives 28. What went in?",
       changed: "The steps swap order.",
       answer: "$10$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 9), r.int(1, 9)];
+        const x = r.int(c + 1, c + 10);
+        return {
+          prompt: `− ${c}, then × ${a}, gives ${(x - c) * a}. What went in?`,
+          answer: `$${x}$`,
+        };
+      },
     },
     {
       prompt: "+ 3, then × 4, gives 28. What went in?",
       changed: "Add, not take away.",
       answer: "$4$",
+      vary: (r) => {
+        const [a, c, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 12)];
+        return {
+          prompt: `+ ${c}, then × ${a}, gives ${(x + c) * a}. What went in?`,
+          answer: `$${x}$`,
+        };
+      },
     },
     {
       prompt: "+ 3, then ÷ 4, gives 5. What went in?",
       changed: "Divide, not times.",
       answer: "$17$",
+      vary: (r) => {
+        const [a, c, y] = [r.int(2, 9), r.int(1, 9), r.int(2, 12)];
+        return {
+          prompt: `+ ${c}, then ÷ ${a}, gives ${y}. What went in?`,
+          answer: `$${a * y - c}$`,
+        };
+      },
     },
-    { prompt: "+ 3, then ÷ 4, gives 0. What went in?", changed: "Zero comes out.", answer: "$-3$" },
+    {
+      prompt: "+ 3, then ÷ 4, gives 0. What went in?",
+      changed: "Zero comes out.",
+      answer: "$-3$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `+ ${c}, then ÷ ${a}, gives 0. What went in?`, answer: `$-${c}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "× 3, then + 2. What comes out when 5 goes in?", answer: "$17$" },
-    { prompt: "× 3, then + 2, gives 17. What went in?", answer: "$5$" },
-    { prompt: "× 3, then + ?, turns 5 into 20. What is added?", answer: "$5$" },
-    { prompt: "× ?, then + 2, turns 5 into 22. What is the times?", answer: "$4$" },
+    {
+      prompt: "× 3, then + 2. What comes out when 5 goes in?",
+      answer: "$17$",
+      vary: (r) => {
+        const [a, c, x] = [r.int(2, 9), r.int(1, 9), r.int(2, 12)];
+        return {
+          prompt: `× ${a}, then + ${c}. What comes out when ${x} goes in?`,
+          answer: `$${a * x + c}$`,
+        };
+      },
+    },
+    {
+      prompt: "× 3, then + 2, gives 17. What went in?",
+      answer: "$5$",
+      vary: (r) => {
+        const [a, c, x] = [r.int(2, 9), r.int(1, 9), r.int(2, 12)];
+        return {
+          prompt: `× ${a}, then + ${c}, gives ${a * x + c}. What went in?`,
+          answer: `$${x}$`,
+        };
+      },
+    },
+    {
+      prompt: "× 3, then + ?, turns 5 into 20. What is added?",
+      answer: "$5$",
+      vary: (r) => {
+        const [a, c, x] = [r.int(2, 9), r.int(1, 9), r.int(2, 12)];
+        return {
+          prompt: `× ${a}, then + ?, turns ${x} into ${a * x + c}. What is added?`,
+          answer: `$${c}$`,
+        };
+      },
+    },
+    {
+      prompt: "× ?, then + 2, turns 5 into 22. What is the times?",
+      answer: "$4$",
+      vary: (r) => {
+        const [a, c, x] = [r.int(2, 9), r.int(1, 9), r.int(2, 12)];
+        return {
+          prompt: `× ?, then + ${c}, turns ${x} into ${a * x + c}. What is the times?`,
+          answer: `$${a}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {

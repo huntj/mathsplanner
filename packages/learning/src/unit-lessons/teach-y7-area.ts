@@ -1,6 +1,7 @@
 // Teacher plans for Year 7, Perimeter, area and volume: perimeter, the areas of triangles,
 // parallelograms and trapezia, and the volumes of cuboids and prisms. See teach-plan.ts.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, range, reject, draw, an, An } from "./vary.ts";
 
 const perimeter: TeachPlan = {
   lesson: "y7-area/perimeter",
@@ -88,35 +89,114 @@ const perimeter: TeachPlan = {
     answer: "30 cm",
   },
   change: [
-    { prompt: "A square has sides of 5 cm. Perimeter?", answer: "20 cm" },
+    {
+      prompt: "A square has sides of 5 cm. Perimeter?",
+      answer: "20 cm",
+      vary: (r) => {
+        const s = r.int(2, 25);
+        return { prompt: `A square has sides of ${s} cm. Perimeter?`, answer: `${4 * s} cm` };
+      },
+    },
     {
       prompt: "A rectangle is 5 cm by 3 cm. Perimeter?",
       changed: "Not a square.",
       answer: "16 cm",
+      vary: (r) => {
+        const [l, w] = draw(r, range(2, 15), 2, (x, y) => x > y);
+        return {
+          prompt: `A rectangle is ${l} cm by ${w} cm. Perimeter?`,
+          answer: `${2 * (l + w)} cm`,
+        };
+      },
     },
-    { prompt: "A rectangle is 10 cm by 3 cm. Perimeter?", changed: "Longer.", answer: "26 cm" },
+    {
+      prompt: "A rectangle is 10 cm by 3 cm. Perimeter?",
+      changed: "Longer.",
+      answer: "26 cm",
+      vary: (r) => {
+        const [l, w] = [r.int(10, 30), r.int(2, 9)];
+        return {
+          prompt: `A rectangle is ${l} cm by ${w} cm. Perimeter?`,
+          answer: `${2 * (l + w)} cm`,
+        };
+      },
+    },
     {
       prompt: "An equilateral triangle has sides of 5 cm. Perimeter?",
       changed: "Three sides.",
       answer: "15 cm",
+      vary: (r) => {
+        const s = r.int(2, 25);
+        return {
+          prompt: `An equilateral triangle has sides of ${s} cm. Perimeter?`,
+          answer: `${3 * s} cm`,
+        };
+      },
     },
     {
       prompt: "A regular hexagon has sides of 5 cm. Perimeter?",
       changed: "Six sides.",
       answer: "30 cm",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["pentagon", 5],
+          ["hexagon", 6],
+          ["octagon", 8],
+          ["decagon", 10],
+        ] as const);
+        const s = r.int(2, 15);
+        return {
+          prompt: `A regular ${name} has sides of ${s} cm. Perimeter?`,
+          answer: `${n * s} cm`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "A square has a perimeter of 36 cm. How long is a side?", answer: "9 cm" },
+    {
+      prompt: "A square has a perimeter of 36 cm. How long is a side?",
+      answer: "9 cm",
+      vary: (r) => {
+        const s = r.int(2, 25);
+        return {
+          prompt: `A square has a perimeter of ${4 * s} cm. How long is a side?`,
+          answer: `${s} cm`,
+        };
+      },
+    },
     {
       prompt: "A rectangle has a perimeter of 30 cm and a length of 10 cm. What is its width?",
       answer: "5 cm",
+      vary: (r) => {
+        const [l, w] = draw(r, range(2, 20), 2, (x, y) => x > y);
+        return {
+          prompt: `A rectangle has a perimeter of ${2 * (l + w)} cm and a length of ${l} cm. What is its width?`,
+          answer: `${w} cm`,
+        };
+      },
     },
     {
       prompt: "An equilateral triangle has a perimeter of 27 cm. How long is a side?",
       answer: "9 cm",
+      vary: (r) => {
+        const s = r.int(2, 25);
+        return {
+          prompt: `An equilateral triangle has a perimeter of ${3 * s} cm. How long is a side?`,
+          answer: `${s} cm`,
+        };
+      },
     },
-    { prompt: "A rectangle 4 cm by x cm has a perimeter of 22 cm. Find x.", answer: "7" },
+    {
+      prompt: "A rectangle 4 cm by x cm has a perimeter of 22 cm. Find x.",
+      answer: "7",
+      vary: (r) => {
+        const [a, x] = [r.int(2, 12), r.int(2, 15)];
+        return {
+          prompt: `A rectangle ${a} cm by x cm has a perimeter of ${2 * (a + x)} cm. Find x.`,
+          answer: `${x}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -239,40 +319,108 @@ const triangle: TeachPlan = {
     answer: "35 cm²",
   },
   change: [
-    { prompt: "Base 10 cm, height 6 cm. Area?", answer: "30 cm²" },
-    { prompt: "Base 20 cm, height 6 cm. Area?", changed: "Double the base.", answer: "60 cm²" },
+    {
+      prompt: "Base 10 cm, height 6 cm. Area?",
+      answer: "30 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 20), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return { prompt: `Base ${b} cm, height ${h} cm. Area?`, answer: `${(b * h) / 2} cm²` };
+      },
+    },
+    {
+      prompt: "Base 20 cm, height 6 cm. Area?",
+      changed: "Double the base.",
+      answer: "60 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 20), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return { prompt: `Base ${b} cm, height ${h} cm. Area?`, answer: `${(b * h) / 2} cm²` };
+      },
+    },
     {
       prompt: "Base 20 cm, height 12 cm. Area?",
       changed: "Double the height too.",
       answer: "120 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 20), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return { prompt: `Base ${b} cm, height ${h} cm. Area?`, answer: `${(b * h) / 2} cm²` };
+      },
     },
     {
       prompt: "A right-angled triangle with shorter sides 10 cm and 6 cm. Area?",
       changed: "The height is a side.",
       answer: "30 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 20), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return {
+          prompt: `A right-angled triangle with shorter sides ${b} cm and ${h} cm. Area?`,
+          answer: `${(b * h) / 2} cm²`,
+        };
+      },
     },
     {
       prompt: "An obtuse triangle, base 10 cm, height 6 cm outside it. Area?",
       changed: "The height falls outside.",
       answer: "30 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 20), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return {
+          prompt: `An obtuse triangle, base ${b} cm, height ${h} cm outside it. Area?`,
+          answer: `${(b * h) / 2} cm²`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "A triangle has an area of 24 cm² and a base of 8 cm. What is its height?",
       answer: "6 cm",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 20), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return {
+          prompt: `A triangle has an area of ${(b * h) / 2} cm² and a base of ${b} cm. What is its height?`,
+          answer: `${h} cm`,
+        };
+      },
     },
     {
       prompt: "A triangle has an area of 15 cm² and a height of 5 cm. What is its base?",
       answer: "6 cm",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 20), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return {
+          prompt: `A triangle has an area of ${(b * h) / 2} cm² and a height of ${h} cm. What is its base?`,
+          answer: `${b} cm`,
+        };
+      },
     },
     {
       prompt: "A 10 cm by 4 cm rectangle is cut corner to corner. What is each triangle's area?",
       answer: "20 cm²",
+      vary: (r) => {
+        const [l, w] = [r.int(3, 20), r.int(2, 12)];
+        return {
+          prompt: `${An(l)} ${l} cm by ${w} cm rectangle is cut corner to corner. What is each triangle's area?`,
+          answer: `${tn((l * w) / 2)} cm²`,
+        };
+      },
     },
     {
       prompt: "A triangle's base and height are equal, and its area is 18 cm². How long are they?",
       answer: "6 cm",
+      vary: (r) => {
+        const s = r.pick([2, 4, 6, 8, 10, 12, 14, 16, 20, 3, 5]);
+        return {
+          prompt: `A triangle's base and height are equal, and its area is ${tn((s * s) / 2)} cm². How long are they?`,
+          answer: `${s} cm`,
+        };
+      },
     },
   ],
   contexts: [
@@ -404,26 +552,88 @@ const parallelogram: TeachPlan = {
     answer: "60 cm²",
   },
   change: [
-    { prompt: "Base 6 cm, height 4 cm. Area?", answer: "24 cm²" },
+    {
+      prompt: "Base 6 cm, height 4 cm. Area?",
+      answer: "24 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        return { prompt: `Base ${b} cm, height ${h} cm. Area?`, answer: `${b * h} cm²` };
+      },
+    },
     {
       prompt: "Base 6 cm, height 4 cm, slope 5 cm. Area?",
       changed: "A sloping side is shown.",
       answer: "24 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        const s = h + r.int(1, 4);
+        return {
+          prompt: `Base ${b} cm, height ${h} cm, slope ${s} cm. Area?`,
+          answer: `${b * h} cm²`,
+        };
+      },
     },
-    { prompt: "Base 12 cm, height 4 cm. Area?", changed: "Double the base.", answer: "48 cm²" },
+    {
+      prompt: "Base 12 cm, height 4 cm. Area?",
+      changed: "Double the base.",
+      answer: "48 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        return { prompt: `Base ${b} cm, height ${h} cm. Area?`, answer: `${b * h} cm²` };
+      },
+    },
     {
       prompt: "Base 6 cm, height 8 cm. Area?",
       changed: "Double the height instead.",
       answer: "48 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        return { prompt: `Base ${b} cm, height ${h} cm. Area?`, answer: `${b * h} cm²` };
+      },
     },
-    { prompt: "A rectangle 6 cm by 4 cm. Area?", changed: "Straightened up.", answer: "24 cm²" },
+    {
+      prompt: "A rectangle 6 cm by 4 cm. Area?",
+      changed: "Straightened up.",
+      answer: "24 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        return { prompt: `A rectangle ${b} cm by ${h} cm. Area?`, answer: `${b * h} cm²` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A parallelogram has an area of 40 cm² and a base of 8 cm. Height?", answer: "5 cm" },
-    { prompt: "A parallelogram has an area of 36 cm² and a height of 4 cm. Base?", answer: "9 cm" },
+    {
+      prompt: "A parallelogram has an area of 40 cm² and a base of 8 cm. Height?",
+      answer: "5 cm",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        return {
+          prompt: `A parallelogram has an area of ${b * h} cm² and a base of ${b} cm. Height?`,
+          answer: `${h} cm`,
+        };
+      },
+    },
+    {
+      prompt: "A parallelogram has an area of 36 cm² and a height of 4 cm. Base?",
+      answer: "9 cm",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        return {
+          prompt: `A parallelogram has an area of ${b * h} cm² and a height of ${h} cm. Base?`,
+          answer: `${b} cm`,
+        };
+      },
+    },
     {
       prompt: "Give a base and height for a parallelogram of area 24 cm².",
       answer: "Such as 6 cm and 4 cm",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 12), r.int(2, 12)];
+        return {
+          prompt: `Give a base and height for a parallelogram of area ${b * h} cm².`,
+          answer: `Such as ${b} cm and ${h} cm`,
+        };
+      },
     },
     {
       prompt: "A triangle and a parallelogram share a base and height. Compare their areas.",
@@ -551,38 +761,119 @@ const trapezium: TeachPlan = {
     answer: "40 cm²",
   },
   change: [
-    { prompt: "Parallel sides 4 and 6 cm, height 2 cm. Area?", answer: "10 cm²" },
+    {
+      prompt: "Parallel sides 4 and 6 cm, height 2 cm. Area?",
+      answer: "10 cm²",
+      vary: (r) => {
+        const [a, b, h] = [r.int(2, 12), r.int(2, 12), r.int(2, 10)];
+        if (a === b || ((a + b) * h) % 2) reject();
+        return {
+          prompt: `Parallel sides ${a} and ${b} cm, height ${h} cm. Area?`,
+          answer: `${((a + b) * h) / 2} cm²`,
+        };
+      },
+    },
     {
       prompt: "Parallel sides 4 and 6 cm, height 4 cm. Area?",
       changed: "Double the height.",
       answer: "20 cm²",
+      vary: (r) => {
+        const [a, b, h] = [r.int(2, 12), r.int(2, 12), r.int(2, 10)];
+        if (a === b || ((a + b) * h) % 2) reject();
+        return {
+          prompt: `Parallel sides ${a} and ${b} cm, height ${h} cm. Area?`,
+          answer: `${((a + b) * h) / 2} cm²`,
+        };
+      },
     },
     {
       prompt: "Parallel sides 4 and 8 cm, height 4 cm. Area?",
       changed: "A longer side.",
       answer: "24 cm²",
+      vary: (r) => {
+        const [a, b, h] = [r.int(2, 12), r.int(2, 12), r.int(2, 10)];
+        if (a === b || ((a + b) * h) % 2) reject();
+        return {
+          prompt: `Parallel sides ${a} and ${b} cm, height ${h} cm. Area?`,
+          answer: `${((a + b) * h) / 2} cm²`,
+        };
+      },
     },
     {
       prompt: "Parallel sides 6 and 6 cm, height 4 cm. Area?",
       changed: "Equal sides: a parallelogram.",
       answer: "24 cm²",
+      vary: (r) => {
+        const [a, h] = [r.int(2, 12), r.int(2, 10)];
+        return {
+          prompt: `Parallel sides ${a} and ${a} cm, height ${h} cm. Area?`,
+          answer: `${a * h} cm²`,
+        };
+      },
     },
     {
       prompt: "Parallel sides 0 and 8 cm, height 4 cm. Area?",
       changed: "One side shrinks to a point: a triangle.",
       answer: "16 cm²",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 14), r.int(2, 10)];
+        if ((b * h) % 2) reject();
+        return {
+          prompt: `Parallel sides 0 and ${b} cm, height ${h} cm. Area?`,
+          answer: `${(b * h) / 2} cm²`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Parallel sides 5 and 7 cm, area 30 cm². Height?", answer: "5 cm" },
-    { prompt: "Height 4 cm, area 24 cm², one parallel side 5 cm. The other?", answer: "7 cm" },
+    {
+      prompt: "Parallel sides 5 and 7 cm, area 30 cm². Height?",
+      answer: "5 cm",
+      vary: (r) => {
+        const [a, b, h] = [r.int(2, 12), r.int(2, 12), r.int(2, 10)];
+        if (a === b || ((a + b) * h) % 2) reject();
+        return {
+          prompt: `Parallel sides ${a} and ${b} cm, area ${((a + b) * h) / 2} cm². Height?`,
+          answer: `${h} cm`,
+        };
+      },
+    },
+    {
+      prompt: "Height 4 cm, area 24 cm², one parallel side 5 cm. The other?",
+      answer: "7 cm",
+      vary: (r) => {
+        const [a, b, h] = [r.int(2, 12), r.int(2, 12), r.int(2, 10)];
+        if (a === b || ((a + b) * h) % 2) reject();
+        return {
+          prompt: `Height ${h} cm, area ${((a + b) * h) / 2} cm², one parallel side ${a} cm. The other?`,
+          answer: `${b} cm`,
+        };
+      },
+    },
     {
       prompt: "Give parallel sides for a trapezium of height 3 cm and area 30 cm².",
       answer: "Any adding to 20, such as 8 cm and 12 cm",
+      vary: (r) => {
+        const [h, total] = [r.int(2, 8), r.int(6, 24)];
+        if ((h * total) % 2) reject();
+        const a = r.int(1, Math.floor((total - 1) / 2));
+        return {
+          prompt: `Give parallel sides for a trapezium of height ${h} cm and area ${(h * total) / 2} cm².`,
+          answer: `Any adding to ${total}, such as ${a} cm and ${total - a} cm`,
+        };
+      },
     },
     {
       prompt: "Which is bigger: a trapezium with sides 4 and 8, height 5, or a 6 by 5 rectangle?",
       answer: "Neither: both are 30",
+      vary: (r) => {
+        const [a, d, h] = [r.int(2, 8), r.int(1, 4) * 2, r.int(2, 9)];
+        const mid = a + d / 2;
+        return {
+          prompt: `Which is bigger: a trapezium with sides ${a} and ${a + d}, height ${h}, or ${an(mid)} ${mid} by ${h} rectangle?`,
+          answer: `Neither: both are ${mid * h}`,
+        };
+      },
     },
   ],
   contexts: [
@@ -691,33 +982,107 @@ const cuboid: TeachPlan = {
     answer: "84 cm³",
   },
   change: [
-    { prompt: "A cuboid 2 cm by 3 cm by 4 cm. Volume?", answer: "24 cm³" },
+    {
+      prompt: "A cuboid 2 cm by 3 cm by 4 cm. Volume?",
+      answer: "24 cm³",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 6), r.int(2, 6), r.int(2, 10)];
+        return {
+          prompt: `A cuboid ${a} cm by ${b} cm by ${c} cm. Volume?`,
+          answer: `${a * b * c} cm³`,
+        };
+      },
+    },
     {
       prompt: "A cuboid 4 cm by 3 cm by 4 cm. Volume?",
       changed: "Double the length.",
       answer: "48 cm³",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 6), r.int(2, 6), r.int(2, 10)];
+        return {
+          prompt: `A cuboid ${a} cm by ${b} cm by ${c} cm. Volume?`,
+          answer: `${a * b * c} cm³`,
+        };
+      },
     },
     {
       prompt: "A cuboid 4 cm by 6 cm by 4 cm. Volume?",
       changed: "Double the width too.",
       answer: "96 cm³",
+      vary: (r) => {
+        const [a, b, c] = [r.int(3, 10), r.int(3, 10), r.int(3, 10)];
+        return {
+          prompt: `A cuboid ${a} cm by ${b} cm by ${c} cm. Volume?`,
+          answer: `${tn(a * b * c)} cm³`,
+        };
+      },
     },
-    { prompt: "A cube with edges of 3 cm. Volume?", changed: "All edges equal.", answer: "27 cm³" },
+    {
+      prompt: "A cube with edges of 3 cm. Volume?",
+      changed: "All edges equal.",
+      answer: "27 cm³",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        return { prompt: `A cube with edges of ${s} cm. Volume?`, answer: `${tn(s ** 3)} cm³` };
+      },
+    },
     {
       prompt: "A cuboid 2 m by 3 m by 4 m. Volume?",
       changed: "Metres, not centimetres.",
       answer: "24 m³",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 6), r.int(2, 6), r.int(2, 10)];
+        const unit = r.pick(["m", "mm", "km"]);
+        return {
+          prompt: `A cuboid ${a} ${unit} by ${b} ${unit} by ${c} ${unit}. Volume?`,
+          answer: `${a * b * c} ${unit}³`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "A cuboid has a volume of 60 cm³ and a base 3 cm by 4 cm. Height?", answer: "5 cm" },
-    { prompt: "A cube has a volume of 64 cm³. How long is an edge?", answer: "4 cm" },
+    {
+      prompt: "A cuboid has a volume of 60 cm³ and a base 3 cm by 4 cm. Height?",
+      answer: "5 cm",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 6), r.int(2, 6), r.int(2, 10)];
+        return {
+          prompt: `A cuboid has a volume of ${a * b * c} cm³ and a base ${a} cm by ${b} cm. Height?`,
+          answer: `${c} cm`,
+        };
+      },
+    },
+    {
+      prompt: "A cube has a volume of 64 cm³. How long is an edge?",
+      answer: "4 cm",
+      vary: (r) => {
+        const s = r.int(2, 10);
+        return {
+          prompt: `A cube has a volume of ${tn(s ** 3)} cm³. How long is an edge?`,
+          answer: `${s} cm`,
+        };
+      },
+    },
     {
       prompt:
         "A cuboid has a volume of 100 cm³ and a height of 5 cm. What is the area of its base?",
       answer: "20 cm²",
+      vary: (r) => {
+        const [base, h] = [r.int(4, 30), r.int(2, 10)];
+        return {
+          prompt: `A cuboid has a volume of ${base * h} cm³ and a height of ${h} cm. What is the area of its base?`,
+          answer: `${base} cm²`,
+        };
+      },
     },
-    { prompt: "How many 1 cm cubes fill a 10 cm cube?", answer: "1000" },
+    {
+      prompt: "How many 1 cm cubes fill a 10 cm cube?",
+      answer: "1000",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        return { prompt: `How many 1 cm cubes fill ${an(s)} ${s} cm cube?`, answer: tn(s ** 3) };
+      },
+    },
   ],
   contexts: [
     {
@@ -829,43 +1194,116 @@ const prism: TeachPlan = {
     answer: "120 cm³",
   },
   change: [
-    { prompt: "Cross-section 10 cm², length 4 cm. Volume?", answer: "40 cm³" },
+    {
+      prompt: "Cross-section 10 cm², length 4 cm. Volume?",
+      answer: "40 cm³",
+      vary: (r) => {
+        const [a, l] = [r.int(3, 30), r.int(2, 12)];
+        return {
+          prompt: `Cross-section ${a} cm², length ${l} cm. Volume?`,
+          answer: `${a * l} cm³`,
+        };
+      },
+    },
     {
       prompt: "Cross-section 10 cm², length 8 cm. Volume?",
       changed: "Double the length.",
       answer: "80 cm³",
+      vary: (r) => {
+        const [a, l] = [r.int(3, 30), r.int(2, 12)];
+        return {
+          prompt: `Cross-section ${a} cm², length ${l} cm. Volume?`,
+          answer: `${a * l} cm³`,
+        };
+      },
     },
     {
       prompt: "Cross-section 20 cm², length 8 cm. Volume?",
       changed: "Double the end too.",
       answer: "160 cm³",
+      vary: (r) => {
+        const [a, l] = [r.int(3, 30), r.int(2, 12)];
+        return {
+          prompt: `Cross-section ${a} cm², length ${l} cm. Volume?`,
+          answer: `${a * l} cm³`,
+        };
+      },
     },
     {
       prompt: "Cross-section 10 cm², length 0.5 cm. Volume?",
       changed: "A thin slice.",
       answer: "5 cm³",
+      vary: (r) => {
+        const a = r.int(2, 30) * 2;
+        const l = r.pick([0.5, 1.5, 2.5]);
+        return {
+          prompt: `Cross-section ${a} cm², length ${tn(l)} cm. Volume?`,
+          answer: `${a * l} cm³`,
+        };
+      },
     },
     {
       prompt: "A cube with edges of 3 cm. Volume?",
       changed: "A cube is a prism too.",
       answer: "27 cm³",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        return { prompt: `A cube with edges of ${s} cm. Volume?`, answer: `${tn(s ** 3)} cm³` };
+      },
     },
   ],
   unknown: [
     {
       prompt: "A prism has a volume of 60 cm³ and a cross-section of 12 cm². Length?",
       answer: "5 cm",
+      vary: (r) => {
+        const [a, l] = [r.int(3, 30), r.int(2, 12)];
+        return {
+          prompt: `A prism has a volume of ${a * l} cm³ and a cross-section of ${a} cm². Length?`,
+          answer: `${l} cm`,
+        };
+      },
     },
-    { prompt: "A prism has a volume of 90 cm³ and is 9 cm long. Cross-section?", answer: "10 cm²" },
+    {
+      prompt: "A prism has a volume of 90 cm³ and is 9 cm long. Cross-section?",
+      answer: "10 cm²",
+      vary: (r) => {
+        const [a, l] = [r.int(3, 30), r.int(2, 12)];
+        return {
+          prompt: `A prism has a volume of ${a * l} cm³ and is ${l} cm long. Cross-section?`,
+          answer: `${a} cm²`,
+        };
+      },
+    },
     {
       prompt:
         "A triangular prism has an end of base 6 cm, height 4 cm and a volume of 120 cm³. Length?",
       answer: "10 cm",
+      vary: (r) => {
+        const [b, h, l] = [r.int(2, 12), r.int(2, 10), r.int(2, 15)];
+        if ((b * h) % 2) reject();
+        return {
+          prompt: `A triangular prism has an end of base ${b} cm, height ${h} cm and a volume of ${((b * h) / 2) * l} cm³. Length?`,
+          answer: `${l} cm`,
+        };
+      },
     },
     {
       prompt:
         "Two prisms have the same volume. One is twice as long. Compare their cross-sections.",
       answer: "The longer one's is half the size",
+      vary: (r) => {
+        const [words, k] = r.pick([
+          ["three times", 3],
+          ["four times", 4],
+          ["five times", 5],
+          ["ten times", 10],
+        ] as const);
+        return {
+          prompt: `Two prisms have the same volume. One is ${words} as long. Compare their cross-sections.`,
+          answer: `The longer one's is $\\frac{1}{${k}}$ of the size`,
+        };
+      },
     },
   ],
   contexts: [
