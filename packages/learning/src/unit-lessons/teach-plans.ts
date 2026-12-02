@@ -63,6 +63,21 @@ import { gfDataPlans } from "./teach-gf-data.ts";
 import { gfRatio2Plans } from "./teach-gf-ratio-2.ts";
 import { gfPercentagesPlans } from "./teach-gf-percentages.ts";
 import { gfMeasuresPlans } from "./teach-gf-measures.ts";
+import { gfConstructionsPlans } from "./teach-gf-constructions.ts";
+import { gfSimultaneousPlans } from "./teach-gf-simultaneous.ts";
+import { gfAveragesPlans } from "./teach-gf-averages.ts";
+import { gfProportionPlans } from "./teach-gf-proportion.ts";
+import { gfCirclesPlans } from "./teach-gf-circles.ts";
+import { gfQuadraticsPlans } from "./teach-gf-quadratics.ts";
+import { gfRatesPlans } from "./teach-gf-rates.ts";
+import { gfTrigonometryPlans } from "./teach-gf-trigonometry.ts";
+import { gfGraphsPlans } from "./teach-gf-graphs.ts";
+import { gfGrowthDecayPlans } from "./teach-gf-growth-decay.ts";
+import { gfProbability2Plans } from "./teach-gf-probability-2.ts";
+import { gfProofPlans } from "./teach-gf-proof.ts";
+import { gfVectorsPlans } from "./teach-gf-vectors.ts";
+import { ghSurdsPlans } from "./teach-gh-surds.ts";
+import { ghExpressionsPlans } from "./teach-gh-expressions.ts";
 
 /** Each unit's plans, in course order within its strand. */
 const UNITS: readonly TeachPlan[][] = [
@@ -126,6 +141,21 @@ const UNITS: readonly TeachPlan[][] = [
   gfRatio2Plans,
   gfPercentagesPlans,
   gfMeasuresPlans,
+  gfConstructionsPlans,
+  gfSimultaneousPlans,
+  gfAveragesPlans,
+  gfProportionPlans,
+  gfCirclesPlans,
+  gfQuadraticsPlans,
+  gfRatesPlans,
+  gfTrigonometryPlans,
+  gfGraphsPlans,
+  gfGrowthDecayPlans,
+  gfProbability2Plans,
+  gfProofPlans,
+  gfVectorsPlans,
+  ghSurdsPlans,
+  ghExpressionsPlans,
 ];
 
 export const TEACH_PLANS: ReadonlyMap<string, TeachPlan> = new Map(
