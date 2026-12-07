@@ -2,6 +2,7 @@
 // axes, rotations, reflections, translations and enlargements. Each opens with the pupil lesson's
 // real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, range, reject, draw, pt, col } from "./vary.ts";
 import type { Picture, Point } from "./types.ts";
 
 const v = (a: number, b: number) => `$\\begin{pmatrix} ${a} \\\\ ${b} \\end{pmatrix}$`;
@@ -93,17 +94,67 @@ const coordinates: TeachPlan = {
     answer: "$(-3, 4)$",
   },
   change: [
-    { prompt: "4 left, 3 up?", answer: "$(-4, 3)$" },
-    { prompt: "4 left, 3 down?", changed: "Down.", answer: "$(-4, -3)$" },
-    { prompt: "4 right, 3 down?", changed: "Right.", answer: "$(4, -3)$" },
-    { prompt: "No across, 3 down?", changed: "On an axis.", answer: "$(0, -3)$" },
-    { prompt: "3 left, no up?", changed: "Other axis.", answer: "$(-3, 0)$" },
+    {
+      prompt: "4 left, 3 up?",
+      answer: "$(-4, 3)$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return { prompt: `${a} left, ${b} up?`, answer: `$(${-a}, ${b})$` };
+      },
+    },
+    {
+      prompt: "4 left, 3 down?",
+      changed: "Down.",
+      answer: "$(-4, -3)$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return { prompt: `${a} left, ${b} down?`, answer: `$(${-a}, ${-b})$` };
+      },
+    },
+    {
+      prompt: "4 right, 3 down?",
+      changed: "Right.",
+      answer: "$(4, -3)$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return { prompt: `${a} right, ${b} down?`, answer: `$(${a}, ${-b})$` };
+      },
+    },
+    {
+      prompt: "No across, 3 down?",
+      changed: "On an axis.",
+      answer: "$(0, -3)$",
+      vary: (r) => {
+        const b = r.int(1, 9);
+        return { prompt: `No across, ${b} down?`, answer: `$(0, ${-b})$` };
+      },
+    },
+    {
+      prompt: "3 left, no up?",
+      changed: "Other axis.",
+      answer: "$(-3, 0)$",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        return { prompt: `${a} left, no up?`, answer: `$(${-a}, 0)$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "A point on the y-axis has…", answer: "$x = 0$" },
     { prompt: "A point on the x-axis has…", answer: "$y = 0$" },
     { prompt: "Which quadrant has both negative?", answer: "Bottom left" },
-    { prompt: "$(2, 3)$ moves 5 left. Where now?", answer: "$(-3, 3)$" },
+    {
+      prompt: "$(2, 3)$ moves 5 left. Where now?",
+      answer: "$(-3, 3)$",
+      vary: (r) => {
+        const [x, y, k] = [r.int(1, 6), r.int(-6, 6), r.int(2, 9)];
+        if (k <= x) reject();
+        return {
+          prompt: `$(${x}, ${y})$ moves ${k} left. Where now?`,
+          answer: `$(${x - k}, ${y})$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -221,20 +272,103 @@ const problems: TeachPlan = {
     answer: "S(2, 5); $(4, 3)$",
   },
   change: [
-    { prompt: "A(1, 2), M(3, 5). B?", answer: "$(5, 8)$" },
-    { prompt: "A(1, 2), M(4, 5). B?", changed: "M moves right.", answer: "$(7, 8)$" },
-    { prompt: "A(−1, 2), M(2, 5). B?", changed: "A negative.", answer: "$(5, 8)$" },
-    { prompt: "A(1, 2), M(1, 6). B?", changed: "Upright.", answer: "$(1, 10)$" },
-    { prompt: "A(1, 2), M(1, 2). B?", changed: "The same point.", answer: "$(1, 2)$" },
+    {
+      prompt: "A(1, 2), M(3, 5). B?",
+      answer: "$(5, 8)$",
+      vary: (r) => {
+        const [x, y, mx, my] = [r.int(0, 5), r.int(0, 5), r.int(1, 8), r.int(1, 8)];
+        if (mx === x || my === y) reject();
+        return {
+          prompt: `A${pt(x, y)}, M${pt(mx, my)}. B?`,
+          answer: `$(${2 * mx - x}, ${2 * my - y})$`,
+        };
+      },
+    },
+    {
+      prompt: "A(1, 2), M(4, 5). B?",
+      changed: "M moves right.",
+      answer: "$(7, 8)$",
+      vary: (r) => {
+        const [x, y, mx, my] = [r.int(0, 5), r.int(0, 5), r.int(1, 8), r.int(1, 8)];
+        if (mx === x || my === y) reject();
+        return {
+          prompt: `A${pt(x, y)}, M${pt(mx, my)}. B?`,
+          answer: `$(${2 * mx - x}, ${2 * my - y})$`,
+        };
+      },
+    },
+    {
+      prompt: "A(−1, 2), M(2, 5). B?",
+      changed: "A negative.",
+      answer: "$(5, 8)$",
+      vary: (r) => {
+        const [x, y, mx, my] = [r.int(-5, -1), r.int(-3, 5), r.int(1, 6), r.int(1, 6)];
+        if (my === y) reject();
+        return {
+          prompt: `A${pt(x, y)}, M${pt(mx, my)}. B?`,
+          answer: `$(${2 * mx - x}, ${2 * my - y})$`,
+        };
+      },
+    },
+    {
+      prompt: "A(1, 2), M(1, 6). B?",
+      changed: "Upright.",
+      answer: "$(1, 10)$",
+      vary: (r) => {
+        const [x, y, my] = [r.int(-5, 5), r.int(0, 4), r.int(5, 9)];
+        return { prompt: `A${pt(x, y)}, M${pt(x, my)}. B?`, answer: `$(${x}, ${2 * my - y})$` };
+      },
+    },
+    {
+      prompt: "A(1, 2), M(1, 2). B?",
+      changed: "The same point.",
+      answer: "$(1, 2)$",
+      vary: (r) => {
+        const [x, y] = [r.int(-5, 5), r.int(-5, 5)];
+        return { prompt: `A${pt(x, y)}, M${pt(x, y)}. B?`, answer: `$(${x}, ${y})$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "The midpoint of $(3, 7)$ and $(\\square, 7)$ is $(5, 7)$. Find □.", answer: "7" },
-    { prompt: "Length from $(-3, 2)$ to $(4, 2)$?", answer: "7" },
+    {
+      prompt: "The midpoint of $(3, 7)$ and $(\\square, 7)$ is $(5, 7)$. Find □.",
+      answer: "7",
+      vary: (r) => {
+        const [a, m, y] = [r.int(-5, 6), r.int(1, 9), r.int(1, 9)];
+        if (a >= m) reject();
+        return {
+          prompt: `The midpoint of $(${a}, ${y})$ and $(\\square, ${y})$ is $(${m}, ${y})$. Find □.`,
+          answer: tn(2 * m - a),
+        };
+      },
+    },
+    {
+      prompt: "Length from $(-3, 2)$ to $(4, 2)$?",
+      answer: "7",
+      vary: (r) => {
+        const [a, b, y] = [r.int(-9, -1), r.int(1, 9), r.int(-5, 5)];
+        return { prompt: `Length from $(${a}, ${y})$ to $(${b}, ${y})$?`, answer: `${b - a}` };
+      },
+    },
     {
       prompt: "Two corners of a square: $(0, 0)$, $(3, 0)$. Name the other two above.",
       answer: "$(0, 3)$, $(3, 3)$",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        return {
+          prompt: `Two corners of a square: $(0, 0)$, $(${s}, 0)$. Name the other two above.`,
+          answer: `$(0, ${s})$, $(${s}, ${s})$`,
+        };
+      },
     },
-    { prompt: "Midpoint of $(-4, -2)$ and $(4, 2)$?", answer: "$(0, 0)$" },
+    {
+      prompt: "Midpoint of $(-4, -2)$ and $(4, 2)$?",
+      answer: "$(0, 0)$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return { prompt: `Midpoint of $(${-a}, ${-b})$ and $(${a}, ${b})$?`, answer: "$(0, 0)$" };
+      },
+    },
   ],
   contexts: [
     {
@@ -344,10 +478,41 @@ const rotate: TeachPlan = {
     answer: "Rotation 180°, centre $(0, 0)$",
   },
   change: [
-    { prompt: "$(4, 3)$, 180° about the origin?", answer: "$(-4, -3)$" },
-    { prompt: "$(4, -3)$?", changed: "y negative.", answer: "$(-4, 3)$" },
-    { prompt: "$(0, 3)$?", changed: "On an axis.", answer: "$(0, -3)$" },
-    { prompt: "$(-4, -3)$?", changed: "Both negative.", answer: "$(4, 3)$" },
+    {
+      prompt: "$(4, 3)$, 180° about the origin?",
+      answer: "$(-4, -3)$",
+      vary: (r) => {
+        const [x, y] = draw(r, range(1, 9), 2);
+        return { prompt: `$(${x}, ${y})$, 180° about the origin?`, answer: `$(${-x}, ${-y})$` };
+      },
+    },
+    {
+      prompt: "$(4, -3)$?",
+      changed: "y negative.",
+      answer: "$(-4, 3)$",
+      vary: (r) => {
+        const [x, y] = draw(r, range(1, 9), 2);
+        return { prompt: `$(${x}, ${-y})$, 180° about the origin?`, answer: `$(${-x}, ${y})$` };
+      },
+    },
+    {
+      prompt: "$(0, 3)$?",
+      changed: "On an axis.",
+      answer: "$(0, -3)$",
+      vary: (r) => {
+        const y = r.int(1, 9);
+        return { prompt: `$(0, ${y})$, 180° about the origin?`, answer: `$(0, ${-y})$` };
+      },
+    },
+    {
+      prompt: "$(-4, -3)$?",
+      changed: "Both negative.",
+      answer: "$(4, 3)$",
+      vary: (r) => {
+        const [x, y] = draw(r, range(1, 9), 2);
+        return { prompt: `$(${-x}, ${-y})$, 180° about the origin?`, answer: `$(${x}, ${y})$` };
+      },
+    },
     { prompt: "$(0, 0)$?", changed: "The centre.", answer: "$(0, 0)$" },
   ],
   unknown: [
@@ -463,16 +628,69 @@ const reflect: TeachPlan = {
     answer: "Reflection in the line $y = 2$",
   },
   change: [
-    { prompt: "$(5, 1) \\to (5, -1)$. Mirror?", answer: "The x-axis" },
-    { prompt: "$(5, 1) \\to (-5, 1)$?", changed: "x flips.", answer: "The y-axis" },
-    { prompt: "$(5, 1) \\to (1, 5)$?", changed: "Swapped.", answer: "$y = x$" },
-    { prompt: "$(5, 1) \\to (-1, 1)$?", changed: "Not the axis.", answer: "$x = 2$" },
-    { prompt: "$(5, 1) \\to (5, 3)$?", changed: "Upwards.", answer: "$y = 2$" },
+    {
+      prompt: "$(5, 1) \\to (5, -1)$. Mirror?",
+      answer: "The x-axis",
+      vary: (r) => {
+        const [x, y] = draw(r, range(1, 9), 2);
+        return { prompt: `$(${x}, ${y}) \\to (${x}, ${-y})$. Mirror?`, answer: "The x-axis" };
+      },
+    },
+    {
+      prompt: "$(5, 1) \\to (-5, 1)$?",
+      changed: "x flips.",
+      answer: "The y-axis",
+      vary: (r) => {
+        const [x, y] = draw(r, range(1, 9), 2);
+        return { prompt: `$(${x}, ${y}) \\to (${-x}, ${y})$. Mirror?`, answer: "The y-axis" };
+      },
+    },
+    {
+      prompt: "$(5, 1) \\to (1, 5)$?",
+      changed: "Swapped.",
+      answer: "$y = x$",
+      vary: (r) => {
+        const [x, y] = draw(r, range(1, 9), 2);
+        return { prompt: `$(${x}, ${y}) \\to (${y}, ${x})$. Mirror?`, answer: "$y = x$" };
+      },
+    },
+    {
+      prompt: "$(5, 1) \\to (-1, 1)$?",
+      changed: "Not the axis.",
+      answer: "$x = 2$",
+      vary: (r) => {
+        const [m, d, y] = [r.int(1, 5), r.int(1, 4), r.int(-5, 5)];
+        return {
+          prompt: `$(${m + d}, ${y}) \\to (${m - d}, ${y})$. Mirror?`,
+          answer: `$x = ${m}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(5, 1) \\to (5, 3)$?",
+      changed: "Upwards.",
+      answer: "$y = 2$",
+      vary: (r) => {
+        const [m, d, x] = [r.int(1, 5), r.int(1, 4), r.int(-5, 5)];
+        return {
+          prompt: `$(${x}, ${m - d}) \\to (${x}, ${m + d})$. Mirror?`,
+          answer: `$y = ${m}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "The x-axis is the line…", answer: "$y = 0$" },
     { prompt: "The y-axis is the line…", answer: "$x = 0$" },
-    { prompt: "Reflect $(-3, 4)$ in the y-axis.", answer: "$(3, 4)$" },
+    {
+      prompt: "Reflect $(-3, 4)$ in the y-axis.",
+      answer: "$(3, 4)$",
+      vary: (r) => {
+        const [x, y] = [r.int(-9, 9), r.int(-9, 9)];
+        if (x === 0) reject();
+        return { prompt: `Reflect $(${x}, ${y})$ in the y-axis.`, answer: `$(${-x}, ${y})$` };
+      },
+    },
     { prompt: "Which points don't move in a reflection?", answer: "Points on the mirror line" },
   ],
   contexts: [
@@ -581,17 +799,85 @@ const translate: TeachPlan = {
     answer: v(-3, 4),
   },
   change: [
-    { prompt: "3 left, 4 up?", answer: v(-3, 4) },
-    { prompt: "3 left, 4 down?", changed: "Down.", answer: v(-3, -4) },
-    { prompt: "4 left, none up?", changed: "Flat.", answer: v(-4, 0) },
-    { prompt: "None across, 3 up?", changed: "Upright.", answer: v(0, 3) },
-    { prompt: "Undo 3 left, 4 up?", changed: "Backwards.", answer: v(3, -4) },
+    {
+      prompt: "3 left, 4 up?",
+      answer: v(-3, 4),
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return { prompt: `${a} left, ${b} up?`, answer: `$${col(-a, b)}$` };
+      },
+    },
+    {
+      prompt: "3 left, 4 down?",
+      changed: "Down.",
+      answer: v(-3, -4),
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return { prompt: `${a} left, ${b} down?`, answer: `$${col(-a, -b)}$` };
+      },
+    },
+    {
+      prompt: "4 left, none up?",
+      changed: "Flat.",
+      answer: v(-4, 0),
+      vary: (r) => {
+        const a = r.int(1, 9);
+        return { prompt: `${a} left, none up?`, answer: `$${col(-a, 0)}$` };
+      },
+    },
+    {
+      prompt: "None across, 3 up?",
+      changed: "Upright.",
+      answer: v(0, 3),
+      vary: (r) => {
+        const b = r.int(1, 9);
+        return { prompt: `None across, ${b} up?`, answer: `$${col(0, b)}$` };
+      },
+    },
+    {
+      prompt: "Undo 3 left, 4 up?",
+      changed: "Backwards.",
+      answer: v(3, -4),
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return { prompt: `Undo ${a} left, ${b} up?`, answer: `$${col(a, -b)}$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "A translation changes a shape's…", answer: "Position only" },
-    { prompt: `$(\\square, 2)$ moved by ${v(3, 1)} gives $(5, 3)$. Find □.`, answer: "2" },
-    { prompt: `${v(2, 3)} then ${v(1, -5)}: one vector?`, answer: v(3, -2) },
-    { prompt: `The vector that undoes ${v(-2, 6)}?`, answer: v(2, -6) },
+    {
+      prompt: `$(\\square, 2)$ moved by ${v(3, 1)} gives $(5, 3)$. Find □.`,
+      answer: "2",
+      vary: (r) => {
+        const [x, y, p, q] = [r.int(-5, 9), r.int(-5, 9), r.int(-6, 6), r.int(-6, 6)];
+        if (p === 0) reject();
+        return {
+          prompt: `$(\\square, ${y})$ moved by $${col(p, q)}$ gives $(${x + p}, ${y + q})$. Find □.`,
+          answer: tn(x),
+        };
+      },
+    },
+    {
+      prompt: `${v(2, 3)} then ${v(1, -5)}: one vector?`,
+      answer: v(3, -2),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(-6, 6), r.int(-6, 6), r.int(-6, 6), r.int(-6, 6)];
+        return {
+          prompt: `$${col(a, b)}$ then $${col(c, d)}$: one vector?`,
+          answer: `$${col(a + c, b + d)}$`,
+        };
+      },
+    },
+    {
+      prompt: `The vector that undoes ${v(-2, 6)}?`,
+      answer: v(2, -6),
+      vary: (r) => {
+        const [a, b] = [r.int(-9, 9), r.int(-9, 9)];
+        if (a === 0 || b === 0) reject();
+        return { prompt: `The vector that undoes $${col(a, b)}$?`, answer: `$${col(-a, -b)}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -693,17 +979,97 @@ const enlarge: TeachPlan = {
     answer: "$(3, 6)$ and $(9, 3)$",
   },
   change: [
-    { prompt: "4 cm becomes 12 cm. Scale factor?", answer: "3" },
-    { prompt: "4 cm becomes 10 cm?", changed: "Not whole.", answer: "2.5" },
-    { prompt: "4 cm becomes 2 cm?", changed: "Smaller.", answer: "0.5" },
-    { prompt: "4 cm becomes 4 cm?", changed: "Same.", answer: "1" },
-    { prompt: "4 cm becomes 1 cm?", changed: "Much smaller.", answer: "0.25" },
+    {
+      prompt: "4 cm becomes 12 cm. Scale factor?",
+      answer: "3",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 9), r.int(2, 5)];
+        return { prompt: `${a} cm becomes ${a * k} cm. Scale factor?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "4 cm becomes 10 cm?",
+      changed: "Not whole.",
+      answer: "2.5",
+      vary: (r) => {
+        const [a, k] = [2 * r.int(1, 6), r.pick([1.5, 2.5, 3.5])];
+        return { prompt: `${a} cm becomes ${tn(a * k)} cm. Scale factor?`, answer: tn(k) };
+      },
+    },
+    {
+      prompt: "4 cm becomes 2 cm?",
+      changed: "Smaller.",
+      answer: "0.5",
+      vary: (r) => {
+        const a = 2 * r.int(1, 10);
+        return { prompt: `${a} cm becomes ${a / 2} cm. Scale factor?`, answer: "0.5" };
+      },
+    },
+    {
+      prompt: "4 cm becomes 4 cm?",
+      changed: "Same.",
+      answer: "1",
+      vary: (r) => {
+        const a = r.int(2, 20);
+        return { prompt: `${a} cm becomes ${a} cm. Scale factor?`, answer: "1" };
+      },
+    },
+    {
+      prompt: "4 cm becomes 1 cm?",
+      changed: "Much smaller.",
+      answer: "0.25",
+      vary: (r) => {
+        const [a, k] = [4 * r.int(1, 5), r.pick([0.25, 0.75])];
+        return { prompt: `${a} cm becomes ${tn(a * k)} cm. Scale factor?`, answer: tn(k) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Scale factor $\\frac14$ makes the image…", answer: "Smaller" },
+    {
+      prompt: "Scale factor $\\frac14$ makes the image…",
+      answer: "Smaller",
+      vary: (r) => {
+        const [p, q] = r.pick([
+          [1, 4],
+          [1, 2],
+          [1, 3],
+          [2, 3],
+          [3, 2],
+          [5, 2],
+          [3, 4],
+          [4, 3],
+        ] as const);
+        return {
+          prompt: `Scale factor $${fr(p, q)}$ makes the image…`,
+          answer: p < q ? "Smaller" : "Bigger",
+        };
+      },
+    },
     { prompt: "Does an enlargement change the angles?", answer: "No" },
-    { prompt: "A shape's sides double. Its scale factor?", answer: "2" },
-    { prompt: "$(2, 5) \\to (6, 15)$ from the origin. Scale factor?", answer: "3" },
+    {
+      prompt: "A shape's sides double. Its scale factor?",
+      answer: "2",
+      vary: (r) => {
+        const [what, k] = r.pick([
+          ["double", "2"],
+          ["treble", "3"],
+          ["halve", "0.5"],
+          ["quadruple", "4"],
+        ] as const);
+        return { prompt: `A shape's sides ${what}. Its scale factor?`, answer: k };
+      },
+    },
+    {
+      prompt: "$(2, 5) \\to (6, 15)$ from the origin. Scale factor?",
+      answer: "3",
+      vary: (r) => {
+        const [x, y, k] = [r.int(1, 6), r.int(1, 6), r.int(2, 5)];
+        return {
+          prompt: `$(${x}, ${y}) \\to (${k * x}, ${k * y})$ from the origin. Scale factor?`,
+          answer: `${k}`,
+        };
+      },
+    },
   ],
   contexts: [
     {

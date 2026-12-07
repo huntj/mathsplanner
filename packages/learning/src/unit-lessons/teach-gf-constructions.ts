@@ -2,6 +2,7 @@
 // ruler-and-compass constructions, loci, measuring, scale drawings and bearings. Each opens with
 // the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, reject, draw } from "./vary.ts";
 
 const scale: TeachPlan = {
   lesson: "gf-constructions/scale",
@@ -78,17 +79,100 @@ const scale: TeachPlan = {
     answer: "1.3 km",
   },
   change: [
-    { prompt: "3 km at 1 : 50 000?", answer: "6 cm" },
-    { prompt: "3 km at 1 : 25 000?", changed: "Bigger map.", answer: "12 cm" },
-    { prompt: "1.5 km at 1 : 50 000?", changed: "Half.", answer: "3 cm" },
-    { prompt: "300 m at 1 : 10 000?", changed: "Metres.", answer: "3 cm" },
-    { prompt: "3 km at 1 : 100 000?", changed: "Smaller map.", answer: "3 cm" },
+    {
+      prompt: "3 km at 1 : 50 000?",
+      answer: "6 cm",
+      vary: (r) => {
+        const [s, cm] = [r.pick([10000, 20000, 25000, 50000, 100000]), r.int(2, 30) / 2];
+        const m = (cm * s) / 100;
+        return {
+          prompt: `${m >= 1000 ? `${tn(m / 1000)} km` : `${tn(m)} m`} at 1 : ${tn(s)}?`,
+          answer: `${tn(cm)} cm`,
+        };
+      },
+    },
+    {
+      prompt: "3 km at 1 : 25 000?",
+      changed: "Bigger map.",
+      answer: "12 cm",
+      vary: (r) => {
+        const [s, cm] = [r.pick([10000, 20000, 25000, 50000, 100000]), r.int(2, 30) / 2];
+        const m = (cm * s) / 100;
+        return {
+          prompt: `${m >= 1000 ? `${tn(m / 1000)} km` : `${tn(m)} m`} at 1 : ${tn(s)}?`,
+          answer: `${tn(cm)} cm`,
+        };
+      },
+    },
+    {
+      prompt: "1.5 km at 1 : 50 000?",
+      changed: "Half.",
+      answer: "3 cm",
+      vary: (r) => {
+        const [s, cm] = [r.pick([10000, 20000, 25000, 50000, 100000]), r.int(2, 30) / 2];
+        const m = (cm * s) / 100;
+        return {
+          prompt: `${m >= 1000 ? `${tn(m / 1000)} km` : `${tn(m)} m`} at 1 : ${tn(s)}?`,
+          answer: `${tn(cm)} cm`,
+        };
+      },
+    },
+    {
+      prompt: "300 m at 1 : 10 000?",
+      changed: "Metres.",
+      answer: "3 cm",
+      vary: (r) => {
+        const [s, cm] = [r.pick([1000, 2000, 5000, 10000]), r.int(1, 9)];
+        return { prompt: `${tn((cm * s) / 100)} m at 1 : ${tn(s)}?`, answer: `${cm} cm` };
+      },
+    },
+    {
+      prompt: "3 km at 1 : 100 000?",
+      changed: "Smaller map.",
+      answer: "3 cm",
+      vary: (r) => {
+        const [s, cm] = [r.pick([10000, 20000, 25000, 50000, 100000]), r.int(2, 30) / 2];
+        const m = (cm * s) / 100;
+        return {
+          prompt: `${m >= 1000 ? `${tn(m / 1000)} km` : `${tn(m)} m`} at 1 : ${tn(s)}?`,
+          answer: `${tn(cm)} cm`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Map to real:", answer: "Multiply" },
-    { prompt: "4 cm is 1 km. The scale 1 : □?", answer: "25 000" },
-    { prompt: "1 : 50 000: 1 cm is how far?", answer: "500 m" },
-    { prompt: "Which shows more detail: 1 : 25 000 or 1 : 50 000?", answer: "1 : 25 000" },
+    {
+      prompt: "4 cm is 1 km. The scale 1 : □?",
+      answer: "25 000",
+      vary: (r) => {
+        const [c, d] = [r.pick([1, 2, 4, 5, 10]), r.int(1, 5)];
+        return { prompt: `${c} cm is ${d} km. The scale 1 : □?`, answer: tn((d * 100000) / c) };
+      },
+    },
+    {
+      prompt: "1 : 50 000: 1 cm is how far?",
+      answer: "500 m",
+      vary: (r) => {
+        const s = r.pick([1000, 2000, 5000, 10000, 20000, 25000, 50000, 100000, 200000]);
+        const m = s / 100;
+        return {
+          prompt: `1 : ${tn(s)}: 1 cm is how far?`,
+          answer: m >= 1000 ? `${tn(m / 1000)} km` : `${tn(m)} m`,
+        };
+      },
+    },
+    {
+      prompt: "Which shows more detail: 1 : 25 000 or 1 : 50 000?",
+      answer: "1 : 25 000",
+      vary: (r) => {
+        const [a, b] = draw(r, [5000, 10000, 20000, 25000, 50000, 100000], 2);
+        return {
+          prompt: `Which shows more detail: 1 : ${tn(a)} or 1 : ${tn(b)}?`,
+          answer: `1 : ${tn(Math.min(a, b))}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -190,17 +274,63 @@ const constructions: TeachPlan = {
     answer: "Arcs from P and Q, joined",
   },
   change: [
-    { prompt: "AB = 6 cm. Compass width?", answer: "4 cm" },
-    { prompt: "AB = 10 cm?", changed: "Longer.", answer: "6 cm" },
-    { prompt: "AB = 4 cm?", changed: "Shorter.", answer: "3 cm" },
-    { prompt: "AB = 9 cm?", changed: "Odd.", answer: "5 cm" },
-    { prompt: "AB = 2 cm?", changed: "Tiny.", answer: "1.5 cm" },
+    {
+      prompt: "AB = 6 cm. Compass width?",
+      answer: "4 cm",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `AB = ${n} cm. Compass width?`, answer: `More than ${tn(n / 2)} cm` };
+      },
+    },
+    {
+      prompt: "AB = 10 cm?",
+      changed: "Longer.",
+      answer: "6 cm",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `AB = ${n} cm. Compass width?`, answer: `More than ${tn(n / 2)} cm` };
+      },
+    },
+    {
+      prompt: "AB = 4 cm?",
+      changed: "Shorter.",
+      answer: "3 cm",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `AB = ${n} cm. Compass width?`, answer: `More than ${tn(n / 2)} cm` };
+      },
+    },
+    {
+      prompt: "AB = 9 cm?",
+      changed: "Odd.",
+      answer: "5 cm",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `AB = ${n} cm. Compass width?`, answer: `More than ${tn(n / 2)} cm` };
+      },
+    },
+    {
+      prompt: "AB = 2 cm?",
+      changed: "Tiny.",
+      answer: "1.5 cm",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `AB = ${n} cm. Compass width?`, answer: `More than ${tn(n / 2)} cm` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Compass width for bisecting AB:", answer: "More than half of AB" },
     { prompt: "Construction lines should be…", answer: "Left showing" },
     { prompt: "An angle bisector splits an angle…", answer: "Into two equal angles" },
-    { prompt: "Bisect a 90° angle: each part?", answer: "45°" },
+    {
+      prompt: "Bisect a 90° angle: each part?",
+      answer: "45°",
+      vary: (r) => {
+        const t = 2 * r.int(10, 85);
+        return { prompt: `Bisect a ${t}° angle: each part?`, answer: `${t / 2}°` };
+      },
+    },
   ],
   contexts: [
     {
@@ -449,17 +579,80 @@ const measure: TeachPlan = {
     answer: "35°",
   },
   change: [
-    { prompt: "Reads 60 and 120; obtuse?", answer: "120°" },
-    { prompt: "Acute?", changed: "Acute.", answer: "60°" },
-    { prompt: "Reads 15 and 165; acute?", changed: "New reading.", answer: "15°" },
-    { prompt: "Obtuse?", changed: "Obtuse.", answer: "165°" },
-    { prompt: "Reflex, other side 165°?", changed: "Reflex.", answer: "195°" },
+    {
+      prompt: "Reads 60 and 120; obtuse?",
+      answer: "120°",
+      vary: (r) => {
+        const a = 5 * r.int(1, 17);
+        return { prompt: `Reads ${a} and ${180 - a}; obtuse?`, answer: `${Math.max(a, 180 - a)}°` };
+      },
+    },
+    {
+      prompt: "Acute?",
+      changed: "Acute.",
+      answer: "60°",
+      vary: (r) => {
+        const a = 5 * r.int(1, 17);
+        return { prompt: `Reads ${a} and ${180 - a}; acute?`, answer: `${Math.min(a, 180 - a)}°` };
+      },
+    },
+    {
+      prompt: "Reads 15 and 165; acute?",
+      changed: "New reading.",
+      answer: "15°",
+      vary: (r) => {
+        const a = 5 * r.int(1, 17);
+        return { prompt: `Reads ${a} and ${180 - a}; acute?`, answer: `${Math.min(a, 180 - a)}°` };
+      },
+    },
+    {
+      prompt: "Obtuse?",
+      changed: "Obtuse.",
+      answer: "165°",
+      vary: (r) => {
+        const a = 5 * r.int(1, 17);
+        return { prompt: `Reads ${a} and ${180 - a}; obtuse?`, answer: `${Math.max(a, 180 - a)}°` };
+      },
+    },
+    {
+      prompt: "Reflex, other side 165°?",
+      changed: "Reflex.",
+      answer: "195°",
+      vary: (r) => {
+        const a = r.int(10, 175);
+        return { prompt: `Reflex, other side ${a}°?`, answer: `${360 - a}°` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Why start the ruler at 0, not its end?", answer: "The end may not be 0" },
     { prompt: "The two scales always add to…", answer: "180" },
-    { prompt: "Name an angle of 200°.", answer: "Reflex" },
-    { prompt: "7.4 cm in mm?", answer: "74" },
+    {
+      prompt: "Name an angle of 200°.",
+      answer: "Reflex",
+      vary: (r) => {
+        const a = r.int(1, 359);
+        const kind =
+          a < 90
+            ? "Acute"
+            : a === 90
+              ? "Right"
+              : a < 180
+                ? "Obtuse"
+                : a === 180
+                  ? "Straight"
+                  : "Reflex";
+        return { prompt: `Name an angle of ${a}°.`, answer: kind };
+      },
+    },
+    {
+      prompt: "7.4 cm in mm?",
+      answer: "74",
+      vary: (r) => {
+        const x = r.int(11, 199);
+        return { prompt: `${tn(x / 10)} cm in mm?`, answer: `${x}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -559,17 +752,101 @@ const maps: TeachPlan = {
     answer: "90 m²",
   },
   change: [
-    { prompt: "3 cm by 2 cm at 1 cm to 2 m: area?", answer: "24 m²" },
-    { prompt: "1 cm to 3 m?", changed: "3 m.", answer: "54 m²" },
-    { prompt: "1 cm to 10 m?", changed: "10 m.", answer: "600 m²" },
-    { prompt: "1 cm to 1 m?", changed: "1 m.", answer: "6 m²" },
-    { prompt: "1 cm to 0.5 m?", changed: "Half a metre.", answer: "1.5 m²" },
+    {
+      prompt: "3 cm by 2 cm at 1 cm to 2 m: area?",
+      answer: "24 m²",
+      vary: (r) => {
+        const [a, b, k] = [r.int(2, 9), r.int(2, 9), r.pick([0.5, 1, 2, 3, 5, 10])];
+        return {
+          prompt: `${a} cm by ${b} cm at 1 cm to ${tn(k)} m: area?`,
+          answer: `${tn(a * b * k * k)} m²`,
+        };
+      },
+    },
+    {
+      prompt: "1 cm to 3 m?",
+      changed: "3 m.",
+      answer: "54 m²",
+      vary: (r) => {
+        const [a, b, k] = [r.int(2, 9), r.int(2, 9), r.pick([0.5, 1, 2, 3, 5, 10])];
+        return {
+          prompt: `${a} cm by ${b} cm at 1 cm to ${tn(k)} m: area?`,
+          answer: `${tn(a * b * k * k)} m²`,
+        };
+      },
+    },
+    {
+      prompt: "1 cm to 10 m?",
+      changed: "10 m.",
+      answer: "600 m²",
+      vary: (r) => {
+        const [a, b, k] = [r.int(2, 9), r.int(2, 9), r.pick([0.5, 1, 2, 3, 5, 10])];
+        return {
+          prompt: `${a} cm by ${b} cm at 1 cm to ${tn(k)} m: area?`,
+          answer: `${tn(a * b * k * k)} m²`,
+        };
+      },
+    },
+    {
+      prompt: "1 cm to 1 m?",
+      changed: "1 m.",
+      answer: "6 m²",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `${a} cm by ${b} cm at 1 cm to 1 m: area?`, answer: `${a * b} m²` };
+      },
+    },
+    {
+      prompt: "1 cm to 0.5 m?",
+      changed: "Half a metre.",
+      answer: "1.5 m²",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 12), r.int(2, 12)];
+        return {
+          prompt: `${a} cm by ${b} cm at 1 cm to 0.5 m: area?`,
+          answer: `${tn((a * b) / 4)} m²`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "1 cm to 5 m: real 30 m on the plan?", answer: "6 cm" },
-    { prompt: "Real 18 m is 6 cm. The scale?", answer: "1 cm to 3 m" },
-    { prompt: "Double the scale's metres: the area…", answer: "× 4" },
-    { prompt: "1 : 100 as cm to m?", answer: "1 cm to 1 m" },
+    {
+      prompt: "1 cm to 5 m: real 30 m on the plan?",
+      answer: "6 cm",
+      vary: (r) => {
+        const [k, c] = [r.pick([2, 3, 4, 5, 10, 20]), r.int(2, 12)];
+        return { prompt: `1 cm to ${k} m: real ${k * c} m on the plan?`, answer: `${c} cm` };
+      },
+    },
+    {
+      prompt: "Real 18 m is 6 cm. The scale?",
+      answer: "1 cm to 3 m",
+      vary: (r) => {
+        const [k, c] = [r.pick([2, 3, 4, 5, 10, 20]), r.int(2, 12)];
+        return { prompt: `Real ${k * c} m is ${c} cm. The scale?`, answer: `1 cm to ${k} m` };
+      },
+    },
+    {
+      prompt: "Double the scale's metres: the area…",
+      answer: "× 4",
+      vary: (r) => {
+        const [what, does] = r.pick([
+          ["Double", "× 4"],
+          ["Treble", "× 9"],
+          ["Halve", "÷ 4"],
+          ["Times by 10", "× 100"],
+        ] as const);
+        return { prompt: `${what} the scale's metres: the area…`, answer: does };
+      },
+    },
+    {
+      prompt: "1 : 100 as cm to m?",
+      answer: "1 cm to 1 m",
+      vary: (r) => {
+        const n = r.pick([1, 2, 5, 10, 20, 50, 100]);
+        return { prompt: `1 : ${tn(100 * n)} as cm to m?`, answer: `1 cm to ${n} m` };
+      },
+    },
   ],
   contexts: [
     {
@@ -671,16 +948,113 @@ const bearings: TeachPlan = {
     answer: "130°",
   },
   change: [
-    { prompt: "Due west?", answer: "270°" },
-    { prompt: "Due east?", changed: "East.", answer: "090°" },
-    { prompt: "South-west?", changed: "Between.", answer: "225°" },
-    { prompt: "North-west?", changed: "North-west.", answer: "315°" },
-    { prompt: "South-east?", changed: "South-east.", answer: "135°" },
+    {
+      prompt: "Due west?",
+      answer: "270°",
+      vary: (r) => {
+        const [d, b] = r.pick([
+          ["Due north", "000°"],
+          ["Due east", "090°"],
+          ["Due south", "180°"],
+          ["Due west", "270°"],
+        ] as const);
+        return { prompt: `${d}?`, answer: b };
+      },
+    },
+    {
+      prompt: "Due east?",
+      changed: "East.",
+      answer: "090°",
+      vary: (r) => {
+        const [d, b] = r.pick([
+          ["Due north", "000°"],
+          ["Due east", "090°"],
+          ["Due south", "180°"],
+          ["Due west", "270°"],
+        ] as const);
+        return { prompt: `${d}?`, answer: b };
+      },
+    },
+    {
+      prompt: "South-west?",
+      changed: "Between.",
+      answer: "225°",
+      vary: (r) => {
+        const [d, b] = r.pick([
+          ["North-east", "045°"],
+          ["South-east", "135°"],
+          ["South-west", "225°"],
+          ["North-west", "315°"],
+        ] as const);
+        return { prompt: `${d}?`, answer: b };
+      },
+    },
+    {
+      prompt: "North-west?",
+      changed: "North-west.",
+      answer: "315°",
+      vary: (r) => {
+        const [d, b] = r.pick([
+          ["North-east", "045°"],
+          ["South-east", "135°"],
+          ["South-west", "225°"],
+          ["North-west", "315°"],
+        ] as const);
+        return { prompt: `${d}?`, answer: b };
+      },
+    },
+    {
+      prompt: "South-east?",
+      changed: "South-east.",
+      answer: "135°",
+      vary: (r) => {
+        const [d, b] = r.pick([
+          ["North-east", "045°"],
+          ["South-east", "135°"],
+          ["South-west", "225°"],
+          ["North-west", "315°"],
+        ] as const);
+        return { prompt: `${d}?`, answer: b };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Back bearing of 180°?", answer: "000°" },
-    { prompt: "Back bearing of 125°?", answer: "305°" },
-    { prompt: "A bearing of 45° written properly?", answer: "045°" },
+    {
+      prompt: "Back bearing of 180°?",
+      answer: "000°",
+      vary: (r) => {
+        const b = 5 * r.int(0, 71);
+        const back = (b + 180) % 360;
+        return {
+          prompt: `Back bearing of ${String(b).padStart(3, "0")}°?`,
+          answer: `${String(back).padStart(3, "0")}°`,
+        };
+      },
+    },
+    {
+      prompt: "Back bearing of 125°?",
+      answer: "305°",
+      vary: (r) => {
+        const b = r.int(1, 359);
+        if (b % 90 === 0) reject();
+        const back = (b + 180) % 360;
+        return {
+          prompt: `Back bearing of ${String(b).padStart(3, "0")}°?`,
+          answer: `${String(back).padStart(3, "0")}°`,
+        };
+      },
+    },
+    {
+      prompt: "A bearing of 45° written properly?",
+      answer: "045°",
+      vary: (r) => {
+        const b = r.int(1, 99);
+        return {
+          prompt: `A bearing of ${b}° written properly?`,
+          answer: `${String(b).padStart(3, "0")}°`,
+        };
+      },
+    },
     { prompt: "Which way do bearings turn?", answer: "Clockwise from north" },
   ],
   contexts: [

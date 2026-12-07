@@ -2,6 +2,7 @@
 // length, finding an angle, and exact values of sin, cos and tan. Each opens with the pupil
 // lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fixed, range, reject, draw } from "./vary.ts";
 
 const pythagoras: TeachPlan = {
   lesson: "gf-trigonometry/pythagoras",
@@ -74,17 +75,124 @@ const pythagoras: TeachPlan = {
     answer: "50 cm",
   },
   change: [
-    { prompt: "Sides 3 and 4: hypotenuse?", answer: "5" },
-    { prompt: "Sides 6 and 8?", changed: "Doubled.", answer: "10" },
-    { prompt: "Sides 3 and 5?", changed: "5.", answer: "5.8" },
-    { prompt: "Sides 5 and 5?", changed: "Equal.", answer: "7.1" },
-    { prompt: "Hypotenuse 5, side 3: other?", changed: "Shorter side.", answer: "4" },
+    {
+      prompt: "Sides 3 and 4: hypotenuse?",
+      answer: "5",
+      vary: (r) => {
+        const [[a, b, c], k] = [
+          r.pick([
+            [3, 4, 5],
+            [5, 12, 13],
+            [8, 15, 17],
+            [7, 24, 25],
+          ] as const),
+          r.int(1, 3),
+        ];
+        return { prompt: `Sides ${k * a} and ${k * b}: hypotenuse?`, answer: `${k * c}` };
+      },
+    },
+    {
+      prompt: "Sides 6 and 8?",
+      changed: "Doubled.",
+      answer: "10",
+      vary: (r) => {
+        const [[a, b, c], k] = [
+          r.pick([
+            [3, 4, 5],
+            [5, 12, 13],
+            [8, 15, 17],
+            [7, 24, 25],
+          ] as const),
+          r.int(1, 3),
+        ];
+        return { prompt: `Sides ${k * a} and ${k * b}: hypotenuse?`, answer: `${k * c}` };
+      },
+    },
+    {
+      prompt: "Sides 3 and 5?",
+      changed: "5.",
+      answer: "5.8",
+      vary: (r) => {
+        const [a, b] = draw(
+          r,
+          range(2, 12),
+          2,
+          (p, q) => p < q && !Number.isInteger(Math.sqrt(p * p + q * q)),
+        );
+        return {
+          prompt: `Sides ${a} and ${b}: hypotenuse, 1 d.p.?`,
+          answer: fixed(Math.sqrt(a * a + b * b), 1),
+        };
+      },
+    },
+    {
+      prompt: "Sides 5 and 5?",
+      changed: "Equal.",
+      answer: "7.1",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Sides ${a} and ${a}: hypotenuse, 1 d.p.?`,
+          answer: fixed(Math.SQRT2 * a, 1),
+        };
+      },
+    },
+    {
+      prompt: "Hypotenuse 5, side 3: other?",
+      changed: "Shorter side.",
+      answer: "4",
+      vary: (r) => {
+        const [[a, b, c], k] = [
+          r.pick([
+            [3, 4, 5],
+            [5, 12, 13],
+            [8, 15, 17],
+            [7, 24, 25],
+          ] as const),
+          r.int(1, 3),
+        ];
+        const [s, o] = r.bool() ? [a, b] : [b, a];
+        return { prompt: `Hypotenuse ${k * c}, side ${k * s}: other?`, answer: `${k * o}` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Find the hypotenuse:", answer: "Add the squares" },
     { prompt: "Find a shorter side:", answer: "Subtract the squares" },
-    { prompt: "Is 5, 12, 13 right-angled?", answer: "Yes: $25 + 144 = 169$" },
-    { prompt: "Is 4, 5, 6 right-angled?", answer: "No: $16 + 25 \\ne 36$" },
+    {
+      prompt: "Is 5, 12, 13 right-angled?",
+      answer: "Yes: $25 + 144 = 169$",
+      vary: (r) => {
+        const [[a, b, c], k] = [
+          r.pick([
+            [3, 4, 5],
+            [5, 12, 13],
+            [8, 15, 17],
+            [7, 24, 25],
+            [6, 8, 10],
+          ] as const),
+          r.int(1, 2),
+        ];
+        const [x, y, z] = [k * a, k * b, k * c];
+        return {
+          prompt: `Is ${x}, ${y}, ${z} right-angled?`,
+          answer: `Yes: $${x * x} + ${y * y} = ${z * z}$`,
+        };
+      },
+    },
+    {
+      prompt: "Is 4, 5, 6 right-angled?",
+      answer: "No: $16 + 25 \\ne 36$",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        const [x, y, z] = [a, a + 1, a + 2];
+        if (x * x + y * y === z * z) reject();
+        return {
+          prompt: `Is ${x}, ${y}, ${z} right-angled?`,
+          answer: `No: $${x * x} + ${y * y} \\ne ${z * z}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -191,17 +299,78 @@ const length: TeachPlan = {
     answer: "5.64 m",
   },
   change: [
-    { prompt: "25°, adjacent 10: opposite?", answer: "4.66" },
-    { prompt: "35°, adjacent 10?", changed: "Steeper.", answer: "7.00" },
-    { prompt: "35°, hypotenuse 10: opposite?", changed: "Hypotenuse.", answer: "5.74" },
-    { prompt: "35°, opposite 10: hypotenuse?", changed: "Unknown on the bottom.", answer: "17.4" },
-    { prompt: "35°, hypotenuse 10: adjacent?", changed: "Adjacent.", answer: "8.19" },
+    {
+      prompt: "25°, adjacent 10: opposite?",
+      answer: "4.66",
+      vary: (r) => {
+        const [t, a] = [r.int(10, 80), r.int(2, 20)];
+        return {
+          prompt: `${t}°, adjacent ${a}: opposite?`,
+          answer: (a * Math.tan((t * Math.PI) / 180)).toPrecision(3),
+        };
+      },
+    },
+    {
+      prompt: "35°, adjacent 10?",
+      changed: "Steeper.",
+      answer: "7.00",
+      vary: (r) => {
+        const [t, a] = [r.int(10, 80), r.int(2, 20)];
+        return {
+          prompt: `${t}°, adjacent ${a}: opposite?`,
+          answer: (a * Math.tan((t * Math.PI) / 180)).toPrecision(3),
+        };
+      },
+    },
+    {
+      prompt: "35°, hypotenuse 10: opposite?",
+      changed: "Hypotenuse.",
+      answer: "5.74",
+      vary: (r) => {
+        const [t, h] = [r.int(10, 80), r.int(2, 20)];
+        return {
+          prompt: `${t}°, hypotenuse ${h}: opposite?`,
+          answer: (h * Math.sin((t * Math.PI) / 180)).toPrecision(3),
+        };
+      },
+    },
+    {
+      prompt: "35°, opposite 10: hypotenuse?",
+      changed: "Unknown on the bottom.",
+      answer: "17.4",
+      vary: (r) => {
+        const [t, o] = [r.int(10, 80), r.int(2, 20)];
+        return {
+          prompt: `${t}°, opposite ${o}: hypotenuse?`,
+          answer: (o / Math.sin((t * Math.PI) / 180)).toPrecision(3),
+        };
+      },
+    },
+    {
+      prompt: "35°, hypotenuse 10: adjacent?",
+      changed: "Adjacent.",
+      answer: "8.19",
+      vary: (r) => {
+        const [t, h] = [r.int(10, 80), r.int(2, 20)];
+        return {
+          prompt: `${t}°, hypotenuse ${h}: adjacent?`,
+          answer: (h * Math.cos((t * Math.PI) / 180)).toPrecision(3),
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Unknown on top of the fraction:", answer: "Multiply" },
     { prompt: "Unknown on the bottom:", answer: "Divide" },
     { prompt: "Which side is never next to the right angle?", answer: "Hypotenuse" },
-    { prompt: "Angle 30°, hyp 10: opposite?", answer: "5" },
+    {
+      prompt: "Angle 30°, hyp 10: opposite?",
+      answer: "5",
+      vary: (r) => {
+        const h = r.int(2, 30);
+        return { prompt: `Angle 30°, hyp ${h}: opposite?`, answer: tn(h / 2) };
+      },
+    },
   ],
   contexts: [
     {
@@ -303,17 +472,97 @@ const angle: TeachPlan = {
     answer: "20.6°",
   },
   change: [
-    { prompt: "O 3, A 4: θ?", answer: "36.9°" },
-    { prompt: "O 4, A 3?", changed: "Swapped.", answer: "53.1°" },
-    { prompt: "A 7, H 10?", changed: "cos.", answer: "45.6°" },
-    { prompt: "O 5, H 13?", changed: "sin.", answer: "22.6°" },
-    { prompt: "O 1, A 1?", changed: "Equal.", answer: "45°" },
+    {
+      prompt: "O 3, A 4: θ?",
+      answer: "36.9°",
+      vary: (r) => {
+        const [o, a] = draw(r, range(1, 12), 2);
+        return {
+          prompt: `O ${o}, A ${a}: θ?`,
+          answer: `${fixed((Math.atan(o / a) * 180) / Math.PI, 1)}°`,
+        };
+      },
+    },
+    {
+      prompt: "O 4, A 3?",
+      changed: "Swapped.",
+      answer: "53.1°",
+      vary: (r) => {
+        const [o, a] = draw(r, range(1, 12), 2);
+        return {
+          prompt: `O ${o}, A ${a}: θ?`,
+          answer: `${fixed((Math.atan(o / a) * 180) / Math.PI, 1)}°`,
+        };
+      },
+    },
+    {
+      prompt: "A 7, H 10?",
+      changed: "cos.",
+      answer: "45.6°",
+      vary: (r) => {
+        const [a, h] = draw(r, range(1, 15), 2, (p, q) => p < q);
+        return {
+          prompt: `A ${a}, H ${h}: θ?`,
+          answer: `${fixed((Math.acos(a / h) * 180) / Math.PI, 1)}°`,
+        };
+      },
+    },
+    {
+      prompt: "O 5, H 13?",
+      changed: "sin.",
+      answer: "22.6°",
+      vary: (r) => {
+        const [o, h] = draw(r, range(1, 15), 2, (p, q) => p < q);
+        return {
+          prompt: `O ${o}, H ${h}: θ?`,
+          answer: `${fixed((Math.asin(o / h) * 180) / Math.PI, 1)}°`,
+        };
+      },
+    },
+    {
+      prompt: "O 1, A 1?",
+      changed: "Equal.",
+      answer: "45°",
+      vary: (r) => {
+        const a = r.int(1, 15);
+        return { prompt: `O ${a}, A ${a}: θ?`, answer: "45°" };
+      },
+    },
   ],
   unknown: [
     { prompt: "To find an angle use…", answer: "Inverse trig" },
-    { prompt: "Can $\\sin\\theta$ be 1.25?", answer: "No: O can't beat H" },
-    { prompt: "$\\cos\\theta = 0.5$. θ?", answer: "60°" },
-    { prompt: "$\\sin\\theta = 0.5$. θ?", answer: "30°" },
+    {
+      prompt: "Can $\\sin\\theta$ be 1.25?",
+      answer: "No: O can't beat H",
+      vary: (r) => {
+        const x = r.int(101, 200) / 100;
+        return { prompt: `Can $\\sin\\theta$ be ${tn(x)}?`, answer: "No: O can't beat H" };
+      },
+    },
+    {
+      prompt: "$\\cos\\theta = 0.5$. θ?",
+      answer: "60°",
+      vary: (r) => {
+        const [v, t] = r.pick([
+          ["0.5", 60],
+          ["1", 0],
+          ["0", 90],
+        ] as const);
+        return { prompt: `$\\cos\\theta = ${v}$. θ?`, answer: `${t}°` };
+      },
+    },
+    {
+      prompt: "$\\sin\\theta = 0.5$. θ?",
+      answer: "30°",
+      vary: (r) => {
+        const [v, t] = r.pick([
+          ["0.5", 30],
+          ["1", 90],
+          ["0", 0],
+        ] as const);
+        return { prompt: `$\\sin\\theta = ${v}$. θ?`, answer: `${t}°` };
+      },
+    },
   ],
   contexts: [
     {
@@ -410,16 +659,104 @@ const exactSinCos: TeachPlan = {
     answer: "3 m",
   },
   change: [
-    { prompt: "Hyp 8, 30°: opposite?", answer: "4" },
-    { prompt: "Hyp 8, 60°: opposite?", changed: "60°.", answer: "$4\\sqrt3$" },
-    { prompt: "Hyp 8, 60°: adjacent?", changed: "Adjacent.", answer: "4" },
-    { prompt: "Hyp 8, 45°: opposite?", changed: "45°.", answer: "$4\\sqrt2$" },
-    { prompt: "Hyp 8, 90°: opposite?", changed: "90°.", answer: "8" },
+    {
+      prompt: "Hyp 8, 30°: opposite?",
+      answer: "4",
+      vary: (r) => {
+        const h = 2 * r.int(1, 10);
+        return { prompt: `Hyp ${h}, 30°: opposite?`, answer: `${h / 2}` };
+      },
+    },
+    {
+      prompt: "Hyp 8, 60°: opposite?",
+      changed: "60°.",
+      answer: "$4\\sqrt3$",
+      vary: (r) => {
+        const h = 2 * r.int(1, 10);
+        return { prompt: `Hyp ${h}, 60°: opposite?`, answer: `$${h === 2 ? "" : h / 2}\\sqrt3$` };
+      },
+    },
+    {
+      prompt: "Hyp 8, 60°: adjacent?",
+      changed: "Adjacent.",
+      answer: "4",
+      vary: (r) => {
+        const h = 2 * r.int(1, 10);
+        return { prompt: `Hyp ${h}, 60°: adjacent?`, answer: `${h / 2}` };
+      },
+    },
+    {
+      prompt: "Hyp 8, 45°: opposite?",
+      changed: "45°.",
+      answer: "$4\\sqrt2$",
+      vary: (r) => {
+        const h = 2 * r.int(1, 10);
+        return { prompt: `Hyp ${h}, 45°: opposite?`, answer: `$${h === 2 ? "" : h / 2}\\sqrt2$` };
+      },
+    },
+    {
+      prompt: "Hyp 8, 90°: opposite?",
+      changed: "90°.",
+      answer: "8",
+      vary: (r) => {
+        const h = r.int(2, 20);
+        return { prompt: `Hyp ${h}, 90°: opposite?`, answer: `${h}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\cos 0°$", answer: "1" },
-    { prompt: "$\\cos 30°$", answer: "$\\frac{\\sqrt3}{2}$" },
-    { prompt: "Which angle has $\\sin = \\frac12$?", answer: "30°" },
+    {
+      prompt: "$\\cos 0°$",
+      answer: "1",
+      vary: (r) => {
+        const [f, t, v] = r.pick([
+          ["sin", 0, "0"],
+          ["sin", 30, "\\frac12"],
+          ["sin", 45, "\\frac{\\sqrt2}{2}"],
+          ["sin", 60, "\\frac{\\sqrt3}{2}"],
+          ["sin", 90, "1"],
+          ["cos", 0, "1"],
+          ["cos", 30, "\\frac{\\sqrt3}{2}"],
+          ["cos", 45, "\\frac{\\sqrt2}{2}"],
+          ["cos", 60, "\\frac12"],
+          ["cos", 90, "0"],
+        ] as const);
+        return { prompt: `$\\${f} ${t}°$`, answer: v.length === 1 ? v : `$${v}$` };
+      },
+    },
+    {
+      prompt: "$\\cos 30°$",
+      answer: "$\\frac{\\sqrt3}{2}$",
+      vary: (r) => {
+        const [f, t, v] = r.pick([
+          ["sin", 0, "0"],
+          ["sin", 30, "\\frac12"],
+          ["sin", 45, "\\frac{\\sqrt2}{2}"],
+          ["sin", 60, "\\frac{\\sqrt3}{2}"],
+          ["sin", 90, "1"],
+          ["cos", 0, "1"],
+          ["cos", 30, "\\frac{\\sqrt3}{2}"],
+          ["cos", 45, "\\frac{\\sqrt2}{2}"],
+          ["cos", 60, "\\frac12"],
+          ["cos", 90, "0"],
+        ] as const);
+        return { prompt: `$\\${f} ${t}°$`, answer: v.length === 1 ? v : `$${v}$` };
+      },
+    },
+    {
+      prompt: "Which angle has $\\sin = \\frac12$?",
+      answer: "30°",
+      vary: (r) => {
+        const [v, t] = r.pick([
+          ["0", 0],
+          ["\\frac12", 30],
+          ["\\frac{\\sqrt2}{2}", 45],
+          ["\\frac{\\sqrt3}{2}", 60],
+          ["1", 90],
+        ] as const);
+        return { prompt: `Which angle has $\\sin = ${v}$?`, answer: `${t}°` };
+      },
+    },
     { prompt: "$\\sin 45°$ and $\\cos 45°$: equal?", answer: "Yes" },
   ],
   contexts: [
@@ -524,17 +861,94 @@ const exactTan: TeachPlan = {
     answer: "45°",
   },
   change: [
-    { prompt: "O 3, A 3: θ?", answer: "45°" },
-    { prompt: "O $\\sqrt3$, A 1?", changed: "√3.", answer: "60°" },
-    { prompt: "O 1, A $\\sqrt3$?", changed: "Swapped.", answer: "30°" },
-    { prompt: "O $3\\sqrt3$, A 3?", changed: "Scaled.", answer: "60°" },
-    { prompt: "O 0, A 3?", changed: "Flat.", answer: "0°" },
+    {
+      prompt: "O 3, A 3: θ?",
+      answer: "45°",
+      vary: (r) => {
+        const a = r.int(1, 15);
+        return { prompt: `O ${a}, A ${a}: θ?`, answer: "45°" };
+      },
+    },
+    {
+      prompt: "O $\\sqrt3$, A 1?",
+      changed: "√3.",
+      answer: "60°",
+      vary: (r) => {
+        const k = r.int(1, 9);
+        return { prompt: `O $${k === 1 ? "" : k}\\sqrt3$, A ${k}: θ?`, answer: "60°" };
+      },
+    },
+    {
+      prompt: "O 1, A $\\sqrt3$?",
+      changed: "Swapped.",
+      answer: "30°",
+      vary: (r) => {
+        const k = r.int(1, 9);
+        return { prompt: `O ${k}, A $${k === 1 ? "" : k}\\sqrt3$: θ?`, answer: "30°" };
+      },
+    },
+    {
+      prompt: "O $3\\sqrt3$, A 3?",
+      changed: "Scaled.",
+      answer: "60°",
+      vary: (r) => {
+        const k = r.int(2, 9);
+        return { prompt: `O $${k}\\sqrt3$, A ${k}: θ?`, answer: "60°" };
+      },
+    },
+    {
+      prompt: "O 0, A 3?",
+      changed: "Flat.",
+      answer: "0°",
+      vary: (r) => {
+        const a = r.int(1, 15);
+        return { prompt: `O 0, A ${a}: θ?`, answer: "0°" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\tan 30°$", answer: "$\\frac{\\sqrt3}{3}$" },
-    { prompt: "Which angle has $\\tan = 1$?", answer: "45°" },
-    { prompt: "Adjacent 4, 45°: opposite?", answer: "4" },
-    { prompt: "Adjacent $\\sqrt3$, 30°: opposite?", answer: "1" },
+    {
+      prompt: "$\\tan 30°$",
+      answer: "$\\frac{\\sqrt3}{3}$",
+      vary: (r) => {
+        const [t, v] = r.pick([
+          [0, "0"],
+          [30, "$\\frac{\\sqrt3}{3}$"],
+          [45, "1"],
+          [60, "$\\sqrt3$"],
+        ] as const);
+        return { prompt: `$\\tan ${t}°$`, answer: v };
+      },
+    },
+    {
+      prompt: "Which angle has $\\tan = 1$?",
+      answer: "45°",
+      vary: (r) => {
+        const [v, t] = r.pick([
+          ["0", 0],
+          ["\\frac{\\sqrt3}{3}", 30],
+          ["1", 45],
+          ["\\sqrt3", 60],
+        ] as const);
+        return { prompt: `Which angle has $\\tan = ${v}$?`, answer: `${t}°` };
+      },
+    },
+    {
+      prompt: "Adjacent 4, 45°: opposite?",
+      answer: "4",
+      vary: (r) => {
+        const a = r.int(2, 20);
+        return { prompt: `Adjacent ${a}, 45°: opposite?`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "Adjacent $\\sqrt3$, 30°: opposite?",
+      answer: "1",
+      vary: (r) => {
+        const k = r.int(1, 9);
+        return { prompt: `Adjacent $${k === 1 ? "" : k}\\sqrt3$, 30°: opposite?`, answer: `${k}` };
+      },
+    },
   ],
   contexts: [
     {

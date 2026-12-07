@@ -310,3 +310,12 @@ export const WORDS = [
   "Eleven",
   "Twelve",
 ] as const;
+
+/** A multiple of π in LaTeX: \pi, 12\pi or \frac{3}{2}\pi. */
+export function piOf(n: number, d = 1): string {
+  const k = fr(n, d);
+  return k === "1" ? "\\pi" : `${k}\\pi`;
+}
+
+/** A column vector in LaTeX. */
+export const col = (a: number, b: number) => `\\begin{pmatrix} ${a} \\\\ ${b} \\end{pmatrix}`;

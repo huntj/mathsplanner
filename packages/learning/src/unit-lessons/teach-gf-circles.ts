@@ -2,6 +2,7 @@
 // shapes, spheres, cones and pyramids, arcs, sectors and sector angles. Each opens with the pupil
 // lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, fr, round, fixed, range, reject, draw, piOf } from "./vary.ts";
 
 const vocabulary: TeachPlan = {
   lesson: "gf-circles/vocabulary",
@@ -92,7 +93,14 @@ const vocabulary: TeachPlan = {
   unknown: [
     { prompt: "A tangent meets the radius at…", answer: "90°" },
     { prompt: "The longest chord?", answer: "The diameter" },
-    { prompt: "Diameter 14 cm. Radius?", answer: "7 cm" },
+    {
+      prompt: "Diameter 14 cm. Radius?",
+      answer: "7 cm",
+      vary: (r) => {
+        const n = r.int(1, 25);
+        return { prompt: `Diameter ${2 * n} cm. Radius?`, answer: `${n} cm` };
+      },
+    },
     { prompt: "A sector bigger than half a circle is…", answer: "A major sector" },
   ],
   contexts: [
@@ -202,17 +210,78 @@ const circumferenceArea: TeachPlan = {
     answer: "9.4 m and 7.1 m²",
   },
   change: [
-    { prompt: "Radius 3: area, 1 d.p.?", answer: "28.3" },
-    { prompt: "Radius 3: circumference?", changed: "Edge.", answer: "18.8" },
-    { prompt: "Diameter 3: area?", changed: "Diameter.", answer: "7.1" },
-    { prompt: "Area 78.5: radius?", changed: "Backwards.", answer: "5" },
-    { prompt: "Circumference 25: radius, nearest cm?", changed: "Backwards.", answer: "4" },
+    {
+      prompt: "Radius 3: area, 1 d.p.?",
+      answer: "28.3",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `Radius ${n}: area, 1 d.p.?`, answer: fixed(Math.PI * n * n, 1) };
+      },
+    },
+    {
+      prompt: "Radius 3: circumference?",
+      changed: "Edge.",
+      answer: "18.8",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `Radius ${n}: circumference, 1 d.p.?`, answer: fixed(2 * Math.PI * n, 1) };
+      },
+    },
+    {
+      prompt: "Diameter 3: area?",
+      changed: "Diameter.",
+      answer: "7.1",
+      vary: (r) => {
+        const n = r.int(2, 20);
+        return { prompt: `Diameter ${n}: area, 1 d.p.?`, answer: fixed((Math.PI * n * n) / 4, 1) };
+      },
+    },
+    {
+      prompt: "Area 78.5: radius?",
+      changed: "Backwards.",
+      answer: "5",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `Area ${fixed(Math.PI * n * n, 1)}: radius?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "Circumference 25: radius, nearest cm?",
+      changed: "Backwards.",
+      answer: "4",
+      vary: (r) => {
+        const c = r.int(10, 90);
+        return {
+          prompt: `Circumference ${c}: radius, nearest cm?`,
+          answer: tn(round(c / (2 * Math.PI))),
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Area uses the…", answer: "Radius" },
-    { prompt: "Area $49\\pi$. Diameter?", answer: "14" },
+    {
+      prompt: "Area $49\\pi$. Diameter?",
+      answer: "14",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `Area $${n * n}\\pi$. Diameter?`, answer: `${2 * n}` };
+      },
+    },
     { prompt: "Why round only at the end?", answer: "Early rounding adds error" },
-    { prompt: "Double the radius: the area…", answer: "× 4" },
+    {
+      prompt: "Double the radius: the area…",
+      answer: "× 4",
+      vary: (r) => {
+        const [what, does] = r.pick([
+          ["Double", "× 4"],
+          ["Treble", "× 9"],
+          ["Halve", "÷ 4"],
+          ["Times by 10", "× 100"],
+        ] as const);
+        return { prompt: `${what} the radius: the area…`, answer: does };
+      },
+    },
   ],
   contexts: [
     {
@@ -319,16 +388,80 @@ const composite: TeachPlan = {
     answer: "2.39 m²",
   },
   change: [
-    { prompt: "Quarter circle, radius 6: perimeter?", answer: "21.4" },
-    { prompt: "Semicircle, radius 6?", changed: "Half.", answer: "30.8" },
-    { prompt: "Three-quarter circle, radius 6?", changed: "Three quarters.", answer: "40.3" },
-    { prompt: "Full circle, radius 6?", changed: "Whole.", answer: "37.7" },
-    { prompt: "Quarter circle, radius 3?", changed: "Smaller.", answer: "10.7" },
+    {
+      prompt: "Quarter circle, radius 6: perimeter?",
+      answer: "21.4",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return {
+          prompt: `Quarter circle, radius ${n}: perimeter?`,
+          answer: fixed((Math.PI * n) / 2 + 2 * n, 1),
+        };
+      },
+    },
+    {
+      prompt: "Semicircle, radius 6?",
+      changed: "Half.",
+      answer: "30.8",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return {
+          prompt: `Semicircle, radius ${n}: perimeter?`,
+          answer: fixed(Math.PI * n + 2 * n, 1),
+        };
+      },
+    },
+    {
+      prompt: "Three-quarter circle, radius 6?",
+      changed: "Three quarters.",
+      answer: "40.3",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return {
+          prompt: `Three-quarter circle, radius ${n}: perimeter?`,
+          answer: fixed((3 * Math.PI * n) / 2 + 2 * n, 1),
+        };
+      },
+    },
+    {
+      prompt: "Full circle, radius 6?",
+      changed: "Whole.",
+      answer: "37.7",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return {
+          prompt: `Full circle, radius ${n}: perimeter?`,
+          answer: fixed(2 * Math.PI * n, 1),
+        };
+      },
+    },
+    {
+      prompt: "Quarter circle, radius 3?",
+      changed: "Smaller.",
+      answer: "10.7",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return {
+          prompt: `Quarter circle, radius ${n}: perimeter?`,
+          answer: fixed((Math.PI * n) / 2 + 2 * n, 1),
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "A shape with a hole: area =", answer: "Big minus hole" },
     { prompt: "Perimeter includes…", answer: "Only the outside edges" },
-    { prompt: "Semicircle, radius 5: area in terms of π?", answer: "$12.5\\pi$" },
+    {
+      prompt: "Semicircle, radius 5: area in terms of π?",
+      answer: "$12.5\\pi$",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return {
+          prompt: `Semicircle, radius ${n}: area in terms of π?`,
+          answer: `$${ln((n * n) / 2)}\\pi$`,
+        };
+      },
+    },
     { prompt: "A quarter circle has how many straight edges?", answer: "2" },
   ],
   contexts: [
@@ -436,17 +569,82 @@ const spheres: TeachPlan = {
     answer: "0.52 cm³",
   },
   change: [
-    { prompt: "Hemisphere, radius 4: total surface?", answer: "$48\\pi$" },
-    { prompt: "Radius 2?", changed: "Smaller.", answer: "$12\\pi$" },
-    { prompt: "Radius 6?", changed: "Bigger.", answer: "$108\\pi$" },
-    { prompt: "Sphere, radius 6: surface?", changed: "Whole.", answer: "$144\\pi$" },
-    { prompt: "Sphere, radius 6: volume?", changed: "Volume.", answer: "$288\\pi$" },
+    {
+      prompt: "Hemisphere, radius 4: total surface?",
+      answer: "$48\\pi$",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `Hemisphere, radius ${n}: total surface?`, answer: `$${3 * n * n}\\pi$` };
+      },
+    },
+    {
+      prompt: "Radius 2?",
+      changed: "Smaller.",
+      answer: "$12\\pi$",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `Hemisphere, radius ${n}: total surface?`, answer: `$${3 * n * n}\\pi$` };
+      },
+    },
+    {
+      prompt: "Radius 6?",
+      changed: "Bigger.",
+      answer: "$108\\pi$",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `Hemisphere, radius ${n}: total surface?`, answer: `$${3 * n * n}\\pi$` };
+      },
+    },
+    {
+      prompt: "Sphere, radius 6: surface?",
+      changed: "Whole.",
+      answer: "$144\\pi$",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `Sphere, radius ${n}: surface?`, answer: `$${4 * n * n}\\pi$` };
+      },
+    },
+    {
+      prompt: "Sphere, radius 6: volume?",
+      changed: "Volume.",
+      answer: "$288\\pi$",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `Sphere, radius ${n}: volume?`, answer: `$${piOf(4 * n ** 3, 3)}$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Hemisphere surface includes…", answer: "A flat circle" },
-    { prompt: "Surface $36\\pi$. Radius?", answer: "3" },
-    { prompt: "Volume $36\\pi$. Radius?", answer: "3" },
-    { prompt: "Double the radius: the volume…", answer: "× 8" },
+    {
+      prompt: "Surface $36\\pi$. Radius?",
+      answer: "3",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `Surface $${4 * n * n}\\pi$. Radius?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "Volume $36\\pi$. Radius?",
+      answer: "3",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `Volume $${piOf(4 * n ** 3, 3)}$. Radius?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "Double the radius: the volume…",
+      answer: "× 8",
+      vary: (r) => {
+        const [what, does] = r.pick([
+          ["Double", "× 8"],
+          ["Treble", "× 27"],
+          ["Halve", "÷ 8"],
+          ["Times by 10", "× 1000"],
+        ] as const);
+        return { prompt: `${what} the radius: the volume…`, answer: does };
+      },
+    },
   ],
   contexts: [
     {
@@ -551,16 +749,79 @@ const conesPyramids: TeachPlan = {
     answer: "2 m³",
   },
   change: [
-    { prompt: "Cone, r 4, h 6?", answer: "$32\\pi$" },
-    { prompt: "h 12?", changed: "Taller.", answer: "$64\\pi$" },
-    { prompt: "r 8, h 6?", changed: "Wider.", answer: "$128\\pi$" },
-    { prompt: "Curved area, r 3, l 5?", changed: "Surface.", answer: "$15\\pi$" },
-    { prompt: "Cylinder, r 4, h 6?", changed: "Cylinder.", answer: "$96\\pi$" },
+    {
+      prompt: "Cone, r 4, h 6?",
+      answer: "$32\\pi$",
+      vary: (r) => {
+        const [n, h] = [r.int(2, 10), 3 * r.int(1, 5)];
+        return { prompt: `Cone, r ${n}, h ${h}?`, answer: `$${piOf(n * n * h, 3)}$` };
+      },
+    },
+    {
+      prompt: "h 12?",
+      changed: "Taller.",
+      answer: "$64\\pi$",
+      vary: (r) => {
+        const [n, h] = [r.int(2, 10), 3 * r.int(1, 5)];
+        return { prompt: `Cone, r ${n}, h ${h}?`, answer: `$${piOf(n * n * h, 3)}$` };
+      },
+    },
+    {
+      prompt: "r 8, h 6?",
+      changed: "Wider.",
+      answer: "$128\\pi$",
+      vary: (r) => {
+        const [n, h] = [r.int(2, 10), 3 * r.int(1, 5)];
+        return { prompt: `Cone, r ${n}, h ${h}?`, answer: `$${piOf(n * n * h, 3)}$` };
+      },
+    },
+    {
+      prompt: "Curved area, r 3, l 5?",
+      changed: "Surface.",
+      answer: "$15\\pi$",
+      vary: (r) => {
+        const [n, l] = draw(r, range(2, 15), 2, (a, b) => a < b);
+        return { prompt: `Curved area, r ${n}, l ${l}?`, answer: `$${n * l}\\pi$` };
+      },
+    },
+    {
+      prompt: "Cylinder, r 4, h 6?",
+      changed: "Cylinder.",
+      answer: "$96\\pi$",
+      vary: (r) => {
+        const [n, h] = [r.int(2, 10), r.int(2, 12)];
+        return { prompt: `Cylinder, r ${n}, h ${h}?`, answer: `$${n * n * h}\\pi$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "A cone is what fraction of the cylinder around it?", answer: "$\\frac13$" },
-    { prompt: "Pyramid volume 40, base 12. Height?", answer: "10" },
-    { prompt: "Cone: $r = 3$, $h = 4$. Slant l?", answer: "5" },
+    {
+      prompt: "Pyramid volume 40, base 12. Height?",
+      answer: "10",
+      vary: (r) => {
+        const [b, h] = [r.int(4, 30), r.int(2, 15)];
+        if ((b * h) % 3) reject();
+        return { prompt: `Pyramid volume ${(b * h) / 3}, base ${b}. Height?`, answer: `${h}` };
+      },
+    },
+    {
+      prompt: "Cone: $r = 3$, $h = 4$. Slant l?",
+      answer: "5",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [6, 8, 10],
+          [5, 12, 13],
+          [8, 15, 17],
+          [9, 12, 15],
+          [12, 16, 20],
+          [7, 24, 25],
+        ] as const);
+        const [x, y] = r.bool() ? [a, b] : [b, a];
+        return { prompt: `Cone: $r = ${x}$, $h = ${y}$. Slant l?`, answer: `${c}` };
+      },
+    },
     { prompt: "Which needs the slant: volume or curved area?", answer: "Curved area" },
   ],
   contexts: [
@@ -670,17 +931,97 @@ const arcs: TeachPlan = {
     answer: "41.9 cm",
   },
   change: [
-    { prompt: "Sector perimeter: 90°, r 4?", answer: "14.3" },
-    { prompt: "90°, r 8?", changed: "Bigger.", answer: "28.6" },
-    { prompt: "180°, r 4?", changed: "Half.", answer: "20.6" },
-    { prompt: "120°, r 6?", changed: "120°.", answer: "24.6" },
-    { prompt: "45°, r 8?", changed: "45°.", answer: "22.3" },
+    {
+      prompt: "Sector perimeter: 90°, r 4?",
+      answer: "14.3",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 135, 150, 180, 240, 270]), r.int(2, 12)];
+        return {
+          prompt: `Sector perimeter: ${t}°, r ${n}?`,
+          answer: fixed((t / 360) * 2 * Math.PI * n + 2 * n, 1),
+        };
+      },
+    },
+    {
+      prompt: "90°, r 8?",
+      changed: "Bigger.",
+      answer: "28.6",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 135, 150, 180, 240, 270]), r.int(2, 12)];
+        return {
+          prompt: `Sector perimeter: ${t}°, r ${n}?`,
+          answer: fixed((t / 360) * 2 * Math.PI * n + 2 * n, 1),
+        };
+      },
+    },
+    {
+      prompt: "180°, r 4?",
+      changed: "Half.",
+      answer: "20.6",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 135, 150, 180, 240, 270]), r.int(2, 12)];
+        return {
+          prompt: `Sector perimeter: ${t}°, r ${n}?`,
+          answer: fixed((t / 360) * 2 * Math.PI * n + 2 * n, 1),
+        };
+      },
+    },
+    {
+      prompt: "120°, r 6?",
+      changed: "120°.",
+      answer: "24.6",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 135, 150, 180, 240, 270]), r.int(2, 12)];
+        return {
+          prompt: `Sector perimeter: ${t}°, r ${n}?`,
+          answer: fixed((t / 360) * 2 * Math.PI * n + 2 * n, 1),
+        };
+      },
+    },
+    {
+      prompt: "45°, r 8?",
+      changed: "45°.",
+      answer: "22.3",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 135, 150, 180, 240, 270]), r.int(2, 12)];
+        return {
+          prompt: `Sector perimeter: ${t}°, r ${n}?`,
+          answer: fixed((t / 360) * 2 * Math.PI * n + 2 * n, 1),
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Sector perimeter is…", answer: "Arc + 2 radii" },
-    { prompt: "Arc $3\\pi$, radius 9. Angle?", answer: "60°" },
-    { prompt: "Arc: 60°, radius 3 (in π)?", answer: "$\\pi$" },
-    { prompt: "Double the angle: the arc…", answer: "Doubles" },
+    {
+      prompt: "Arc $3\\pi$, radius 9. Angle?",
+      answer: "60°",
+      vary: (r) => {
+        const [t, n] = [r.pick([20, 30, 40, 45, 60, 90, 120, 150]), r.int(2, 12)];
+        if ((t * n) % 180) reject();
+        return { prompt: `Arc $${piOf(t * n, 180)}$, radius ${n}. Angle?`, answer: `${t}°` };
+      },
+    },
+    {
+      prompt: "Arc: 60°, radius 3 (in π)?",
+      answer: "$\\pi$",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        return { prompt: `Arc: ${t}°, radius ${n} (in π)?`, answer: `$${piOf(t * n, 180)}$` };
+      },
+    },
+    {
+      prompt: "Double the angle: the arc…",
+      answer: "Doubles",
+      vary: (r) => {
+        const [what, does] = r.pick([
+          ["Double", "Doubles"],
+          ["Treble", "Trebles"],
+          ["Halve", "Halves"],
+        ] as const);
+        return { prompt: `${what} the angle: the arc…`, answer: does };
+      },
+    },
   ],
   contexts: [
     {
@@ -789,17 +1130,99 @@ const sectors: TeachPlan = {
     answer: "$843.75\\pi$ cm²",
   },
   change: [
-    { prompt: "120°, r 3: area?", answer: "$3\\pi$" },
-    { prompt: "120°, r 3: arc?", changed: "Arc.", answer: "$2\\pi$" },
-    { prompt: "120°, r 6: area?", changed: "Double r.", answer: "$12\\pi$" },
-    { prompt: "120°, r 6: arc?", changed: "Arc.", answer: "$4\\pi$" },
-    { prompt: "240°, r 3: area?", changed: "Double angle.", answer: "$6\\pi$" },
+    {
+      prompt: "120°, r 3: area?",
+      answer: "$3\\pi$",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        return { prompt: `${t}°, r ${n}: area?`, answer: `$${piOf(t * n * n, 360)}$` };
+      },
+    },
+    {
+      prompt: "120°, r 3: arc?",
+      changed: "Arc.",
+      answer: "$2\\pi$",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        return { prompt: `${t}°, r ${n}: arc?`, answer: `$${piOf(t * n, 180)}$` };
+      },
+    },
+    {
+      prompt: "120°, r 6: area?",
+      changed: "Double r.",
+      answer: "$12\\pi$",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        return { prompt: `${t}°, r ${n}: area?`, answer: `$${piOf(t * n * n, 360)}$` };
+      },
+    },
+    {
+      prompt: "120°, r 6: arc?",
+      changed: "Arc.",
+      answer: "$4\\pi$",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        return { prompt: `${t}°, r ${n}: arc?`, answer: `$${piOf(t * n, 180)}$` };
+      },
+    },
+    {
+      prompt: "240°, r 3: area?",
+      changed: "Double angle.",
+      answer: "$6\\pi$",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        return { prompt: `${t}°, r ${n}: area?`, answer: `$${piOf(t * n * n, 360)}$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Sector area uses…", answer: "$\\pi r^2$" },
-    { prompt: "A sector is $\\frac14$ of a circle. Its angle?", answer: "90°" },
-    { prompt: "Sector area $9\\pi$, radius 6. Angle?", answer: "90°" },
-    { prompt: "Double the radius: the sector area…", answer: "× 4" },
+    {
+      prompt: "A sector is $\\frac14$ of a circle. Its angle?",
+      answer: "90°",
+      vary: (r) => {
+        const [p, q] = r.pick([
+          [1, 2],
+          [1, 3],
+          [1, 4],
+          [1, 5],
+          [1, 6],
+          [1, 8],
+          [2, 3],
+          [3, 4],
+          [1, 10],
+          [5, 6],
+        ] as const);
+        return {
+          prompt: `A sector is $${fr(p, q)}$ of a circle. Its angle?`,
+          answer: `${(360 * p) / q}°`,
+        };
+      },
+    },
+    {
+      prompt: "Sector area $9\\pi$, radius 6. Angle?",
+      answer: "90°",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        if ((t * n * n) % 360) reject();
+        return {
+          prompt: `Sector area $${piOf(t * n * n, 360)}$, radius ${n}. Angle?`,
+          answer: `${t}°`,
+        };
+      },
+    },
+    {
+      prompt: "Double the radius: the sector area…",
+      answer: "× 4",
+      vary: (r) => {
+        const [what, does] = r.pick([
+          ["Double", "× 4"],
+          ["Treble", "× 9"],
+          ["Halve", "÷ 4"],
+        ] as const);
+        return { prompt: `${what} the radius: the sector area…`, answer: does };
+      },
+    },
   ],
   contexts: [
     {
@@ -905,17 +1328,83 @@ const sectorAngle: TeachPlan = {
     answer: "90°",
   },
   change: [
-    { prompt: "r 4, arc $2\\pi$: angle?", answer: "90°" },
-    { prompt: "r 3, arc $2\\pi$?", changed: "Smaller r.", answer: "120°" },
-    { prompt: "r 6, arc $2\\pi$?", changed: "Bigger r.", answer: "60°" },
-    { prompt: "r 3, area $3\\pi$?", changed: "Area.", answer: "120°" },
-    { prompt: "r 4, arc $8\\pi$?", changed: "Whole edge.", answer: "360°" },
+    {
+      prompt: "r 4, arc $2\\pi$: angle?",
+      answer: "90°",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        if ((t * n) % 180) reject();
+        return { prompt: `r ${n}, arc $${piOf(t * n, 180)}$: angle?`, answer: `${t}°` };
+      },
+    },
+    {
+      prompt: "r 3, arc $2\\pi$?",
+      changed: "Smaller r.",
+      answer: "120°",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        if ((t * n) % 180) reject();
+        return { prompt: `r ${n}, arc $${piOf(t * n, 180)}$: angle?`, answer: `${t}°` };
+      },
+    },
+    {
+      prompt: "r 6, arc $2\\pi$?",
+      changed: "Bigger r.",
+      answer: "60°",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        if ((t * n) % 180) reject();
+        return { prompt: `r ${n}, arc $${piOf(t * n, 180)}$: angle?`, answer: `${t}°` };
+      },
+    },
+    {
+      prompt: "r 3, area $3\\pi$?",
+      changed: "Area.",
+      answer: "120°",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180, 240, 270]), r.int(2, 12)];
+        if ((t * n * n) % 360) reject();
+        return { prompt: `r ${n}, area $${piOf(t * n * n, 360)}$: angle?`, answer: `${t}°` };
+      },
+    },
+    {
+      prompt: "r 4, arc $8\\pi$?",
+      changed: "Whole edge.",
+      answer: "360°",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `r ${n}, arc $${2 * n}\\pi$: angle?`, answer: "360°" };
+      },
+    },
   ],
   unknown: [
     { prompt: "From an arc, divide by…", answer: "The circumference" },
     { prompt: "From an area, divide by…", answer: "$\\pi r^2$" },
-    { prompt: "An arc is half the circumference. Angle?", answer: "180°" },
-    { prompt: "Arc $\\pi$, radius 2. Angle?", answer: "90°" },
+    {
+      prompt: "An arc is half the circumference. Angle?",
+      answer: "180°",
+      vary: (r) => {
+        const [what, t] = r.pick([
+          ["half", 180],
+          ["a third of", 120],
+          ["a quarter of", 90],
+          ["a fifth of", 72],
+          ["a sixth of", 60],
+          ["an eighth of", 45],
+          ["a tenth of", 36],
+        ] as const);
+        return { prompt: `An arc is ${what} the circumference. Angle?`, answer: `${t}°` };
+      },
+    },
+    {
+      prompt: "Arc $\\pi$, radius 2. Angle?",
+      answer: "90°",
+      vary: (r) => {
+        const [t, n] = [r.pick([30, 45, 60, 90, 120, 180]), r.int(2, 12)];
+        if ((t * n) % 180) reject();
+        return { prompt: `Arc $${piOf(t * n, 180)}$, radius ${n}. Angle?`, answer: `${t}°` };
+      },
+    },
   ],
   contexts: [
     {

@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Area and volume: triangles, parallelograms and trapezia,
 // prisms and cylinders. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, range, reject, draw } from "./vary.ts";
 import { PRISM } from "./y8-shapes.ts";
 
 const area: TeachPlan = {
@@ -79,16 +80,91 @@ const area: TeachPlan = {
     answer: "36 cm²",
   },
   change: [
-    { prompt: "Triangle, base 10, height 6?", answer: "30" },
-    { prompt: "Parallelogram, base 10, height 6?", changed: "Parallelogram.", answer: "60" },
-    { prompt: "Trapezium, 10 and 2, height 6?", changed: "Trapezium.", answer: "36" },
-    { prompt: "Triangle, base 5, height 6?", changed: "Half the base.", answer: "15" },
-    { prompt: "Trapezium, 10 and 4, height 6?", changed: "Bigger top.", answer: "42" },
+    {
+      prompt: "Triangle, base 10, height 6?",
+      answer: "30",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return { prompt: `Triangle, base ${b}, height ${h}?`, answer: `${(b * h) / 2}` };
+      },
+    },
+    {
+      prompt: "Parallelogram, base 10, height 6?",
+      changed: "Parallelogram.",
+      answer: "60",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        return { prompt: `Parallelogram, base ${b}, height ${h}?`, answer: `${b * h}` };
+      },
+    },
+    {
+      prompt: "Trapezium, 10 and 2, height 6?",
+      changed: "Trapezium.",
+      answer: "36",
+      vary: (r) => {
+        const [[a, b], h] = [draw(r, range(2, 15), 2, (p, q) => p > q), r.int(2, 12)];
+        if (((a + b) * h) % 2) reject();
+        return { prompt: `Trapezium, ${a} and ${b}, height ${h}?`, answer: `${((a + b) * h) / 2}` };
+      },
+    },
+    {
+      prompt: "Triangle, base 5, height 6?",
+      changed: "Half the base.",
+      answer: "15",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return { prompt: `Triangle, base ${b}, height ${h}?`, answer: `${(b * h) / 2}` };
+      },
+    },
+    {
+      prompt: "Trapezium, 10 and 4, height 6?",
+      changed: "Bigger top.",
+      answer: "42",
+      vary: (r) => {
+        const [[a, b], h] = [draw(r, range(2, 15), 2, (p, q) => p > q), r.int(2, 12)];
+        if (((a + b) * h) % 2) reject();
+        return { prompt: `Trapezium, ${a} and ${b}, height ${h}?`, answer: `${((a + b) * h) / 2}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A triangle has area 24 and base 8. Height?", answer: "6" },
-    { prompt: "A parallelogram has area 35 and height 5. Base?", answer: "7" },
-    { prompt: "A trapezium: sides 3 and 7, area 20. Height?", answer: "4" },
+    {
+      prompt: "A triangle has area 24 and base 8. Height?",
+      answer: "6",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        if ((b * h) % 2) reject();
+        return {
+          prompt: `A triangle has area ${(b * h) / 2} and base ${b}. Height?`,
+          answer: `${h}`,
+        };
+      },
+    },
+    {
+      prompt: "A parallelogram has area 35 and height 5. Base?",
+      answer: "7",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 15), r.int(2, 12)];
+        return {
+          prompt: `A parallelogram has area ${b * h} and height ${h}. Base?`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "A trapezium: sides 3 and 7, area 20. Height?",
+      answer: "4",
+      vary: (r) => {
+        const [[a, b], h] = [draw(r, range(2, 15), 2, (p, q) => p < q), r.int(2, 12)];
+        if (((a + b) * h) % 2) reject();
+        return {
+          prompt: `A trapezium: sides ${a} and ${b}, area ${((a + b) * h) / 2}. Height?`,
+          answer: `${h}`,
+        };
+      },
+    },
     { prompt: "Which height do you use?", answer: "The perpendicular height" },
   ],
   contexts: [
@@ -198,17 +274,77 @@ const prisms: TeachPlan = {
     answer: "80 000 cm³",
   },
   change: [
-    { prompt: "Triangle 6 by 4, length 10?", answer: "120" },
-    { prompt: "Length 5?", changed: "Shorter.", answer: "60" },
-    { prompt: "Triangle 12 by 4, length 5?", changed: "Wider.", answer: "120" },
-    { prompt: "Rectangle 6 by 4, length 5?", changed: "A cuboid.", answer: "120" },
-    { prompt: "Rectangle 6 by 4, length 10?", changed: "Longer.", answer: "240" },
+    {
+      prompt: "Triangle 6 by 4, length 10?",
+      answer: "120",
+      vary: (r) => {
+        const [b, h, l] = [r.int(2, 12), r.int(2, 12), r.int(2, 15)];
+        if ((b * h) % 2) reject();
+        return { prompt: `Triangle ${b} by ${h}, length ${l}?`, answer: `${(b * h * l) / 2}` };
+      },
+    },
+    {
+      prompt: "Length 5?",
+      changed: "Shorter.",
+      answer: "60",
+      vary: (r) => {
+        const [b, h, l] = [r.int(2, 12), r.int(2, 12), r.int(2, 15)];
+        if ((b * h) % 2) reject();
+        return { prompt: `Triangle ${b} by ${h}, length ${l}?`, answer: `${(b * h * l) / 2}` };
+      },
+    },
+    {
+      prompt: "Triangle 12 by 4, length 5?",
+      changed: "Wider.",
+      answer: "120",
+      vary: (r) => {
+        const [b, h, l] = [r.int(2, 12), r.int(2, 12), r.int(2, 15)];
+        if ((b * h) % 2) reject();
+        return { prompt: `Triangle ${b} by ${h}, length ${l}?`, answer: `${(b * h * l) / 2}` };
+      },
+    },
+    {
+      prompt: "Rectangle 6 by 4, length 5?",
+      changed: "A cuboid.",
+      answer: "120",
+      vary: (r) => {
+        const [a, b, l] = [r.int(2, 12), r.int(2, 12), r.int(2, 15)];
+        return { prompt: `Rectangle ${a} by ${b}, length ${l}?`, answer: tn(a * b * l) };
+      },
+    },
+    {
+      prompt: "Rectangle 6 by 4, length 10?",
+      changed: "Longer.",
+      answer: "240",
+      vary: (r) => {
+        const [a, b, l] = [r.int(2, 12), r.int(2, 12), r.int(2, 15)];
+        return { prompt: `Rectangle ${a} by ${b}, length ${l}?`, answer: tn(a * b * l) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Volume 200, cross-section 25. Length?", answer: "8" },
+    {
+      prompt: "Volume 200, cross-section 25. Length?",
+      answer: "8",
+      vary: (r) => {
+        const [a, l] = [r.int(5, 40), r.int(2, 15)];
+        return { prompt: `Volume ${a * l}, cross-section ${a}. Length?`, answer: `${l}` };
+      },
+    },
     { prompt: "Does it matter which way the prism lies?", answer: "No" },
     { prompt: "A cube is a prism. Its cross-section?", answer: "A square" },
-    { prompt: "Double the length: the volume?", answer: "Doubles" },
+    {
+      prompt: "Double the length: the volume?",
+      answer: "Doubles",
+      vary: (r) => {
+        const [what, does] = r.pick([
+          ["Double", "Doubles"],
+          ["Treble", "Trebles"],
+          ["Halve", "Halves"],
+        ] as const);
+        return { prompt: `${what} the length: the volume?`, answer: does };
+      },
+    },
   ],
   contexts: [
     {
@@ -315,17 +451,92 @@ const cylinders: TeachPlan = {
     answer: "4.7 m³",
   },
   change: [
-    { prompt: "Radius 5, height 2?", answer: "$50\\pi$" },
-    { prompt: "Radius 5, height 4?", changed: "Taller.", answer: "$100\\pi$" },
-    { prompt: "Diameter 10, height 2?", changed: "Diameter.", answer: "$50\\pi$" },
-    { prompt: "Radius 10, height 2?", changed: "Double radius.", answer: "$200\\pi$" },
-    { prompt: "$V = 50\\pi$, $r = 5$. Height?", changed: "Backwards.", answer: "2" },
+    {
+      prompt: "Radius 5, height 2?",
+      answer: "$50\\pi$",
+      vary: (r) => {
+        const [rad, h] = [r.int(2, 10), r.int(2, 12)];
+        return { prompt: `Radius ${rad}, height ${h}?`, answer: `$${rad * rad * h}\\pi$` };
+      },
+    },
+    {
+      prompt: "Radius 5, height 4?",
+      changed: "Taller.",
+      answer: "$100\\pi$",
+      vary: (r) => {
+        const [rad, h] = [r.int(2, 10), r.int(2, 12)];
+        return { prompt: `Radius ${rad}, height ${h}?`, answer: `$${rad * rad * h}\\pi$` };
+      },
+    },
+    {
+      prompt: "Diameter 10, height 2?",
+      changed: "Diameter.",
+      answer: "$50\\pi$",
+      vary: (r) => {
+        const [rad, h] = [r.int(1, 10), r.int(2, 12)];
+        return { prompt: `Diameter ${2 * rad}, height ${h}?`, answer: `$${rad * rad * h}\\pi$` };
+      },
+    },
+    {
+      prompt: "Radius 10, height 2?",
+      changed: "Double radius.",
+      answer: "$200\\pi$",
+      vary: (r) => {
+        const [rad, h] = [r.int(2, 10), r.int(2, 12)];
+        return { prompt: `Radius ${rad}, height ${h}?`, answer: `$${rad * rad * h}\\pi$` };
+      },
+    },
+    {
+      prompt: "$V = 50\\pi$, $r = 5$. Height?",
+      changed: "Backwards.",
+      answer: "2",
+      vary: (r) => {
+        const [rad, h] = [r.int(2, 10), r.int(2, 12)];
+        return { prompt: `$V = ${rad * rad * h}\\pi$, $r = ${rad}$. Height?`, answer: `${h}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Double the radius: the volume…", answer: "× 4" },
-    { prompt: "Double the height: the volume…", answer: "× 2" },
-    { prompt: "$V = 36\\pi$, $h = 4$. Radius?", answer: "3" },
-    { prompt: "1 litre is how many cm³?", answer: "1000" },
+    {
+      prompt: "Double the radius: the volume…",
+      answer: "× 4",
+      vary: (r) => {
+        const [what, does] = r.pick([
+          ["Double", "× 4"],
+          ["Treble", "× 9"],
+          ["Halve", "÷ 4"],
+        ] as const);
+        return { prompt: `${what} the radius: the volume…`, answer: does };
+      },
+    },
+    {
+      prompt: "Double the height: the volume…",
+      answer: "× 2",
+      vary: (r) => {
+        const [what, does] = r.pick([
+          ["Double", "× 2"],
+          ["Treble", "× 3"],
+          ["Halve", "÷ 2"],
+        ] as const);
+        return { prompt: `${what} the height: the volume…`, answer: does };
+      },
+    },
+    {
+      prompt: "$V = 36\\pi$, $h = 4$. Radius?",
+      answer: "3",
+      vary: (r) => {
+        const [rad, h] = [r.int(2, 10), r.int(2, 12)];
+        return { prompt: `$V = ${rad * rad * h}\\pi$, $h = ${h}$. Radius?`, answer: `${rad}` };
+      },
+    },
+    {
+      prompt: "1 litre is how many cm³?",
+      answer: "1000",
+      vary: (r) => {
+        const n = r.int(2, 9);
+        return { prompt: `${n} litres is how many cm³?`, answer: tn(1000 * n) };
+      },
+    },
   ],
   contexts: [
     {

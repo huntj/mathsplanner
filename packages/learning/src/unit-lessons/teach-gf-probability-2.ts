@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, More probability: Venn diagrams, probability trees, sample
 // spaces, independent and dependent events. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, round, WORDS } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 const SPORTS: Picture = {
@@ -120,8 +121,30 @@ const venn: TeachPlan = {
   unknown: [
     { prompt: "A ∩ B means…", answer: "In A and B" },
     { prompt: "A′ means…", answer: "Not in A" },
-    { prompt: "n(A) = 10, n(B) = 8, n(A ∩ B) = 3. n(A ∪ B)?", answer: "15" },
-    { prompt: "n(A ∪ B) = 20, n(A) = 12, n(B) = 11. n(A ∩ B)?", answer: "3" },
+    {
+      prompt: "n(A) = 10, n(B) = 8, n(A ∩ B) = 3. n(A ∪ B)?",
+      answer: "15",
+      vary: (r) => {
+        const [a, b] = [r.int(5, 20), r.int(5, 20)];
+        const c = r.int(1, Math.min(a, b) - 1);
+        return {
+          prompt: `n(A) = ${a}, n(B) = ${b}, n(A ∩ B) = ${c}. n(A ∪ B)?`,
+          answer: `${a + b - c}`,
+        };
+      },
+    },
+    {
+      prompt: "n(A ∪ B) = 20, n(A) = 12, n(B) = 11. n(A ∩ B)?",
+      answer: "3",
+      vary: (r) => {
+        const [a, b] = [r.int(5, 20), r.int(5, 20)];
+        const c = r.int(1, Math.min(a, b) - 1);
+        return {
+          prompt: `n(A ∪ B) = ${a + b - c}, n(A) = ${a}, n(B) = ${b}. n(A ∩ B)?`,
+          answer: `${c}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -223,16 +246,80 @@ const trees: TeachPlan = {
     answer: "0.48",
   },
   change: [
-    { prompt: "P(late, then on time)?", answer: "0.21" },
-    { prompt: "P(on time, then late)?", changed: "Swapped.", answer: "0.21" },
-    { prompt: "P(late on exactly one day)?", changed: "Either order.", answer: "0.42" },
-    { prompt: "P(late on at least one day)?", changed: "At least.", answer: "0.51" },
-    { prompt: "P(late both days)?", changed: "Both.", answer: "0.09" },
+    {
+      prompt: "P(late, then on time)?",
+      answer: "0.21",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P(late) = ${tn(p)} each day. P(late, then on time)?`,
+          answer: tn(round(p * (1 - p), 4)),
+        };
+      },
+    },
+    {
+      prompt: "P(on time, then late)?",
+      changed: "Swapped.",
+      answer: "0.21",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P(late) = ${tn(p)} each day. P(on time, then late)?`,
+          answer: tn(round(p * (1 - p), 4)),
+        };
+      },
+    },
+    {
+      prompt: "P(late on exactly one day)?",
+      changed: "Either order.",
+      answer: "0.42",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P(late) = ${tn(p)} each day. P(late on exactly one of two days)?`,
+          answer: tn(round(2 * p * (1 - p), 4)),
+        };
+      },
+    },
+    {
+      prompt: "P(late on at least one day)?",
+      changed: "At least.",
+      answer: "0.51",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P(late) = ${tn(p)} each day. P(late on at least one of two days)?`,
+          answer: tn(round(1 - (1 - p) ** 2, 4)),
+        };
+      },
+    },
+    {
+      prompt: "P(late both days)?",
+      changed: "Both.",
+      answer: "0.09",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P(late) = ${tn(p)} each day. P(late both of two days)?`,
+          answer: tn(round(p * p, 4)),
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Branches from one point add to…", answer: "1" },
     { prompt: "All the end paths add to…", answer: "1" },
-    { prompt: "P(A) = □; P(A both of two) = 0.25. Find □.", answer: "0.5" },
+    {
+      prompt: "P(A) = □; P(A both of two) = 0.25. Find □.",
+      answer: "0.5",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P(A) = □; P(A both of two) = ${tn(round(p * p, 4))}. Find □.`,
+          answer: tn(p),
+        };
+      },
+    },
     { prompt: "Along a path: add or multiply?", answer: "Multiply" },
   ],
   contexts: [
@@ -331,16 +418,93 @@ const sampleSpaces: TeachPlan = {
     answer: "$\\frac14$",
   },
   change: [
-    { prompt: "Coin and dice: P(H and 6)?", answer: "$\\frac{1}{12}$" },
-    { prompt: "P(H and even)?", changed: "Even.", answer: "$\\frac{3}{12}$" },
-    { prompt: "P(tails)?", changed: "Just tails.", answer: "$\\frac{6}{12}$" },
-    { prompt: "P(H or a 6)?", changed: "Or.", answer: "$\\frac{7}{12}$" },
-    { prompt: "P(T and over 4)?", changed: "Over 4.", answer: "$\\frac{2}{12}$" },
+    {
+      prompt: "Coin and dice: P(H and 6)?",
+      answer: "$\\frac{1}{12}$",
+      vary: (r) => {
+        const [c, k] = [r.pick(["H", "T"]), r.int(1, 6)];
+        return { prompt: `Coin and dice: P(${c} and ${k})?`, answer: `$\\frac{1}{12}$` };
+      },
+    },
+    {
+      prompt: "P(H and even)?",
+      changed: "Even.",
+      answer: "$\\frac{3}{12}$",
+      vary: (r) => {
+        const [c, [what, n]] = [
+          r.pick(["H", "T"]),
+          r.pick([
+            ["even", 3],
+            ["odd", 3],
+            ["over 4", 2],
+            ["under 3", 2],
+            ["a square", 2],
+            ["prime", 3],
+            ["a multiple of 3", 2],
+          ] as const),
+        ];
+        return { prompt: `Coin and dice: P(${c} and ${what})?`, answer: `$\\frac{${n}}{12}$` };
+      },
+    },
+    {
+      prompt: "P(tails)?",
+      changed: "Just tails.",
+      answer: "$\\frac{6}{12}$",
+      vary: (r) => {
+        const c = r.pick(["heads", "tails"]);
+        return { prompt: `Coin and dice: P(${c})?`, answer: `$\\frac{6}{12}$` };
+      },
+    },
+    {
+      prompt: "P(H or a 6)?",
+      changed: "Or.",
+      answer: "$\\frac{7}{12}$",
+      vary: (r) => {
+        const [c, k] = [r.pick(["H", "T"]), r.int(1, 6)];
+        return { prompt: `Coin and dice: P(${c} or a ${k})?`, answer: `$\\frac{7}{12}$` };
+      },
+    },
+    {
+      prompt: "P(T and over 4)?",
+      changed: "Over 4.",
+      answer: "$\\frac{2}{12}$",
+      vary: (r) => {
+        const [c, k] = [r.pick(["H", "T"]), r.int(1, 5)];
+        return {
+          prompt: `Coin and dice: P(${c} and over ${k})?`,
+          answer: `$\\frac{${6 - k}}{12}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Coin and dice: outcomes?", answer: "12" },
-    { prompt: "Two dice: P(total 12)?", answer: "$\\frac{1}{36}$" },
-    { prompt: "Three coins: outcomes?", answer: "8" },
+    {
+      prompt: "Coin and dice: outcomes?",
+      answer: "12",
+      vary: (r) => {
+        const k = r.int(3, 10);
+        return { prompt: `Coin and a spinner 1–${k}: outcomes?`, answer: `${2 * k}` };
+      },
+    },
+    {
+      prompt: "Two dice: P(total 12)?",
+      answer: "$\\frac{1}{36}$",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        return {
+          prompt: `Two dice: P(total ${s})?`,
+          answer: `$\\frac{${6 - Math.abs(7 - s)}}{36}$`,
+        };
+      },
+    },
+    {
+      prompt: "Three coins: outcomes?",
+      answer: "8",
+      vary: (r) => {
+        const n = r.int(2, 6);
+        return { prompt: `${WORDS[n]} coins: outcomes?`, answer: `${2 ** n}` };
+      },
+    },
     { prompt: "Why a grid?", answer: "So no outcome is missed" },
   ],
   contexts: [
@@ -447,16 +611,81 @@ const independent: TeachPlan = {
     answer: "0.729",
   },
   change: [
-    { prompt: "P = 0.8, two shots: at least one?", answer: "0.96" },
-    { prompt: "Three shots?", changed: "Three.", answer: "0.992" },
-    { prompt: "P = 0.5, two shots?", changed: "0.5.", answer: "0.75" },
-    { prompt: "P = 0.5, three shots?", changed: "Three.", answer: "0.875" },
-    { prompt: "P = 0.5, three shots: all three?", changed: "All.", answer: "0.125" },
+    {
+      prompt: "P = 0.8, two shots: at least one?",
+      answer: "0.96",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P = ${tn(p)}, two shots: at least one?`,
+          answer: tn(round(1 - (1 - p) ** 2, 4)),
+        };
+      },
+    },
+    {
+      prompt: "Three shots?",
+      changed: "Three.",
+      answer: "0.992",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P = ${tn(p)}, three shots: at least one?`,
+          answer: tn(round(1 - (1 - p) ** 3, 4)),
+        };
+      },
+    },
+    {
+      prompt: "P = 0.5, two shots?",
+      changed: "0.5.",
+      answer: "0.75",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P = ${tn(p)}, two shots: at least one?`,
+          answer: tn(round(1 - (1 - p) ** 2, 4)),
+        };
+      },
+    },
+    {
+      prompt: "P = 0.5, three shots?",
+      changed: "Three.",
+      answer: "0.875",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return {
+          prompt: `P = ${tn(p)}, three shots: at least one?`,
+          answer: tn(round(1 - (1 - p) ** 3, 4)),
+        };
+      },
+    },
+    {
+      prompt: "P = 0.5, three shots: all three?",
+      changed: "All.",
+      answer: "0.125",
+      vary: (r) => {
+        const p = r.int(1, 9) / 10;
+        return { prompt: `P = ${tn(p)}, three shots: all three?`, answer: tn(round(p ** 3, 4)) };
+      },
+    },
   ],
   unknown: [
     { prompt: "Independent means…", answer: "One doesn't affect the other" },
-    { prompt: "P(A) × 0.5 = 0.2. P(A)?", answer: "0.4" },
-    { prompt: "A coin lands heads 5 times. P(heads next)?", answer: "0.5" },
+    {
+      prompt: "P(A) × 0.5 = 0.2. P(A)?",
+      answer: "0.4",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9) / 10, r.int(1, 9) / 10];
+        return { prompt: `P(A) × ${tn(b)} = ${tn(round(a * b, 4))}. P(A)?`, answer: tn(a) };
+      },
+    },
+    {
+      prompt: "A coin lands heads 5 times. P(heads next)?",
+      answer: "0.5",
+      vary: (r) => {
+        const k = r.int(3, 12);
+        return { prompt: `A coin lands heads ${k} times. P(heads next)?`, answer: "0.5" };
+      },
+    },
     { prompt: "At least one = 1 − …", answer: "P(none)" },
   ],
   contexts: [
@@ -563,11 +792,70 @@ const dependent: TeachPlan = {
     answer: "$\\frac{2}{15}$",
   },
   change: [
-    { prompt: "P(red, red)?", answer: "$\\frac{6}{20}$" },
-    { prompt: "P(green, green)?", changed: "Green.", answer: "$\\frac{2}{20}$" },
-    { prompt: "P(red, green)?", changed: "Mixed.", answer: "$\\frac{6}{20}$" },
-    { prompt: "P(one of each colour)?", changed: "Either order.", answer: "$\\frac{12}{20}$" },
-    { prompt: "P(red, red), with replacement?", changed: "Put back.", answer: "$\\frac{9}{25}$" },
+    {
+      prompt: "P(red, red)?",
+      answer: "$\\frac{6}{20}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 7), r.int(2, 7)];
+        const n = a + b;
+        return {
+          prompt: `${a} red, ${b} green; take two. P(red, red)?`,
+          answer: `$\\frac{${a * (a - 1)}}{${n * (n - 1)}}$`,
+        };
+      },
+    },
+    {
+      prompt: "P(green, green)?",
+      changed: "Green.",
+      answer: "$\\frac{2}{20}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 7), r.int(2, 7)];
+        const n = a + b;
+        return {
+          prompt: `${a} red, ${b} green; take two. P(green, green)?`,
+          answer: `$\\frac{${b * (b - 1)}}{${n * (n - 1)}}$`,
+        };
+      },
+    },
+    {
+      prompt: "P(red, green)?",
+      changed: "Mixed.",
+      answer: "$\\frac{6}{20}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 7), r.int(2, 7)];
+        const n = a + b;
+        return {
+          prompt: `${a} red, ${b} green; take two. P(red, green)?`,
+          answer: `$\\frac{${a * b}}{${n * (n - 1)}}$`,
+        };
+      },
+    },
+    {
+      prompt: "P(one of each colour)?",
+      changed: "Either order.",
+      answer: "$\\frac{12}{20}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 7), r.int(2, 7)];
+        const n = a + b;
+        return {
+          prompt: `${a} red, ${b} green; take two. P(one of each colour)?`,
+          answer: `$\\frac{${2 * a * b}}{${n * (n - 1)}}$`,
+        };
+      },
+    },
+    {
+      prompt: "P(red, red), with replacement?",
+      changed: "Put back.",
+      answer: "$\\frac{9}{25}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 7), r.int(2, 7)];
+        const n = a + b;
+        return {
+          prompt: `${a} red, ${b} green. P(red, red), with replacement?`,
+          answer: `$\\frac{${a * a}}{${n * n}}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Without replacement, the second total…", answer: "Goes down by 1" },

@@ -2,6 +2,7 @@
 // proofs. Each opens with the pupil lesson's real-world problem.
 import { parallels, type Corner } from "./geometry.ts";
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, range, reject, draw, WORDS } from "./vary.ts";
 import type { DrawingPic } from "./types.ts";
 
 /** Parallel lines crossed at `deg`: an angle marked on the lower line and one on the upper. */
@@ -96,17 +97,76 @@ const parallel: TeachPlan = {
     answer: "108°",
   },
   change: [
-    { prompt: "Z shape, one is 70°. The other?", answer: "70°" },
-    { prompt: "F shape?", changed: "F.", answer: "70°" },
-    { prompt: "C shape?", changed: "C.", answer: "110°" },
-    { prompt: "Next to it on a straight line?", changed: "Not parallels.", answer: "110°" },
-    { prompt: "Vertically opposite?", changed: "Opposite.", answer: "70°" },
+    {
+      prompt: "Z shape, one is 70°. The other?",
+      answer: "70°",
+      vary: (r) => {
+        const a = 5 * r.int(4, 34);
+        return { prompt: `Z shape, one is ${a}°. The other?`, answer: `${a}°` };
+      },
+    },
+    {
+      prompt: "F shape?",
+      changed: "F.",
+      answer: "70°",
+      vary: (r) => {
+        const a = 5 * r.int(4, 34);
+        return { prompt: `F shape, one is ${a}°. The other?`, answer: `${a}°` };
+      },
+    },
+    {
+      prompt: "C shape?",
+      changed: "C.",
+      answer: "110°",
+      vary: (r) => {
+        const a = 5 * r.int(4, 34);
+        return { prompt: `C shape, one is ${a}°. The other?`, answer: `${180 - a}°` };
+      },
+    },
+    {
+      prompt: "Next to it on a straight line?",
+      changed: "Not parallels.",
+      answer: "110°",
+      vary: (r) => {
+        const a = 5 * r.int(4, 34);
+        return {
+          prompt: `One angle is ${a}°. Next to it on a straight line?`,
+          answer: `${180 - a}°`,
+        };
+      },
+    },
+    {
+      prompt: "Vertically opposite?",
+      changed: "Opposite.",
+      answer: "70°",
+      vary: (r) => {
+        const a = 5 * r.int(4, 34);
+        return { prompt: `One angle is ${a}°. Vertically opposite?`, answer: `${a}°` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Co-interior angles…", answer: "Add to 180°" },
     { prompt: "Corresponding angles…", answer: "Are equal" },
-    { prompt: "Co-interior angles are x and 2x. Find x.", answer: "60°" },
-    { prompt: "Two angles in a C are 90° and ?", answer: "90°" },
+    {
+      prompt: "Co-interior angles are x and 2x. Find x.",
+      answer: "60°",
+      vary: (r) => {
+        const k = r.pick([2, 3, 4, 5, 8, 9]);
+        return {
+          prompt: `Co-interior angles are x and ${k}x. Find x.`,
+          answer: `${180 / (1 + k)}°`,
+        };
+      },
+    },
+    {
+      prompt: "Two angles in a C are 90° and ?",
+      answer: "90°",
+      vary: (r) => {
+        const a = 5 * r.int(4, 34);
+        return { prompt: `Two angles in a C are ${a}° and ?`, answer: `${180 - a}°` };
+      },
+    },
   ],
   contexts: [
     {
@@ -219,20 +279,86 @@ const triangles: TeachPlan = {
     answer: "140°",
   },
   change: [
-    { prompt: "Isosceles, base 35°. Top?", answer: "110°" },
-    { prompt: "Base 50°?", changed: "Bigger.", answer: "80°" },
-    { prompt: "Top 50°. Base?", changed: "Top given.", answer: "65°" },
-    { prompt: "Top 90°. Base?", changed: "Right angle.", answer: "45°" },
+    {
+      prompt: "Isosceles, base 35°. Top?",
+      answer: "110°",
+      vary: (r) => {
+        const b = 5 * r.int(4, 17);
+        return { prompt: `Isosceles, base ${b}°. Top?`, answer: `${180 - 2 * b}°` };
+      },
+    },
+    {
+      prompt: "Base 50°?",
+      changed: "Bigger.",
+      answer: "80°",
+      vary: (r) => {
+        const b = 5 * r.int(4, 17);
+        return { prompt: `Isosceles, base ${b}°. Top?`, answer: `${180 - 2 * b}°` };
+      },
+    },
+    {
+      prompt: "Top 50°. Base?",
+      changed: "Top given.",
+      answer: "65°",
+      vary: (r) => {
+        const t = 10 * r.int(2, 16);
+        if (t === 60) reject();
+        return { prompt: `Isosceles, top ${t}°. Base?`, answer: `${(180 - t) / 2}°` };
+      },
+    },
+    {
+      prompt: "Top 90°. Base?",
+      changed: "Right angle.",
+      answer: "45°",
+      vary: (r) => {
+        const t = 10 * r.int(2, 16);
+        if (t === 60) reject();
+        return { prompt: `Isosceles, top ${t}°. Base?`, answer: `${(180 - t) / 2}°` };
+      },
+    },
     { prompt: "Top 60°. Base?", changed: "60°.", answer: "60°: equilateral" },
   ],
   unknown: [
-    { prompt: "Angles x, 2x and 3x. Find x.", answer: "30°" },
-    { prompt: "Exterior 120°; one opposite interior 50°. The other?", answer: "70°" },
+    {
+      prompt: "Angles x, 2x and 3x. Find x.",
+      answer: "30°",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 8), 2, (p, q) => p < q && 180 % (1 + p + q) === 0);
+        return { prompt: `Angles x, ${a}x and ${b}x. Find x.`, answer: `${180 / (1 + a + b)}°` };
+      },
+    },
+    {
+      prompt: "Exterior 120°; one opposite interior 50°. The other?",
+      answer: "70°",
+      vary: (r) => {
+        const e = 5 * r.int(16, 34);
+        const i = 5 * r.int(4, e / 5 - 4);
+        return {
+          prompt: `Exterior ${e}°; one opposite interior ${i}°. The other?`,
+          answer: `${e - i}°`,
+        };
+      },
+    },
     {
       prompt: "Can an isosceles triangle have a 100° base angle?",
       answer: "No: two would pass 180°",
+      vary: (r) => {
+        const b = 5 * r.int(18, 34);
+        return {
+          prompt: `Can an isosceles triangle have a ${b}° base angle?`,
+          answer: "No: two would pass 180°",
+        };
+      },
     },
-    { prompt: "Right-angled, one angle 35°. The third?", answer: "55°" },
+    {
+      prompt: "Right-angled, one angle 35°. The third?",
+      answer: "55°",
+      vary: (r) => {
+        const a = r.int(11, 79);
+        if (a === 45) reject();
+        return { prompt: `Right-angled, one angle ${a}°. The third?`, answer: `${90 - a}°` };
+      },
+    },
   ],
   contexts: [
     {
@@ -338,19 +464,92 @@ const polygons: TeachPlan = {
     answer: "Interior 144°, exterior 36°",
   },
   change: [
-    { prompt: "10 sides: exterior?", answer: "36°" },
-    { prompt: "12 sides?", changed: "More sides.", answer: "30°" },
-    { prompt: "Exterior 30°: sides?", changed: "Backwards.", answer: "12" },
-    { prompt: "Interior 120°: sides?", changed: "Interior.", answer: "6" },
-    { prompt: "Interior 160°: sides?", changed: "Bigger.", answer: "18" },
+    {
+      prompt: "10 sides: exterior?",
+      answer: "36°",
+      vary: (r) => {
+        const n = r.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]);
+        return { prompt: `${n} sides: exterior?`, answer: `${360 / n}°` };
+      },
+    },
+    {
+      prompt: "12 sides?",
+      changed: "More sides.",
+      answer: "30°",
+      vary: (r) => {
+        const n = r.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]);
+        return { prompt: `${n} sides: exterior?`, answer: `${360 / n}°` };
+      },
+    },
+    {
+      prompt: "Exterior 30°: sides?",
+      changed: "Backwards.",
+      answer: "12",
+      vary: (r) => {
+        const n = r.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]);
+        return { prompt: `Exterior ${360 / n}°: sides?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "Interior 120°: sides?",
+      changed: "Interior.",
+      answer: "6",
+      vary: (r) => {
+        const n = r.pick([3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]);
+        return { prompt: `Interior ${180 - 360 / n}°: sides?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "Interior 160°: sides?",
+      changed: "Bigger.",
+      answer: "18",
+      vary: (r) => {
+        const n = r.pick([5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36]);
+        return { prompt: `Interior ${180 - 360 / n}°: sides?`, answer: `${n}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Interior sum of a hexagon?", answer: "720°" },
+    {
+      prompt: "Interior sum of a hexagon?",
+      answer: "720°",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["triangle", 3],
+          ["quadrilateral", 4],
+          ["pentagon", 5],
+          ["hexagon", 6],
+          ["heptagon", 7],
+          ["octagon", 8],
+          ["nonagon", 9],
+          ["decagon", 10],
+        ] as const);
+        return {
+          prompt: `Interior sum of ${name === "octagon" ? "an" : "a"} ${name}?`,
+          answer: `${tn((n - 2) * 180)}°`,
+        };
+      },
+    },
     {
       prompt: "Can a regular polygon have exterior angle 50°?",
       answer: "No: 360 ÷ 50 isn't whole",
+      vary: (r) => {
+        const e = r.int(7, 80);
+        const whole = 360 % e === 0;
+        return {
+          prompt: `Can a regular polygon have exterior angle ${e}°?`,
+          answer: whole ? `Yes: ${360 / e} sides` : `No: 360 ÷ ${e} isn't whole`,
+        };
+      },
     },
-    { prompt: "Interior sum 1080°. How many sides?", answer: "8" },
+    {
+      prompt: "Interior sum 1080°. How many sides?",
+      answer: "8",
+      vary: (r) => {
+        const n = r.int(5, 14);
+        return { prompt: `Interior sum ${tn((n - 2) * 180)}°. How many sides?`, answer: `${n}` };
+      },
+    },
     { prompt: "Which regular polygons tile alone?", answer: "Triangles, squares, hexagons" },
   ],
   contexts: [
@@ -461,7 +660,17 @@ const proof: TeachPlan = {
     answer: "Three triangles: 540°",
   },
   change: [
-    { prompt: "Kim measures five triangles. Proof?", answer: "No: only examples" },
+    {
+      prompt: "Kim measures five triangles. Proof?",
+      answer: "No: only examples",
+      vary: (r) => {
+        const [who, n] = [r.pick(["Kim", "Sam", "Lee", "Ava", "Tom", "Zara"]), r.int(2, 12)];
+        return {
+          prompt: `${who} measures ${WORDS[n]?.toLowerCase()} triangles. Proof?`,
+          answer: "No: only examples",
+        };
+      },
+    },
     {
       prompt: "Ali uses alternate angles and a straight line?",
       changed: "Reasons.",
@@ -472,6 +681,16 @@ const proof: TeachPlan = {
       prompt: "Raj measures 100 triangles?",
       changed: "More examples.",
       answer: "No: only examples",
+      vary: (r) => {
+        const [who, n] = [
+          r.pick(["Raj", "Mia", "Ben", "Ellie", "Omar", "Ruby"]),
+          r.pick([20, 50, 100, 200, 500, 1000]),
+        ];
+        return {
+          prompt: `${who} measures ${tn(n)} triangles. Proof?`,
+          answer: "No: only examples",
+        };
+      },
     },
     { prompt: "Mo uses two triangles for a quadrilateral?", changed: "Splitting.", answer: "Yes" },
   ],

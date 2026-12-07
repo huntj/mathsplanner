@@ -61,6 +61,18 @@ describe("more like this", () => {
     ["gf-sequences/", 0.8],
     ["gf-simultaneous/", 0.7],
     ["gf-straight-line/", 0.8],
+    ["gf-angles/", 0.65],
+    ["gf-area/", 0.8],
+    ["gf-averages/", 0.55],
+    ["gf-circles/", 0.7],
+    ["gf-constructions/", 0.65],
+    ["gf-data/", 0.25],
+    ["gf-probability-", 0.65],
+    ["gf-shapes/", 0.2],
+    ["gf-similarity/", 0.5],
+    ["gf-transformations/", 0.7],
+    ["gf-trigonometry/", 0.8],
+    ["gf-vectors/", 0.55],
   ] as const)("covers the variation questions in %s lessons", (year, share) => {
     const inYear = ITEMS.filter(({ lesson }) => lesson.startsWith(year));
     const varied = inYear.filter(({ item }) => item.vary);

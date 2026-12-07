@@ -2,6 +2,7 @@
 // frequency, probabilities summing to 1, sample size and sample space grids. Each opens with the
 // pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, round, range, reject, WORDS } from "./vary.ts";
 
 const frequencyTrees: TeachPlan = {
   lesson: "gf-probability-1/frequency-trees",
@@ -84,18 +85,76 @@ const frequencyTrees: TeachPlan = {
     answer: "20",
   },
   change: [
-    { prompt: "60 boys; 35 zoo. Museum?", answer: "25" },
-    { prompt: "60 boys; 50 zoo?", changed: "More zoo.", answer: "10" },
-    { prompt: "60 boys; 25 zoo?", changed: "Fewer.", answer: "35" },
-    { prompt: "100 pupils; 40 girls. Boys?", changed: "Up a level.", answer: "60" },
-    { prompt: "Boys: 25 zoo, 35 museum. Boys in all?", changed: "Add up.", answer: "60" },
+    {
+      prompt: "60 boys; 35 zoo. Museum?",
+      answer: "25",
+      vary: (r) => {
+        const n = 10 * r.int(3, 9);
+        const z = r.int(5, n - 5);
+        return { prompt: `${n} boys; ${z} zoo. Museum?`, answer: `${n - z}` };
+      },
+    },
+    {
+      prompt: "60 boys; 50 zoo?",
+      changed: "More zoo.",
+      answer: "10",
+      vary: (r) => {
+        const n = 10 * r.int(3, 9);
+        const z = r.int(5, n - 5);
+        return { prompt: `${n} boys; ${z} zoo. Museum?`, answer: `${n - z}` };
+      },
+    },
+    {
+      prompt: "60 boys; 25 zoo?",
+      changed: "Fewer.",
+      answer: "35",
+      vary: (r) => {
+        const n = 10 * r.int(3, 9);
+        const z = r.int(5, n - 5);
+        return { prompt: `${n} boys; ${z} zoo. Museum?`, answer: `${n - z}` };
+      },
+    },
+    {
+      prompt: "100 pupils; 40 girls. Boys?",
+      changed: "Up a level.",
+      answer: "60",
+      vary: (r) => {
+        const n = 10 * r.int(5, 20);
+        const g = r.int(10, n - 10);
+        return { prompt: `${n} pupils; ${g} girls. Boys?`, answer: `${n - g}` };
+      },
+    },
+    {
+      prompt: "Boys: 25 zoo, 35 museum. Boys in all?",
+      changed: "Add up.",
+      answer: "60",
+      vary: (r) => {
+        const [z, m] = [r.int(5, 50), r.int(5, 50)];
+        return { prompt: `Boys: ${z} zoo, ${m} museum. Boys in all?`, answer: `${z + m}` };
+      },
+    },
   ],
   unknown: [
     { prompt: "In a frequency tree, each split…", answer: "Adds up to the number before" },
-    { prompt: "A branch reads 18 and 22. The number above?", answer: "40" },
+    {
+      prompt: "A branch reads 18 and 22. The number above?",
+      answer: "40",
+      vary: (r) => {
+        const [a, b] = [r.int(5, 50), r.int(5, 50)];
+        return { prompt: `A branch reads ${a} and ${b}. The number above?`, answer: `${a + b}` };
+      },
+    },
     {
       prompt: "15 of 40 girls chose the museum. P(museum) for a girl?",
       answer: "$\\frac{15}{40}$",
+      vary: (r) => {
+        const n = r.int(20, 60);
+        const k = r.int(3, n - 3);
+        return {
+          prompt: `${k} of ${n} girls chose the museum. P(museum) for a girl?`,
+          answer: `$\\frac{${k}}{${n}}$`,
+        };
+      },
     },
     {
       prompt: "Two-way table or frequency tree: which shows the order of splits?",
@@ -210,15 +269,80 @@ const expected: TeachPlan = {
     answer: "250",
   },
   change: [
-    { prompt: "P(win) = 0.15, 200 spins?", answer: "30" },
-    { prompt: "400 spins?", changed: "Double.", answer: "60" },
-    { prompt: "20 spins?", changed: "Fewer.", answer: "3" },
-    { prompt: "P(win) = 0.3, 200 spins?", changed: "Higher P.", answer: "60" },
-    { prompt: "P(win) = 0, 200 spins?", changed: "Impossible.", answer: "0" },
+    {
+      prompt: "P(win) = 0.15, 200 spins?",
+      answer: "30",
+      vary: (r) => {
+        const [p, n] = [r.pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4]), 20 * r.int(1, 30)];
+        if (!Number.isInteger(round(p * n, 6))) reject();
+        return { prompt: `P(win) = ${tn(p)}, ${n} spins?`, answer: tn(round(p * n, 6)) };
+      },
+    },
+    {
+      prompt: "400 spins?",
+      changed: "Double.",
+      answer: "60",
+      vary: (r) => {
+        const [p, n] = [r.pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4]), 20 * r.int(1, 30)];
+        if (!Number.isInteger(round(p * n, 6))) reject();
+        return { prompt: `P(win) = ${tn(p)}, ${n} spins?`, answer: tn(round(p * n, 6)) };
+      },
+    },
+    {
+      prompt: "20 spins?",
+      changed: "Fewer.",
+      answer: "3",
+      vary: (r) => {
+        const [p, n] = [r.pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4]), 20 * r.int(1, 5)];
+        if (!Number.isInteger(round(p * n, 6))) reject();
+        return { prompt: `P(win) = ${tn(p)}, ${n} spins?`, answer: tn(round(p * n, 6)) };
+      },
+    },
+    {
+      prompt: "P(win) = 0.3, 200 spins?",
+      changed: "Higher P.",
+      answer: "60",
+      vary: (r) => {
+        const [p, n] = [r.pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4]), 20 * r.int(1, 30)];
+        if (!Number.isInteger(round(p * n, 6))) reject();
+        return { prompt: `P(win) = ${tn(p)}, ${n} spins?`, answer: tn(round(p * n, 6)) };
+      },
+    },
+    {
+      prompt: "P(win) = 0, 200 spins?",
+      changed: "Impossible.",
+      answer: "0",
+      vary: (r) => {
+        const n = 20 * r.int(1, 30);
+        return { prompt: `P(win) = 0, ${n} spins?`, answer: "0" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Expected 40 in 200 trials. P?", answer: "0.2" },
-    { prompt: "P = 0.25, expected 30. How many trials?", answer: "120" },
+    {
+      prompt: "Expected 40 in 200 trials. P?",
+      answer: "0.2",
+      vary: (r) => {
+        const [p, n] = [
+          r.pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75]),
+          20 * r.int(1, 30),
+        ];
+        if (!Number.isInteger(round(p * n, 6))) reject();
+        return { prompt: `Expected ${tn(round(p * n, 6))} in ${n} trials. P?`, answer: tn(p) };
+      },
+    },
+    {
+      prompt: "P = 0.25, expected 30. How many trials?",
+      answer: "120",
+      vary: (r) => {
+        const [p, n] = [r.pick([0.05, 0.1, 0.2, 0.25, 0.4, 0.5]), 20 * r.int(1, 30)];
+        if (!Number.isInteger(round(p * n, 6))) reject();
+        return {
+          prompt: `P = ${tn(p)}, expected ${tn(round(p * n, 6))}. How many trials?`,
+          answer: `${n}`,
+        };
+      },
+    },
     { prompt: "A fair game gives each player…", answer: "Equal chances" },
     { prompt: "Expected 50 sixes in 300. Will it be exactly 50?", answer: "Not necessarily" },
   ],
@@ -327,16 +451,83 @@ const relativeFrequency: TeachPlan = {
     answer: "0.45; 135",
   },
   change: [
-    { prompt: "12 heads, 28 tails?", answer: "0.3" },
-    { prompt: "28 heads, 12 tails?", changed: "Swapped.", answer: "0.7" },
-    { prompt: "12 heads, 48 tails?", changed: "More tails.", answer: "0.2" },
-    { prompt: "12 heads, 12 tails?", changed: "Equal.", answer: "0.5" },
-    { prompt: "0 heads, 12 tails?", changed: "None.", answer: "0" },
+    {
+      prompt: "12 heads, 28 tails?",
+      answer: "0.3",
+      vary: (r) => {
+        const [h, t] = [r.int(1, 50), r.int(1, 50)];
+        const f = h / (h + t);
+        if (!Number.isInteger(round(f * 100, 6)) || h === t) reject();
+        return { prompt: `${h} heads, ${t} tails?`, answer: tn(round(f, 2)) };
+      },
+    },
+    {
+      prompt: "28 heads, 12 tails?",
+      changed: "Swapped.",
+      answer: "0.7",
+      vary: (r) => {
+        const [h, t] = [r.int(1, 50), r.int(1, 50)];
+        const f = h / (h + t);
+        if (!Number.isInteger(round(f * 100, 6)) || h === t) reject();
+        return { prompt: `${h} heads, ${t} tails?`, answer: tn(round(f, 2)) };
+      },
+    },
+    {
+      prompt: "12 heads, 48 tails?",
+      changed: "More tails.",
+      answer: "0.2",
+      vary: (r) => {
+        const [h, t] = [r.int(1, 50), r.int(1, 50)];
+        const f = h / (h + t);
+        if (!Number.isInteger(round(f * 100, 6)) || h === t) reject();
+        return { prompt: `${h} heads, ${t} tails?`, answer: tn(round(f, 2)) };
+      },
+    },
+    {
+      prompt: "12 heads, 12 tails?",
+      changed: "Equal.",
+      answer: "0.5",
+      vary: (r) => {
+        const h = r.int(1, 50);
+        return { prompt: `${h} heads, ${h} tails?`, answer: "0.5" };
+      },
+    },
+    {
+      prompt: "0 heads, 12 tails?",
+      changed: "None.",
+      answer: "0",
+      vary: (r) => {
+        const t = r.int(2, 50);
+        return { prompt: `0 heads, ${t} tails?`, answer: "0" };
+      },
+    },
   ],
   unknown: [
     { prompt: "Relative frequency is…", answer: "An estimate" },
-    { prompt: "Rel. freq. 0.4 in 50 trials. How many successes?", answer: "20" },
-    { prompt: "Rel. freq. 0.25, 30 successes. Trials?", answer: "120" },
+    {
+      prompt: "Rel. freq. 0.4 in 50 trials. How many successes?",
+      answer: "20",
+      vary: (r) => {
+        const [p, n] = [r.pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8]), 20 * r.int(1, 10)];
+        if (!Number.isInteger(round(p * n, 6))) reject();
+        return {
+          prompt: `Rel. freq. ${tn(p)} in ${n} trials. How many successes?`,
+          answer: tn(round(p * n, 6)),
+        };
+      },
+    },
+    {
+      prompt: "Rel. freq. 0.25, 30 successes. Trials?",
+      answer: "120",
+      vary: (r) => {
+        const [p, n] = [r.pick([0.1, 0.2, 0.25, 0.4, 0.5]), 20 * r.int(1, 10)];
+        if (!Number.isInteger(round(p * n, 6))) reject();
+        return {
+          prompt: `Rel. freq. ${tn(p)}, ${tn(round(p * n, 6))} successes. Trials?`,
+          answer: `${n}`,
+        };
+      },
+    },
     { prompt: "Which is better: 100 or 1000 trials?", answer: "1000" },
   ],
   contexts: [
@@ -444,17 +635,88 @@ const sumToOne: TeachPlan = {
     answer: "0.3",
   },
   change: [
-    { prompt: "Red 0.3, blue x, green x?", answer: "0.35" },
-    { prompt: "Red 0.1, blue x, green 2x?", changed: "2x.", answer: "0.3" },
-    { prompt: "Red 0.1; three others all x?", changed: "Three.", answer: "0.3" },
-    { prompt: "Four colours, all x?", changed: "All equal.", answer: "0.25" },
-    { prompt: "Red 0.4, blue x, green 3x?", changed: "3x.", answer: "0.15" },
+    {
+      prompt: "Red 0.3, blue x, green x?",
+      answer: "0.35",
+      vary: (r) => {
+        const a = r.int(1, 9) / 10;
+        return { prompt: `Red ${tn(a)}, blue x, green x?`, answer: tn(round((1 - a) / 2, 4)) };
+      },
+    },
+    {
+      prompt: "Red 0.1, blue x, green 2x?",
+      changed: "2x.",
+      answer: "0.3",
+      vary: (r) => {
+        const [x, k] = [r.pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3]), r.int(2, 3)];
+        const a = round(1 - (1 + k) * x, 4);
+        if (a <= 0) reject();
+        return { prompt: `Red ${tn(a)}, blue x, green ${k}x?`, answer: tn(x) };
+      },
+    },
+    {
+      prompt: "Red 0.1; three others all x?",
+      changed: "Three.",
+      answer: "0.3",
+      vary: (r) => {
+        const x = r.pick([0.05, 0.1, 0.15, 0.2, 0.25, 0.3]);
+        return { prompt: `Red ${tn(round(1 - 3 * x, 4))}; three others all x?`, answer: tn(x) };
+      },
+    },
+    {
+      prompt: "Four colours, all x?",
+      changed: "All equal.",
+      answer: "0.25",
+      vary: (r) => {
+        const [w, n] = r.pick([
+          ["Two", 2],
+          ["Four", 4],
+          ["Five", 5],
+          ["Eight", 8],
+          ["Ten", 10],
+        ] as const);
+        return { prompt: `${w} colours, all x?`, answer: tn(1 / n) };
+      },
+    },
+    {
+      prompt: "Red 0.4, blue x, green 3x?",
+      changed: "3x.",
+      answer: "0.15",
+      vary: (r) => {
+        const [x, k] = [r.pick([0.05, 0.1, 0.15, 0.2]), r.int(3, 4)];
+        const a = round(1 - (1 + k) * x, 4);
+        if (a <= 0) reject();
+        return { prompt: `Red ${tn(a)}, blue x, green ${k}x?`, answer: tn(x) };
+      },
+    },
   ],
   unknown: [
     { prompt: "Can probabilities in a list add to 1.2?", answer: "No: they must add to 1" },
-    { prompt: "P(not A) = 0.07. P(A)?", answer: "0.93" },
-    { prompt: "0.45, 0.3, x. x?", answer: "0.25" },
-    { prompt: "x, x, x, x, 0.2. x?", answer: "0.2" },
+    {
+      prompt: "P(not A) = 0.07. P(A)?",
+      answer: "0.93",
+      vary: (r) => {
+        const q = r.int(1, 99) / 100;
+        return { prompt: `P(not A) = ${tn(q)}. P(A)?`, answer: tn(round(1 - q, 4)) };
+      },
+    },
+    {
+      prompt: "0.45, 0.3, x. x?",
+      answer: "0.25",
+      vary: (r) => {
+        const [a, b] = [r.int(5, 60), r.int(5, 60)];
+        if (a + b >= 100) reject();
+        return { prompt: `${tn(a / 100)}, ${tn(b / 100)}, x. x?`, answer: tn((100 - a - b) / 100) };
+      },
+    },
+    {
+      prompt: "x, x, x, x, 0.2. x?",
+      answer: "0.2",
+      vary: (r) => {
+        const x = r.pick([0.05, 0.1, 0.15, 0.2]);
+        return { prompt: `x, x, x, x, ${tn(round(1 - 4 * x, 4))}. x?`, answer: tn(x) };
+      },
+    },
   ],
   contexts: [
     {
@@ -561,25 +823,83 @@ const largeSamples: TeachPlan = {
     answer: "Dee's: 0.245",
   },
   change: [
-    { prompt: "5 heads in 6 flips?", answer: "Can't tell: too few" },
-    { prompt: "500 heads in 600?", changed: "Many more.", answer: "Biased" },
-    { prompt: "305 heads in 600?", changed: "Near half.", answer: "Looks fair" },
+    {
+      prompt: "5 heads in 6 flips?",
+      answer: "Can't tell: too few",
+      vary: (r) => {
+        const n = r.int(4, 10);
+        const h = r.int(n - 2, n);
+        return { prompt: `${h} heads in ${n} flips?`, answer: "Can't tell: too few" };
+      },
+    },
+    {
+      prompt: "500 heads in 600?",
+      changed: "Many more.",
+      answer: "Biased",
+      vary: (r) => {
+        const n = 100 * r.int(4, 10);
+        const h = Math.round(n * r.pick([0.7, 0.75, 0.8, 0.85, 0.9]));
+        return { prompt: `${h} heads in ${n}?`, answer: "Biased" };
+      },
+    },
+    {
+      prompt: "305 heads in 600?",
+      changed: "Near half.",
+      answer: "Looks fair",
+      vary: (r) => {
+        const n = 100 * r.int(4, 10);
+        const h = n / 2 + r.int(-8, 8);
+        return { prompt: `${h} heads in ${n}?`, answer: "Looks fair" };
+      },
+    },
     {
       prompt: "After 5 heads, is tails more likely?",
       changed: "Next flip.",
       answer: "No: still 0.5",
+      vary: (r) => {
+        const k = r.int(3, 12);
+        return { prompt: `After ${k} heads, is tails more likely?`, answer: "No: still 0.5" };
+      },
     },
-    { prompt: "3 sixes in 12 rolls?", changed: "A dice.", answer: "Can't tell: too few" },
+    {
+      prompt: "3 sixes in 12 rolls?",
+      changed: "A dice.",
+      answer: "Can't tell: too few",
+      vary: (r) => {
+        const n = r.int(6, 15);
+        const k = r.int(2, 5);
+        return { prompt: `${k} sixes in ${n} rolls?`, answer: "Can't tell: too few" };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "Relative frequency gets closer to the true probability with…",
       answer: "More trials",
     },
-    { prompt: "8 heads in 10 flips proves bias?", answer: "No" },
+    {
+      prompt: "8 heads in 10 flips proves bias?",
+      answer: "No",
+      vary: (r) => {
+        const n = r.int(8, 12);
+        const h = r.int(n - 3, n - 1);
+        return { prompt: `${h} heads in ${n} flips proves bias?`, answer: "No" };
+      },
+    },
     {
       prompt: "Combine 3 in 12 and 104 in 600: estimate?",
       answer: "$\\frac{107}{612} \\approx 0.17$",
+      vary: (r) => {
+        const [m, n] = [r.int(10, 20), 100 * r.int(3, 9)];
+        const [a, b] = [
+          r.int(1, Math.floor(m / 3)),
+          Math.round(n * r.pick([0.15, 0.17, 0.2, 0.25])),
+        ];
+        return {
+          prompt: `Combine ${a} in ${m} and ${b} in ${n}: estimate?`,
+          answer: `$\\frac{${a + b}}{${m + n}} \\approx ${ln(round((a + b) / (m + n), 2))}$`,
+        };
+      },
     },
     { prompt: "Two people do the same 10 trials. Same results?", answer: "Not necessarily" },
   ],
@@ -683,16 +1003,81 @@ const sampleSpace: TeachPlan = {
     answer: "$\\frac{4}{36} = \\frac19$",
   },
   change: [
-    { prompt: "P(total of 5)?", answer: "$\\frac{4}{36}$" },
-    { prompt: "P(total of 3)?", changed: "Smaller total.", answer: "$\\frac{2}{36}$" },
-    { prompt: "P(total under 4)?", changed: "A range.", answer: "$\\frac{3}{36}$" },
-    { prompt: "P(both even)?", changed: "Both.", answer: "$\\frac{9}{36}$" },
-    { prompt: "P(total of 7)?", changed: "Most likely.", answer: "$\\frac{6}{36}$" },
+    {
+      prompt: "P(total of 5)?",
+      answer: "$\\frac{4}{36}$",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        const c = 6 - Math.abs(7 - s);
+        return { prompt: `Two dice: P(total of ${s})?`, answer: `$\\frac{${c}}{36}$` };
+      },
+    },
+    {
+      prompt: "P(total of 3)?",
+      changed: "Smaller total.",
+      answer: "$\\frac{2}{36}$",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        const c = 6 - Math.abs(7 - s);
+        return { prompt: `Two dice: P(total of ${s})?`, answer: `$\\frac{${c}}{36}$` };
+      },
+    },
+    {
+      prompt: "P(total under 4)?",
+      changed: "A range.",
+      answer: "$\\frac{3}{36}$",
+      vary: (r) => {
+        const k = r.int(3, 8);
+        const c = range(2, k - 1).reduce((t, s) => t + 6 - Math.abs(7 - s), 0);
+        return { prompt: `Two dice: P(total under ${k})?`, answer: `$\\frac{${c}}{36}$` };
+      },
+    },
+    {
+      prompt: "P(both even)?",
+      changed: "Both.",
+      answer: "$\\frac{9}{36}$",
+      vary: (r) => {
+        const [what, n] = r.pick([
+          ["even", 3],
+          ["odd", 3],
+          ["over 4", 2],
+          ["under 3", 2],
+          ["over 2", 4],
+          ["under 5", 4],
+          ["a 6", 1],
+        ] as const);
+        return { prompt: `Two dice: P(both ${what})?`, answer: `$\\frac{${n * n}}{36}$` };
+      },
+    },
+    {
+      prompt: "P(total of 7)?",
+      changed: "Most likely.",
+      answer: "$\\frac{6}{36}$",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        const c = 6 - Math.abs(7 - s);
+        return { prompt: `Two dice: P(total of ${s})?`, answer: `$\\frac{${c}}{36}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Outcomes for two coins?", answer: "4" },
+    {
+      prompt: "Outcomes for two coins?",
+      answer: "4",
+      vary: (r) => {
+        const n = r.int(2, 6);
+        return { prompt: `Outcomes for ${WORDS[n]?.toLowerCase()} coins?`, answer: `${2 ** n}` };
+      },
+    },
     { prompt: "The most likely total with two dice?", answer: "7" },
-    { prompt: "A spinner 1–4 and a dice: how many outcomes?", answer: "24" },
+    {
+      prompt: "A spinner 1–4 and a dice: how many outcomes?",
+      answer: "24",
+      vary: (r) => {
+        const k = r.int(3, 10);
+        return { prompt: `A spinner 1–${k} and a dice: how many outcomes?`, answer: `${6 * k}` };
+      },
+    },
     { prompt: "P(a double) with two dice?", answer: "$\\frac{6}{36}$" },
   ],
   contexts: [

@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Shapes: geometry notation, quadrilaterals, triangles, 3D
 // solids, plans and elevations. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { reject } from "./vary.ts";
 import { PRISM, SQUARE_PYRAMID } from "./y8-shapes.ts";
 
 const notation: TeachPlan = {
@@ -90,7 +91,14 @@ const notation: TeachPlan = {
   ],
   unknown: [
     { prompt: "Name the angle at B in triangle ABC.", answer: "∠ABC or ∠CBA" },
-    { prompt: "AB = AC and ∠ABC = 65°. Find ∠BAC.", answer: "50°" },
+    {
+      prompt: "AB = AC and ∠ABC = 65°. Find ∠BAC.",
+      answer: "50°",
+      vary: (r) => {
+        const b = 5 * r.int(4, 17);
+        return { prompt: `AB = AC and ∠ABC = ${b}°. Find ∠BAC.`, answer: `${180 - 2 * b}°` };
+      },
+    },
     { prompt: "Which symbol means perpendicular?", answer: "⊥" },
     { prompt: "∠PQR = 90°. Which line is ⊥ to PQ?", answer: "QR" },
   ],
@@ -205,7 +213,16 @@ const quadrilaterals: TeachPlan = {
     { prompt: "Diagonals equal and cross at 90°?", changed: "Diagonals.", answer: "Yes" },
   ],
   unknown: [
-    { prompt: "A kite has angles 120°, 70°, 70°. The fourth?", answer: "100°" },
+    {
+      prompt: "A kite has angles 120°, 70°, 70°. The fourth?",
+      answer: "100°",
+      vary: (r) => {
+        const [a, b] = [5 * r.int(12, 30), 5 * r.int(8, 20)];
+        const d = 360 - a - 2 * b;
+        if (d <= 10 || d === b) reject();
+        return { prompt: `A kite has angles ${a}°, ${b}°, ${b}°. The fourth?`, answer: `${d}°` };
+      },
+    },
     { prompt: "Is a square a rectangle?", answer: "Yes" },
     { prompt: "Is every rectangle a parallelogram?", answer: "Yes" },
     {
@@ -315,17 +332,62 @@ const triangles: TeachPlan = {
     answer: "35° each",
   },
   change: [
-    { prompt: "Isosceles, base angles 70°. Top?", answer: "40°" },
-    { prompt: "Base angles 75°?", changed: "Bigger base angles.", answer: "30°" },
-    { prompt: "Base angles 45°?", changed: "Smaller.", answer: "90°" },
-    { prompt: "Base angles 30°?", changed: "Smaller still.", answer: "120°" },
+    {
+      prompt: "Isosceles, base angles 70°. Top?",
+      answer: "40°",
+      vary: (r) => {
+        const b = 5 * r.int(4, 17);
+        if (b === 60) reject();
+        return { prompt: `Isosceles, base angles ${b}°. Top?`, answer: `${180 - 2 * b}°` };
+      },
+    },
+    {
+      prompt: "Base angles 75°?",
+      changed: "Bigger base angles.",
+      answer: "30°",
+      vary: (r) => {
+        const b = 5 * r.int(4, 17);
+        if (b === 60) reject();
+        return { prompt: `Isosceles, base angles ${b}°. Top?`, answer: `${180 - 2 * b}°` };
+      },
+    },
+    {
+      prompt: "Base angles 45°?",
+      changed: "Smaller.",
+      answer: "90°",
+      vary: (r) => {
+        const b = 5 * r.int(4, 17);
+        if (b === 60) reject();
+        return { prompt: `Isosceles, base angles ${b}°. Top?`, answer: `${180 - 2 * b}°` };
+      },
+    },
+    {
+      prompt: "Base angles 30°?",
+      changed: "Smaller still.",
+      answer: "120°",
+      vary: (r) => {
+        const b = 5 * r.int(4, 17);
+        if (b === 60) reject();
+        return { prompt: `Isosceles, base angles ${b}°. Top?`, answer: `${180 - 2 * b}°` };
+      },
+    },
     { prompt: "Base angles 60°?", changed: "All equal.", answer: "60°: equilateral" },
   ],
   unknown: [
     { prompt: "Each angle of an equilateral triangle?", answer: "60°" },
     { prompt: "No equal sides:", answer: "Scalene" },
     { prompt: "Can a triangle have two right angles?", answer: "No: they'd make 180° already" },
-    { prompt: "An isosceles triangle has one angle of 100°. The others?", answer: "40° and 40°" },
+    {
+      prompt: "An isosceles triangle has one angle of 100°. The others?",
+      answer: "40° and 40°",
+      vary: (r) => {
+        const t = 2 * r.int(46, 85);
+        return {
+          prompt: `An isosceles triangle has one angle of ${t}°. The others?`,
+          answer: `${(180 - t) / 2}° and ${(180 - t) / 2}°`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -437,16 +499,85 @@ const solids: TeachPlan = {
   },
   change: [
     { prompt: "Vertices of a cube?", answer: "8" },
-    { prompt: "Of a square-based pyramid?", changed: "A point on top.", answer: "5" },
-    { prompt: "Of a triangular prism?", changed: "Triangle ends.", answer: "6" },
+    {
+      prompt: "Of a square-based pyramid?",
+      changed: "A point on top.",
+      answer: "5",
+      vary: (r) => {
+        const [name, k] = r.pick([
+          ["triangle", 3],
+          ["square", 4],
+          ["pentagon", 5],
+          ["hexagon", 6],
+          ["octagon", 8],
+        ] as const);
+        return { prompt: `Vertices of a ${name}-based pyramid?`, answer: `${k + 1}` };
+      },
+    },
+    {
+      prompt: "Of a triangular prism?",
+      changed: "Triangle ends.",
+      answer: "6",
+      vary: (r) => {
+        const [name, k] = r.pick([
+          ["triangular", 3],
+          ["pentagonal", 5],
+          ["hexagonal", 6],
+          ["octagonal", 8],
+        ] as const);
+        return { prompt: `Vertices of a ${name} prism?`, answer: `${2 * k}` };
+      },
+    },
     { prompt: "Of a cone?", changed: "Curved.", answer: "1" },
     { prompt: "Of a cylinder?", changed: "No point.", answer: "0" },
   ],
   unknown: [
-    { prompt: "F = 6, V = 6. E?", answer: "10" },
-    { prompt: "A prism has 12 vertices. Its end shape?", answer: "Hexagon" },
+    {
+      prompt: "F = 6, V = 6. E?",
+      answer: "10",
+      vary: (r) => {
+        const [f, v] = r.pick([
+          [6, 8],
+          [5, 6],
+          [5, 5],
+          [7, 10],
+          [8, 12],
+          [4, 4],
+          [6, 6],
+          [8, 6],
+          [7, 7],
+        ] as const);
+        return { prompt: `F = ${f}, V = ${v}. E?`, answer: `${f + v - 2}` };
+      },
+    },
+    {
+      prompt: "A prism has 12 vertices. Its end shape?",
+      answer: "Hexagon",
+      vary: (r) => {
+        const [name, k] = r.pick([
+          ["Triangle", 3],
+          ["Pentagon", 5],
+          ["Hexagon", 6],
+          ["Octagon", 8],
+          ["Decagon", 10],
+        ] as const);
+        return { prompt: `A prism has ${2 * k} vertices. Its end shape?`, answer: name };
+      },
+    },
     { prompt: "A solid with 4 triangular faces?", answer: "A triangular-based pyramid" },
-    { prompt: "Edges of a triangular prism?", answer: "9" },
+    {
+      prompt: "Edges of a triangular prism?",
+      answer: "9",
+      vary: (r) => {
+        const [name, k] = r.pick([
+          ["triangular", 3],
+          ["pentagonal", 5],
+          ["hexagonal", 6],
+          ["octagonal", 8],
+        ] as const);
+        return { prompt: `Edges of a ${name} prism?`, answer: `${3 * k}` };
+      },
+    },
   ],
   contexts: [
     {

@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Vectors: column vectors, adding and subtracting, multiplying
 // by a number, and vectors in diagrams. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { reject, pt, col } from "./vary.ts";
 
 const v = (a: number | string, b: number | string) =>
   `$\\begin{pmatrix} ${a} \\\\ ${b} \\end{pmatrix}$`;
@@ -83,17 +84,90 @@ const columnVectors: TeachPlan = {
     answer: `${v(4, -4)} and ${v(-4, 4)}`,
   },
   change: [
-    { prompt: "A(4, 1) to B(1, 3)?", answer: v(-3, 2) },
-    { prompt: "B(1, 3) to A(4, 1)?", changed: "Reversed.", answer: v(3, -2) },
-    { prompt: "A(4, 1) to C(4, 5)?", changed: "Straight up.", answer: v(0, 4) },
-    { prompt: "A(4, 1) to D(−1, −2)?", changed: "Negatives.", answer: v(-5, -3) },
-    { prompt: "A(4, 1) to A(4, 1)?", changed: "Same point.", answer: v(0, 0) },
+    {
+      prompt: "A(4, 1) to B(1, 3)?",
+      answer: v(-3, 2),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(0, 8), r.int(0, 8), r.int(0, 8), r.int(0, 8)];
+        if (a === c || b === d) reject();
+        return { prompt: `A${pt(a, b)} to B${pt(c, d)}?`, answer: `$${col(c - a, d - b)}$` };
+      },
+    },
+    {
+      prompt: "B(1, 3) to A(4, 1)?",
+      changed: "Reversed.",
+      answer: v(3, -2),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(0, 8), r.int(0, 8), r.int(0, 8), r.int(0, 8)];
+        if (a === c || b === d) reject();
+        return { prompt: `B${pt(c, d)} to A${pt(a, b)}?`, answer: `$${col(a - c, b - d)}$` };
+      },
+    },
+    {
+      prompt: "A(4, 1) to C(4, 5)?",
+      changed: "Straight up.",
+      answer: v(0, 4),
+      vary: (r) => {
+        const [a, b, d] = [r.int(0, 8), r.int(0, 8), r.int(0, 8)];
+        if (b === d) reject();
+        return { prompt: `A${pt(a, b)} to C${pt(a, d)}?`, answer: `$${col(0, d - b)}$` };
+      },
+    },
+    {
+      prompt: "A(4, 1) to D(−1, −2)?",
+      changed: "Negatives.",
+      answer: v(-5, -3),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(1, 8), r.int(1, 8), r.int(-6, -1), r.int(-6, -1)];
+        return { prompt: `A${pt(a, b)} to D${pt(c, d)}?`, answer: `$${col(c - a, d - b)}$` };
+      },
+    },
+    {
+      prompt: "A(4, 1) to A(4, 1)?",
+      changed: "Same point.",
+      answer: v(0, 0),
+      vary: (r) => {
+        const [a, b] = [r.int(-5, 8), r.int(-5, 8)];
+        return { prompt: `A${pt(a, b)} to A${pt(a, b)}?`, answer: `$${col(0, 0)}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: `(2, 3) moved by ${v(3, -1)}?`, answer: "(5, 2)" },
-    { prompt: `□ moved by ${v(2, 2)} gives (5, 1).`, answer: "(3, −1)" },
+    {
+      prompt: `(2, 3) moved by ${v(3, -1)}?`,
+      answer: "(5, 2)",
+      vary: (r) => {
+        const [x, y, p, q] = [r.int(-5, 8), r.int(-5, 8), r.int(-6, 6), r.int(-6, 6)];
+        if (p === 0 || q === 0) reject();
+        return { prompt: `${pt(x, y)} moved by $${col(p, q)}$?`, answer: pt(x + p, y + q) };
+      },
+    },
+    {
+      prompt: `□ moved by ${v(2, 2)} gives (5, 1).`,
+      answer: "(3, −1)",
+      vary: (r) => {
+        const [x, y, p, q] = [r.int(-5, 8), r.int(-5, 8), r.int(-6, 6), r.int(-6, 6)];
+        if (p === 0 || q === 0) reject();
+        return { prompt: `□ moved by $${col(p, q)}$ gives ${pt(x + p, y + q)}.`, answer: pt(x, y) };
+      },
+    },
     { prompt: "Across on top or below?", answer: "On top" },
-    { prompt: "The vector for 5 left?", answer: v(-5, 0) },
+    {
+      prompt: "The vector for 5 left?",
+      answer: v(-5, 0),
+      vary: (r) => {
+        const [k, [dir, a, b]] = [
+          r.int(1, 9),
+          r.pick([
+            ["left", -1, 0],
+            ["right", 1, 0],
+            ["up", 0, 1],
+            ["down", 0, -1],
+          ] as const),
+        ];
+        return { prompt: `The vector for ${k} ${dir}?`, answer: `$${col(k * a, k * b)}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -187,14 +261,60 @@ const addSubtract: TeachPlan = {
     answer: v(3, 4),
   },
   change: [
-    { prompt: `${v(4, 1)} − ${v(2, -2)}`, answer: v(2, 3) },
-    { prompt: `${v(4, 1)} − ${v(2, 2)}`, changed: "Positive.", answer: v(2, -1) },
-    { prompt: `${v(4, 1)} − ${v(-2, 2)}`, changed: "Negative top.", answer: v(6, -1) },
-    { prompt: `${v(4, 1)} + ${v(-2, 2)}`, changed: "Add.", answer: v(2, 3) },
-    { prompt: `${v(4, 1)} − ${v(4, 1)}`, changed: "Itself.", answer: v(0, 0) },
+    {
+      prompt: `${v(4, 1)} − ${v(2, -2)}`,
+      answer: v(2, 3),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(1, 9), r.int(1, 9), r.int(1, 9), r.int(-9, -1)];
+        return { prompt: `$${col(a, b)}$ − $${col(c, d)}$`, answer: `$${col(a - c, b - d)}$` };
+      },
+    },
+    {
+      prompt: `${v(4, 1)} − ${v(2, 2)}`,
+      changed: "Positive.",
+      answer: v(2, -1),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(1, 9), r.int(1, 9), r.int(1, 9), r.int(1, 9)];
+        return { prompt: `$${col(a, b)}$ − $${col(c, d)}$`, answer: `$${col(a - c, b - d)}$` };
+      },
+    },
+    {
+      prompt: `${v(4, 1)} − ${v(-2, 2)}`,
+      changed: "Negative top.",
+      answer: v(6, -1),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(1, 9), r.int(1, 9), r.int(-9, -1), r.int(1, 9)];
+        return { prompt: `$${col(a, b)}$ − $${col(c, d)}$`, answer: `$${col(a - c, b - d)}$` };
+      },
+    },
+    {
+      prompt: `${v(4, 1)} + ${v(-2, 2)}`,
+      changed: "Add.",
+      answer: v(2, 3),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(1, 9), r.int(1, 9), r.int(-9, -1), r.int(1, 9)];
+        return { prompt: `$${col(a, b)}$ + $${col(c, d)}$`, answer: `$${col(a + c, b + d)}$` };
+      },
+    },
+    {
+      prompt: `${v(4, 1)} − ${v(4, 1)}`,
+      changed: "Itself.",
+      answer: v(0, 0),
+      vary: (r) => {
+        const [a, b] = [r.int(-9, 9), r.int(-9, 9)];
+        return { prompt: `$${col(a, b)}$ − $${col(a, b)}$`, answer: `$${col(0, 0)}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: `${v(2, 3)} + □ = ${v(5, 1)}`, answer: v(3, -2) },
+    {
+      prompt: `${v(2, 3)} + □ = ${v(5, 1)}`,
+      answer: v(3, -2),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(-6, 9), r.int(-6, 9), r.int(-6, 9), r.int(-6, 9)];
+        return { prompt: `$${col(a, b)}$ + □ = $${col(c, d)}$`, answer: `$${col(c - a, d - b)}$` };
+      },
+    },
     { prompt: `${A} + ${B} vs ${B} + ${A}?`, answer: "The same" },
     { prompt: `${A} − ${A}?`, answer: v(0, 0) },
     { prompt: "Does order matter when subtracting?", answer: "Yes" },
@@ -291,17 +411,108 @@ const scalar: TeachPlan = {
     answer: v(0, 10),
   },
   change: [
-    { prompt: `${A} = ${v(1, 3)}, ${B} = ${v(4, -1)}: 2${A} + ${B}`, answer: v(6, 5) },
-    { prompt: `${A} + 2${B}`, changed: "Double b.", answer: v(9, 1) },
-    { prompt: `2${A} − ${B}`, changed: "Minus.", answer: v(-2, 7) },
-    { prompt: `−${A}`, changed: "Negative.", answer: v(-1, -3) },
-    { prompt: `3${A}`, changed: "Triple.", answer: v(3, 9) },
+    {
+      prompt: `${A} = ${v(1, 3)}, ${B} = ${v(4, -1)}: 2${A} + ${B}`,
+      answer: v(6, 5),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(-5, 6), r.int(-5, 6), r.int(-5, 6), r.int(-5, 6)];
+        return {
+          prompt: `$\\mathbf{a}$ = $${col(a, b)}$, $\\mathbf{b}$ = $${col(c, d)}$: 2$\\mathbf{a}$ + $\\mathbf{b}$`,
+          answer: `$${col(2 * a + c, 2 * b + d)}$`,
+        };
+      },
+    },
+    {
+      prompt: `${A} + 2${B}`,
+      changed: "Double b.",
+      answer: v(9, 1),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(-5, 6), r.int(-5, 6), r.int(-5, 6), r.int(-5, 6)];
+        return {
+          prompt: `$\\mathbf{a}$ = $${col(a, b)}$, $\\mathbf{b}$ = $${col(c, d)}$: $\\mathbf{a}$ + 2$\\mathbf{b}$`,
+          answer: `$${col(a + 2 * c, b + 2 * d)}$`,
+        };
+      },
+    },
+    {
+      prompt: `2${A} − ${B}`,
+      changed: "Minus.",
+      answer: v(-2, 7),
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(-5, 6), r.int(-5, 6), r.int(-5, 6), r.int(-5, 6)];
+        return {
+          prompt: `$\\mathbf{a}$ = $${col(a, b)}$, $\\mathbf{b}$ = $${col(c, d)}$: 2$\\mathbf{a}$ − $\\mathbf{b}$`,
+          answer: `$${col(2 * a - c, 2 * b - d)}$`,
+        };
+      },
+    },
+    {
+      prompt: `−${A}`,
+      changed: "Negative.",
+      answer: v(-1, -3),
+      vary: (r) => {
+        const [a, b] = [r.int(-6, 9), r.int(-6, 9)];
+        if (a === 0 || b === 0) reject();
+        return {
+          prompt: `$\\mathbf{a}$ = $${col(a, b)}$: −$\\mathbf{a}$`,
+          answer: `$${col(-a, -b)}$`,
+        };
+      },
+    },
+    {
+      prompt: `3${A}`,
+      changed: "Triple.",
+      answer: v(3, 9),
+      vary: (r) => {
+        const [a, b, k] = [r.int(-6, 9), r.int(-6, 9), r.int(2, 5)];
+        return {
+          prompt: `$\\mathbf{a}$ = $${col(a, b)}$: ${k}$\\mathbf{a}$`,
+          answer: `$${col(k * a, k * b)}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: `−${A} is…`, answer: "The same length, opposite direction" },
-    { prompt: `k × ${v(2, 3)} = ${v(8, 12)}. Find k.`, answer: "4" },
-    { prompt: `Is ${v(4, 6)} parallel to ${v(2, 3)}?`, answer: "Yes: twice it" },
-    { prompt: `½ × ${v(6, -4)}`, answer: v(3, -2) },
+    {
+      prompt: `k × ${v(2, 3)} = ${v(8, 12)}. Find k.`,
+      answer: "4",
+      vary: (r) => {
+        const [a, b, k] = [r.int(1, 6), r.int(-6, 6), r.int(2, 6)];
+        if (b === 0) reject();
+        return { prompt: `k × $${col(a, b)}$ = $${col(k * a, k * b)}$. Find k.`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: `Is ${v(4, 6)} parallel to ${v(2, 3)}?`,
+      answer: "Yes: twice it",
+      vary: (r) => {
+        const [a, b, [w, k]] = [
+          r.int(1, 6),
+          r.int(-6, 6),
+          r.pick([
+            ["twice", 2],
+            ["three times", 3],
+            ["four times", 4],
+            ["five times", 5],
+          ] as const),
+        ];
+        if (b === 0) reject();
+        return {
+          prompt: `Is $${col(k * a, k * b)}$ parallel to $${col(a, b)}$?`,
+          answer: `Yes: ${w} it`,
+        };
+      },
+    },
+    {
+      prompt: `½ × ${v(6, -4)}`,
+      answer: v(3, -2),
+      vary: (r) => {
+        const [a, b] = [r.int(-6, 6), r.int(-6, 6)];
+        if (a === 0 || b === 0) reject();
+        return { prompt: `½ × $${col(2 * a, 2 * b)}$`, answer: `$${col(a, b)}$` };
+      },
+    },
   ],
   contexts: [
     {
