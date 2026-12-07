@@ -1,6 +1,7 @@
 // Teacher plans for Year 8, Circles and area: the circumference, the area of a circle, and
 // shapes made of pieces. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { round, fixed, range, reject, draw, an, An } from "./vary.ts";
 
 const circumference: TeachPlan = {
   lesson: "y8-area/circumference",
@@ -82,33 +83,101 @@ const circumference: TeachPlan = {
     answer: "75.4 cm",
   },
   change: [
-    { prompt: "Diameter 10 cm. Circumference, to 1 d.p.?", answer: "31.4 cm" },
+    {
+      prompt: "Diameter 10 cm. Circumference, to 1 d.p.?",
+      answer: "31.4 cm",
+      vary: (r) => {
+        const d = r.int(3, 30);
+        return {
+          prompt: `Diameter ${d} cm. Circumference, to 1 d.p.?`,
+          answer: `${fixed(Math.PI * d, 1)} cm`,
+        };
+      },
+    },
     {
       prompt: "Diameter 20 cm. Circumference?",
       changed: "The diameter doubles.",
       answer: "62.8 cm",
+      vary: (r) => {
+        const d = r.int(3, 30);
+        return {
+          prompt: `Diameter ${d} cm. Circumference?`,
+          answer: `${fixed(Math.PI * d, 1)} cm`,
+        };
+      },
     },
     {
       prompt: "Radius 10 cm. Circumference?",
       changed: "The radius, not the diameter.",
       answer: "62.8 cm",
+      vary: (r) => {
+        const a = r.int(2, 20);
+        return {
+          prompt: `Radius ${a} cm. Circumference?`,
+          answer: `${fixed(2 * Math.PI * a, 1)} cm`,
+        };
+      },
     },
     {
       prompt: "Diameter 10 cm. The curved edge of a semicircle?",
       changed: "Half a circle.",
       answer: "15.7 cm",
+      vary: (r) => {
+        const d = r.int(3, 30);
+        return {
+          prompt: `Diameter ${d} cm. The curved edge of a semicircle?`,
+          answer: `${fixed((Math.PI * d) / 2, 1)} cm`,
+        };
+      },
     },
     {
       prompt: "Diameter 10 cm. The whole perimeter of a semicircle?",
       changed: "Add the straight edge.",
       answer: "25.7 cm",
+      vary: (r) => {
+        const d = r.int(3, 30);
+        return {
+          prompt: `Diameter ${d} cm. The whole perimeter of a semicircle?`,
+          answer: `${fixed((Math.PI * d) / 2 + d, 1)} cm`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "A circumference is 31.4 cm. About how long is the diameter?", answer: "10 cm" },
-    { prompt: "A circumference is $12\\pi$ cm. What is the radius?", answer: "6 cm" },
+    {
+      prompt: "A circumference is 31.4 cm. About how long is the diameter?",
+      answer: "10 cm",
+      vary: (r) => {
+        const d = r.int(2, 30);
+        return {
+          prompt: `A circumference is ${fixed(Math.PI * d, 1)} cm. About how long is the diameter?`,
+          answer: `${d} cm`,
+        };
+      },
+    },
+    {
+      prompt: "A circumference is $12\\pi$ cm. What is the radius?",
+      answer: "6 cm",
+      vary: (r) => {
+        const a = r.int(2, 15);
+        return {
+          prompt: `A circumference is $${2 * a}\\pi$ cm. What is the radius?`,
+          answer: `${a} cm`,
+        };
+      },
+    },
     { prompt: "For every circle, circumference ÷ diameter is…", answer: "π, about 3.14" },
-    { prompt: "A wheel goes 157 cm a turn. About what is its diameter?", answer: "50 cm" },
+    {
+      prompt: "A wheel goes 157 cm a turn. About what is its diameter?",
+      answer: "50 cm",
+      vary: (r) => {
+        const d = r.pick([20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, 90]);
+        return {
+          prompt: `A wheel goes ${round(Math.PI * d)} cm a turn. About what is its diameter?`,
+          answer: `${d} cm`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -220,25 +289,112 @@ const circleArea: TeachPlan = {
     answer: "707 cm²",
   },
   change: [
-    { prompt: "Radius 3 cm. Area, to 1 d.p.?", answer: "28.3 cm²" },
-    { prompt: "Diameter 6 cm. Area?", changed: "The diameter is given.", answer: "28.3 cm²" },
-    { prompt: "Radius 6 cm. Area?", changed: "The radius doubles.", answer: "113.1 cm²" },
+    {
+      prompt: "Radius 3 cm. Area, to 1 d.p.?",
+      answer: "28.3 cm²",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Radius ${a} cm. Area, to 1 d.p.?`,
+          answer: `${fixed(Math.PI * a * a, 1)} cm²`,
+        };
+      },
+    },
+    {
+      prompt: "Diameter 6 cm. Area?",
+      changed: "The diameter is given.",
+      answer: "28.3 cm²",
+      vary: (r) => {
+        const a = r.int(2, 10);
+        return {
+          prompt: `Diameter ${2 * a} cm. Area?`,
+          answer: `${fixed(Math.PI * a * a, 1)} cm²`,
+        };
+      },
+    },
+    {
+      prompt: "Radius 6 cm. Area?",
+      changed: "The radius doubles.",
+      answer: "113.1 cm²",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return { prompt: `Radius ${a} cm. Area?`, answer: `${fixed(Math.PI * a * a, 1)} cm²` };
+      },
+    },
     {
       prompt: "Radius 3 cm. The area of a semicircle?",
       changed: "Half a circle.",
       answer: "14.1 cm²",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Radius ${a} cm. The area of a semicircle?`,
+          answer: `${fixed((Math.PI * a * a) / 2, 1)} cm²`,
+        };
+      },
     },
     {
       prompt: "Radius 7 cm. Area in terms of π?",
       changed: "Exact, with π.",
       answer: "$49\\pi$ cm²",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return { prompt: `Radius ${a} cm. Area in terms of π?`, answer: `$${a * a}\\pi$ cm²` };
+      },
     },
   ],
   unknown: [
-    { prompt: "A circle's area is $25\\pi$ cm². What is its radius?", answer: "5 cm" },
-    { prompt: "A circle's area is $16\\pi$ cm². What is its diameter?", answer: "8 cm" },
-    { prompt: "The radius doubles. What happens to the area?", answer: "It is 4 times as big" },
-    { prompt: "A circle's area is about 314 cm². About what is its radius?", answer: "10 cm" },
+    {
+      prompt: "A circle's area is $25\\pi$ cm². What is its radius?",
+      answer: "5 cm",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `A circle's area is $${a * a}\\pi$ cm². What is its radius?`,
+          answer: `${a} cm`,
+        };
+      },
+    },
+    {
+      prompt: "A circle's area is $16\\pi$ cm². What is its diameter?",
+      answer: "8 cm",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `A circle's area is $${a * a}\\pi$ cm². What is its diameter?`,
+          answer: `${2 * a} cm`,
+        };
+      },
+    },
+    {
+      prompt: "The radius doubles. What happens to the area?",
+      answer: "It is 4 times as big",
+      vary: (r) => {
+        const [words, k] = r.pick([
+          ["trebles", 3],
+          ["is 4 times as long", 4],
+          ["is 5 times as long", 5],
+          ["is 6 times as long", 6],
+          ["is 10 times as long", 10],
+          ["halves", 0.5],
+        ] as const);
+        return {
+          prompt: `The radius ${words}. What happens to the area?`,
+          answer: k < 1 ? "It is a quarter as big" : `It is ${k * k} times as big`,
+        };
+      },
+    },
+    {
+      prompt: "A circle's area is about 314 cm². About what is its radius?",
+      answer: "10 cm",
+      vary: (r) => {
+        const a = r.int(2, 20);
+        return {
+          prompt: `A circle's area is about ${round(Math.PI * a * a)} cm². About what is its radius?`,
+          answer: `${a} cm`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -351,40 +507,104 @@ const composite: TeachPlan = {
     answer: "34 m²",
   },
   change: [
-    { prompt: "An 8 by 3 rectangle and a 3 by 4 rectangle joined. Area?", answer: "36 cm²" },
+    {
+      prompt: "An 8 by 3 rectangle and a 3 by 4 rectangle joined. Area?",
+      answer: "36 cm²",
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(4, 12), r.int(2, 6), r.int(2, 6), r.int(2, 8)];
+        return {
+          prompt: `${An(a)} ${a} by ${b} rectangle and ${an(c)} ${c} by ${d} rectangle joined. Area?`,
+          answer: `${a * b + c * d} cm²`,
+        };
+      },
+    },
     {
       prompt: "The same, but the 3 by 4 is cut out of an 8 by 7.",
       changed: "A hole, not an extra.",
       answer: "44 cm²",
+      vary: (r) => {
+        const [a, b] = [r.int(6, 12), r.int(5, 10)];
+        const [c, d] = [r.int(2, a - 2), r.int(2, b - 2)];
+        return {
+          prompt: `The same, but the ${c} by ${d} is cut out of ${an(a)} ${a} by ${b}.`,
+          answer: `${a * b - c * d} cm²`,
+        };
+      },
     },
     {
       prompt: "A 10 by 4 rectangle with a semicircle on the 4 cm end. Area?",
       changed: "A curved piece.",
       answer: "46.3 cm²",
+      vary: (r) => {
+        const a = r.int(6, 15);
+        const b = r.pick([2, 4, 6, 8]);
+        return {
+          prompt: `${An(a)} ${a} by ${b} rectangle with a semicircle on the ${b} cm end. Area?`,
+          answer: `${fixed(a * b + (Math.PI * (b / 2) ** 2) / 2, 1)} cm²`,
+        };
+      },
     },
     {
       prompt: "The same, with a semicircle cut out instead.",
       changed: "Take it away.",
       answer: "33.7 cm²",
+      vary: (r) => {
+        const a = r.int(6, 15);
+        const b = r.pick([2, 4, 6, 8]);
+        return {
+          prompt: `${An(a)} ${a} by ${b} rectangle with a semicircle cut out of the ${b} cm end. Area?`,
+          answer: `${fixed(a * b - (Math.PI * (b / 2) ** 2) / 2, 1)} cm²`,
+        };
+      },
     },
     {
       prompt: "A 6 by 4 rectangle with a triangle (base 6, height 3) on top. Area?",
       changed: "A triangle.",
       answer: "33 cm²",
+      vary: (r) => {
+        const [a, b, h] = [r.int(3, 12), r.int(2, 8), r.int(2, 8)];
+        if ((a * h) % 2) reject();
+        return {
+          prompt: `${An(a)} ${a} by ${b} rectangle with a triangle (base ${a}, height ${h}) on top. Area?`,
+          answer: `${a * b + (a * h) / 2} cm²`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "An L-shape has area 36 cm². One part is 8 by 3. The other is 3 wide. How tall?",
       answer: "4 cm",
+      vary: (r) => {
+        const [a, b, c, h] = [r.int(5, 12), r.int(2, 5), r.int(2, 5), r.int(2, 9)];
+        return {
+          prompt: `An L-shape has area ${a * b + c * h} cm². One part is ${a} by ${b}. The other is ${c} wide. How tall?`,
+          answer: `${h} cm`,
+        };
+      },
     },
     {
       prompt: "A 10 by 8 card has a square hole. 71 cm² is left. How wide is the hole?",
       answer: "3 cm",
+      vary: (r) => {
+        const [a, b] = [r.int(6, 15), r.int(5, 12)];
+        const s = r.int(2, Math.min(a, b) - 2);
+        return {
+          prompt: `${An(a)} ${a} by ${b} card has a square hole. ${a * b - s * s} cm² is left. How wide is the hole?`,
+          answer: `${s} cm`,
+        };
+      },
     },
     {
       prompt: "A shape is a square of side s plus a 2 by 3 rectangle. Its area?",
       answer: "$s^2 + 6$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 9), 2);
+        return {
+          prompt: `A shape is a square of side s plus ${an(a)} ${a} by ${b} rectangle. Its area?`,
+          answer: `$s^2 + ${a * b}$`,
+        };
+      },
     },
     { prompt: "Split an L-shape two ways. Do you get the same area?", answer: "Yes" },
   ],

@@ -35,11 +35,15 @@ describe("more like this", () => {
     expect(copiesOf({ prompt: "No numbers" }, 5, "seed")).toEqual([]);
   });
 
-  it("covers Year 7's variation questions", () => {
-    const year7 = ITEMS.filter(({ lesson }) => lesson.startsWith("y7-"));
-    const varied = year7.filter(({ item }) => item.vary);
-    // The rest are facts with no numbers to change, such as "Is 1 a prime number?".
-    expect(varied.length / year7.length).toBeGreaterThan(0.95);
+  // The rest are facts with no numbers to change, such as "Is 1 a prime number?" or "Name the
+  // four tests for congruence".
+  it.each([
+    ["y7-", 0.95],
+    ["y8-", 0.8],
+  ] as const)("covers the variation questions in %s lessons", (year, share) => {
+    const inYear = ITEMS.filter(({ lesson }) => lesson.startsWith(year));
+    const varied = inYear.filter(({ item }) => item.vary);
+    expect(varied.length / inYear.length).toBeGreaterThan(share);
   });
 
   it("gives questions that differ, render and keep their answers", () => {
@@ -48,7 +52,9 @@ describe("more like this", () => {
       const copies = copiesOf(item, MAX_COPIES, "test");
       expect(copies.length, `${lesson}: ${item.prompt}`).toBeGreaterThanOrEqual(2);
       for (const c of copies) {
-        expect(c.prompt).not.toBe(item.prompt);
+        // A question that keeps its words, such as "Find x.", has a new picture instead.
+        if (c.prompt === item.prompt) expect(c.picture).not.toEqual(item.picture);
+        else expect(c.prompt).not.toBe(item.prompt);
         for (const words of [c.prompt, c.answer]) {
           const where = `${lesson}: ${item.prompt} → ${words}`;
           expect(words.trim(), where).not.toBe("");

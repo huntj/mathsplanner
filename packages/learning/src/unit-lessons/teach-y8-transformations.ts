@@ -1,6 +1,7 @@
 // Teacher plans for Year 8, Transformations: translations, rotations and reflections, each
 // described exactly. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, range, reject, draw, pt } from "./vary.ts";
 
 const v = (a: number, b: number) => `$\\begin{pmatrix} ${a} \\\\ ${b} \\end{pmatrix}$`;
 
@@ -84,17 +85,104 @@ const translate: TeachPlan = {
     answer: `Translation by ${v(-2, -5)}`,
   },
   change: [
-    { prompt: "(1, 1) to (3, 5). Vector?", answer: v(2, 4) },
-    { prompt: "(1, 1) to (−1, 5)?", changed: "Left, not right.", answer: v(-2, 4) },
-    { prompt: "(1, 1) to (−1, −3)?", changed: "Down, not up.", answer: v(-2, -4) },
-    { prompt: "(1, 1) to (3, 1)?", changed: "No up or down.", answer: v(2, 0) },
-    { prompt: "(1, 1) to (1, −4)?", changed: "No across.", answer: v(0, -5) },
+    {
+      prompt: "(1, 1) to (3, 5). Vector?",
+      answer: v(2, 4),
+      vary: (r) => {
+        const [x, y, a, b] = [r.int(-3, 3), r.int(-3, 3), r.int(1, 5), r.int(1, 5)];
+        return { prompt: `${pt(x, y)} to ${pt(x + a, y + b)}. Vector?`, answer: v(a, b) };
+      },
+    },
+    {
+      prompt: "(1, 1) to (−1, 5)?",
+      changed: "Left, not right.",
+      answer: v(-2, 4),
+      vary: (r) => {
+        const [x, y, a, b] = [r.int(-3, 3), r.int(-3, 3), r.int(1, 5), r.int(1, 5)];
+        return { prompt: `${pt(x, y)} to ${pt(x - a, y + b)}?`, answer: v(-a, b) };
+      },
+    },
+    {
+      prompt: "(1, 1) to (−1, −3)?",
+      changed: "Down, not up.",
+      answer: v(-2, -4),
+      vary: (r) => {
+        const [x, y, a, b] = [r.int(-3, 3), r.int(-3, 3), r.int(1, 5), r.int(1, 5)];
+        return { prompt: `${pt(x, y)} to ${pt(x - a, y - b)}?`, answer: v(-a, -b) };
+      },
+    },
+    {
+      prompt: "(1, 1) to (3, 1)?",
+      changed: "No up or down.",
+      answer: v(2, 0),
+      vary: (r) => {
+        const [x, y, a] = [r.int(-3, 3), r.int(-3, 3), r.int(-5, 5)];
+        if (a === 0) reject();
+        return { prompt: `${pt(x, y)} to ${pt(x + a, y)}?`, answer: v(a, 0) };
+      },
+    },
+    {
+      prompt: "(1, 1) to (1, −4)?",
+      changed: "No across.",
+      answer: v(0, -5),
+      vary: (r) => {
+        const [x, y, b] = [r.int(-3, 3), r.int(-3, 3), r.int(-6, 6)];
+        if (b === 0) reject();
+        return { prompt: `${pt(x, y)} to ${pt(x, y + b)}?`, answer: v(0, b) };
+      },
+    },
   ],
   unknown: [
-    { prompt: `(2, 5) is translated by ${v(3, -1)}. Where does it go?`, answer: "(5, 4)" },
-    { prompt: `A point goes to (4, 4) after ${v(1, 2)}. Where did it start?`, answer: "(3, 2)" },
-    { prompt: `Which vector undoes ${v(3, -2)}?`, answer: v(-3, 2) },
-    { prompt: `In ${v(-2, 5)}, the −2 means…`, answer: "2 left" },
+    {
+      prompt: `(2, 5) is translated by ${v(3, -1)}. Where does it go?`,
+      answer: "(5, 4)",
+      vary: (r) => {
+        const [x, y, a, b] = [r.int(-4, 6), r.int(-4, 6), r.int(-5, 5), r.int(-5, 5)];
+        if (a === 0 || b === 0) reject();
+        return {
+          prompt: `${pt(x, y)} is translated by ${v(a, b)}. Where does it go?`,
+          answer: pt(x + a, y + b),
+        };
+      },
+    },
+    {
+      prompt: `A point goes to (4, 4) after ${v(1, 2)}. Where did it start?`,
+      answer: "(3, 2)",
+      vary: (r) => {
+        const [x, y, a, b] = [r.int(-4, 6), r.int(-4, 6), r.int(-5, 5), r.int(-5, 5)];
+        if (a === 0 || b === 0) reject();
+        return {
+          prompt: `A point goes to ${pt(x, y)} after ${v(a, b)}. Where did it start?`,
+          answer: pt(x - a, y - b),
+        };
+      },
+    },
+    {
+      prompt: `Which vector undoes ${v(3, -2)}?`,
+      answer: v(-3, 2),
+      vary: (r) => {
+        const [a, b] = [r.int(-6, 6), r.int(-6, 6)];
+        if (a === 0 || b === 0) reject();
+        return { prompt: `Which vector undoes ${v(a, b)}?`, answer: v(-a, -b) };
+      },
+    },
+    {
+      prompt: `In ${v(-2, 5)}, the −2 means…`,
+      answer: "2 left",
+      vary: (r) => {
+        const [a, b] = [r.int(-6, 6), r.int(-6, 6)];
+        if (a === 0 || b === 0) reject();
+        return r.bool()
+          ? {
+              prompt: `In ${v(a, b)}, the ${tn(a)} means…`,
+              answer: `${Math.abs(a)} ${a < 0 ? "left" : "right"}`,
+            }
+          : {
+              prompt: `In ${v(a, b)}, the ${tn(b)} means…`,
+              answer: `${Math.abs(b)} ${b < 0 ? "down" : "up"}`,
+            };
+      },
+    },
   ],
   contexts: [
     {
@@ -201,20 +289,82 @@ const rotate: TeachPlan = {
     answer: "Rotation 180° about (0, 0)",
   },
   change: [
-    { prompt: "(2, 1), 180° about (0, 0)?", answer: "(−2, −1)" },
-    { prompt: "(−2, 1), 180° about (0, 0)?", changed: "A different start.", answer: "(2, −1)" },
-    { prompt: "(2, 0), 180° about (0, 0)?", changed: "On an axis.", answer: "(−2, 0)" },
+    {
+      prompt: "(2, 1), 180° about (0, 0)?",
+      answer: "(−2, −1)",
+      vary: (r) => {
+        const [x, y] = [r.int(1, 6), r.int(1, 6)];
+        return { prompt: `${pt(x, y)}, 180° about (0, 0)?`, answer: pt(-x, -y) };
+      },
+    },
+    {
+      prompt: "(−2, 1), 180° about (0, 0)?",
+      changed: "A different start.",
+      answer: "(2, −1)",
+      vary: (r) => {
+        const [x, y] = [r.int(1, 6), r.int(1, 6)];
+        return { prompt: `${pt(-x, y)}, 180° about (0, 0)?`, answer: pt(x, -y) };
+      },
+    },
+    {
+      prompt: "(2, 0), 180° about (0, 0)?",
+      changed: "On an axis.",
+      answer: "(−2, 0)",
+      vary: (r) => {
+        const a = r.int(-6, 6);
+        if (a === 0) reject();
+        return r.bool()
+          ? { prompt: `${pt(a, 0)}, 180° about (0, 0)?`, answer: pt(-a, 0) }
+          : { prompt: `${pt(0, a)}, 180° about (0, 0)?`, answer: pt(0, -a) };
+      },
+    },
     {
       prompt: "(2, 0), 90° anticlockwise about (0, 0)?",
       changed: "A quarter turn.",
       answer: "(0, 2)",
+      vary: (r) => {
+        const a = r.int(1, 6);
+        const [x, y] = r.pick([
+          [a, 0],
+          [0, a],
+          [-a, 0],
+          [0, -a],
+        ] as const);
+        return { prompt: `${pt(x, y)}, 90° anticlockwise about (0, 0)?`, answer: pt(-y, x) };
+      },
     },
     { prompt: "(0, 0), 90° about (0, 0)?", changed: "The centre itself.", answer: "(0, 0)" },
   ],
   unknown: [
-    { prompt: "After 180° about (0, 0), a point is at (3, −5). Where was it?", answer: "(−3, 5)" },
+    {
+      prompt: "After 180° about (0, 0), a point is at (3, −5). Where was it?",
+      answer: "(−3, 5)",
+      vary: (r) => {
+        const [x, y] = [r.int(-6, 6), r.int(-6, 6)];
+        if (x === 0 || y === 0) reject();
+        return {
+          prompt: `After 180° about (0, 0), a point is at ${pt(x, y)}. Where was it?`,
+          answer: pt(-x, -y),
+        };
+      },
+    },
     { prompt: "Which point never moves in a rotation?", answer: "The centre" },
-    { prompt: "90° clockwise is the same as how much anticlockwise?", answer: "270°" },
+    {
+      prompt: "90° clockwise is the same as how much anticlockwise?",
+      answer: "270°",
+      vary: (r) => {
+        const a = r.pick([30, 45, 60, 120, 135, 180, 270, 300]);
+        return r.bool()
+          ? {
+              prompt: `${a}° clockwise is the same as how much anticlockwise?`,
+              answer: `${360 - a}°`,
+            }
+          : {
+              prompt: `${a}° anticlockwise is the same as how much clockwise?`,
+              answer: `${360 - a}°`,
+            };
+      },
+    },
     { prompt: "To describe a rotation, give…", answer: "Angle, direction and centre" },
   ],
   contexts: [
@@ -329,16 +479,89 @@ const reflect: TeachPlan = {
     answer: "Reflection in $x = 2$",
   },
   change: [
-    { prompt: "(3, 2) to (3, −2). Mirror?", answer: "The x-axis" },
-    { prompt: "(3, 2) to (−3, 2)?", changed: "x changes instead.", answer: "The y-axis" },
-    { prompt: "(3, 2) to (−1, 2)?", changed: "Not about 0.", answer: "$x = 1$" },
-    { prompt: "(3, 2) to (3, 4)?", changed: "Up and down, not about 0.", answer: "$y = 3$" },
-    { prompt: "(3, 2) to (2, 3)?", changed: "They swap.", answer: "$y = x$" },
+    {
+      prompt: "(3, 2) to (3, −2). Mirror?",
+      answer: "The x-axis",
+      vary: (r) => {
+        const [x, y] = [r.int(-6, 6), r.int(1, 6)];
+        if (x === 0) reject();
+        return { prompt: `${pt(x, y)} to ${pt(x, -y)}. Mirror?`, answer: "The x-axis" };
+      },
+    },
+    {
+      prompt: "(3, 2) to (−3, 2)?",
+      changed: "x changes instead.",
+      answer: "The y-axis",
+      vary: (r) => {
+        const [x, y] = [r.int(1, 6), r.int(-6, 6)];
+        if (y === 0) reject();
+        return { prompt: `${pt(x, y)} to ${pt(-x, y)}?`, answer: "The y-axis" };
+      },
+    },
+    {
+      prompt: "(3, 2) to (−1, 2)?",
+      changed: "Not about 0.",
+      answer: "$x = 1$",
+      vary: (r) => {
+        const [x, y, c] = [r.int(-4, 6), r.int(-5, 5), r.int(-3, 4)];
+        if (x === c || c === 0) reject();
+        return { prompt: `${pt(x, y)} to ${pt(2 * c - x, y)}?`, answer: `$x = ${ln(c)}$` };
+      },
+    },
+    {
+      prompt: "(3, 2) to (3, 4)?",
+      changed: "Up and down, not about 0.",
+      answer: "$y = 3$",
+      vary: (r) => {
+        const [x, y, c] = [r.int(-5, 5), r.int(-4, 6), r.int(-3, 4)];
+        if (y === c || c === 0) reject();
+        return { prompt: `${pt(x, y)} to ${pt(x, 2 * c - y)}?`, answer: `$y = ${ln(c)}$` };
+      },
+    },
+    {
+      prompt: "(3, 2) to (2, 3)?",
+      changed: "They swap.",
+      answer: "$y = x$",
+      vary: (r) => {
+        const [x, y] = draw(r, range(-6, 6), 2);
+        return { prompt: `${pt(x, y)} to ${pt(y, x)}?`, answer: "$y = x$" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "(4, 3) reflected in the x-axis goes to…", answer: "(4, −3)" },
-    { prompt: "(2, 5) reflected in $y = x$ goes to…", answer: "(5, 2)" },
-    { prompt: "(1, 3) reflected in $x = 3$ goes to…", answer: "(5, 3)" },
+    {
+      prompt: "(4, 3) reflected in the x-axis goes to…",
+      answer: "(4, −3)",
+      vary: (r) => {
+        const [x, y] = [r.int(-6, 6), r.int(-6, 6)];
+        if (x === 0 || y === 0) reject();
+        return r.bool()
+          ? { prompt: `${pt(x, y)} reflected in the x-axis goes to…`, answer: pt(x, -y) }
+          : { prompt: `${pt(x, y)} reflected in the y-axis goes to…`, answer: pt(-x, y) };
+      },
+    },
+    {
+      prompt: "(2, 5) reflected in $y = x$ goes to…",
+      answer: "(5, 2)",
+      vary: (r) => {
+        const [x, y] = draw(r, range(-6, 6), 2);
+        return { prompt: `${pt(x, y)} reflected in $y = x$ goes to…`, answer: pt(y, x) };
+      },
+    },
+    {
+      prompt: "(1, 3) reflected in $x = 3$ goes to…",
+      answer: "(5, 3)",
+      vary: (r) => {
+        const [x, y, c] = [r.int(-4, 6), r.int(-5, 5), r.int(-3, 4)];
+        if (x === c || c === 0) reject();
+        return r.bool()
+          ? { prompt: `${pt(x, y)} reflected in $x = ${ln(c)}$ goes to…`, answer: pt(2 * c - x, y) }
+          : {
+              prompt: `${pt(y, x)} reflected in $y = ${ln(c)}$ goes to…`,
+              answer: pt(y, 2 * c - x),
+            };
+      },
+    },
     { prompt: "To describe a reflection, give…", answer: "The mirror line" },
   ],
   contexts: [

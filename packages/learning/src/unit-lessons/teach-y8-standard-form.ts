@@ -1,6 +1,7 @@
 // Teacher plans for Year 8, Standard form: writing big and small numbers, comparing them, and
 // numbers that never run out. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, dec, fr, range, DIGITS, draw } from "./vary.ts";
 
 const write: TeachPlan = {
   lesson: "y8-standard-form/write",
@@ -85,33 +86,118 @@ const write: TeachPlan = {
     answer: "$3.7 \\times 10^4$",
   },
   change: [
-    { prompt: "Write 45 000 in standard form.", answer: "$4.5 \\times 10^4$" },
+    {
+      prompt: "Write 45 000 in standard form.",
+      answer: "$4.5 \\times 10^4$",
+      vary: (r) => {
+        const a = r.pick(range(11, 99).filter((x) => x % 10));
+        const p = r.int(3, 4);
+        return {
+          prompt: `Write ${tn(a * 10 ** (p - 1))} in standard form.`,
+          answer: `$${ln(dec(a, 1))} \\times 10^{${p}}$`,
+        };
+      },
+    },
     {
       prompt: "Write 450 000 in standard form.",
       changed: "10 times bigger.",
       answer: "$4.5 \\times 10^5$",
+      vary: (r) => {
+        const a = r.pick(range(11, 99).filter((x) => x % 10));
+        const p = r.int(5, 7);
+        return {
+          prompt: `Write ${tn(a * 10 ** (p - 1))} in standard form.`,
+          answer: `$${ln(dec(a, 1))} \\times 10^{${p}}$`,
+        };
+      },
     },
     {
       prompt: "Write 4.5 in standard form.",
       changed: "No zeros at all.",
       answer: "$4.5 \\times 10^0$",
+      vary: (r) => {
+        const a = r.pick(range(11, 99).filter((x) => x % 10));
+        return {
+          prompt: `Write ${tn(dec(a, 1))} in standard form.`,
+          answer: `$${ln(dec(a, 1))} \\times 10^{0}$`,
+        };
+      },
     },
     {
       prompt: "Write 0.45 in standard form.",
       changed: "Less than 1.",
       answer: "$4.5 \\times 10^{-1}$",
+      vary: (r) => {
+        const a = r.pick(range(11, 99).filter((x) => x % 10));
+        return {
+          prompt: `Write ${tn(dec(a, 2))} in standard form.`,
+          answer: `$${ln(dec(a, 1))} \\times 10^{-1}$`,
+        };
+      },
     },
     {
       prompt: "Write 0.00045 in standard form.",
       changed: "Much smaller.",
       answer: "$4.5 \\times 10^{-4}$",
+      vary: (r) => {
+        const a = r.pick(range(11, 99).filter((x) => x % 10));
+        const p = r.int(3, 5);
+        return {
+          prompt: `Write ${tn(dec(a, p + 1))} in standard form.`,
+          answer: `$${ln(dec(a, 1))} \\times 10^{-${p}}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Write $6 \\times 10^5$ as an ordinary number.", answer: "600 000" },
-    { prompt: "Write $2.3 \\times 10^{-2}$ as an ordinary number.", answer: "0.023" },
-    { prompt: "$8.1 \\times 10^{\\square } = 8100$. What is the power?", answer: "3" },
-    { prompt: "$\\square  \\times 10^4 = 12\\,000$. What is A?", answer: "1.2" },
+    {
+      prompt: "Write $6 \\times 10^5$ as an ordinary number.",
+      answer: "600 000",
+      vary: (r) => {
+        const d = r.pick(DIGITS);
+        const p = r.int(3, 7);
+        return {
+          prompt: `Write $${d} \\times 10^{${p}}$ as an ordinary number.`,
+          answer: tn(d * 10 ** p),
+        };
+      },
+    },
+    {
+      prompt: "Write $2.3 \\times 10^{-2}$ as an ordinary number.",
+      answer: "0.023",
+      vary: (r) => {
+        const a = r.pick(range(11, 99).filter((x) => x % 10));
+        const p = r.int(1, 4);
+        return {
+          prompt: `Write $${ln(dec(a, 1))} \\times 10^{-${p}}$ as an ordinary number.`,
+          answer: tn(dec(a, p + 1)),
+        };
+      },
+    },
+    {
+      prompt: "$8.1 \\times 10^{\\square } = 8100$. What is the power?",
+      answer: "3",
+      vary: (r) => {
+        const a = r.pick(range(11, 99).filter((x) => x % 10));
+        const p = r.int(2, 5);
+        return {
+          prompt: `$${ln(dec(a, 1))} \\times 10^{\\square } = ${ln(a * 10 ** (p - 1))}$. What is the power?`,
+          answer: `${p}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square  \\times 10^4 = 12\\,000$. What is A?",
+      answer: "1.2",
+      vary: (r) => {
+        const a = r.pick(range(11, 99).filter((x) => x % 10));
+        const p = r.int(3, 6);
+        return {
+          prompt: `$\\square  \\times 10^{${p}} = ${ln(a * 10 ** (p - 1))}$. What is A?`,
+          answer: tn(dec(a, 1)),
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -222,42 +308,120 @@ const compare: TeachPlan = {
     answer: "$4 \\times 10^{-3}$",
   },
   change: [
-    { prompt: "Bigger: $8 \\times 10^2$ or $2 \\times 10^3$?", answer: "$2 \\times 10^3$" },
+    {
+      prompt: "Bigger: $8 \\times 10^2$ or $2 \\times 10^3$?",
+      answer: "$2 \\times 10^3$",
+      vary: (r) => {
+        const [b, a] = draw(r, DIGITS, 2, (x, y) => x < y);
+        const p = r.int(2, 6);
+        return {
+          prompt: `Bigger: $${a} \\times 10^{${p}}$ or $${b} \\times 10^{${p + 1}}$?`,
+          answer: `$${b} \\times 10^{${p + 1}}$`,
+        };
+      },
+    },
     {
       prompt: "Bigger: $8 \\times 10^3$ or $2 \\times 10^3$?",
       changed: "Same power.",
       answer: "$8 \\times 10^3$",
+      vary: (r) => {
+        const [b, a] = draw(r, DIGITS, 2, (x, y) => x < y);
+        const p = r.int(2, 7);
+        return {
+          prompt: `Bigger: $${a} \\times 10^{${p}}$ or $${b} \\times 10^{${p}}$?`,
+          answer: `$${a} \\times 10^{${p}}$`,
+        };
+      },
     },
     {
       prompt: "Bigger: $8 \\times 10^{-3}$ or $2 \\times 10^{-2}$?",
       changed: "Negative powers.",
       answer: "$2 \\times 10^{-2}$",
+      vary: (r) => {
+        const [b, a] = draw(r, DIGITS, 2, (x, y) => x < y);
+        const p = r.int(2, 6);
+        return {
+          prompt: `Bigger: $${a} \\times 10^{-${p}}$ or $${b} \\times 10^{-${p - 1}}$?`,
+          answer: `$${b} \\times 10^{-${p - 1}}$`,
+        };
+      },
     },
     {
       prompt: "Bigger: $1 \\times 10^0$ or $9 \\times 10^{-1}$?",
       changed: "A power of 0.",
       answer: "$1 \\times 10^0$",
+      vary: (r) => {
+        const [a, b] = draw(r, DIGITS, 2, (x, y) => x < y);
+        const p = r.int(-3, 3);
+        return {
+          prompt: `Bigger: $${a} \\times 10^{${p}}$ or $${b} \\times 10^{${p - 1}}$?`,
+          answer: `$${a} \\times 10^{${p}}$`,
+        };
+      },
     },
     {
       prompt: "Bigger: $25 \\times 10^3$ or $3 \\times 10^4$?",
       changed: "One isn't in standard form.",
       answer: "$3 \\times 10^4$",
+      vary: (r) => {
+        const a = r.pick(range(11, 89).filter((x) => x % 10));
+        const b = r.int(Math.floor(a / 10) + 1, 9);
+        const p = r.int(2, 6);
+        return {
+          prompt: `Bigger: $${a} \\times 10^{${p}}$ or $${b} \\times 10^{${p + 1}}$?`,
+          answer: `$${b} \\times 10^{${p + 1}}$`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "$\\square  \\times 10^5$ is bigger than $4 \\times 10^5$. Give a value for □.",
       answer: "Any from 4 up to 10, such as 5",
+      vary: (r) => {
+        const d = r.int(2, 8);
+        const p = r.int(2, 8);
+        return {
+          prompt: `$\\square  \\times 10^{${p}}$ is bigger than $${d} \\times 10^{${p}}$. Give a value for □.`,
+          answer: `Any from ${d} up to 10, such as ${d + 1}`,
+        };
+      },
     },
     {
       prompt: "$3 \\times 10^{\\square }$ is smaller than $3 \\times 10^{-2}$. Give a power.",
       answer: "Such as −3",
+      vary: (r) => {
+        const d = r.pick(DIGITS);
+        const p = r.int(-5, 4);
+        return {
+          prompt: `$${d} \\times 10^{\\square }$ is smaller than $${d} \\times 10^{${p}}$. Give a power.`,
+          answer: `Such as ${tn(p - 1)}`,
+        };
+      },
     },
     {
       prompt: "Write a number in standard form between $10^3$ and $10^4$.",
       answer: "Such as $5 \\times 10^3$",
+      vary: (r) => {
+        const p = r.pick([-5, -4, -3, -2, 2, 3, 4, 5, 6, 7, 8]);
+        const d = r.int(2, 9);
+        return {
+          prompt: `Write a number in standard form between $10^{${p}}$ and $10^{${p + 1}}$.`,
+          answer: `Such as $${d} \\times 10^{${p}}$`,
+        };
+      },
     },
-    { prompt: "How many times bigger is $10^6$ than $10^4$?", answer: "100" },
+    {
+      prompt: "How many times bigger is $10^6$ than $10^4$?",
+      answer: "100",
+      vary: (r) => {
+        const [b, a] = draw(r, range(1, 9), 2, (x, y) => x < y && y - x <= 5);
+        return {
+          prompt: `How many times bigger is $10^{${a}}$ than $10^{${b}}$?`,
+          answer: tn(10 ** (a - b)),
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -375,25 +539,78 @@ const forEver: TeachPlan = {
     answer: "2.305, and many more",
   },
   change: [
-    { prompt: "A number between 3 and 4?", answer: "Such as 3.5" },
-    { prompt: "A number between 3.5 and 3.6?", changed: "A tenth apart.", answer: "Such as 3.55" },
+    {
+      prompt: "A number between 3 and 4?",
+      answer: "Such as 3.5",
+      vary: (r) => {
+        const n = r.int(1, 30);
+        return { prompt: `A number between ${n} and ${n + 1}?`, answer: `Such as ${n}.5` };
+      },
+    },
+    {
+      prompt: "A number between 3.5 and 3.6?",
+      changed: "A tenth apart.",
+      answer: "Such as 3.55",
+      vary: (r) => {
+        const n = r.int(1, 20);
+        const d = r.int(1, 8);
+        return {
+          prompt: `A number between ${n}.${d} and ${n}.${d + 1}?`,
+          answer: `Such as ${n}.${d}5`,
+        };
+      },
+    },
     {
       prompt: "A number between 3.55 and 3.56?",
       changed: "A hundredth apart.",
       answer: "Such as 3.555",
+      vary: (r) => {
+        const n = r.int(1, 20);
+        const [d, e] = [r.int(1, 9), r.int(1, 8)];
+        return {
+          prompt: `A number between ${n}.${d}${e} and ${n}.${d}${e + 1}?`,
+          answer: `Such as ${n}.${d}${e}5`,
+        };
+      },
     },
-    { prompt: "A number between −1 and −1.1?", changed: "Below zero.", answer: "Such as −1.05" },
+    {
+      prompt: "A number between −1 and −1.1?",
+      changed: "Below zero.",
+      answer: "Such as −1.05",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `A number between −${n} and −${n}.1?`, answer: `Such as −${n}.05` };
+      },
+    },
     {
       prompt: "A fraction between $\\frac13$ and $\\frac23$?",
       changed: "Fractions.",
       answer: "Such as $\\frac12$",
+      vary: (r) => {
+        const n = r.int(3, 9);
+        const a = r.int(1, n - 2);
+        return {
+          prompt: `A fraction between $${fr(a, n)}$ and $${fr(a + 1, n)}$?`,
+          answer: `Such as $${fr(2 * a + 1, 2 * n)}$`,
+        };
+      },
     },
   ],
   unknown: [
     { prompt: "What is the biggest whole number?", answer: "There isn't one" },
     { prompt: "What is the smallest positive number?", answer: "There isn't one: halve it again" },
     { prompt: "Is a googol + 1 bigger than a googol?", answer: "Yes" },
-    { prompt: "How many fractions are between 0 and 1?", answer: "Infinitely many" },
+    {
+      prompt: "How many fractions are between 0 and 1?",
+      answer: "Infinitely many",
+      vary: (r) => {
+        const n = r.int(1, 20);
+        return {
+          prompt: `How many fractions are between ${n} and ${n + 1}?`,
+          answer: "Infinitely many",
+        };
+      },
+    },
   ],
   contexts: [
     {

@@ -1,6 +1,7 @@
 // Teacher plans for Year 8, Formulae and equations: using a formula, changing the subject,
 // letters on both sides, brackets, and fractions. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, range, reject, draw, factors, poly } from "./vary.ts";
 
 const formulae: TeachPlan = {
   lesson: "y8-equations/formulae",
@@ -79,17 +80,108 @@ const formulae: TeachPlan = {
     answer: "$y = 19$",
   },
   change: [
-    { prompt: "$v = u + at$: $u = 3$, $a = 2$, $t = 5$.", answer: "13" },
-    { prompt: "$v = u + at$: $u = 3$, $a = 2$, $t = 10$.", changed: "t doubles.", answer: "23" },
-    { prompt: "$v = u + at$: $u = 0$, $a = 2$, $t = 5$.", changed: "u is 0.", answer: "10" },
-    { prompt: "$v = u + at$: $u = 3$, $a = -2$, $t = 5$.", changed: "A negative.", answer: "−7" },
-    { prompt: "$v = u + at$: $u = 3.5$, $a = 2$, $t = 0.5$.", changed: "Decimals.", answer: "4.5" },
+    {
+      prompt: "$v = u + at$: $u = 3$, $a = 2$, $t = 5$.",
+      answer: "13",
+      vary: (r) => {
+        const [u, a, t] = [r.int(1, 12), r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$v = u + at$: $u = ${u}$, $a = ${a}$, $t = ${t}$.`,
+          answer: tn(u + a * t),
+        };
+      },
+    },
+    {
+      prompt: "$v = u + at$: $u = 3$, $a = 2$, $t = 10$.",
+      changed: "t doubles.",
+      answer: "23",
+      vary: (r) => {
+        const [u, a, t] = [r.int(1, 12), r.int(2, 9), r.int(10, 20)];
+        return {
+          prompt: `$v = u + at$: $u = ${u}$, $a = ${a}$, $t = ${t}$.`,
+          answer: tn(u + a * t),
+        };
+      },
+    },
+    {
+      prompt: "$v = u + at$: $u = 0$, $a = 2$, $t = 5$.",
+      changed: "u is 0.",
+      answer: "10",
+      vary: (r) => {
+        const [a, t] = [r.int(2, 9), r.int(2, 12)];
+        return { prompt: `$v = u + at$: $u = 0$, $a = ${a}$, $t = ${t}$.`, answer: tn(a * t) };
+      },
+    },
+    {
+      prompt: "$v = u + at$: $u = 3$, $a = -2$, $t = 5$.",
+      changed: "A negative.",
+      answer: "−7",
+      vary: (r) => {
+        const [u, a, t] = [r.int(1, 12), r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$v = u + at$: $u = ${u}$, $a = -${a}$, $t = ${t}$.`,
+          answer: tn(u - a * t),
+        };
+      },
+    },
+    {
+      prompt: "$v = u + at$: $u = 3.5$, $a = 2$, $t = 0.5$.",
+      changed: "Decimals.",
+      answer: "4.5",
+      vary: (r) => {
+        const [u, a, t] = [r.int(1, 12) + 0.5, r.pick([2, 4, 6, 8]), r.pick([0.5, 1.5, 2.5])];
+        return {
+          prompt: `$v = u + at$: $u = ${ln(u)}$, $a = ${a}$, $t = ${ln(t)}$.`,
+          answer: tn(u + a * t),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$v = u + at$. $v = 20$, $u = 5$, $a = 3$. Find t.", answer: "5" },
-    { prompt: "$P = 2l + 2w$. $P = 30$, $l = 9$. Find w.", answer: "6" },
-    { prompt: "$T = 40w + 20$. A turkey takes 180 minutes. How heavy?", answer: "4 kg" },
-    { prompt: "$y = x^2$. y is 49. What could x be?", answer: "7 or −7" },
+    {
+      prompt: "$v = u + at$. $v = 20$, $u = 5$, $a = 3$. Find t.",
+      answer: "5",
+      vary: (r) => {
+        const [u, a, t] = [r.int(1, 12), r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$v = u + at$. $v = ${u + a * t}$, $u = ${u}$, $a = ${a}$. Find t.`,
+          answer: `${t}`,
+        };
+      },
+    },
+    {
+      prompt: "$P = 2l + 2w$. $P = 30$, $l = 9$. Find w.",
+      answer: "6",
+      vary: (r) => {
+        const [l, w] = [r.int(3, 15), r.int(2, 12)];
+        return {
+          prompt: `$P = 2l + 2w$. $P = ${2 * l + 2 * w}$, $l = ${l}$. Find w.`,
+          answer: `${w}`,
+        };
+      },
+    },
+    {
+      prompt: "$T = 40w + 20$. A turkey takes 180 minutes. How heavy?",
+      answer: "4 kg",
+      vary: (r) => {
+        const w = r.int(2, 12);
+        return {
+          prompt: `$T = 40w + 20$. A turkey takes ${40 * w + 20} minutes. How heavy?`,
+          answer: `${w} kg`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2$. y is 49. What could x be?",
+      answer: "7 or −7",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return {
+          prompt: `$y = x^2$. y is ${n * n}. What could x be?`,
+          answer: `${n} or ${tn(-n)}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -197,35 +289,118 @@ const rearrange: TeachPlan = {
     answer: "$x = \\frac{y - 5}{2}$",
   },
   change: [
-    { prompt: "Make x the subject of $y = x + 2$.", answer: "$x = y - 2$" },
+    {
+      prompt: "Make x the subject of $y = x + 2$.",
+      answer: "$x = y - 2$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return r.bool()
+          ? { prompt: `Make x the subject of $y = x + ${a}$.`, answer: `$x = y - ${a}$` }
+          : { prompt: `Make x the subject of $y = x - ${a}$.`, answer: `$x = y + ${a}$` };
+      },
+    },
     {
       prompt: "Make x the subject of $y = 3x$.",
       changed: "Times, not plus.",
       answer: "$x = \\frac{y}{3}$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return { prompt: `Make x the subject of $y = ${a}x$.`, answer: `$x = \\frac{y}{${a}}$` };
+      },
     },
     {
       prompt: "Make x the subject of $y = 3x + 2$.",
       changed: "Both.",
       answer: "$x = \\frac{y - 2}{3}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return r.bool()
+          ? {
+              prompt: `Make x the subject of $y = ${a}x + ${b}$.`,
+              answer: `$x = \\frac{y - ${b}}{${a}}$`,
+            }
+          : {
+              prompt: `Make x the subject of $y = ${a}x - ${b}$.`,
+              answer: `$x = \\frac{y + ${b}}{${a}}$`,
+            };
+      },
     },
     {
       prompt: "Make x the subject of $y = 3(x + 2)$.",
       changed: "A bracket: the + comes first.",
       answer: "$x = \\frac{y}{3} - 2$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return {
+          prompt: `Make x the subject of $y = ${a}(x + ${b})$.`,
+          answer: `$x = \\frac{y}{${a}} - ${b}$`,
+        };
+      },
     },
     {
       prompt: "Make x the subject of $y = \\frac{x}{3} + 2$.",
       changed: "Dividing.",
       answer: "$x = 3(y - 2)$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return {
+          prompt: `Make x the subject of $y = \\frac{x}{${a}} + ${b}$.`,
+          answer: `$x = ${a}(y - ${b})$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "$A = lw$. Make w the subject.", answer: "$w = \\frac{A}{l}$" },
-    { prompt: "$P = 2l + 2w$. Make l the subject.", answer: "$l = \\frac{P - 2w}{2}$" },
+    {
+      prompt: "$A = lw$. Make w the subject.",
+      answer: "$w = \\frac{A}{l}$",
+      vary: (r) => {
+        const [s, p, q] = r.pick([
+          ["A", "l", "w"],
+          ["V", "I", "R"],
+          ["d", "s", "t"],
+          ["F", "m", "a"],
+          ["P", "I", "V"],
+        ] as const);
+        const [keep, make] = r.bool() ? [p, q] : [q, p];
+        return {
+          prompt: `$${s} = ${p}${q}$. Make ${make} the subject.`,
+          answer: `$${make} = \\frac{${s}}{${keep}}$`,
+        };
+      },
+    },
+    {
+      prompt: "$P = 2l + 2w$. Make l the subject.",
+      answer: "$l = \\frac{P - 2w}{2}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 6), r.int(2, 6)];
+        return r.bool()
+          ? {
+              prompt: `$P = ${a}l + ${b}w$. Make l the subject.`,
+              answer: `$l = \\frac{P - ${b}w}{${a}}$`,
+            }
+          : {
+              prompt: `$P = ${a}l + ${b}w$. Make w the subject.`,
+              answer: `$w = \\frac{P - ${a}l}{${b}}$`,
+            };
+      },
+    },
     { prompt: "$v = u + at$. Make u the subject.", answer: "$u = v - at$" },
     {
       prompt: "$C = 3 + 2m$ and $m = \\frac{C - 3}{2}$. Are they the same rule?",
       answer: "Yes: one rearranged",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 12), 2);
+        return r.bool()
+          ? {
+              prompt: `$C = ${a} + ${b}m$ and $m = \\frac{C - ${a}}{${b}}$. Are they the same rule?`,
+              answer: "Yes: one rearranged",
+            }
+          : {
+              prompt: `$C = ${a} + ${b}m$ and $m = \\frac{C}{${b}} - ${a}$. Are they the same rule?`,
+              answer: `No: it should be $m = \\frac{C - ${a}}{${b}}$`,
+            };
+      },
     },
   ],
   contexts: [
@@ -331,26 +506,115 @@ const bothSides: TeachPlan = {
     answer: "$x = 4$",
   },
   change: [
-    { prompt: "Solve $4x = x + 9$.", answer: "$x = 3$" },
-    { prompt: "Solve $4x = x + 12$.", changed: "A bigger number.", answer: "$x = 4$" },
-    { prompt: "Solve $4x = 2x + 12$.", changed: "More x's on the right.", answer: "$x = 6$" },
+    {
+      prompt: "Solve $4x = x + 9$.",
+      answer: "$x = 3$",
+      vary: (r) => {
+        const [b, a] = draw(r, range(1, 9), 2, (p, q) => p < q);
+        const x = r.int(2, 9);
+        return {
+          prompt: `Solve $${poly([a, "x"])} = ${poly([b, "x"], [(a - b) * x, ""])}$.`,
+          answer: `$x = ${x}$`,
+        };
+      },
+    },
+    {
+      prompt: "Solve $4x = x + 12$.",
+      changed: "A bigger number.",
+      answer: "$x = 4$",
+      vary: (r) => {
+        const [b, a] = draw(r, range(1, 9), 2, (p, q) => p < q);
+        const x = r.int(2, 9);
+        return {
+          prompt: `Solve $${poly([a, "x"])} = ${poly([b, "x"], [(a - b) * x, ""])}$.`,
+          answer: `$x = ${x}$`,
+        };
+      },
+    },
+    {
+      prompt: "Solve $4x = 2x + 12$.",
+      changed: "More x's on the right.",
+      answer: "$x = 6$",
+      vary: (r) => {
+        const [b, a] = draw(r, range(2, 9), 2, (p, q) => p < q);
+        const x = r.int(2, 9);
+        return { prompt: `Solve $${a}x = ${b}x + ${(a - b) * x}$.`, answer: `$x = ${x}$` };
+      },
+    },
     {
       prompt: "Solve $4x + 2 = 2x + 12$.",
       changed: "A number on the left too.",
       answer: "$x = 5$",
+      vary: (r) => {
+        const [b, a] = draw(r, range(2, 9), 2, (p, q) => p < q);
+        const [x, c] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `Solve $${a}x + ${c} = ${b}x + ${(a - b) * x + c}$.`,
+          answer: `$x = ${x}$`,
+        };
+      },
     },
-    { prompt: "Solve $2x + 12 = 4x$.", changed: "The sides swap.", answer: "$x = 6$" },
+    {
+      prompt: "Solve $2x + 12 = 4x$.",
+      changed: "The sides swap.",
+      answer: "$x = 6$",
+      vary: (r) => {
+        const [b, a] = draw(r, range(2, 9), 2, (p, q) => p < q);
+        const x = r.int(2, 9);
+        return { prompt: `Solve $${b}x + ${(a - b) * x} = ${a}x$.`, answer: `$x = ${x}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$5x + \\square  = 3x + 10$ has $x = 3$. What is □?", answer: "4" },
+    {
+      prompt: "$5x + \\square  = 3x + 10$ has $x = 3$. What is □?",
+      answer: "4",
+      vary: (r) => {
+        const [b, a] = draw(r, range(2, 9), 2, (p, q) => p < q);
+        const [x, c] = [r.int(2, 6), r.int(1, 9)];
+        return {
+          prompt: `$${a}x + \\square  = ${b}x + ${(a - b) * x + c}$ has $x = ${x}$. What is □?`,
+          answer: `${c}`,
+        };
+      },
+    },
     {
       prompt: "Write an equation with x on both sides whose answer is 2.",
       answer: "Such as $3x + 1 = x + 5$",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        const [p, q] = [r.int(2, 5), r.int(1, 9)];
+        return {
+          prompt: `Write an equation with x on both sides whose answer is ${n}.`,
+          answer: `Such as $${p}x + ${q} = x + ${q + (p - 1) * n}$`,
+        };
+      },
     },
-    { prompt: "Does $3x + 2 = 3x + 5$ have a solution?", answer: "No: 2 never equals 5" },
+    {
+      prompt: "Does $3x + 2 = 3x + 5$ have a solution?",
+      answer: "No: 2 never equals 5",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        const [b, c] = draw(r, range(1, 12), 2);
+        return {
+          prompt: `Does $${a}x + ${b} = ${a}x + ${c}$ have a solution?`,
+          answer: `No: ${b} never equals ${c}`,
+        };
+      },
+    },
     {
       prompt: "Gym A: £30 + £5 a visit. Gym B: £8 a visit. Which is cheaper for 15 visits?",
       answer: "Gym A (£105 v £120)",
+      vary: (r) => {
+        const [a, f, b] = [r.pick([20, 25, 30, 40, 50]), r.int(3, 6), r.int(7, 10)];
+        const n = r.int(5, 25);
+        const [costA, costB] = [a + f * n, b * n];
+        if (costA === costB) reject();
+        return {
+          prompt: `Gym A: £${a} + £${f} a visit. Gym B: £${b} a visit. Which is cheaper for ${n} visits?`,
+          answer: costA < costB ? `Gym A (£${costA} v £${costB})` : `Gym B (£${costB} v £${costA})`,
+        };
+      },
     },
   ],
   contexts: [
@@ -461,21 +725,98 @@ const brackets: TeachPlan = {
     answer: "$x = 9$",
   },
   change: [
-    { prompt: "Solve $2(x + 5) = 20$.", answer: "$x = 5$" },
-    { prompt: "Solve $2(x + 5) = 30$.", changed: "A bigger total.", answer: "$x = 10$" },
-    { prompt: "Solve $5(x + 2) = 30$.", changed: "A different multiplier.", answer: "$x = 4$" },
-    { prompt: "Solve $2(x + 5) = 7$.", changed: "A small total.", answer: "$x = -1.5$" },
+    {
+      prompt: "Solve $2(x + 5) = 20$.",
+      answer: "$x = 5$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 9)];
+        return { prompt: `Solve $${a}(x + ${b}) = ${a * (x + b)}$.`, answer: `$x = ${x}$` };
+      },
+    },
+    {
+      prompt: "Solve $2(x + 5) = 30$.",
+      changed: "A bigger total.",
+      answer: "$x = 10$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(5, 15)];
+        return { prompt: `Solve $${a}(x + ${b}) = ${a * (x + b)}$.`, answer: `$x = ${x}$` };
+      },
+    },
+    {
+      prompt: "Solve $5(x + 2) = 30$.",
+      changed: "A different multiplier.",
+      answer: "$x = 4$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 9)];
+        return { prompt: `Solve $${a}(x + ${b}) = ${a * (x + b)}$.`, answer: `$x = ${x}$` };
+      },
+    },
+    {
+      prompt: "Solve $2(x + 5) = 7$.",
+      changed: "A small total.",
+      answer: "$x = -1.5$",
+      vary: (r) => {
+        const b = r.int(2, 9);
+        const c = r.pick(range(1, 2 * b - 1).filter((k) => k % 2));
+        return { prompt: `Solve $2(x + ${b}) = ${c}$.`, answer: `$x = ${ln(c / 2 - b)}$` };
+      },
+    },
     {
       prompt: "Solve $2(x + 5) = 3(x + 2)$.",
       changed: "Brackets on both sides.",
       answer: "$x = 4$",
+      vary: (r) => {
+        const [a, c] = draw(r, range(2, 6), 2, (p, q) => p < q);
+        const [x, d] = [r.int(1, 9), r.int(1, 9)];
+        const b = (c * (x + d) - a * x) / a;
+        if (!Number.isInteger(b) || b < 1 || b > 12) reject();
+        return { prompt: `Solve $${a}(x + ${b}) = ${c}(x + ${d})$.`, answer: `$x = ${x}$` };
+      },
     },
   ],
   unknown: [
-    { prompt: "$3(x + \\square ) = 24$ has $x = 5$. What is □?", answer: "3" },
-    { prompt: "$\\square (x + 1) = 20$ has $x = 3$. What is □?", answer: "5" },
-    { prompt: "Write a bracket equation whose answer is 2.", answer: "Such as $4(x + 1) = 12$" },
-    { prompt: "Expand $5(x - 2)$.", answer: "$5x - 10$" },
+    {
+      prompt: "$3(x + \\square ) = 24$ has $x = 5$. What is □?",
+      answer: "3",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$${a}(x + \\square ) = ${a * (x + b)}$ has $x = ${x}$. What is □?`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square (x + 1) = 20$ has $x = 3$. What is □?",
+      answer: "5",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$\\square (x + ${b}) = ${a * (x + b)}$ has $x = ${x}$. What is □?`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "Write a bracket equation whose answer is 2.",
+      answer: "Such as $4(x + 1) = 12$",
+      vary: (r) => {
+        const n = r.int(1, 12);
+        const [a, b] = [r.int(2, 6), r.int(1, 9)];
+        return {
+          prompt: `Write a bracket equation whose answer is ${n}.`,
+          answer: `Such as $${a}(x + ${b}) = ${a * (n + b)}$`,
+        };
+      },
+    },
+    {
+      prompt: "Expand $5(x - 2)$.",
+      answer: "$5x - 10$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 12), r.int(1, 12)];
+        return { prompt: `Expand $${a}(x - ${b})$.`, answer: `$${a}x - ${a * b}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -583,23 +924,95 @@ const fractions: TeachPlan = {
     answer: "$x = 19$",
   },
   change: [
-    { prompt: "Solve $\\frac{x}{4} = 3$.", answer: "$x = 12$" },
-    { prompt: "Solve $\\frac{x}{4} = -3$.", changed: "A negative.", answer: "$x = -12$" },
-    { prompt: "Solve $\\frac{x}{4} = 0.5$.", changed: "A decimal.", answer: "$x = 2$" },
+    {
+      prompt: "Solve $\\frac{x}{4} = 3$.",
+      answer: "$x = 12$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 12)];
+        return { prompt: `Solve $\\frac{x}{${a}} = ${b}$.`, answer: `$x = ${a * b}$` };
+      },
+    },
+    {
+      prompt: "Solve $\\frac{x}{4} = -3$.",
+      changed: "A negative.",
+      answer: "$x = -12$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 12)];
+        return { prompt: `Solve $\\frac{x}{${a}} = -${b}$.`, answer: `$x = -${a * b}$` };
+      },
+    },
+    {
+      prompt: "Solve $\\frac{x}{4} = 0.5$.",
+      changed: "A decimal.",
+      answer: "$x = 2$",
+      vary: (r) => {
+        const a = r.pick([2, 4, 6, 8, 10, 12, 14, 16, 20]);
+        const d = r.pick([0.5, 1.5, 2.5]);
+        return { prompt: `Solve $\\frac{x}{${a}} = ${ln(d)}$.`, answer: `$x = ${ln(a * d)}$` };
+      },
+    },
     {
       prompt: "Solve $\\frac{x}{4} + 1 = 3$.",
       changed: "Added after the fraction.",
       answer: "$x = 8$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 9), r.int(1, 9), r.int(1, 9)];
+        return { prompt: `Solve $\\frac{x}{${a}} + ${b} = ${b + c}$.`, answer: `$x = ${a * c}$` };
+      },
     },
-    { prompt: "Solve $\\frac{x + 1}{4} = 3$.", changed: "Added inside.", answer: "$x = 11$" },
+    {
+      prompt: "Solve $\\frac{x + 1}{4} = 3$.",
+      changed: "Added inside.",
+      answer: "$x = 11$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 9), r.int(1, 9), r.int(2, 9)];
+        return { prompt: `Solve $\\frac{x + ${b}}{${a}} = ${c}$.`, answer: `$x = ${a * c - b}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\frac{x}{\\square } = 6$ has $x = 30$. What is □?", answer: "5" },
-    { prompt: "$\\frac{20}{x} = 4$. Find x.", answer: "5" },
-    { prompt: "$\\frac{x + \\square }{2} = 7$ has $x = 10$. What is □?", answer: "4" },
+    {
+      prompt: "$\\frac{x}{\\square } = 6$ has $x = 30$. What is □?",
+      answer: "5",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 12)];
+        return {
+          prompt: `$\\frac{x}{\\square } = ${b}$ has $x = ${a * b}$. What is □?`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{20}{x} = 4$. Find x.",
+      answer: "5",
+      vary: (r) => {
+        const [x, b] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `$\\frac{${x * b}}{x} = ${b}$. Find x.`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$\\frac{x + \\square }{2} = 7$ has $x = 10$. What is □?",
+      answer: "4",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 5), r.int(1, 9), r.int(1, 15)];
+        if ((x + b) % a) reject();
+        return {
+          prompt: `$\\frac{x + \\square }{${a}} = ${(x + b) / a}$ has $x = ${x}$. What is □?`,
+          answer: `${b}`,
+        };
+      },
+    },
     {
       prompt: "Write a fraction equation whose answer is 10.",
       answer: "Such as $\\frac{x}{2} = 5$",
+      vary: (r) => {
+        const n = r.pick(range(4, 40).filter((k) => factors(k).length > 2));
+        const d = r.pick(factors(n).filter((f) => f > 1 && f < n));
+        return {
+          prompt: `Write a fraction equation whose answer is ${n}.`,
+          answer: `Such as $\\frac{x}{${d}} = ${n / d}$`,
+        };
+      },
     },
   ],
   contexts: [

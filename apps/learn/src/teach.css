@@ -375,6 +375,26 @@
   font-size: 0.75em;
 }
 
+/*
+ * Copies with pictures put the number beside the question, and from six copies, a second row, keep
+ * their pictures small, so ten fit on one screen in two rows of five.
+ */
+.teach-copies .teach-item:has(.teach-item-picture) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 0.2rem 0.5rem;
+}
+
+.teach-copies .teach-item:has(.teach-item-picture) > :not(.teach-item-number, .teach-item-prompt) {
+  grid-column: 1 / -1;
+}
+
+.teach-copies:has(> li:nth-child(6)) .teach-item-picture .pic,
+.teach-copies:has(> li:nth-child(6)) .teach-item-picture svg {
+  max-height: 12vh;
+}
+
 .teach-more-label {
   font-family: var(--display);
   font-size: 0.55em;
