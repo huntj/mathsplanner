@@ -35,6 +35,25 @@ describe("more like this", () => {
     expect(copiesOf({ prompt: "No numbers" }, 5, "seed")).toEqual([]);
   });
 
+  // Choosing copies that share few numbers once favoured "5 left, 5 up" for using one number.
+  it("doesn't favour copies that repeat a number", () => {
+    const item: PlanItem = {
+      prompt: "3 left, 4 up?",
+      answer: "$(-3, 4)$",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return { prompt: `${a} left, ${b} up?`, answer: `$(${-a}, ${b})$` };
+      },
+    };
+    for (const seed of ["a", "b", "c", "d", "e"]) {
+      const pairs = copiesOf(item, MAX_COPIES, seed).filter((c) => {
+        const [a, b] = c.prompt.match(/\d+/g) ?? [];
+        return a === b;
+      });
+      expect(pairs.length, seed).toBeLessThanOrEqual(2);
+    }
+  });
+
   // The rest are facts with no numbers to change, such as "Is 1 a prime number?" or "Name the
   // four tests for congruence".
   it.each([
