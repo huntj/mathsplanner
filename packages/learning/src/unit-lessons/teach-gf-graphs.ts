@@ -2,7 +2,7 @@
 // reciprocal graph, distance–time graphs and other real-life graphs. Each opens with the pupil
 // lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
-import { tn, reject, poly, pt, gbp } from "./vary.ts";
+import { tn, reject, poly, pt, gbp, draw, range } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 const RANGE = { xMin: -4, xMax: 4, yMin: -5, yMax: 5 };
@@ -495,7 +495,7 @@ const reciprocal: TeachPlan = {
       prompt: "$y = \\frac{k}{x}$ through (2, 3). k?",
       answer: "6",
       vary: (r) => {
-        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        const [a, b] = draw(r, range(1, 9), 2);
         return { prompt: `$y = \\frac{k}{x}$ through ${pt(a, b)}. k?`, answer: `${a * b}` };
       },
     },

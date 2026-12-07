@@ -490,7 +490,7 @@ const rootsIntercepts: TeachPlan = {
       changed: "Plus 2.",
       answer: "−2 and 4",
       vary: (r) => {
-        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        const [a, b] = draw(r, range(1, 9), 2);
         return { prompt: `Roots of $y = (x + ${a})(x - ${b})$?`, answer: `${tn(-a)} and ${b}` };
       },
     },
@@ -548,7 +548,7 @@ const rootsIntercepts: TeachPlan = {
       prompt: "Write a quadratic with roots −1 and 2.",
       answer: "$y = (x + 1)(x - 2)$",
       vary: (r) => {
-        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        const [a, b] = draw(r, range(1, 9), 2);
         return {
           prompt: `Write a quadratic with roots ${tn(-a)} and ${b}.`,
           answer: `$y = (x + ${a})(x - ${b})$`,
@@ -854,7 +854,7 @@ const deduceRoots: TeachPlan = {
       changed: "Negative.",
       answer: "$y = (x - 1)(x + 4)$",
       vary: (r) => {
-        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        const [a, b] = draw(r, range(1, 9), 2);
         return {
           prompt: `Roots ${a} and ${tn(-b)}: equation?`,
           answer: `$y = (x - ${a})(x + ${b})$`,
@@ -866,7 +866,7 @@ const deduceRoots: TeachPlan = {
       changed: "Swap sign.",
       answer: "$y = (x + 1)(x - 4)$",
       vary: (r) => {
-        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        const [a, b] = draw(r, range(1, 9), 2);
         return {
           prompt: `Roots ${tn(-a)} and ${b}: equation?`,
           answer: `$y = (x + ${a})(x - ${b})$`,

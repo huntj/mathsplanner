@@ -865,7 +865,7 @@ const fibonacci: TeachPlan = {
       prompt: "□, 5, 8, 13. Find □.",
       answer: "3",
       vary: (r) => {
-        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        const [a, b] = draw(r, range(1, 9), 2);
         return { prompt: `□, ${b}, ${a + b}, ${a + 2 * b}. Find □.`, answer: `${a}` };
       },
     },
