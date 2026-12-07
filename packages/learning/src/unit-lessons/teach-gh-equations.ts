@@ -2,6 +2,7 @@
 // linear and quadratic simultaneous equations, iteration, regions, quadratic inequalities and set
 // notation. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, round, range, reject, draw, poly, pt } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 const SAVINGS: Picture = {
@@ -93,17 +94,73 @@ const fromGraphs: TeachPlan = {
     answer: "$y = 3x - 1$; two solutions",
   },
   change: [
-    { prompt: "$y = x^2$ and $y = x + 2$: solutions?", answer: "−1 or 2" },
-    { prompt: "$y = x^2$ and $y = 1$?", changed: "Flat.", answer: "−1 or 1" },
-    { prompt: "$y = x^2$ and $y = 2x - 1$?", changed: "Touches.", answer: "1 only" },
-    { prompt: "$y = x^2$ and $y = -1$?", changed: "Below.", answer: "None" },
-    { prompt: "$y = x^2$ and $y = 4$?", changed: "4.", answer: "−2 or 2" },
+    {
+      prompt: "$y = x^2$ and $y = x + 2$: solutions?",
+      answer: "−1 or 2",
+      vary: (r) => {
+        const [p, q] = draw(r, range(-4, 4), 2, (a, b) => a < b && a + b !== 0 && a * b !== 0);
+        return {
+          prompt: `$y = x^2$ and $y = ${poly([p + q, "x"], [-p * q, ""])}$: solutions?`,
+          answer: `${tn(p)} or ${tn(q)}`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2$ and $y = 1$?",
+      changed: "Flat.",
+      answer: "−1 or 1",
+      vary: (r) => {
+        const k = r.int(2, 9);
+        return { prompt: `$y = x^2$ and $y = ${k * k}$: solutions?`, answer: `${tn(-k)} or ${k}` };
+      },
+    },
+    {
+      prompt: "$y = x^2$ and $y = 2x - 1$?",
+      changed: "Touches.",
+      answer: "1 only",
+      vary: (r) => {
+        const a = r.pick([-4, -3, -2, -1, 2, 3, 4]);
+        return {
+          prompt: `$y = x^2$ and $y = ${poly([2 * a, "x"], [-a * a, ""])}$: solutions?`,
+          answer: `${tn(a)} only`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2$ and $y = -1$?",
+      changed: "Below.",
+      answer: "None",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `$y = x^2$ and $y = -${k}$: solutions?`, answer: "None" };
+      },
+    },
+    {
+      prompt: "$y = x^2$ and $y = 4$?",
+      changed: "4.",
+      answer: "−2 or 2",
+      vary: (r) => {
+        const k = r.int(3, 12);
+        return { prompt: `$y = x^2$ and $y = ${k * k}$: solutions?`, answer: `${tn(-k)} or ${k}` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Two crossing points means…", answer: "Two solutions" },
     { prompt: "A line touching the curve once means…", answer: "One repeated solution" },
     { prompt: "Why are graph solutions estimates?", answer: "Read by eye" },
-    { prompt: "$x^2 - 5 = 0$ with $y = x^2$: draw?", answer: "$y = 5$" },
+    {
+      prompt: "$x^2 - 5 = 0$ with $y = x^2$: draw?",
+      answer: "$y = 5$",
+      vary: (r) => {
+        const [b, c] = [r.pick([0, 0, -3, -2, -1, 1, 2, 3]), r.int(-9, 9)];
+        if (c === 0) reject();
+        return {
+          prompt: `$${poly([1, "x^2"], [b, "x"], [c, ""])} = 0$ with $y = x^2$: draw?`,
+          answer: `$y = ${poly([-b, "x"], [-c, ""])}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -206,16 +263,78 @@ const linearQuadratic: TeachPlan = {
     answer: "(3, 6) and (−1, −2)",
   },
   change: [
-    { prompt: "$y = x^2$, $y = x + 6$", answer: "(3, 9) and (−2, 4)" },
-    { prompt: "$y = x^2$, $y = 2x$", changed: "2x.", answer: "(0, 0) and (2, 4)" },
-    { prompt: "$y = x^2$, $y = 9$", changed: "Flat.", answer: "(3, 9) and (−3, 9)" },
-    { prompt: "$y = x^2 - 3$, $y = 2x$", changed: "Shifted.", answer: "(3, 6) and (−1, −2)" },
-    { prompt: "$y = x^2$, $y = -1$", changed: "Below.", answer: "No solutions" },
+    {
+      prompt: "$y = x^2$, $y = x + 6$",
+      answer: "(3, 9) and (−2, 4)",
+      vary: (r) => {
+        const [p, q] = draw(r, range(-4, 5), 2, (a, b) => a < b && a + b !== 0 && a * b !== 0);
+        return {
+          prompt: `$y = x^2$, $y = ${poly([p + q, "x"], [-p * q, ""])}$`,
+          answer: `${pt(q, q * q)} and ${pt(p, p * p)}`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2$, $y = 2x$",
+      changed: "2x.",
+      answer: "(0, 0) and (2, 4)",
+      vary: (r) => {
+        const k = r.pick([-5, -4, -3, -2, -1, 1, 3, 4, 5]);
+        return {
+          prompt: `$y = x^2$, $y = ${poly([k, "x"])}$`,
+          answer: `(0, 0) and ${pt(k, k * k)}`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2$, $y = 9$",
+      changed: "Flat.",
+      answer: "(3, 9) and (−3, 9)",
+      vary: (r) => {
+        const k = r.int(1, 10);
+        return {
+          prompt: `$y = x^2$, $y = ${k * k}$`,
+          answer: `${pt(k, k * k)} and ${pt(-k, k * k)}`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2 - 3$, $y = 2x$",
+      changed: "Shifted.",
+      answer: "(3, 6) and (−1, −2)",
+      vary: (r) => {
+        const [p, q] = draw(r, range(-4, 4), 2, (a, b) => a < b && a + b !== 0 && a * b !== 0);
+        const m = p + q;
+        return {
+          prompt: `$y = ${poly([1, "x^2"], [p * q, ""])}$, $y = ${poly([m, "x"])}$`,
+          answer: `${pt(q, m * q)} and ${pt(p, m * p)}`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2$, $y = -1$",
+      changed: "Below.",
+      answer: "No solutions",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `$y = x^2$, $y = -${k}$`, answer: "No solutions" };
+      },
+    },
   ],
   unknown: [
     { prompt: "Substitute the… into the…", answer: "Linear into the quadratic" },
     { prompt: "How many answer pairs at most?", answer: "Two" },
-    { prompt: "$x + y = 5$, $xy = 6$: the pairs?", answer: "(2, 3) and (3, 2)" },
+    {
+      prompt: "$x + y = 5$, $xy = 6$: the pairs?",
+      answer: "(2, 3) and (3, 2)",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (p, q) => p < q);
+        return {
+          prompt: `$x + y = ${a + b}$, $xy = ${a * b}$: the pairs?`,
+          answer: `${pt(a, b)} and ${pt(b, a)}`,
+        };
+      },
+    },
     { prompt: "Why find y for each x?", answer: "Answers come in pairs" },
   ],
   contexts: [
@@ -322,19 +441,79 @@ const iteration: TeachPlan = {
     answer: "1.52",
   },
   change: [
-    { prompt: "$f(1) = -4$, $f(2) = 3$: root between?", answer: "Yes: the sign changes" },
-    { prompt: "$f(1) = 4$, $f(2) = 3$?", changed: "Both +.", answer: "No sign change here" },
-    { prompt: "$f(1) = -4$, $f(2) = -1$?", changed: "Both −.", answer: "No sign change here" },
+    {
+      prompt: "$f(1) = -4$, $f(2) = 3$: root between?",
+      answer: "Yes: the sign changes",
+      vary: (r) => {
+        const [a, u, v] = [r.int(-3, 6), r.int(1, 9), r.int(1, 9)];
+        const [s, t] = r.bool() ? [-u, v] : [u, -v];
+        return {
+          prompt: `$f(${a}) = ${s}$, $f(${a + 1}) = ${t}$: root between?`,
+          answer: "Yes: the sign changes",
+        };
+      },
+    },
+    {
+      prompt: "$f(1) = 4$, $f(2) = 3$?",
+      changed: "Both +.",
+      answer: "No sign change here",
+      vary: (r) => {
+        const [a, u, v] = [r.int(-3, 6), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$f(${a}) = ${u}$, $f(${a + 1}) = ${v}$: root between?`,
+          answer: "No sign change here",
+        };
+      },
+    },
+    {
+      prompt: "$f(1) = -4$, $f(2) = -1$?",
+      changed: "Both −.",
+      answer: "No sign change here",
+      vary: (r) => {
+        const [a, u, v] = [r.int(-3, 6), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$f(${a}) = -${u}$, $f(${a + 1}) = -${v}$: root between?`,
+          answer: "No sign change here",
+        };
+      },
+    },
     {
       prompt: "$f(2.065) = -0.1$, $f(2.075) = 0.2$?",
       changed: "Close.",
       answer: "Yes: 2.07 to 2 d.p.",
+      vary: (r) => {
+        const [x, u, v] = [r.int(101, 499) / 100, r.int(1, 9) / 10, r.int(1, 9) / 10];
+        if (Number.isInteger(x * 10)) reject();
+        return {
+          prompt: `$f(${ln(round(x - 0.005, 3))}) = ${ln(-u)}$, $f(${ln(round(x + 0.005, 3))}) = ${ln(v)}$?`,
+          answer: `Yes: ${tn(x)} to 2 d.p.`,
+        };
+      },
     },
-    { prompt: "$f(3) = 0$?", changed: "Zero.", answer: "3 is a root" },
+    {
+      prompt: "$f(3) = 0$?",
+      changed: "Zero.",
+      answer: "3 is a root",
+      vary: (r) => {
+        const a = r.int(-5, 9);
+        return { prompt: `$f(${a}) = 0$?`, answer: `${tn(a)} is a root` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Iterate until answers…", answer: "Agree to the accuracy asked" },
-    { prompt: "Rearrange $x^3 + 2x = 13$ as $x = \\sqrt[3]{\\square}$.", answer: "$13 - 2x$" },
+    {
+      prompt: "Rearrange $x^3 + 2x = 13$ as $x = \\sqrt[3]{\\square}$.",
+      answer: "$13 - 2x$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(5, 30)];
+        const s = r.pick([1, -1]);
+        return {
+          prompt: `Rearrange $${poly([1, "x^3"], [s * a, "x"])} = ${b}$ as $x = \\sqrt[3]{\\square}$.`,
+          answer: `$${poly([b, ""], [-s * a, "x"])}$`,
+        };
+      },
+    },
     { prompt: "Why check 2.065 and 2.075?", answer: "To prove 2.07 to 2 d.p." },
     { prompt: "Does every rearrangement converge?", answer: "No" },
   ],
@@ -435,11 +614,63 @@ const regions: TeachPlan = {
     answer: "Yes",
   },
   change: [
-    { prompt: "(2, 2) in R?", answer: "Yes" },
-    { prompt: "(4, 2)?", changed: "Further right.", answer: "No: 4 + 2 > 5" },
-    { prompt: "(3, 2)?", changed: "On the line.", answer: "Yes: the line counts" },
-    { prompt: "(0, 3)?", changed: "x = 0.", answer: "No: x < 1" },
-    { prompt: "(1, 1)?", changed: "Corner.", answer: "Yes" },
+    {
+      prompt: "(2, 2) in R?",
+      answer: "Yes",
+      vary: (r) => {
+        const [x, y] = [r.int(3, 6) / 2, r.int(3, 6) / 2];
+        if (x + y >= 5 || (x === 2 && y === 2)) reject();
+        return { prompt: `${pt(x, y)} in R?`, answer: "Yes" };
+      },
+    },
+    {
+      prompt: "(4, 2)?",
+      changed: "Further right.",
+      answer: "No: 4 + 2 > 5",
+      vary: (r) => {
+        const [x, y] = [r.int(1, 6), r.int(1, 6)];
+        if (x + y <= 5 || (x === 4 && y === 2)) reject();
+        return { prompt: `${pt(x, y)} in R?`, answer: `No: ${x} + ${y} > 5` };
+      },
+    },
+    {
+      prompt: "(3, 2)?",
+      changed: "On the line.",
+      answer: "Yes: the line counts",
+      vary: (r) => {
+        const x = r.int(2, 8) / 2;
+        if (x === 3) reject();
+        return { prompt: `${pt(x, 5 - x)} in R?`, answer: "Yes: the line counts" };
+      },
+    },
+    {
+      prompt: "(0, 3)?",
+      changed: "x = 0.",
+      answer: "No: x < 1",
+      vary: (r) => {
+        const [x, y] = [r.pick([-2, -1, 0, 0.5]), r.int(1, 4)];
+        if (x === 0 && y === 3) reject();
+        return { prompt: `${pt(x, y)} in R?`, answer: "No: x < 1" };
+      },
+    },
+    {
+      prompt: "(1, 1)?",
+      changed: "Corner.",
+      answer: "Yes",
+      vary: (r) => {
+        const [x, y] = r.pick([
+          [4, 1],
+          [1, 4],
+          [1, 2],
+          [1, 3],
+          [2, 1],
+          [3, 1],
+          [1, 1.5],
+          [2.5, 1],
+        ] as const);
+        return { prompt: `${pt(x, y)} in R?`, answer: "Yes" };
+      },
+    },
   ],
   unknown: [
     { prompt: "The region of several inequalities is…", answer: "Where all overlap" },
@@ -447,6 +678,14 @@ const regions: TeachPlan = {
     {
       prompt: "R's corners for $y \\ge 1$, $x \\ge 1$, $x + y \\le 5$?",
       answer: "(1, 1), (4, 1), (1, 4)",
+      vary: (r) => {
+        const [a, b, c] = [r.int(0, 3), r.int(0, 3), r.int(4, 10)];
+        if (c - a - b < 2) reject();
+        return {
+          prompt: `R's corners for $y \\ge ${a}$, $x \\ge ${b}$, $x + y \\le ${c}$?`,
+          answer: `${pt(b, a)}, ${pt(c - a, a)}, ${pt(b, c - b)}`,
+        };
+      },
     },
     { prompt: "When can't you test (0, 0)?", answer: "When it's on the line" },
   ],
@@ -555,16 +794,80 @@ const quadraticInequalities: TeachPlan = {
     answer: "$2 < x < 6$",
   },
   change: [
-    { prompt: "$x^2 - x - 6 \\ge 0$", answer: "$x \\le -2$ or $x \\ge 3$" },
-    { prompt: "$\\le 0$", changed: "≤.", answer: "$-2 \\le x \\le 3$" },
-    { prompt: "$< 0$", changed: "Strict.", answer: "$-2 < x < 3$" },
-    { prompt: "$x^2 < 9$", changed: "New.", answer: "$-3 < x < 3$" },
-    { prompt: "$x^2 > 0$", changed: "Zero.", answer: "$x \\ne 0$" },
+    {
+      prompt: "$x^2 - x - 6 \\ge 0$",
+      answer: "$x \\le -2$ or $x \\ge 3$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(-6, 6), 2, (a, b) => a < b);
+        return {
+          prompt: `$${poly([1, "x^2"], [-(p + q), "x"], [p * q, ""])} \\ge 0$`,
+          answer: `$x \\le ${p}$ or $x \\ge ${q}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\le 0$",
+      changed: "≤.",
+      answer: "$-2 \\le x \\le 3$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(-6, 6), 2, (a, b) => a < b);
+        return {
+          prompt: `$${poly([1, "x^2"], [-(p + q), "x"], [p * q, ""])} \\le 0$`,
+          answer: `$${p} \\le x \\le ${q}$`,
+        };
+      },
+    },
+    {
+      prompt: "$< 0$",
+      changed: "Strict.",
+      answer: "$-2 < x < 3$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(-6, 6), 2, (a, b) => a < b);
+        return {
+          prompt: `$${poly([1, "x^2"], [-(p + q), "x"], [p * q, ""])} < 0$`,
+          answer: `$${p} < x < ${q}$`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 < 9$",
+      changed: "New.",
+      answer: "$-3 < x < 3$",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `$x^2 < ${k * k}$`, answer: `$-${k} < x < ${k}$` };
+      },
+    },
+    {
+      prompt: "$x^2 > 0$",
+      changed: "Zero.",
+      answer: "$x \\ne 0$",
+      vary: (r) => {
+        const a = r.pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]);
+        return { prompt: `$(${poly([1, "x"], [-a, ""])})^2 > 0$`, answer: `$x \\ne ${a}$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "< 0 for a ∪: between or outside?", answer: "Between" },
-    { prompt: "$x^2 + 1 < 0$: solutions?", answer: "None" },
-    { prompt: "Integers with $x^2 < 10$?", answer: "−3 to 3" },
+    {
+      prompt: "$x^2 + 1 < 0$: solutions?",
+      answer: "None",
+      vary: (r) => {
+        const k = r.int(2, 20);
+        return { prompt: `$x^2 + ${k} < 0$: solutions?`, answer: "None" };
+      },
+    },
+    {
+      prompt: "Integers with $x^2 < 10$?",
+      answer: "−3 to 3",
+      vary: (r) => {
+        const n = r.int(2, 60);
+        const s = Math.ceil(Math.sqrt(n)) - 1;
+        if (s < 1) reject();
+        return { prompt: `Integers with $x^2 < ${n}$?`, answer: `${tn(-s)} to ${s}` };
+      },
+    },
     { prompt: "Why sketch?", answer: "To see where it's above or below" },
   ],
   contexts: [
@@ -662,21 +965,76 @@ const setNotation: TeachPlan = {
     answer: "$\\{x : x < -2\\} \\cup \\{x : x > 4\\}$",
   },
   change: [
-    { prompt: "$-4 \\le x \\le 4$", answer: "$\\{x : -4 \\le x \\le 4\\}$" },
-    { prompt: "$-4 < x < 4$", changed: "Strict.", answer: "$\\{x : -4 < x < 4\\}$" },
+    {
+      prompt: "$-4 \\le x \\le 4$",
+      answer: "$\\{x : -4 \\le x \\le 4\\}$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(-9, 9), 2, (p, q) => p < q);
+        return { prompt: `$${a} \\le x \\le ${b}$`, answer: `$\\{x : ${a} \\le x \\le ${b}\\}$` };
+      },
+    },
+    {
+      prompt: "$-4 < x < 4$",
+      changed: "Strict.",
+      answer: "$\\{x : -4 < x < 4\\}$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(-9, 9), 2, (p, q) => p < q);
+        return { prompt: `$${a} < x < ${b}$`, answer: `$\\{x : ${a} < x < ${b}\\}$` };
+      },
+    },
     {
       prompt: "$x < -4$ or $x > 4$",
       changed: "Outside.",
       answer: "$\\{x : x < -4\\} \\cup \\{x : x > 4\\}$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(-9, 9), 2, (p, q) => p < q);
+        return {
+          prompt: `$x < ${a}$ or $x > ${b}$`,
+          answer: `$\\{x : x < ${a}\\} \\cup \\{x : x > ${b}\\}$`,
+        };
+      },
     },
-    { prompt: "$x \\ge 0$", changed: "One side.", answer: "$\\{x : x \\ge 0\\}$" },
-    { prompt: "$x = 2$ or $x = 5$", changed: "Two values.", answer: "{2, 5}" },
+    {
+      prompt: "$x \\ge 0$",
+      changed: "One side.",
+      answer: "$\\{x : x \\ge 0\\}$",
+      vary: (r) => {
+        const [op, a] = [r.pick(["\\ge", "\\le", ">", "<"]), r.int(-9, 9)];
+        return { prompt: `$x ${op} ${a}$`, answer: `$\\{x : x ${op} ${a}\\}$` };
+      },
+    },
+    {
+      prompt: "$x = 2$ or $x = 5$",
+      changed: "Two values.",
+      answer: "{2, 5}",
+      vary: (r) => {
+        const [a, b] = draw(r, range(-9, 9), 2, (p, q) => p < q);
+        return { prompt: `$x = ${a}$ or $x = ${b}$`, answer: `{${tn(a)}, ${tn(b)}}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\{x : x \\ge 0\\}$ contains 0?", answer: "Yes" },
+    {
+      prompt: "$\\{x : x \\ge 0\\}$ contains 0?",
+      answer: "Yes",
+      vary: (r) => {
+        const [op, a] = [r.pick(["\\ge", "\\le", ">", "<"]), r.int(-9, 9)];
+        return {
+          prompt: `$\\{x : x ${op} ${a}\\}$ contains ${tn(a)}?`,
+          answer: op.startsWith("\\") ? "Yes" : "No",
+        };
+      },
+    },
     { prompt: "∪ means…", answer: "Or (union)" },
     { prompt: "∩ means…", answer: "And (intersection)" },
-    { prompt: "Integers in $\\{x : 0 < x < 1\\}$?", answer: "None" },
+    {
+      prompt: "Integers in $\\{x : 0 < x < 1\\}$?",
+      answer: "None",
+      vary: (r) => {
+        const a = r.int(-6, 9);
+        return { prompt: `Integers in $\\{x : ${a} < x < ${a + 1}\\}$?`, answer: "None" };
+      },
+    },
   ],
   contexts: [
     {

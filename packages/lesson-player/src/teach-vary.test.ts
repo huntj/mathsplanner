@@ -92,6 +92,13 @@ describe("more like this", () => {
     ["gf-transformations/", 0.7],
     ["gf-trigonometry/", 0.8],
     ["gf-vectors/", 0.55],
+    ["gh-surds/", 0.85],
+    ["gh-fdp/", 0.85],
+    ["gh-proportion/", 0.6],
+    ["gh-expressions/", 0.8],
+    ["gh-equations/", 0.65],
+    ["gh-quadratics/", 0.8],
+    ["gh-sequences/", 0.7],
   ] as const)("covers the variation questions in %s lessons", (year, share) => {
     const inYear = ITEMS.filter(({ lesson }) => lesson.startsWith(year));
     const varied = inYear.filter(({ item }) => item.vary);

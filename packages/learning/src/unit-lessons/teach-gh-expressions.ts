@@ -2,6 +2,7 @@
 // brackets, factorising ax² + bx + c, algebraic fractions and surd expressions. Each opens with
 // the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, hcfOf, range, reject, draw, poly, WORDS } from "./vary.ts";
 
 const identities: TeachPlan = {
   lesson: "gh-expressions/identities",
@@ -78,20 +79,82 @@ const identities: TeachPlan = {
     answer: "$a = 5$, $b = 5$",
   },
   change: [
-    { prompt: "$(x + a)^2 \\equiv x^2 + 8x + 16$", answer: "$a = 4$" },
-    { prompt: "$\\equiv x^2 + 20x + 100$", changed: "20x.", answer: "$a = 10$" },
-    { prompt: "$(x - a)^2 \\equiv x^2 - 6x + 9$", changed: "Minus.", answer: "$a = 3$" },
-    { prompt: "$(x + a)^2 + 1 \\equiv x^2 + 6x + 10$", changed: "Plus 1.", answer: "$a = 3$" },
+    {
+      prompt: "$(x + a)^2 \\equiv x^2 + 8x + 16$",
+      answer: "$a = 4$",
+      vary: (r) => {
+        const a = r.int(1, 12);
+        return { prompt: `$(x + a)^2 \\equiv x^2 + ${2 * a}x + ${a * a}$`, answer: `$a = ${a}$` };
+      },
+    },
+    {
+      prompt: "$\\equiv x^2 + 20x + 100$",
+      changed: "20x.",
+      answer: "$a = 10$",
+      vary: (r) => {
+        const a = r.int(6, 15);
+        return { prompt: `$(x + a)^2 \\equiv x^2 + ${2 * a}x + ${a * a}$`, answer: `$a = ${a}$` };
+      },
+    },
+    {
+      prompt: "$(x - a)^2 \\equiv x^2 - 6x + 9$",
+      changed: "Minus.",
+      answer: "$a = 3$",
+      vary: (r) => {
+        const a = r.int(1, 12);
+        return { prompt: `$(x - a)^2 \\equiv x^2 - ${2 * a}x + ${a * a}$`, answer: `$a = ${a}$` };
+      },
+    },
+    {
+      prompt: "$(x + a)^2 + 1 \\equiv x^2 + 6x + 10$",
+      changed: "Plus 1.",
+      answer: "$a = 3$",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 8), r.int(1, 6)];
+        return {
+          prompt: `$(x + a)^2 + ${k} \\equiv x^2 + ${2 * a}x + ${a * a + k}$`,
+          answer: `$a = ${a}$`,
+        };
+      },
+    },
     {
       prompt: "$(x + a)^2 + b \\equiv x^2 + 6x + 5$",
       changed: "Find b.",
       answer: "$a = 3$, $b = -4$",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 6), r.int(-9, 9)];
+        if (b === 0) reject();
+        return {
+          prompt: `$(x + a)^2 + b \\equiv ${poly([1, "x^2"], [2 * a, "x"], [a * a + b, ""])}$`,
+          answer: `$a = ${a}$, $b = ${b}$`,
+        };
+      },
     },
   ],
   unknown: [
     { prompt: "An identity holds…", answer: "For every value" },
-    { prompt: "$2(x + \\square) - 3 \\equiv 2x + 7$", answer: "5" },
-    { prompt: "$(x + 1)(x + p) \\equiv x^2 + 5x + 4$. p?", answer: "4" },
+    {
+      prompt: "$2(x + \\square) - 3 \\equiv 2x + 7$",
+      answer: "5",
+      vary: (r) => {
+        const [k, s, m] = [r.int(2, 5), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$${k}(x + \\square) - ${m} \\equiv ${poly([k, "x"], [k * s - m, ""])}$`,
+          answer: `${s}`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 1)(x + p) \\equiv x^2 + 5x + 4$. p?",
+      answer: "4",
+      vary: (r) => {
+        const [q, p] = draw(r, range(1, 9), 2, (a) => a <= 5);
+        return {
+          prompt: `$(x + ${q})(x + p) \\equiv x^2 + ${p + q}x + ${p * q}$. p?`,
+          answer: `${p}`,
+        };
+      },
+    },
     { prompt: "Why match coefficients?", answer: "Both sides are equal for every x" },
   ],
   contexts: [
@@ -198,14 +261,70 @@ const proof: TeachPlan = {
     answer: "A multiple of 8",
   },
   change: [
-    { prompt: "$8n + 8$ is a multiple of…", answer: "8" },
-    { prompt: "$6n + 12$?", changed: "6n.", answer: "6" },
-    { prompt: "$12n + 8$?", changed: "HCF 4.", answer: "4" },
-    { prompt: "$9n + 6$?", changed: "HCF 3.", answer: "3" },
-    { prompt: "$10n + 5$?", changed: "HCF 5.", answer: "5" },
+    {
+      prompt: "$8n + 8$ is a multiple of…",
+      answer: "8",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return { prompt: `$${a}n + ${a}$ is a multiple of…`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "$6n + 12$?",
+      changed: "6n.",
+      answer: "6",
+      vary: (r) => {
+        const [a, m] = [r.int(2, 9), r.int(2, 4)];
+        return { prompt: `$${a}n + ${a * m}$ is a multiple of…`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "$12n + 8$?",
+      changed: "HCF 4.",
+      answer: "4",
+      vary: (r) => {
+        const [a, b] = draw(
+          r,
+          range(4, 20),
+          2,
+          (x, y) => hcfOf(x, y) % 2 === 0 && x % y !== 0 && y % x !== 0,
+        );
+        return { prompt: `$${a}n + ${b}$ is a multiple of…`, answer: `${hcfOf(a, b)}` };
+      },
+    },
+    {
+      prompt: "$9n + 6$?",
+      changed: "HCF 3.",
+      answer: "3",
+      vary: (r) => {
+        const [a, b] = draw(
+          r,
+          range(4, 30),
+          2,
+          (x, y) => hcfOf(x, y) % 2 === 1 && hcfOf(x, y) > 1 && x % y !== 0 && y % x !== 0,
+        );
+        return { prompt: `$${a}n + ${b}$ is a multiple of…`, answer: `${hcfOf(a, b)}` };
+      },
+    },
+    {
+      prompt: "$10n + 5$?",
+      changed: "HCF 5.",
+      answer: "5",
+      vary: (r) => {
+        const [b, m] = [r.int(2, 9), r.int(2, 4)];
+        return { prompt: `$${b * m}n + ${b}$ is a multiple of…`, answer: `${b}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Any even number:", answer: "$2n$" },
+    {
+      prompt: "Any even number:",
+      answer: "$2n$",
+      vary: (r) => {
+        const k = r.int(3, 12);
+        return { prompt: `Any multiple of ${k}:`, answer: `$${k}n$` };
+      },
+    },
     { prompt: "A proof must work for…", answer: "Every case" },
     {
       prompt: "Why $2a + 1$ and $2b + 1$, not $2n + 1$ twice?",
@@ -319,16 +438,92 @@ const threeBinomials: TeachPlan = {
     answer: "$x^3 + 4x^2 + x - 6$",
   },
   change: [
-    { prompt: "x coefficient of $(x + 1)(x + 1)(x - 2)$?", answer: "−3" },
-    { prompt: "$(x + 1)(x + 1)(x + 2)$?", changed: "+ 2.", answer: "5" },
-    { prompt: "$(x + 1)(x + 2)(x + 3)$?", changed: "+ 3.", answer: "11" },
-    { prompt: "$(x + 1)^3$?", changed: "Cube.", answer: "3" },
-    { prompt: "$(x - 1)^3$?", changed: "Minus.", answer: "3" },
+    {
+      prompt: "x coefficient of $(x + 1)(x + 1)(x - 2)$?",
+      answer: "−3",
+      vary: (r) => {
+        const [a, b, c] = [r.int(-4, 4), r.int(-4, 4), r.int(-4, 4)];
+        if (a * b * c === 0 || (a > 0 && b > 0 && c > 0)) reject();
+        const br = (k: number) => `(${poly([1, "x"], [k, ""])})`;
+        return {
+          prompt: `x coefficient of $${br(a)}${br(b)}${br(c)}$?`,
+          answer: tn(a * b + b * c + c * a),
+        };
+      },
+    },
+    {
+      prompt: "$(x + 1)(x + 1)(x + 2)$?",
+      changed: "+ 2.",
+      answer: "5",
+      vary: (r) => {
+        const [a, c] = draw(r, range(1, 6), 2);
+        return {
+          prompt: `x coefficient of $(x + ${a})(x + ${a})(x + ${c})$?`,
+          answer: `${a * a + 2 * a * c}`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 1)(x + 2)(x + 3)$?",
+      changed: "+ 3.",
+      answer: "11",
+      vary: (r) => {
+        const [a, b, c] = draw(r, range(1, 6), 3, (p, q, t) => p < q && q < t);
+        return {
+          prompt: `x coefficient of $(x + ${a})(x + ${b})(x + ${c})$?`,
+          answer: `${a * b + b * c + c * a}`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 1)^3$?",
+      changed: "Cube.",
+      answer: "3",
+      vary: (r) => {
+        const a = r.int(2, 8);
+        return { prompt: `x coefficient of $(x + ${a})^3$?`, answer: `${3 * a * a}` };
+      },
+    },
+    {
+      prompt: "$(x - 1)^3$?",
+      changed: "Minus.",
+      answer: "3",
+      vary: (r) => {
+        const a = r.int(2, 8);
+        return { prompt: `x coefficient of $(x - ${a})^3$?`, answer: `${3 * a * a}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Three brackets: products before collecting?", answer: "8" },
-    { prompt: "$x^3$ coefficient of $(2x + 1)(x + 1)(x + 1)$?", answer: "2" },
-    { prompt: "Constant of $(x - 2)^3$?", answer: "−8" },
+    {
+      prompt: "Three brackets: products before collecting?",
+      answer: "8",
+      vary: (r) => {
+        const n = r.int(2, 5);
+        return { prompt: `${WORDS[n]} brackets: products before collecting?`, answer: `${2 ** n}` };
+      },
+    },
+    {
+      prompt: "$x^3$ coefficient of $(2x + 1)(x + 1)(x + 1)$?",
+      answer: "2",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 5), r.int(1, 3), r.int(1, 3)];
+        if (a === 1 && b === 1 && c === 1) reject();
+        const br = (k: number) => `(${poly([k, "x"], [1, ""])})`;
+        return {
+          prompt: `$x^3$ coefficient of $${br(a)}${br(b)}${br(c)}$?`,
+          answer: `${a * b * c}`,
+        };
+      },
+    },
+    {
+      prompt: "Constant of $(x - 2)^3$?",
+      answer: "−8",
+      vary: (r) => {
+        const a = r.pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]);
+        return { prompt: `Constant of $(${poly([1, "x"], [a, ""])})^3$?`, answer: tn(a ** 3) };
+      },
+    },
     { prompt: "Does the order of brackets matter?", answer: "No" },
   ],
   contexts: [
@@ -438,17 +633,105 @@ const factoriseAx2: TeachPlan = {
     answer: "$(2x + 1)$ and $(3x + 2)$ cm",
   },
   change: [
-    { prompt: "$3x^2 + 5x + 2$", answer: "$(3x + 2)(x + 1)$" },
-    { prompt: "$3x^2 + 7x + 2$", changed: "7x.", answer: "$(3x + 1)(x + 2)$" },
-    { prompt: "$3x^2 - 7x + 2$", changed: "Minus.", answer: "$(3x - 1)(x - 2)$" },
-    { prompt: "$9x^2 - 4$", changed: "Squares.", answer: "$(3x - 2)(3x + 2)$" },
-    { prompt: "$3x^2 + x - 2$", changed: "Minus 2.", answer: "$(3x - 2)(x + 1)$" },
+    {
+      prompt: "$3x^2 + 5x + 2$",
+      answer: "$(3x + 2)(x + 1)$",
+      vary: (r) => {
+        const [p, q, s] = [r.int(2, 5), r.int(1, 7), r.int(1, 7)];
+        if (hcfOf(p, q) !== 1 || q <= s) reject();
+        return {
+          prompt: `$${poly([p, "x^2"], [p * s + q, "x"], [q * s, ""])}$`,
+          answer: `$(${poly([p, "x"], [q, ""])})(x + ${s})$`,
+        };
+      },
+    },
+    {
+      prompt: "$3x^2 + 7x + 2$",
+      changed: "7x.",
+      answer: "$(3x + 1)(x + 2)$",
+      vary: (r) => {
+        const [p, q, s] = [r.int(2, 5), r.int(1, 7), r.int(1, 7)];
+        if (hcfOf(p, q) !== 1 || q >= s) reject();
+        return {
+          prompt: `$${poly([p, "x^2"], [p * s + q, "x"], [q * s, ""])}$`,
+          answer: `$(${poly([p, "x"], [q, ""])})(x + ${s})$`,
+        };
+      },
+    },
+    {
+      prompt: "$3x^2 - 7x + 2$",
+      changed: "Minus.",
+      answer: "$(3x - 1)(x - 2)$",
+      vary: (r) => {
+        const [p, q, s] = [r.int(2, 5), r.int(1, 7), r.int(1, 7)];
+        if (hcfOf(p, q) !== 1) reject();
+        return {
+          prompt: `$${poly([p, "x^2"], [-(p * s + q), "x"], [q * s, ""])}$`,
+          answer: `$(${poly([p, "x"], [-q, ""])})(x - ${s})$`,
+        };
+      },
+    },
+    {
+      prompt: "$9x^2 - 4$",
+      changed: "Squares.",
+      answer: "$(3x - 2)(3x + 2)$",
+      vary: (r) => {
+        const [p, q] = [r.int(2, 7), r.int(1, 9)];
+        if (hcfOf(p, q) !== 1) reject();
+        return { prompt: `$${p * p}x^2 - ${q * q}$`, answer: `$(${p}x - ${q})(${p}x + ${q})$` };
+      },
+    },
+    {
+      prompt: "$3x^2 + x - 2$",
+      changed: "Minus 2.",
+      answer: "$(3x - 2)(x + 1)$",
+      vary: (r) => {
+        const [p, q, s] = [r.int(2, 5), r.int(-7, 7), r.int(-7, 7)];
+        if (q * s >= 0 || hcfOf(p, Math.abs(q)) !== 1 || p * s + q === 0) reject();
+        return {
+          prompt: `$${poly([p, "x^2"], [p * s + q, "x"], [q * s, ""])}$`,
+          answer: `$(${poly([p, "x"], [q, ""])})(${poly([1, "x"], [s, ""])})$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "For $ax^2 + bx + c$, the pair multiplies to…", answer: "$ac$" },
-    { prompt: "$(2x + \\square)(x + 3) = 2x^2 + 7x + 3$", answer: "1" },
-    { prompt: "Factorise $4x^2 - 25$.", answer: "$(2x - 5)(2x + 5)$" },
-    { prompt: "Take out a common factor first: $4x^2 + 10x + 4$?", answer: "$2(2x + 1)(x + 2)$" },
+    {
+      prompt: "$(2x + \\square)(x + 3) = 2x^2 + 7x + 3$",
+      answer: "1",
+      vary: (r) => {
+        const [p, q, s] = [r.int(2, 5), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$(${p}x + \\square)(x + ${s}) = ${poly([p, "x^2"], [p * s + q, "x"], [q * s, ""])}$`,
+          answer: `${q}`,
+        };
+      },
+    },
+    {
+      prompt: "Factorise $4x^2 - 25$.",
+      answer: "$(2x - 5)(2x + 5)$",
+      vary: (r) => {
+        const [p, q] = [r.int(2, 7), r.int(1, 9)];
+        if (hcfOf(p, q) !== 1) reject();
+        return {
+          prompt: `Factorise $${p * p}x^2 - ${q * q}$.`,
+          answer: `$(${p}x - ${q})(${p}x + ${q})$`,
+        };
+      },
+    },
+    {
+      prompt: "Take out a common factor first: $4x^2 + 10x + 4$?",
+      answer: "$2(2x + 1)(x + 2)$",
+      vary: (r) => {
+        const [k, p, q, s] = [r.int(2, 3), r.int(2, 3), r.int(1, 5), r.int(1, 5)];
+        if (hcfOf(p, q) !== 1) reject();
+        return {
+          prompt: `Take out a common factor first: $${poly([k * p, "x^2"], [k * (p * s + q), "x"], [k * q * s, ""])}$?`,
+          answer: `$${k}(${p}x + ${q})(x + ${s})$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -557,24 +840,95 @@ const algebraicFractions: TeachPlan = {
     answer: "$\\frac{x}{x - 4}$",
   },
   change: [
-    { prompt: "$\\frac{x^2 - 4}{x - 2}$", answer: "$x + 2$" },
-    { prompt: "$\\frac{x^2 - 4}{x^2 - 2x}$", changed: "x bottom.", answer: "$\\frac{x + 2}{x}$" },
+    {
+      prompt: "$\\frac{x^2 - 4}{x - 2}$",
+      answer: "$x + 2$",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        return { prompt: `$\\frac{x^2 - ${a * a}}{x - ${a}}$`, answer: `$x + ${a}$` };
+      },
+    },
+    {
+      prompt: "$\\frac{x^2 - 4}{x^2 - 2x}$",
+      changed: "x bottom.",
+      answer: "$\\frac{x + 2}{x}$",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        return {
+          prompt: `$\\frac{x^2 - ${a * a}}{${poly([1, "x^2"], [-a, "x"])}}$`,
+          answer: `$\\frac{x + ${a}}{x}$`,
+        };
+      },
+    },
     {
       prompt: "$\\frac{x^2 - 4}{x^2 + 4x + 4}$",
       changed: "Square below.",
       answer: "$\\frac{x - 2}{x + 2}$",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        return {
+          prompt: `$\\frac{x^2 - ${a * a}}{x^2 + ${2 * a}x + ${a * a}}$`,
+          answer: `$\\frac{x - ${a}}{x + ${a}}$`,
+        };
+      },
     },
-    { prompt: "$\\frac{1}{x} + \\frac{1}{3x}$", changed: "Add.", answer: "$\\frac{4}{3x}$" },
-    { prompt: "$\\frac{2}{x} - \\frac{1}{3x}$", changed: "Subtract.", answer: "$\\frac{5}{3x}$" },
+    {
+      prompt: "$\\frac{1}{x} + \\frac{1}{3x}$",
+      changed: "Add.",
+      answer: "$\\frac{4}{3x}$",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 4), r.int(2, 9)];
+        return {
+          prompt: `$\\frac{${a}}{x} + \\frac{1}{${k}x}$`,
+          answer: `$\\frac{${a * k + 1}}{${k}x}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{2}{x} - \\frac{1}{3x}$",
+      changed: "Subtract.",
+      answer: "$\\frac{5}{3x}$",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 5), r.int(2, 9)];
+        return {
+          prompt: `$\\frac{${a}}{x} - \\frac{1}{${k}x}$`,
+          answer: `$\\frac{${a * k - 1}}{${k}x}$`,
+        };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "Why can't you cancel x in $\\frac{x + 3}{x}$?",
       answer: "x is a term on top, not a factor",
     },
-    { prompt: "$\\frac{\\square}{x + 1} = x - 1$", answer: "$x^2 - 1$" },
-    { prompt: "$\\frac{2x}{x^2}$", answer: "$\\frac2x$" },
-    { prompt: "$\\frac{x}{2} + \\frac{x}{3}$", answer: "$\\frac{5x}{6}$" },
+    {
+      prompt: "$\\frac{\\square}{x + 1} = x - 1$",
+      answer: "$x^2 - 1$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return { prompt: `$\\frac{\\square}{x + ${a}} = x - ${a}$`, answer: `$x^2 - ${a * a}$` };
+      },
+    },
+    {
+      prompt: "$\\frac{2x}{x^2}$",
+      answer: "$\\frac2x$",
+      vary: (r) => {
+        const k = r.int(3, 12);
+        return { prompt: `$\\frac{${k}x}{x^2}$`, answer: `$\\frac{${k}}{x}$` };
+      },
+    },
+    {
+      prompt: "$\\frac{x}{2} + \\frac{x}{3}$",
+      answer: "$\\frac{5x}{6}$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 9), 2, (p, q) => p < q && hcfOf(p, q) === 1);
+        return {
+          prompt: `$\\frac{x}{${a}} + \\frac{x}{${b}}$`,
+          answer: `$\\frac{${a + b}x}{${a * b}}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -683,16 +1037,93 @@ const surdExpressions: TeachPlan = {
     answer: "$8 + 4\\sqrt5$",
   },
   change: [
-    { prompt: "$(3 - \\sqrt2)^2$", answer: "$11 - 6\\sqrt2$" },
-    { prompt: "$(3 + \\sqrt2)^2$", changed: "Plus.", answer: "$11 + 6\\sqrt2$" },
-    { prompt: "$(3 + \\sqrt2)(3 - \\sqrt2)$", changed: "Conjugates.", answer: "7" },
-    { prompt: "$(\\sqrt5 + 1)(\\sqrt5 + 3)$", changed: "√5.", answer: "$8 + 4\\sqrt5$" },
-    { prompt: "$(\\sqrt5 + 1)(\\sqrt5 - 1)$", changed: "Conjugates.", answer: "4" },
+    {
+      prompt: "$(3 - \\sqrt2)^2$",
+      answer: "$11 - 6\\sqrt2$",
+      vary: (r) => {
+        const [a, n] = [r.int(2, 6), r.pick([2, 3, 5, 6, 7])];
+        return {
+          prompt: `$(${a} - \\sqrt{${n}})^2$`,
+          answer: `$${a * a + n} - ${2 * a}\\sqrt{${n}}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(3 + \\sqrt2)^2$",
+      changed: "Plus.",
+      answer: "$11 + 6\\sqrt2$",
+      vary: (r) => {
+        const [a, n] = [r.int(2, 6), r.pick([2, 3, 5, 6, 7])];
+        return {
+          prompt: `$(${a} + \\sqrt{${n}})^2$`,
+          answer: `$${a * a + n} + ${2 * a}\\sqrt{${n}}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(3 + \\sqrt2)(3 - \\sqrt2)$",
+      changed: "Conjugates.",
+      answer: "7",
+      vary: (r) => {
+        const [a, n] = [r.int(2, 9), r.pick([2, 3, 5, 6, 7])];
+        if (a * a <= n) reject();
+        return { prompt: `$(${a} + \\sqrt{${n}})(${a} - \\sqrt{${n}})$`, answer: `${a * a - n}` };
+      },
+    },
+    {
+      prompt: "$(\\sqrt5 + 1)(\\sqrt5 + 3)$",
+      changed: "√5.",
+      answer: "$8 + 4\\sqrt5$",
+      vary: (r) => {
+        const [[a, b], n] = [draw(r, range(1, 6), 2, (p, q) => p < q), r.pick([2, 3, 5, 6, 7])];
+        return {
+          prompt: `$(\\sqrt{${n}} + ${a})(\\sqrt{${n}} + ${b})$`,
+          answer: `$${n + a * b} + ${a + b}\\sqrt{${n}}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(\\sqrt5 + 1)(\\sqrt5 - 1)$",
+      changed: "Conjugates.",
+      answer: "4",
+      vary: (r) => {
+        const [a, n] = [r.int(1, 4), r.pick([3, 5, 6, 7, 10, 11, 13, 14, 15, 17, 19])];
+        if (n <= a * a) reject();
+        return { prompt: `$(\\sqrt{${n}} + ${a})(\\sqrt{${n}} - ${a})$`, answer: `${n - a * a}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\frac{6}{\\sqrt2}$", answer: "$3\\sqrt2$" },
-    { prompt: "$(a + \\sqrt3)^2 = 7 + 4\\sqrt3$. a?", answer: "2" },
-    { prompt: "$\\sqrt{50} - \\sqrt{18}$", answer: "$2\\sqrt2$" },
+    {
+      prompt: "$\\frac{6}{\\sqrt2}$",
+      answer: "$3\\sqrt2$",
+      vary: (r) => {
+        const [k, n] = [r.int(2, 9), r.pick([2, 3, 5, 7])];
+        return { prompt: `$\\frac{${k * n}}{\\sqrt{${n}}}$`, answer: `$${k}\\sqrt{${n}}$` };
+      },
+    },
+    {
+      prompt: "$(a + \\sqrt3)^2 = 7 + 4\\sqrt3$. a?",
+      answer: "2",
+      vary: (r) => {
+        const [a, n] = [r.int(1, 6), r.pick([2, 3, 5, 6, 7])];
+        return {
+          prompt: `$(a + \\sqrt{${n}})^2 = ${a * a + n} + ${2 * a}\\sqrt{${n}}$. a?`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\sqrt{50} - \\sqrt{18}$",
+      answer: "$2\\sqrt2$",
+      vary: (r) => {
+        const [[b, a], n] = [draw(r, range(2, 6), 2, (p, q) => p < q), r.pick([2, 3, 5])];
+        return {
+          prompt: `$\\sqrt{${a * a * n}} - \\sqrt{${b * b * n}}$`,
+          answer: `$${a - b === 1 ? "" : a - b}\\sqrt{${n}}$`,
+        };
+      },
+    },
     { prompt: "Can $11 - 6\\sqrt2$ be simplified?", answer: "No: unlike terms" },
   ],
   contexts: [

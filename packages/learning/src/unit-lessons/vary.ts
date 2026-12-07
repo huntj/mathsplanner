@@ -328,3 +328,29 @@ export function piOf(n: number, d = 1): string {
 
 /** A column vector in LaTeX. */
 export const col = (a: number, b: number) => `\\begin{pmatrix} ${a} \\\\ ${b} \\end{pmatrix}`;
+
+/**
+ * p/q as a decimal in LaTeX, with dots over the first and last digits that repeat: 0.1\dot{6},
+ * 0.\dot{1}4285\dot{7}, or 0.125 when it ends.
+ */
+export function recurring(p: number, q: number): string {
+  const whole = Math.floor(p / q);
+  let rem = p % q;
+  const digits: number[] = [];
+  const at = new Map<number, number>();
+  while (rem !== 0 && !at.has(rem)) {
+    at.set(rem, digits.length);
+    rem *= 10;
+    digits.push(Math.floor(rem / q));
+    rem %= q;
+  }
+  if (rem === 0) return digits.length ? `${whole}.${digits.join("")}` : `${whole}`;
+  const start = at.get(rem) ?? 0;
+  const cycle = digits.slice(start);
+  const dot = (d: number[]) => `\\dot{${d.join("")}}`;
+  const dotted =
+    cycle.length === 1
+      ? dot(cycle)
+      : `${dot(cycle.slice(0, 1))}${cycle.slice(1, -1).join("")}${dot(cycle.slice(-1))}`;
+  return `${whole}.${digits.slice(0, start).join("")}${dotted}`;
+}

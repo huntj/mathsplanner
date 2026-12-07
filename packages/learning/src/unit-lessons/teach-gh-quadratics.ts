@@ -2,6 +2,7 @@
 // perpendicular lines, completing the square, the quadratic formula, rearranging first and turning
 // points. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, hcfOf, range, reject, draw, poly, pt } from "./vary.ts";
 
 const functions: TeachPlan = {
   lesson: "gh-quadratics/functions",
@@ -79,17 +80,78 @@ const functions: TeachPlan = {
     answer: "$\\frac{x - 32}{1.8}$",
   },
   change: [
-    { prompt: "$f(x) = x + 5$: $f^{-1}$?", answer: "$x - 5$" },
-    { prompt: "$f(x) = 2x + 5$?", changed: "× 2.", answer: "$\\frac{x - 5}{2}$" },
-    { prompt: "$f(x) = \\frac{x}{2} + 5$?", changed: "÷ 2.", answer: "$2(x - 5)$" },
-    { prompt: "$f(x) = \\frac{x + 5}{2}$?", changed: "Order.", answer: "$2x - 5$" },
-    { prompt: "$f(x) = 5 - x$?", changed: "Minus x.", answer: "$5 - x$" },
+    {
+      prompt: "$f(x) = x + 5$: $f^{-1}$?",
+      answer: "$x - 5$",
+      vary: (r) => {
+        const a = r.int(1, 12);
+        return { prompt: `$f(x) = x + ${a}$: $f^{-1}$?`, answer: `$x - ${a}$` };
+      },
+    },
+    {
+      prompt: "$f(x) = 2x + 5$?",
+      changed: "× 2.",
+      answer: "$\\frac{x - 5}{2}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `$f(x) = ${a}x + ${b}$: $f^{-1}$?`, answer: `$\\frac{x - ${b}}{${a}}$` };
+      },
+    },
+    {
+      prompt: "$f(x) = \\frac{x}{2} + 5$?",
+      changed: "÷ 2.",
+      answer: "$2(x - 5)$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `$f(x) = \\frac{x}{${a}} + ${b}$: $f^{-1}$?`, answer: `$${a}(x - ${b})$` };
+      },
+    },
+    {
+      prompt: "$f(x) = \\frac{x + 5}{2}$?",
+      changed: "Order.",
+      answer: "$2x - 5$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `$f(x) = \\frac{x + ${b}}{${a}}$: $f^{-1}$?`, answer: `$${a}x - ${b}$` };
+      },
+    },
+    {
+      prompt: "$f(x) = 5 - x$?",
+      changed: "Minus x.",
+      answer: "$5 - x$",
+      vary: (r) => {
+        const a = r.int(1, 20);
+        if (a === 5) reject();
+        return { prompt: `$f(x) = ${a} - x$: $f^{-1}$?`, answer: `$${a} - x$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "$fg(x)$ means…", answer: "g first, then f" },
-    { prompt: "$f(x) = 3x$, $f(\\square) = 12$", answer: "4" },
-    { prompt: "$ff(x)$ for $f(x) = x + 2$?", answer: "$x + 4$" },
-    { prompt: "$f^{-1}(f(5))$?", answer: "5" },
+    {
+      prompt: "$f(x) = 3x$, $f(\\square) = 12$",
+      answer: "4",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 9), r.int(2, 12)];
+        return { prompt: `$f(x) = ${a}x$, $f(\\square) = ${a * k}$`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$ff(x)$ for $f(x) = x + 2$?",
+      answer: "$x + 4$",
+      vary: (r) => {
+        const a = r.int(3, 12);
+        return { prompt: `$ff(x)$ for $f(x) = x + ${a}$?`, answer: `$x + ${2 * a}$` };
+      },
+    },
+    {
+      prompt: "$f^{-1}(f(5))$?",
+      answer: "5",
+      vary: (r) => {
+        const k = r.int(-9, 20);
+        return { prompt: `$f^{-1}(f(${k}))$?`, answer: tn(k) };
+      },
+    },
   ],
   contexts: [
     {
@@ -201,17 +263,112 @@ const perpendicular: TeachPlan = {
     answer: "$y = -3x + 7$",
   },
   change: [
-    { prompt: "Perp. to $y = 2x + 1$ through (2, 5)?", answer: "$y = -\\frac12 x + 6$" },
-    { prompt: "Through (0, 3)?", changed: "On the axis.", answer: "$y = -\\frac12 x + 3$" },
-    { prompt: "Through (4, 0)?", changed: "(4, 0).", answer: "$y = -\\frac12 x + 2$" },
-    { prompt: "Through (−2, 1)?", changed: "Negative x.", answer: "$y = -\\frac12 x$" },
-    { prompt: "Parallel, through (2, 5)?", changed: "Parallel.", answer: "$y = 2x + 1$" },
+    {
+      prompt: "Perp. to $y = 2x + 1$ through (2, 5)?",
+      answer: "$y = -\\frac12 x + 6$",
+      vary: (r) => {
+        const [m, c0, k, q] = [
+          r.pick([2, 3, 4, -2, -3, -4]),
+          r.int(-5, 5),
+          r.int(1, 2),
+          r.int(-3, 9),
+        ];
+        const p = m * k;
+        const g = m > 0 ? `-\\frac{1}{${m}}` : `\\frac{1}{${-m}}`;
+        return {
+          prompt: `Perp. to $y = ${poly([m, "x"], [c0, ""])}$ through ${pt(p, q)}?`,
+          answer: `$y = ${poly([1, `${g} x`], [q + k, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "Through (0, 3)?",
+      changed: "On the axis.",
+      answer: "$y = -\\frac12 x + 3$",
+      vary: (r) => {
+        const [m, c0, q] = [r.pick([2, 3, 4, -2, -3, -4]), r.int(-5, 5), r.int(-9, 9)];
+        const g = m > 0 ? `-\\frac{1}{${m}}` : `\\frac{1}{${-m}}`;
+        return {
+          prompt: `Perp. to $y = ${poly([m, "x"], [c0, ""])}$ through ${pt(0, q)}?`,
+          answer: `$y = ${poly([1, `${g} x`], [q, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "Through (4, 0)?",
+      changed: "(4, 0).",
+      answer: "$y = -\\frac12 x + 2$",
+      vary: (r) => {
+        const [m, c0, k] = [r.pick([2, 3, 4, -2, -3, -4]), r.int(-5, 5), r.pick([-2, -1, 1, 2])];
+        const g = m > 0 ? `-\\frac{1}{${m}}` : `\\frac{1}{${-m}}`;
+        return {
+          prompt: `Perp. to $y = ${poly([m, "x"], [c0, ""])}$ through ${pt(m * k, 0)}?`,
+          answer: `$y = ${poly([1, `${g} x`], [k, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "Through (−2, 1)?",
+      changed: "Negative x.",
+      answer: "$y = -\\frac12 x$",
+      vary: (r) => {
+        const [m, c0, k] = [r.pick([2, 3, 4, -2, -3, -4]), r.int(-5, 5), r.pick([-2, -1, 1, 2])];
+        const g = m > 0 ? `-\\frac{1}{${m}}` : `\\frac{1}{${-m}}`;
+        return {
+          prompt: `Perp. to $y = ${poly([m, "x"], [c0, ""])}$ through ${pt(m * k, -k)}?`,
+          answer: `$y = ${g} x$`,
+        };
+      },
+    },
+    {
+      prompt: "Parallel, through (2, 5)?",
+      changed: "Parallel.",
+      answer: "$y = 2x + 1$",
+      vary: (r) => {
+        const [m, c0, p, q] = [
+          r.pick([2, 3, 4, -2, -3, -4]),
+          r.int(-5, 5),
+          r.int(-3, 4),
+          r.int(-5, 9),
+        ];
+        return {
+          prompt: `Parallel to $y = ${poly([m, "x"], [c0, ""])}$, through ${pt(p, q)}?`,
+          answer: `$y = ${poly([m, "x"], [q - m * p, ""])}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Perpendicular gradients multiply to…", answer: "−1" },
-    { prompt: "Perpendicular to a flat line $y = 3$?", answer: "A vertical line" },
-    { prompt: "Are $y = 4x$ and $y = -\\frac14 x + 2$ perpendicular?", answer: "Yes" },
-    { prompt: "Perp. to gradient $-\\frac25$?", answer: "$\\frac52$" },
+    {
+      prompt: "Perpendicular to a flat line $y = 3$?",
+      answer: "A vertical line",
+      vary: (r) => {
+        const k = r.int(-9, 12);
+        if (k === 3) reject();
+        return { prompt: `Perpendicular to a flat line $y = ${k}$?`, answer: "A vertical line" };
+      },
+    },
+    {
+      prompt: "Are $y = 4x$ and $y = -\\frac14 x + 2$ perpendicular?",
+      answer: "Yes",
+      vary: (r) => {
+        const [m, c, yes] = [r.int(2, 9), r.int(1, 9), r.bool()];
+        return {
+          prompt: `Are $y = ${m}x$ and $y = ${yes ? "-" : ""}\\frac{1}{${m}} x + ${c}$ perpendicular?`,
+          answer: yes ? "Yes" : "No",
+        };
+      },
+    },
+    {
+      prompt: "Perp. to gradient $-\\frac25$?",
+      answer: "$\\frac52$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (p, q) => hcfOf(p, q) === 1 && q > 1);
+        const s = r.pick([1, -1]);
+        return { prompt: `Perp. to gradient $${fr(s * a, b)}$?`, answer: `$${fr(-s * b, a)}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -316,17 +473,86 @@ const completeSquareSolve: TeachPlan = {
     answer: "$3 \\pm \\sqrt5$",
   },
   change: [
-    { prompt: "$(x + 3)^2 = 5$", answer: "$-3 \\pm \\sqrt5$" },
-    { prompt: "$(x - 3)^2 = 5$", changed: "Minus.", answer: "$3 \\pm \\sqrt5$" },
-    { prompt: "$(x - 3)^2 = 16$", changed: "A square.", answer: "7 or −1" },
-    { prompt: "$(x - 3)^2 = -4$", changed: "Negative.", answer: "No solutions" },
-    { prompt: "$(x - 3)^2 = 0$", changed: "Zero.", answer: "3 only" },
+    {
+      prompt: "$(x + 3)^2 = 5$",
+      answer: "$-3 \\pm \\sqrt5$",
+      vary: (r) => {
+        const [a, n] = [r.int(1, 9), r.pick([2, 3, 5, 6, 7, 10, 11, 13])];
+        return { prompt: `$(x + ${a})^2 = ${n}$`, answer: `$-${a} \\pm \\sqrt{${n}}$` };
+      },
+    },
+    {
+      prompt: "$(x - 3)^2 = 5$",
+      changed: "Minus.",
+      answer: "$3 \\pm \\sqrt5$",
+      vary: (r) => {
+        const [a, n] = [r.int(1, 9), r.pick([2, 3, 5, 6, 7, 10, 11, 13])];
+        return { prompt: `$(x - ${a})^2 = ${n}$`, answer: `$${a} \\pm \\sqrt{${n}}$` };
+      },
+    },
+    {
+      prompt: "$(x - 3)^2 = 16$",
+      changed: "A square.",
+      answer: "7 or −1",
+      vary: (r) => {
+        const [a, k] = draw(r, range(1, 9), 2);
+        return { prompt: `$(x - ${a})^2 = ${k * k}$`, answer: `${a + k} or ${tn(a - k)}` };
+      },
+    },
+    {
+      prompt: "$(x - 3)^2 = -4$",
+      changed: "Negative.",
+      answer: "No solutions",
+      vary: (r) => {
+        const [a, k] = [r.int(-9, 9), r.int(1, 20)];
+        if (a === 0) reject();
+        return { prompt: `$(${poly([1, "x"], [a, ""])})^2 = -${k}$`, answer: "No solutions" };
+      },
+    },
+    {
+      prompt: "$(x - 3)^2 = 0$",
+      changed: "Zero.",
+      answer: "3 only",
+      vary: (r) => {
+        const a = r.int(-9, 9);
+        if (a === 0) reject();
+        return { prompt: `$(${poly([1, "x"], [-a, ""])})^2 = 0$`, answer: `${tn(a)} only` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$x^2 + 6x + 2 =$", answer: "$(x + 3)^2 - 7$" },
-    { prompt: "$x^2 - 10x + \\square = (x - 5)^2$", answer: "25" },
+    {
+      prompt: "$x^2 + 6x + 2 =$",
+      answer: "$(x + 3)^2 - 7$",
+      vary: (r) => {
+        const [a, c] = [r.pick([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]), r.int(-9, 9)];
+        if (c === a * a) reject();
+        return {
+          prompt: `$${poly([1, "x^2"], [2 * a, "x"], [c, ""])} =$`,
+          answer: `$${poly([1, `(${poly([1, "x"], [a, ""])})^2`], [c - a * a, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 - 10x + \\square = (x - 5)^2$",
+      answer: "25",
+      vary: (r) => {
+        const a = r.pick([-12, -9, -7, -6, -4, -3, 3, 4, 6, 7, 8, 9, 11, 12]);
+        return {
+          prompt: `$${poly([1, "x^2"], [-2 * a, "x"])} + \\square = (${poly([1, "x"], [-a, ""])})^2$`,
+          answer: `${a * a}`,
+        };
+      },
+    },
     { prompt: "Why ±?", answer: "Both roots square to the number" },
-    { prompt: "$(x + p)^2 = -1$: solutions?", answer: "None" },
+    {
+      prompt: "$(x + p)^2 = -1$: solutions?",
+      answer: "None",
+      vary: (r) => {
+        const k = r.int(2, 20);
+        return { prompt: `$(x + p)^2 = -${k}$: solutions?`, answer: "None" };
+      },
+    },
   ],
   contexts: [
     {
@@ -428,15 +654,55 @@ const formula: TeachPlan = {
     answer: "1.14 and −1.47",
   },
   change: [
-    { prompt: "$b^2 - 4ac = 41$: roots?", answer: "Two" },
+    {
+      prompt: "$b^2 - 4ac = 41$: roots?",
+      answer: "Two",
+      vary: (r) => {
+        const k = r.int(1, 99);
+        return { prompt: `$b^2 - 4ac = ${k}$: roots?`, answer: "Two" };
+      },
+    },
     { prompt: "$= 0$?", changed: "Zero.", answer: "One" },
-    { prompt: "$= -7$?", changed: "Negative.", answer: "None" },
-    { prompt: "$x^2 + 2x + 5 = 0$?", changed: "An equation.", answer: "None" },
-    { prompt: "$x^2 + 2x - 5 = 0$?", changed: "Minus 5.", answer: "Two" },
+    {
+      prompt: "$= -7$?",
+      changed: "Negative.",
+      answer: "None",
+      vary: (r) => {
+        const k = r.int(1, 99);
+        return { prompt: `$b^2 - 4ac = -${k}$: roots?`, answer: "None" };
+      },
+    },
+    {
+      prompt: "$x^2 + 2x + 5 = 0$?",
+      changed: "An equation.",
+      answer: "None",
+      vary: (r) => {
+        const [b, c] = [r.int(-6, 6), r.int(1, 20)];
+        if (b * b - 4 * c >= 0) reject();
+        return { prompt: `$${poly([1, "x^2"], [b, "x"], [c, ""])} = 0$: roots?`, answer: "None" };
+      },
+    },
+    {
+      prompt: "$x^2 + 2x - 5 = 0$?",
+      changed: "Minus 5.",
+      answer: "Two",
+      vary: (r) => {
+        const [b, c] = [r.int(-6, 6), r.int(-20, 9)];
+        if (b * b - 4 * c <= 0 || c === 0) reject();
+        return { prompt: `$${poly([1, "x^2"], [b, "x"], [c, ""])} = 0$: roots?`, answer: "Two" };
+      },
+    },
   ],
   unknown: [
     { prompt: "In the formula, the bottom is…", answer: "$2a$" },
-    { prompt: "$x^2 + kx + 9$ has one root. k (positive)?", answer: "6" },
+    {
+      prompt: "$x^2 + kx + 9$ has one root. k (positive)?",
+      answer: "6",
+      vary: (r) => {
+        const s = r.int(2, 10);
+        return { prompt: `$x^2 + kx + ${s * s}$ has one root. k (positive)?`, answer: `${2 * s}` };
+      },
+    },
     { prompt: "Can the formula solve every quadratic with real roots?", answer: "Yes" },
     { prompt: "Why work out $b^2 - 4ac$ first?", answer: "It tells you how many roots" },
   ],
@@ -537,17 +803,80 @@ const rearrangeFirst: TeachPlan = {
     answer: "3 by 5",
   },
   change: [
-    { prompt: "$x(x + 3) = 10$", answer: "2 or −5" },
-    { prompt: "$x(x + 3) = 0$", changed: "Zero.", answer: "0 or −3" },
-    { prompt: "$x(x + 3) = 4$", changed: "4.", answer: "1 or −4" },
-    { prompt: "$x(x + 3) = 18$", changed: "18.", answer: "3 or −6" },
-    { prompt: "$x(x + 3) = 28$", changed: "28.", answer: "4 or −7" },
+    {
+      prompt: "$x(x + 3) = 10$",
+      answer: "2 or −5",
+      vary: (r) => {
+        const [a, p] = [r.int(1, 9), r.int(1, 9)];
+        return { prompt: `$x(x + ${a}) = ${p * (p + a)}$`, answer: `${p} or ${tn(-(p + a))}` };
+      },
+    },
+    {
+      prompt: "$x(x + 3) = 0$",
+      changed: "Zero.",
+      answer: "0 or −3",
+      vary: (r) => {
+        const a = r.int(1, 12);
+        return { prompt: `$x(x + ${a}) = 0$`, answer: `0 or ${tn(-a)}` };
+      },
+    },
+    {
+      prompt: "$x(x + 3) = 4$",
+      changed: "4.",
+      answer: "1 or −4",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return { prompt: `$x(x + ${a}) = ${1 + a}$`, answer: `1 or ${tn(-(1 + a))}` };
+      },
+    },
+    {
+      prompt: "$x(x + 3) = 18$",
+      changed: "18.",
+      answer: "3 or −6",
+      vary: (r) => {
+        const [a, p] = draw(r, range(1, 9), 2, (x, y) => y > x);
+        return { prompt: `$x(x - ${a}) = ${p * (p - a)}$`, answer: `${p} or ${tn(a - p)}` };
+      },
+    },
+    {
+      prompt: "$x(x + 3) = 28$",
+      changed: "28.",
+      answer: "4 or −7",
+      vary: (r) => {
+        const [a, p] = [r.int(5, 9), r.int(4, 9)];
+        return { prompt: `$x(x + ${a}) = ${p * (p + a)}$`, answer: `${p} or ${tn(-(p + a))}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\frac{2}{x} = x + 1$: multiply by…", answer: "x" },
-    { prompt: "$\\frac{1}{x} + \\frac{1}{x + 2}$: multiply by…", answer: "$x(x + 2)$" },
+    {
+      prompt: "$\\frac{2}{x} = x + 1$: multiply by…",
+      answer: "x",
+      vary: (r) => {
+        const [k, a] = [r.int(2, 12), r.int(1, 9)];
+        return { prompt: `$\\frac{${k}}{x} = x + ${a}$: multiply by…`, answer: "x" };
+      },
+    },
+    {
+      prompt: "$\\frac{1}{x} + \\frac{1}{x + 2}$: multiply by…",
+      answer: "$x(x + 2)$",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        return {
+          prompt: `$\\frac{1}{x} + \\frac{1}{x + ${a}}$: multiply by…`,
+          answer: `$x(x + ${a})$`,
+        };
+      },
+    },
     { prompt: "Why reject a negative length?", answer: "Lengths are positive" },
-    { prompt: "Can x be 0 in $\\frac{3}{x}$?", answer: "No" },
+    {
+      prompt: "Can x be 0 in $\\frac{3}{x}$?",
+      answer: "No",
+      vary: (r) => {
+        const k = r.int(2, 20);
+        return { prompt: `Can x be 0 in $\\frac{${k}}{x}$?`, answer: "No" };
+      },
+    },
   ],
   contexts: [
     {
@@ -653,16 +982,101 @@ const turningPoints: TeachPlan = {
     answer: "(3, 5)",
   },
   change: [
-    { prompt: "Min y of $x^2 - 10x + 30$?", answer: "5" },
-    { prompt: "$x^2 - 10x + 20$?", changed: "20.", answer: "−5" },
-    { prompt: "$x^2 + 2x + 6$?", changed: "+ 2x.", answer: "5" },
-    { prompt: "$(x - 6)^2 + 9$?", changed: "Completed.", answer: "9" },
-    { prompt: "$x^2 - 10x + 25$?", changed: "A square.", answer: "0" },
+    {
+      prompt: "Min y of $x^2 - 10x + 30$?",
+      answer: "5",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 7), r.int(1, 9)];
+        return {
+          prompt: `Min y of $${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])}$?`,
+          answer: `${m}`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 - 10x + 20$?",
+      changed: "20.",
+      answer: "−5",
+      vary: (r) => {
+        const [h, m] = [r.int(2, 7), r.int(-9, -1)];
+        if (h * h + m === 0) reject();
+        return {
+          prompt: `Min y of $${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])}$?`,
+          answer: tn(m),
+        };
+      },
+    },
+    {
+      prompt: "$x^2 + 2x + 6$?",
+      changed: "+ 2x.",
+      answer: "5",
+      vary: (r) => {
+        const [h, m] = [r.int(-7, -1), r.int(1, 9)];
+        return {
+          prompt: `Min y of $${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])}$?`,
+          answer: `${m}`,
+        };
+      },
+    },
+    {
+      prompt: "$(x - 6)^2 + 9$?",
+      changed: "Completed.",
+      answer: "9",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 9), r.int(1, 12)];
+        return { prompt: `Min y of $(x - ${h})^2 + ${m}$?`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "$x^2 - 10x + 25$?",
+      changed: "A square.",
+      answer: "0",
+      vary: (r) => {
+        const h = r.pick([-6, -4, -3, -2, -1, 1, 2, 3, 4, 6, 7]);
+        return {
+          prompt: `Min y of $${poly([1, "x^2"], [-2 * h, "x"], [h * h, ""])}$?`,
+          answer: "0",
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Minimum value of $(x - 6)^2 + 9$?", answer: "9" },
-    { prompt: "Line of symmetry of $(x + 2)^2 - 1$?", answer: "$x = -2$" },
-    { prompt: "Turning point (4, −1). The curve, $y = x^2 + \\ldots$?", answer: "$(x - 4)^2 - 1$" },
+    {
+      prompt: "Minimum value of $(x - 6)^2 + 9$?",
+      answer: "9",
+      vary: (r) => {
+        const [h, m] = [r.int(-9, 9), r.int(-9, 12)];
+        if (h === 0 || m === 0) reject();
+        return {
+          prompt: `Minimum value of $${poly([1, `(${poly([1, "x"], [-h, ""])})^2`], [m, ""])}$?`,
+          answer: tn(m),
+        };
+      },
+    },
+    {
+      prompt: "Line of symmetry of $(x + 2)^2 - 1$?",
+      answer: "$x = -2$",
+      vary: (r) => {
+        const [h, m] = [r.int(-9, 9), r.int(-9, 9)];
+        if (h === 0 || m === 0) reject();
+        return {
+          prompt: `Line of symmetry of $${poly([1, `(${poly([1, "x"], [-h, ""])})^2`], [m, ""])}$?`,
+          answer: `$x = ${h}$`,
+        };
+      },
+    },
+    {
+      prompt: "Turning point (4, −1). The curve, $y = x^2 + \\ldots$?",
+      answer: "$(x - 4)^2 - 1$",
+      vary: (r) => {
+        const [h, m] = [r.int(-9, 9), r.int(-9, 9)];
+        if (h === 0 || m === 0) reject();
+        return {
+          prompt: `Turning point ${pt(h, m)}. The curve, $y = x^2 + \\ldots$?`,
+          answer: `$${poly([1, `(${poly([1, "x"], [-h, ""])})^2`], [m, ""])}$`,
+        };
+      },
+    },
     { prompt: "How many roots if the minimum is above 0?", answer: "None" },
   ],
   contexts: [
