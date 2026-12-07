@@ -2,6 +2,7 @@
 // the difference of two squares and indices in algebra. Each opens with the pupil lesson's
 // real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, hcfOf, range, reject, draw, poly } from "./vary.ts";
 
 const expand: TeachPlan = {
   lesson: "gf-expressions-2/expand",
@@ -78,17 +79,108 @@ const expand: TeachPlan = {
     answer: "$x^2 - 3x - 10$",
   },
   change: [
-    { prompt: "$(x + 6)^2$", answer: "$x^2 + 12x + 36$" },
-    { prompt: "$(x - 6)^2$", changed: "Minus.", answer: "$x^2 - 12x + 36$" },
-    { prompt: "$(x + 6)(x - 6)$", changed: "One of each.", answer: "$x^2 - 36$" },
-    { prompt: "$(2x + 6)^2$", changed: "2x.", answer: "$4x^2 + 24x + 36$" },
-    { prompt: "$(x + 6)(x + 1)$", changed: "Different numbers.", answer: "$x^2 + 7x + 6$" },
+    {
+      prompt: "$(x + 6)^2$",
+      answer: "$x^2 + 12x + 36$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return {
+          prompt: `$(x + ${p})^2$`,
+          answer: `$${poly([1, "x^2"], [2 * p, "x"], [p * p, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(x - 6)^2$",
+      changed: "Minus.",
+      answer: "$x^2 - 12x + 36$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return {
+          prompt: `$(x - ${p})^2$`,
+          answer: `$${poly([1, "x^2"], [-2 * p, "x"], [p * p, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 6)(x - 6)$",
+      changed: "One of each.",
+      answer: "$x^2 - 36$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return { prompt: `$(x + ${p})(x - ${p})$`, answer: `$x^2 - ${p * p}$` };
+      },
+    },
+    {
+      prompt: "$(2x + 6)^2$",
+      changed: "2x.",
+      answer: "$4x^2 + 24x + 36$",
+      vary: (r) => {
+        const [a, p] = [r.int(2, 5), r.int(1, 9)];
+        return {
+          prompt: `$(${a}x + ${p})^2$`,
+          answer: `$${poly([a * a, "x^2"], [2 * a * p, "x"], [p * p, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 6)(x + 1)$",
+      changed: "Different numbers.",
+      answer: "$x^2 + 7x + 6$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 12), 2, (a, b) => a > b);
+        return {
+          prompt: `$(x + ${p})(x + ${q})$`,
+          answer: `$${poly([1, "x^2"], [p + q, "x"], [p * q, ""])}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$(x + 3)(x + \\square)$ is $x^2 + 8x + 15$. Find □.", answer: "5" },
-    { prompt: "$(x - \\square)^2$ is $x^2 - 10x + 25$. Find □.", answer: "5" },
-    { prompt: "Is $(x + 3)^2 = x^2 + 9$?", answer: "No: $x^2 + 6x + 9$" },
-    { prompt: "Two brackets that give $x^2 - 4$?", answer: "$(x + 2)(x - 2)$" },
+    {
+      prompt: "$(x + 3)(x + \\square)$ is $x^2 + 8x + 15$. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 12), 2);
+        return {
+          prompt: `$(x + ${p})(x + \\square)$ is $${poly([1, "x^2"], [p + q, "x"], [p * q, ""])}$. Find □.`,
+          answer: `${q}`,
+        };
+      },
+    },
+    {
+      prompt: "$(x - \\square)^2$ is $x^2 - 10x + 25$. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const p = r.int(2, 12);
+        return {
+          prompt: `$(x - \\square)^2$ is $${poly([1, "x^2"], [-2 * p, "x"], [p * p, ""])}$. Find □.`,
+          answer: `${p}`,
+        };
+      },
+    },
+    {
+      prompt: "Is $(x + 3)^2 = x^2 + 9$?",
+      answer: "No: $x^2 + 6x + 9$",
+      vary: (r) => {
+        const p = r.int(2, 12);
+        return {
+          prompt: `Is $(x + ${p})^2 = x^2 + ${p * p}$?`,
+          answer: `No: $${poly([1, "x^2"], [2 * p, "x"], [p * p, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "Two brackets that give $x^2 - 4$?",
+      answer: "$(x + 2)(x - 2)$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return {
+          prompt: `Two brackets that give $x^2 - ${p * p}$?`,
+          answer: `$(x + ${p})(x - ${p})$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -197,17 +289,113 @@ const factoriseQuadratics: TeachPlan = {
     answer: "$(x - 4)(x + 3)$",
   },
   change: [
-    { prompt: "$x^2 - 2x - 15$", answer: "$(x - 5)(x + 3)$" },
-    { prompt: "$x^2 + 2x - 15$", changed: "Plus 2x.", answer: "$(x + 5)(x - 3)$" },
-    { prompt: "$x^2 - 16x + 15$", changed: "Plus 15.", answer: "$(x - 1)(x - 15)$" },
-    { prompt: "$x^2 - 14x - 15$", changed: "Minus 15.", answer: "$(x - 15)(x + 1)$" },
-    { prompt: "$x^2 + 8x + 15$", changed: "All plus.", answer: "$(x + 3)(x + 5)$" },
+    {
+      prompt: "$x^2 - 2x - 15$",
+      answer: "$(x - 5)(x + 3)$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a > b);
+        return {
+          prompt: `$${poly([1, "x^2"], [q - p, "x"], [-p * q, ""])}$`,
+          answer: `$(x - ${p})(x + ${q})$`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 + 2x - 15$",
+      changed: "Plus 2x.",
+      answer: "$(x + 5)(x - 3)$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a > b);
+        return {
+          prompt: `$${poly([1, "x^2"], [p - q, "x"], [-p * q, ""])}$`,
+          answer: `$(x + ${p})(x - ${q})$`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 - 16x + 15$",
+      changed: "Plus 15.",
+      answer: "$(x - 1)(x - 15)$",
+      vary: (r) => {
+        const q = r.int(2, 20);
+        return {
+          prompt: `$${poly([1, "x^2"], [-(q + 1), "x"], [q, ""])}$`,
+          answer: `$(x - 1)(x - ${q})$`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 - 14x - 15$",
+      changed: "Minus 15.",
+      answer: "$(x - 15)(x + 1)$",
+      vary: (r) => {
+        const q = r.int(2, 20);
+        return {
+          prompt: `$${poly([1, "x^2"], [1 - q, "x"], [-q, ""])}$`,
+          answer: `$(x - ${q})(x + 1)$`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 + 8x + 15$",
+      changed: "All plus.",
+      answer: "$(x + 3)(x + 5)$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `$${poly([1, "x^2"], [p + q, "x"], [p * q, ""])}$`,
+          answer: `$(x + ${p})(x + ${q})$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$x^2 + \\square x + 10$ is $(x + 2)(x + 5)$. Find □.", answer: "7" },
-    { prompt: "$x^2 + 5x + \\square$ is $(x + 2)(x + 3)$. Find □.", answer: "6" },
-    { prompt: "c is positive and b negative: the signs?", answer: "Both negative" },
-    { prompt: "c is negative: the signs?", answer: "One +, one −" },
+    {
+      prompt: "$x^2 + \\square x + 10$ is $(x + 2)(x + 5)$. Find □.",
+      answer: "7",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `$x^2 + \\square x + ${p * q}$ is $(x + ${p})(x + ${q})$. Find □.`,
+          answer: `${p + q}`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 + 5x + \\square$ is $(x + 2)(x + 3)$. Find □.",
+      answer: "6",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `$x^2 + ${p + q}x + \\square$ is $(x + ${p})(x + ${q})$. Find □.`,
+          answer: `${p * q}`,
+        };
+      },
+    },
+    {
+      prompt: "c is positive and b negative: the signs?",
+      answer: "Both negative",
+      vary: (r) => {
+        const [when, signs] = r.pick([
+          ["c and b are positive", "Both positive"],
+          ["c is positive and b negative", "Both negative"],
+          ["c is negative", "One +, one −"],
+        ] as const);
+        return { prompt: `${when}: the signs?`, answer: signs };
+      },
+    },
+    {
+      prompt: "c is negative: the signs?",
+      answer: "One +, one −",
+      vary: (r) => {
+        const [when, signs] = r.pick([
+          ["c and b are positive", "Both positive"],
+          ["c is positive and b negative", "Both negative"],
+          ["c is negative", "One +, one −"],
+        ] as const);
+        return { prompt: `${when}: the signs?`, answer: signs };
+      },
+    },
   ],
   contexts: [
     {
@@ -317,20 +505,93 @@ const differenceOfSquares: TeachPlan = {
     answer: "$(2x + 5)(2x - 5)$",
   },
   change: [
-    { prompt: "$x^2 - 81$", answer: "$(x + 9)(x - 9)$" },
-    { prompt: "$4x^2 - 81$", changed: "$4x^2$.", answer: "$(2x + 9)(2x - 9)$" },
-    { prompt: "$x^2 - 81y^2$", changed: "Two letters.", answer: "$(x + 9y)(x - 9y)$" },
-    { prompt: "$81 - x^2$", changed: "Swapped.", answer: "$(9 + x)(9 - x)$" },
-    { prompt: "$x^2 + 81$", changed: "Plus.", answer: "Doesn't factorise" },
+    {
+      prompt: "$x^2 - 81$",
+      answer: "$(x + 9)(x - 9)$",
+      vary: (r) => {
+        const p = r.int(2, 12);
+        return { prompt: `$x^2 - ${p * p}$`, answer: `$(x + ${p})(x - ${p})$` };
+      },
+    },
+    {
+      prompt: "$4x^2 - 81$",
+      changed: "$4x^2$.",
+      answer: "$(2x + 9)(2x - 9)$",
+      vary: (r) => {
+        const [a, p] = [r.int(2, 5), r.int(1, 9)];
+        if (hcfOf(a, p) !== 1) reject();
+        return { prompt: `$${a * a}x^2 - ${p * p}$`, answer: `$(${a}x + ${p})(${a}x - ${p})$` };
+      },
+    },
+    {
+      prompt: "$x^2 - 81y^2$",
+      changed: "Two letters.",
+      answer: "$(x + 9y)(x - 9y)$",
+      vary: (r) => {
+        const p = r.int(2, 12);
+        return { prompt: `$x^2 - ${p * p}y^2$`, answer: `$(x + ${p}y)(x - ${p}y)$` };
+      },
+    },
+    {
+      prompt: "$81 - x^2$",
+      changed: "Swapped.",
+      answer: "$(9 + x)(9 - x)$",
+      vary: (r) => {
+        const p = r.int(2, 12);
+        return { prompt: `$${p * p} - x^2$`, answer: `$(${p} + x)(${p} - x)$` };
+      },
+    },
+    {
+      prompt: "$x^2 + 81$",
+      changed: "Plus.",
+      answer: "Doesn't factorise",
+      vary: (r) => {
+        const p = r.int(2, 12);
+        return { prompt: `$x^2 + ${p * p}$`, answer: "Doesn't factorise" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$x^2 - \\square$ is $(x + 6)(x - 6)$. Find □.", answer: "36" },
+    {
+      prompt: "$x^2 - \\square$ is $(x + 6)(x - 6)$. Find □.",
+      answer: "36",
+      vary: (r) => {
+        const p = r.int(2, 15);
+        return {
+          prompt: `$x^2 - \\square$ is $(x + ${p})(x - ${p})$. Find □.`,
+          answer: `${p * p}`,
+        };
+      },
+    },
     {
       prompt: "Is $x^2 - 10$ a difference of two squares (with whole numbers)?",
       answer: "No: 10 isn't square",
+      vary: (r) => {
+        const n = r.int(2, 150);
+        const p = Math.round(Math.sqrt(n));
+        const square = p * p === n;
+        return {
+          prompt: `Is $x^2 - ${n}$ a difference of two squares (with whole numbers)?`,
+          answer: square ? `Yes: $(x + ${p})(x - ${p})$` : `No: ${n} isn't square`,
+        };
+      },
     },
-    { prompt: "$50^2 - 49^2$?", answer: "99" },
-    { prompt: "Factorise $x^2 - 1$.", answer: "$(x + 1)(x - 1)$" },
+    {
+      prompt: "$50^2 - 49^2$?",
+      answer: "99",
+      vary: (r) => {
+        const [a, d] = [r.int(20, 99), r.int(1, 3)];
+        return { prompt: `$${a}^2 - ${a - d}^2$?`, answer: tn((2 * a - d) * d) };
+      },
+    },
+    {
+      prompt: "Factorise $x^2 - 1$.",
+      answer: "$(x + 1)(x - 1)$",
+      vary: (r) => {
+        const v = r.pick(["x", "y", "a", "n", "m", "t"]);
+        return { prompt: `Factorise $${v}^2 - 1$.`, answer: `$(${v} + 1)(${v} - 1)$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -431,17 +692,93 @@ const indices: TeachPlan = {
     answer: "$8a^5b^5$",
   },
   change: [
-    { prompt: "$(2c^5)^2$", answer: "$4c^{10}$" },
-    { prompt: "$(2c^5)^3$", changed: "Cubed.", answer: "$8c^{15}$" },
-    { prompt: "$2(c^5)^3$", changed: "2 outside.", answer: "$2c^{15}$" },
-    { prompt: "$(2c)^5$", changed: "Power outside.", answer: "$32c^5$" },
-    { prompt: "$2c^5 \\times 2c^5$", changed: "Multiply.", answer: "$4c^{10}$" },
+    {
+      prompt: "$(2c^5)^2$",
+      answer: "$4c^{10}$",
+      vary: (r) => {
+        const [k, n, v] = [r.int(2, 5), r.int(2, 6), r.pick(["c", "x", "a", "m"])];
+        return { prompt: `$(${k}${v}^{${n}})^2$`, answer: `$${k * k}${v}^{${2 * n}}$` };
+      },
+    },
+    {
+      prompt: "$(2c^5)^3$",
+      changed: "Cubed.",
+      answer: "$8c^{15}$",
+      vary: (r) => {
+        const [k, n, v] = [r.int(2, 4), r.int(2, 5), r.pick(["c", "x", "a", "m"])];
+        return { prompt: `$(${k}${v}^{${n}})^3$`, answer: `$${k ** 3}${v}^{${3 * n}}$` };
+      },
+    },
+    {
+      prompt: "$2(c^5)^3$",
+      changed: "2 outside.",
+      answer: "$2c^{15}$",
+      vary: (r) => {
+        const [k, n, m, v] = [r.int(2, 9), r.int(2, 6), r.int(2, 4), r.pick(["c", "x", "a", "m"])];
+        return { prompt: `$${k}(${v}^{${n}})^{${m}}$`, answer: `$${k}${v}^{${n * m}}$` };
+      },
+    },
+    {
+      prompt: "$(2c)^5$",
+      changed: "Power outside.",
+      answer: "$32c^5$",
+      vary: (r) => {
+        const [k, n, v] = [r.int(2, 3), r.int(2, 5), r.pick(["c", "x", "a", "m"])];
+        return { prompt: `$(${k}${v})^{${n}}$`, answer: `$${k ** n}${v}^{${n}}$` };
+      },
+    },
+    {
+      prompt: "$2c^5 \\times 2c^5$",
+      changed: "Multiply.",
+      answer: "$4c^{10}$",
+      vary: (r) => {
+        const [a, b, n, m, v] = [
+          r.int(2, 6),
+          r.int(2, 6),
+          r.int(2, 7),
+          r.int(2, 7),
+          r.pick(["c", "x", "a", "m"]),
+        ];
+        return {
+          prompt: `$${a}${v}^{${n}} \\times ${b}${v}^{${m}}$`,
+          answer: `$${a * b}${v}^{${n + m}}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$(m^3)^4$", answer: "$m^{12}$" },
-    { prompt: "$x^\\square \\times x^3 = x^{10}$. Find □.", answer: "7" },
-    { prompt: "$x^5 \\div x^5$?", answer: "$x^0 = 1$" },
-    { prompt: "$(a^\\square)^3 = a^{12}$. Find □.", answer: "4" },
+    {
+      prompt: "$(m^3)^4$",
+      answer: "$m^{12}$",
+      vary: (r) => {
+        const [n, m, v] = [r.int(2, 6), r.int(2, 6), r.pick(["m", "x", "a", "y"])];
+        return { prompt: `$(${v}^{${n}})^{${m}}$`, answer: `$${v}^{${n * m}}$` };
+      },
+    },
+    {
+      prompt: "$x^\\square \\times x^3 = x^{10}$. Find □.",
+      answer: "7",
+      vary: (r) => {
+        const [n, m] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `$x^\\square \\times x^{${m}} = x^{${n + m}}$. Find □.`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "$x^5 \\div x^5$?",
+      answer: "$x^0 = 1$",
+      vary: (r) => {
+        const [n, v] = [r.int(2, 9), r.pick(["x", "a", "m", "y"])];
+        return { prompt: `$${v}^{${n}} \\div ${v}^{${n}}$?`, answer: `$${v}^0 = 1$` };
+      },
+    },
+    {
+      prompt: "$(a^\\square)^3 = a^{12}$. Find □.",
+      answer: "4",
+      vary: (r) => {
+        const [n, m] = [r.int(2, 6), r.int(2, 5)];
+        return { prompt: `$(a^\\square)^{${m}} = a^{${n * m}}$. Find □.`, answer: `${n}` };
+      },
+    },
   ],
   contexts: [
     {

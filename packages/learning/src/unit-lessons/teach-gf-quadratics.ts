@@ -2,6 +2,7 @@
 // roots and intercepts, turning points and roots by algebra. Each opens with the pupil lesson's
 // real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, range, reject, draw, poly, pt } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 /** The curve y = x² + bx + c, with optional horizontal lines y = k. */
@@ -89,17 +90,92 @@ const factorising: TeachPlan = {
     answer: "3 m",
   },
   change: [
-    { prompt: "$x^2 - 4x = 5$", answer: "5 or −1" },
-    { prompt: "$x^2 - 4x = 0$", changed: "= 0.", answer: "0 or 4" },
-    { prompt: "$x^2 - 4x = 12$", changed: "12.", answer: "6 or −2" },
-    { prompt: "$x^2 - 4 = 0$", changed: "No x term.", answer: "2 or −2" },
-    { prompt: "$x^2 - 4x + 4 = 0$", changed: "A square.", answer: "2 only" },
+    {
+      prompt: "$x^2 - 4x = 5$",
+      answer: "5 or −1",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a > b);
+        return {
+          prompt: `$${poly([1, "x^2"], [q - p, "x"])} = ${p * q}$`,
+          answer: `${p} or ${tn(-q)}`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 - 4x = 0$",
+      changed: "= 0.",
+      answer: "0 or 4",
+      vary: (r) => {
+        const p = r.int(2, 12);
+        return { prompt: `$x^2 - ${p}x = 0$`, answer: `0 or ${p}` };
+      },
+    },
+    {
+      prompt: "$x^2 - 4x = 12$",
+      changed: "12.",
+      answer: "6 or −2",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a > b);
+        return {
+          prompt: `$${poly([1, "x^2"], [q - p, "x"])} = ${p * q}$`,
+          answer: `${p} or ${tn(-q)}`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 - 4 = 0$",
+      changed: "No x term.",
+      answer: "2 or −2",
+      vary: (r) => {
+        const p = r.int(2, 12);
+        return { prompt: `$x^2 - ${p * p} = 0$`, answer: `${p} or ${tn(-p)}` };
+      },
+    },
+    {
+      prompt: "$x^2 - 4x + 4 = 0$",
+      changed: "A square.",
+      answer: "2 only",
+      vary: (r) => {
+        const p = r.int(1, 9);
+        return {
+          prompt: `$${poly([1, "x^2"], [-2 * p, "x"], [p * p, ""])} = 0$`,
+          answer: `${p} only`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$(x - 3)(x + \\square) = 0$ has roots 3 and −7. Find □.", answer: "7" },
-    { prompt: "Write a quadratic with roots 1 and 5.", answer: "$(x - 1)(x - 5) = 0$" },
+    {
+      prompt: "$(x - 3)(x + \\square) = 0$ has roots 3 and −7. Find □.",
+      answer: "7",
+      vary: (r) => {
+        const [p, q] = [r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$(x - ${p})(x + \\square) = 0$ has roots ${p} and ${tn(-q)}. Find □.`,
+          answer: `${q}`,
+        };
+      },
+    },
+    {
+      prompt: "Write a quadratic with roots 1 and 5.",
+      answer: "$(x - 1)(x - 5) = 0$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `Write a quadratic with roots ${p} and ${q}.`,
+          answer: `$(x - ${p})(x - ${q}) = 0$`,
+        };
+      },
+    },
     { prompt: "Why get 0 on one side first?", answer: "Only 0 lets each bracket be 0" },
-    { prompt: "Solve $x^2 = 9$.", answer: "$x = \\pm 3$" },
+    {
+      prompt: "Solve $x^2 = 9$.",
+      answer: "$x = \\pm 3$",
+      vary: (r) => {
+        const p = r.int(2, 12);
+        return { prompt: `Solve $x^2 = ${p * p}$.`, answer: `$x = \\pm ${p}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -203,17 +279,94 @@ const fromGraph: TeachPlan = {
     answer: "$x = -2$ or $4$",
   },
   change: [
-    { prompt: "$x^2 - 2x - 3 = 2$: how many solutions?", answer: "Two" },
-    { prompt: "$= -4$?", changed: "The bottom.", answer: "One" },
-    { prompt: "$= -5$?", changed: "Below.", answer: "None" },
-    { prompt: "$= 5$?", changed: "Higher.", answer: "Two" },
-    { prompt: "$= 0$?", changed: "The axis.", answer: "Two" },
+    {
+      prompt: "$x^2 - 2x - 3 = 2$: how many solutions?",
+      answer: "Two",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 4), r.int(-9, -1)];
+        const k = r.int(m + 1, m + 12);
+        return {
+          prompt: `$${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])} = ${k}$: how many solutions?`,
+          answer: "Two",
+        };
+      },
+    },
+    {
+      prompt: "$= -4$?",
+      changed: "The bottom.",
+      answer: "One",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 4), r.int(-9, -1)];
+        return {
+          prompt: `$${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])} = ${m}$: how many solutions?`,
+          answer: "One",
+        };
+      },
+    },
+    {
+      prompt: "$= -5$?",
+      changed: "Below.",
+      answer: "None",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 4), r.int(-9, -1)];
+        const k = m - r.int(1, 5);
+        return {
+          prompt: `$${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])} = ${k}$: how many solutions?`,
+          answer: "None",
+        };
+      },
+    },
+    {
+      prompt: "$= 5$?",
+      changed: "Higher.",
+      answer: "Two",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 4), r.int(-9, -1)];
+        const k = r.int(1, 12);
+        return {
+          prompt: `$${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])} = ${k}$: how many solutions?`,
+          answer: "Two",
+        };
+      },
+    },
+    {
+      prompt: "$= 0$?",
+      changed: "The axis.",
+      answer: "Two",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 4), r.int(-9, -1)];
+        return {
+          prompt: `$${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])} = 0$: how many solutions?`,
+          answer: "Two",
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "A line missing the curve means…", answer: "No solutions" },
-    { prompt: "Which k gives one solution to $x^2 - 2x - 3 = k$?", answer: "−4" },
+    {
+      prompt: "Which k gives one solution to $x^2 - 2x - 3 = k$?",
+      answer: "−4",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 4), r.int(-9, -1)];
+        return {
+          prompt: `Which k gives one solution to $${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])} = k$?`,
+          answer: tn(m),
+        };
+      },
+    },
     { prompt: "Why are graph answers often estimates?", answer: "We read them by eye" },
-    { prompt: "Check $x = 3$ in $x^2 - 2x - 3 = 0$.", answer: "$9 - 6 - 3 = 0$ ✓" },
+    {
+      prompt: "Check $x = 3$ in $x^2 - 2x - 3 = 0$.",
+      answer: "$9 - 6 - 3 = 0$ ✓",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a !== b);
+        return {
+          prompt: `Check $x = ${p}$ in $${poly([1, "x^2"], [q - p, "x"], [-p * q, ""])} = 0$.`,
+          answer: `$${poly([p * p, ""], [(q - p) * p, ""], [-p * q, ""])} = 0$ ✓`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -324,17 +477,84 @@ const rootsIntercepts: TeachPlan = {
     answer: "Starts 4 m up; at the surface at 1 s and 4 s",
   },
   change: [
-    { prompt: "Roots of $y = (x - 2)(x - 4)$?", answer: "2 and 4" },
-    { prompt: "$y = (x + 2)(x - 4)$?", changed: "Plus 2.", answer: "−2 and 4" },
-    { prompt: "$y = x(x - 4)$?", changed: "Just x.", answer: "0 and 4" },
-    { prompt: "$y = x^2 - 4$?", changed: "No x term.", answer: "−2 and 2" },
-    { prompt: "$y = (x - 4)^2$?", changed: "Squared.", answer: "4 only" },
+    {
+      prompt: "Roots of $y = (x - 2)(x - 4)$?",
+      answer: "2 and 4",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (p, q) => p < q);
+        return { prompt: `Roots of $y = (x - ${a})(x - ${b})$?`, answer: `${a} and ${b}` };
+      },
+    },
+    {
+      prompt: "$y = (x + 2)(x - 4)$?",
+      changed: "Plus 2.",
+      answer: "−2 and 4",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return { prompt: `Roots of $y = (x + ${a})(x - ${b})$?`, answer: `${tn(-a)} and ${b}` };
+      },
+    },
+    {
+      prompt: "$y = x(x - 4)$?",
+      changed: "Just x.",
+      answer: "0 and 4",
+      vary: (r) => {
+        const a = r.int(1, 12);
+        return { prompt: `Roots of $y = x(x - ${a})$?`, answer: `0 and ${a}` };
+      },
+    },
+    {
+      prompt: "$y = x^2 - 4$?",
+      changed: "No x term.",
+      answer: "−2 and 2",
+      vary: (r) => {
+        const a = r.int(1, 12);
+        return { prompt: `Roots of $y = x^2 - ${a * a}$?`, answer: `${tn(-a)} and ${a}` };
+      },
+    },
+    {
+      prompt: "$y = (x - 4)^2$?",
+      changed: "Squared.",
+      answer: "4 only",
+      vary: (r) => {
+        const a = r.int(1, 12);
+        return { prompt: `Roots of $y = (x - ${a})^2$?`, answer: `${a} only` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Roots are where…", answer: "$y = 0$" },
-    { prompt: "Roots 1 and 3. The y-intercept of $y = (x - 1)(x - 3)$?", answer: "(0, 3)" },
-    { prompt: "y-intercept of $y = x^2 + 7$?", answer: "(0, 7)" },
-    { prompt: "Write a quadratic with roots −1 and 2.", answer: "$y = (x + 1)(x - 2)$" },
+    {
+      prompt: "Roots 1 and 3. The y-intercept of $y = (x - 1)(x - 3)$?",
+      answer: "(0, 3)",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (p, q) => p < q);
+        return {
+          prompt: `Roots ${a} and ${b}. The y-intercept of $y = (x - ${a})(x - ${b})$?`,
+          answer: pt(0, a * b),
+        };
+      },
+    },
+    {
+      prompt: "y-intercept of $y = x^2 + 7$?",
+      answer: "(0, 7)",
+      vary: (r) => {
+        const c = r.int(-12, 12);
+        if (c === 0) reject();
+        return { prompt: `y-intercept of $y = ${poly([1, "x^2"], [c, ""])}$?`, answer: pt(0, c) };
+      },
+    },
+    {
+      prompt: "Write a quadratic with roots −1 and 2.",
+      answer: "$y = (x + 1)(x - 2)$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return {
+          prompt: `Write a quadratic with roots ${tn(-a)} and ${b}.`,
+          answer: `$y = (x + ${a})(x - ${b})$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -440,17 +660,82 @@ const turningPoints: TeachPlan = {
     answer: "(4, −4)",
   },
   change: [
-    { prompt: "$y = x^2 - 4x$", answer: "(2, −4)" },
-    { prompt: "$y = x^2 - 4x + 4$", changed: "Plus 4.", answer: "(2, 0)" },
-    { prompt: "$y = x^2 - 2x$", changed: "2x.", answer: "(1, −1)" },
-    { prompt: "$y = -x^2 + 4x$", changed: "Negative $x^2$.", answer: "(2, 4): maximum" },
-    { prompt: "$y = x^2 - 4x + 5$", changed: "Plus 5.", answer: "(2, 1)" },
+    {
+      prompt: "$y = x^2 - 4x$",
+      answer: "(2, −4)",
+      vary: (r) => {
+        const h = r.int(1, 9);
+        return { prompt: `$y = ${poly([1, "x^2"], [-2 * h, "x"])}$`, answer: pt(h, -h * h) };
+      },
+    },
+    {
+      prompt: "$y = x^2 - 4x + 4$",
+      changed: "Plus 4.",
+      answer: "(2, 0)",
+      vary: (r) => {
+        const h = r.int(1, 9);
+        return {
+          prompt: `$y = ${poly([1, "x^2"], [-2 * h, "x"], [h * h, ""])}$`,
+          answer: pt(h, 0),
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2 - 2x$",
+      changed: "2x.",
+      answer: "(1, −1)",
+      vary: (r) => {
+        const h = r.int(1, 9);
+        return { prompt: `$y = ${poly([1, "x^2"], [-2 * h, "x"])}$`, answer: pt(h, -h * h) };
+      },
+    },
+    {
+      prompt: "$y = -x^2 + 4x$",
+      changed: "Negative $x^2$.",
+      answer: "(2, 4): maximum",
+      vary: (r) => {
+        const h = r.int(1, 9);
+        return {
+          prompt: `$y = ${poly([-1, "x^2"], [2 * h, "x"])}$`,
+          answer: `${pt(h, h * h)}: maximum`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2 - 4x + 5$",
+      changed: "Plus 5.",
+      answer: "(2, 1)",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 6), r.int(1, 9)];
+        return {
+          prompt: `$y = ${poly([1, "x^2"], [-2 * h, "x"], [h * h + m, ""])}$`,
+          answer: pt(h, m),
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "$a > 0$: the turning point is a…", answer: "Minimum" },
     { prompt: "$a < 0$: the turning point is a…", answer: "Maximum" },
-    { prompt: "Turning point (3, −1), one root 2. The other?", answer: "4" },
-    { prompt: "Turning point of $y = x^2 + 5$?", answer: "(0, 5)" },
+    {
+      prompt: "Turning point (3, −1), one root 2. The other?",
+      answer: "4",
+      vary: (r) => {
+        const [h, d] = [r.int(1, 8), r.int(1, 4)];
+        return {
+          prompt: `Turning point ${pt(h, -d * d)}, one root ${tn(h - d)}. The other?`,
+          answer: `${h + d}`,
+        };
+      },
+    },
+    {
+      prompt: "Turning point of $y = x^2 + 5$?",
+      answer: "(0, 5)",
+      vary: (r) => {
+        const c = r.int(-12, 12);
+        return { prompt: `Turning point of $y = ${poly([1, "x^2"], [c, ""])}$?`, answer: pt(0, c) };
+      },
+    },
   ],
   contexts: [
     {
@@ -556,17 +841,96 @@ const deduceRoots: TeachPlan = {
     answer: "Roots −2, 4; (0, −8); ∪",
   },
   change: [
-    { prompt: "Roots 1 and 4: equation?", answer: "$y = (x - 1)(x - 4)$" },
-    { prompt: "Roots 1 and −4?", changed: "Negative.", answer: "$y = (x - 1)(x + 4)$" },
-    { prompt: "Roots −1 and 4?", changed: "Swap sign.", answer: "$y = (x + 1)(x - 4)$" },
-    { prompt: "Touches at 2 only?", changed: "Once.", answer: "$y = (x - 2)^2$" },
-    { prompt: "Roots 0 and 3?", changed: "Zero.", answer: "$y = x(x - 3)$" },
+    {
+      prompt: "Roots 1 and 4: equation?",
+      answer: "$y = (x - 1)(x - 4)$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (p, q) => p < q);
+        return { prompt: `Roots ${a} and ${b}: equation?`, answer: `$y = (x - ${a})(x - ${b})$` };
+      },
+    },
+    {
+      prompt: "Roots 1 and −4?",
+      changed: "Negative.",
+      answer: "$y = (x - 1)(x + 4)$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return {
+          prompt: `Roots ${a} and ${tn(-b)}: equation?`,
+          answer: `$y = (x - ${a})(x + ${b})$`,
+        };
+      },
+    },
+    {
+      prompt: "Roots −1 and 4?",
+      changed: "Swap sign.",
+      answer: "$y = (x + 1)(x - 4)$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        return {
+          prompt: `Roots ${tn(-a)} and ${b}: equation?`,
+          answer: `$y = (x + ${a})(x - ${b})$`,
+        };
+      },
+    },
+    {
+      prompt: "Touches at 2 only?",
+      changed: "Once.",
+      answer: "$y = (x - 2)^2$",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        return {
+          prompt: `Touches the x-axis at ${a} only: equation?`,
+          answer: `$y = (x - ${a})^2$`,
+        };
+      },
+    },
+    {
+      prompt: "Roots 0 and 3?",
+      changed: "Zero.",
+      answer: "$y = x(x - 3)$",
+      vary: (r) => {
+        const a = r.int(1, 12);
+        return { prompt: `Roots 0 and ${a}: equation?`, answer: `$y = x(x - ${a})$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$y = (x + 1)^2$ meets the x-axis…", answer: "Once, at −1" },
-    { prompt: "Roots of $y = x^2 - 25$?", answer: "±5" },
-    { prompt: "A ∪ curve with y-intercept −8 crosses the x-axis how many times?", answer: "Twice" },
-    { prompt: "Roots −3 and 3. Equation?", answer: "$y = x^2 - 9$" },
+    {
+      prompt: "$y = (x + 1)^2$ meets the x-axis…",
+      answer: "Once, at −1",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        return { prompt: `$y = (x + ${a})^2$ meets the x-axis…`, answer: `Once, at ${tn(-a)}` };
+      },
+    },
+    {
+      prompt: "Roots of $y = x^2 - 25$?",
+      answer: "±5",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return { prompt: `Roots of $y = x^2 - ${a * a}$?`, answer: `±${a}` };
+      },
+    },
+    {
+      prompt: "A ∪ curve with y-intercept −8 crosses the x-axis how many times?",
+      answer: "Twice",
+      vary: (r) => {
+        const c = r.int(-20, -1);
+        return {
+          prompt: `A ∪ curve with y-intercept ${tn(c)} crosses the x-axis how many times?`,
+          answer: "Twice",
+        };
+      },
+    },
+    {
+      prompt: "Roots −3 and 3. Equation?",
+      answer: "$y = x^2 - 9$",
+      vary: (r) => {
+        const a = r.int(1, 12);
+        return { prompt: `Roots ${tn(-a)} and ${a}. Equation?`, answer: `$y = x^2 - ${a * a}$` };
+      },
+    },
   ],
   contexts: [
     {

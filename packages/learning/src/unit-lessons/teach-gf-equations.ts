@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Equations: one-sided equations, unknowns on both sides,
 // brackets, and forming equations. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, range, reject, draw, poly } from "./vary.ts";
 
 const oneSide: TeachPlan = {
   lesson: "gf-equations/one-side",
@@ -78,16 +79,88 @@ const oneSide: TeachPlan = {
     answer: "6 months",
   },
   change: [
-    { prompt: "$5x - 3 = 22$", answer: "5" },
-    { prompt: "$5x + 3 = 23$", changed: "Plus.", answer: "4" },
-    { prompt: "$\\frac{x}{5} - 3 = 2$", changed: "Divide.", answer: "25" },
-    { prompt: "$3 - 5x = -22$", changed: "Minus 5x.", answer: "5" },
-    { prompt: "$5x + 3 = -7$", changed: "Negative.", answer: "−2" },
+    {
+      prompt: "$5x - 3 = 22$",
+      answer: "5",
+      vary: (r) => {
+        const [a, x, b] = [r.int(2, 9), r.int(1, 12), r.int(1, 9)];
+        return { prompt: `$${a}x - ${b} = ${ln(a * x - b)}$`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$5x + 3 = 23$",
+      changed: "Plus.",
+      answer: "4",
+      vary: (r) => {
+        const [a, x, b] = [r.int(2, 9), r.int(1, 12), r.int(1, 9)];
+        return { prompt: `$${a}x + ${b} = ${a * x + b}$`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$\\frac{x}{5} - 3 = 2$",
+      changed: "Divide.",
+      answer: "25",
+      vary: (r) => {
+        const [a, q] = [r.int(2, 6), r.int(2, 10)];
+        const b = r.int(1, q - 1);
+        return { prompt: `$\\frac{x}{${a}} - ${b} = ${q - b}$`, answer: `${a * q}` };
+      },
+    },
+    {
+      prompt: "$3 - 5x = -22$",
+      changed: "Minus 5x.",
+      answer: "5",
+      vary: (r) => {
+        const [a, x, b] = [r.int(2, 9), r.int(2, 9), r.int(1, 9)];
+        if (b - a * x >= 0) reject();
+        return { prompt: `$${b} - ${a}x = ${ln(b - a * x)}$`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$5x + 3 = -7$",
+      changed: "Negative.",
+      answer: "−2",
+      vary: (r) => {
+        const [a, x, b] = [r.int(2, 9), r.int(-6, -1), r.int(1, 9)];
+        if (a * x + b >= 0) reject();
+        return { prompt: `$${a}x + ${b} = ${ln(a * x + b)}$`, answer: tn(x) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Write an equation with solution $x = 3$.", answer: "Such as $2x + 1 = 7$" },
-    { prompt: "$4x + \\square = 30$ has solution $x = 6$. Find □.", answer: "6" },
-    { prompt: "$\\square x - 2 = 13$ has solution $x = 5$. Find □.", answer: "3" },
+    {
+      prompt: "Write an equation with solution $x = 3$.",
+      answer: "Such as $2x + 1 = 7$",
+      vary: (r) => {
+        const [x, a, c] = [r.int(2, 12), r.int(2, 5), r.int(1, 9)];
+        return {
+          prompt: `Write an equation with solution $x = ${x}$.`,
+          answer: `Such as $${a}x + ${c} = ${a * x + c}$`,
+        };
+      },
+    },
+    {
+      prompt: "$4x + \\square = 30$ has solution $x = 6$. Find □.",
+      answer: "6",
+      vary: (r) => {
+        const [a, x, b] = [r.int(2, 9), r.int(2, 12), r.int(1, 12)];
+        return {
+          prompt: `$${a}x + \\square = ${a * x + b}$ has solution $x = ${x}$. Find □.`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square x - 2 = 13$ has solution $x = 5$. Find □.",
+      answer: "3",
+      vary: (r) => {
+        const [a, x, b] = [r.int(2, 9), r.int(2, 12), r.int(1, 9)];
+        return {
+          prompt: `$\\square x - ${b} = ${a * x - b}$ has solution $x = ${x}$. Find □.`,
+          answer: `${a}`,
+        };
+      },
+    },
     { prompt: "Why check by putting the answer back in?", answer: "To catch a slip" },
   ],
   contexts: [
@@ -186,17 +259,119 @@ const bothSides: TeachPlan = {
     answer: "4",
   },
   change: [
-    { prompt: "$5x + 8 = x + 20$", answer: "3" },
-    { prompt: "$5x + 8 = x + 4$", changed: "4.", answer: "−1" },
-    { prompt: "$5x - 8 = x + 4$", changed: "Minus 8.", answer: "3" },
-    { prompt: "$x + 8 = 5x + 4$", changed: "Swapped.", answer: "1" },
-    { prompt: "$x + 8 = 5x$", changed: "No 4.", answer: "2" },
+    {
+      prompt: "$5x + 8 = x + 20$",
+      answer: "3",
+      vary: (r) => {
+        const [[a, c], x, b] = [
+          draw(r, range(1, 9), 2, (p, q) => p > q),
+          r.int(1, 9),
+          r.int(1, 12),
+        ];
+        return {
+          prompt: `$${poly([a, "x"], [b, ""])} = ${poly([c, "x"], [(a - c) * x + b, ""])}$`,
+          answer: `${x}`,
+        };
+      },
+    },
+    {
+      prompt: "$5x + 8 = x + 4$",
+      changed: "4.",
+      answer: "−1",
+      vary: (r) => {
+        const [[a, c], x, b] = [
+          draw(r, range(1, 9), 2, (p, q) => p > q),
+          r.int(-5, -1),
+          r.int(2, 20),
+        ];
+        const d = (a - c) * x + b;
+        if (d <= 0) reject();
+        return {
+          prompt: `$${poly([a, "x"], [b, ""])} = ${poly([c, "x"], [d, ""])}$`,
+          answer: tn(x),
+        };
+      },
+    },
+    {
+      prompt: "$5x - 8 = x + 4$",
+      changed: "Minus 8.",
+      answer: "3",
+      vary: (r) => {
+        const [[a, c], x, b] = [
+          draw(r, range(1, 9), 2, (p, q) => p > q),
+          r.int(1, 9),
+          r.int(1, 12),
+        ];
+        const d = (a - c) * x - b;
+        if (d <= 0) reject();
+        return {
+          prompt: `$${poly([a, "x"], [-b, ""])} = ${poly([c, "x"], [d, ""])}$`,
+          answer: `${x}`,
+        };
+      },
+    },
+    {
+      prompt: "$x + 8 = 5x + 4$",
+      changed: "Swapped.",
+      answer: "1",
+      vary: (r) => {
+        const [[a, c], x, b] = [
+          draw(r, range(1, 9), 2, (p, q) => p > q),
+          r.int(1, 9),
+          r.int(1, 12),
+        ];
+        return {
+          prompt: `$${poly([c, "x"], [(a - c) * x + b, ""])} = ${poly([a, "x"], [b, ""])}$`,
+          answer: `${x}`,
+        };
+      },
+    },
+    {
+      prompt: "$x + 8 = 5x$",
+      changed: "No 4.",
+      answer: "2",
+      vary: (r) => {
+        const [a, x] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `$x + ${(a - 1) * x} = ${a}x$`, answer: `${x}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$3x + \\square = x + 10$ has solution 3. Find □.", answer: "4" },
-    { prompt: "Which term do you take first in $2x + 7 = 9x$?", answer: "2x" },
+    {
+      prompt: "$3x + \\square = x + 10$ has solution 3. Find □.",
+      answer: "4",
+      vary: (r) => {
+        const [[a, c], x, b] = [
+          draw(r, range(1, 9), 2, (p, q) => p > q),
+          r.int(1, 9),
+          r.int(1, 12),
+        ];
+        return {
+          prompt: `$${a}x + \\square = ${poly([c, "x"], [(a - c) * x + b, ""])}$ has solution ${x}. Find □.`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Which term do you take first in $2x + 7 = 9x$?",
+      answer: "2x",
+      vary: (r) => {
+        const [[a, c], b] = [draw(r, range(2, 12), 2, (p, q) => p < q), r.int(1, 20)];
+        return {
+          prompt: `Which term do you take first in $${a}x + ${b} = ${c}x$?`,
+          answer: `${a}x`,
+        };
+      },
+    },
     { prompt: "Can the answer be negative?", answer: "Yes" },
-    { prompt: "$7x = 7x + 1$: solutions?", answer: "None" },
+    {
+      prompt: "$7x = 7x + 1$: solutions?",
+      answer: "None",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 12), r.int(1, 9)];
+        return { prompt: `$${a}x = ${a}x + ${b}$: solutions?`, answer: "None" };
+      },
+    },
   ],
   contexts: [
     {
@@ -297,17 +472,99 @@ const brackets: TeachPlan = {
     answer: "11",
   },
   change: [
-    { prompt: "$3(x + 4) = 27$", answer: "5" },
-    { prompt: "$-3(x - 4) = 3$", changed: "Negative.", answer: "3" },
-    { prompt: "$3(x + 4) = x + 20$", changed: "x on the right.", answer: "4" },
-    { prompt: "$3(4 - x) = 6$", changed: "Minus x.", answer: "2" },
-    { prompt: "$3(x + 4) = 0$", changed: "Zero.", answer: "−4" },
+    {
+      prompt: "$3(x + 4) = 27$",
+      answer: "5",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 12)];
+        return { prompt: `$${a}(x + ${b}) = ${a * (x + b)}$`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$-3(x - 4) = 3$",
+      changed: "Negative.",
+      answer: "3",
+      vary: (r) => {
+        const [a, x] = [r.int(2, 9), r.int(1, 8)];
+        const b = r.int(x + 1, 12);
+        return { prompt: `$-${a}(x - ${b}) = ${a * (b - x)}$`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$3(x + 4) = x + 20$",
+      changed: "x on the right.",
+      answer: "4",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 6), r.int(1, 9), r.int(1, 9)];
+        return { prompt: `$${a}(x + ${b}) = x + ${a * (x + b) - x}$`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$3(4 - x) = 6$",
+      changed: "Minus x.",
+      answer: "2",
+      vary: (r) => {
+        const [a, x] = [r.int(2, 9), r.int(1, 8)];
+        const b = r.int(x + 1, 12);
+        return { prompt: `$${a}(${b} - x) = ${a * (b - x)}$`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$3(x + 4) = 0$",
+      changed: "Zero.",
+      answer: "−4",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `$${a}(x + ${b}) = 0$`, answer: tn(-b) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$2(x + \\square) = 16$ has solution 5. Find □.", answer: "3" },
-    { prompt: "$\\square(x - 1) = 12$ has solution 4. Find □.", answer: "4" },
-    { prompt: "Another first step for $4(t + 3) = 68$?", answer: "Divide by 4: $t + 3 = 17$" },
-    { prompt: "$2(x + 1) = 2x + 2$: solutions?", answer: "Every x: an identity" },
+    {
+      prompt: "$2(x + \\square) = 16$ has solution 5. Find □.",
+      answer: "3",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 12)];
+        return {
+          prompt: `$${a}(x + \\square) = ${a * (x + b)}$ has solution ${x}. Find □.`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square(x - 1) = 12$ has solution 4. Find □.",
+      answer: "4",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 6)];
+        const x = r.int(b + 1, 12);
+        return {
+          prompt: `$\\square(x - ${b}) = ${a * (x - b)}$ has solution ${x}. Find □.`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "Another first step for $4(t + 3) = 68$?",
+      answer: "Divide by 4: $t + 3 = 17$",
+      vary: (r) => {
+        const [a, b, t] = [r.int(2, 9), r.int(1, 9), r.int(2, 15)];
+        return {
+          prompt: `Another first step for $${a}(t + ${b}) = ${a * (t + b)}$?`,
+          answer: `Divide by ${a}: $t + ${b} = ${t + b}$`,
+        };
+      },
+    },
+    {
+      prompt: "$2(x + 1) = 2x + 2$: solutions?",
+      answer: "Every x: an identity",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `$${a}(x + ${b}) = ${a}x + ${a * b}$: solutions?`,
+          answer: "Every x: an identity",
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -416,16 +673,94 @@ const form: TeachPlan = {
     answer: "9 cm",
   },
   change: [
-    { prompt: "x, 2x, 3x + 30: largest?", answer: "105°" },
-    { prompt: "x, 2x, 3x: largest?", changed: "No 30.", answer: "90°" },
-    { prompt: "x, 2x, 3x: smallest?", changed: "Smallest.", answer: "30°" },
-    { prompt: "x, 2x, 3x: middle?", changed: "Middle.", answer: "60°" },
-    { prompt: "x, x, 3x: largest?", changed: "Two x.", answer: "108°" },
+    {
+      prompt: "x, 2x, 3x + 30: largest?",
+      answer: "105°",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 3), r.int(3, 4), 5 * r.int(2, 6)];
+        const c = 180 - (1 + a + b) * x;
+        if (a >= b || c <= 0) reject();
+        return { prompt: `x, ${a}x, ${b}x + ${c}: largest?`, answer: `${b * x + c}°` };
+      },
+    },
+    {
+      prompt: "x, 2x, 3x: largest?",
+      changed: "No 30.",
+      answer: "90°",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 8), 2, (p, q) => p < q && 180 % (1 + p + q) === 0);
+        return { prompt: `x, ${a}x, ${b}x: largest?`, answer: `${(180 / (1 + a + b)) * b}°` };
+      },
+    },
+    {
+      prompt: "x, 2x, 3x: smallest?",
+      changed: "Smallest.",
+      answer: "30°",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 8), 2, (p, q) => p < q && 180 % (1 + p + q) === 0);
+        return { prompt: `x, ${a}x, ${b}x: smallest?`, answer: `${180 / (1 + a + b)}°` };
+      },
+    },
+    {
+      prompt: "x, 2x, 3x: middle?",
+      changed: "Middle.",
+      answer: "60°",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 8), 2, (p, q) => p < q && 180 % (1 + p + q) === 0);
+        return { prompt: `x, ${a}x, ${b}x: middle?`, answer: `${(180 / (1 + a + b)) * a}°` };
+      },
+    },
+    {
+      prompt: "x, x, 3x: largest?",
+      changed: "Two x.",
+      answer: "108°",
+      vary: (r) => {
+        const k = r.pick([2, 3, 4, 7, 8, 10]);
+        return { prompt: `x, x, ${k}x: largest?`, answer: `${(180 / (2 + k)) * k}°` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Ages: Amy is x, Ben is 3 older. They total 25. Amy?", answer: "11" },
-    { prompt: "Two consecutive numbers add to 51. The smaller?", answer: "25" },
-    { prompt: "A rectangle is twice as long as wide; perimeter 36. Width?", answer: "6" },
+    {
+      prompt: "Ages: Amy is x, Ben is 3 older. They total 25. Amy?",
+      answer: "11",
+      vary: (r) => {
+        const [x, d] = [r.int(5, 20), r.int(1, 9)];
+        return {
+          prompt: `Ages: Amy is x, Ben is ${d} older. They total ${2 * x + d}. Amy?`,
+          answer: `${x}`,
+        };
+      },
+    },
+    {
+      prompt: "Two consecutive numbers add to 51. The smaller?",
+      answer: "25",
+      vary: (r) => {
+        const n = r.int(5, 99);
+        return {
+          prompt: `Two consecutive numbers add to ${2 * n + 1}. The smaller?`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "A rectangle is twice as long as wide; perimeter 36. Width?",
+      answer: "6",
+      vary: (r) => {
+        const [[w, k], x] = [
+          r.pick([
+            ["twice", 2],
+            ["three times", 3],
+            ["four times", 4],
+          ] as const),
+          r.int(2, 12),
+        ];
+        return {
+          prompt: `A rectangle is ${w} as long as wide; perimeter ${2 * (x + k * x)}. Width?`,
+          answer: `${x}`,
+        };
+      },
+    },
     { prompt: "What's the last step of forming and solving?", answer: "Answer the question asked" },
   ],
   contexts: [

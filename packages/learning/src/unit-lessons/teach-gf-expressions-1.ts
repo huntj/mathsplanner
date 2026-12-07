@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Expressions 1: notation, the words of algebra, like terms,
 // expanding and factorising. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { hcfOf, range, reject, draw, poly, pow } from "./vary.ts";
 
 const notation: TeachPlan = {
   lesson: "gf-expressions-1/notation",
@@ -81,21 +82,144 @@ const notation: TeachPlan = {
     answer: "$\\frac{n - 2}{2} + 1$",
   },
   change: [
-    { prompt: "“Double x, add 5, then square”", answer: "$(2x + 5)^2$" },
-    { prompt: "“Square x, double, then add 5”", changed: "Square first.", answer: "$2x^2 + 5$" },
+    {
+      prompt: "“Double x, add 5, then square”",
+      answer: "$(2x + 5)^2$",
+      vary: (r) => {
+        const [[w, k], c, v, add] = [
+          r.pick([
+            ["Double", 2],
+            ["Treble", 3],
+          ] as const),
+          r.int(1, 9),
+          r.pick(["x", "n", "y", "a"]),
+          r.bool(),
+        ];
+        return {
+          prompt: `“${w} ${v}, ${add ? "add" : "subtract"} ${c}, then square”`,
+          answer: `$(${k}${v} ${add ? "+" : "-"} ${c})^2$`,
+        };
+      },
+    },
+    {
+      prompt: "“Square x, double, then add 5”",
+      changed: "Square first.",
+      answer: "$2x^2 + 5$",
+      vary: (r) => {
+        const [[w, k], c, v, add] = [
+          r.pick([
+            ["double", 2],
+            ["treble", 3],
+            ["times by 4", 4],
+          ] as const),
+          r.int(1, 9),
+          r.pick(["x", "n", "y", "a"]),
+          r.bool(),
+        ];
+        return {
+          prompt: `“Square ${v}, ${w}, then ${add ? "add" : "subtract"} ${c}”`,
+          answer: `$${k}${v}^2 ${add ? "+" : "-"} ${c}$`,
+        };
+      },
+    },
     {
       prompt: "“Double x, square, then add 5”",
       changed: "Square the double.",
       answer: "$(2x)^2 + 5$",
+      vary: (r) => {
+        const [[w, k], c, v, add] = [
+          r.pick([
+            ["Double", 2],
+            ["Treble", 3],
+          ] as const),
+          r.int(1, 9),
+          r.pick(["x", "n", "y", "a"]),
+          r.bool(),
+        ];
+        return {
+          prompt: `“${w} ${v}, square, then ${add ? "add" : "subtract"} ${c}”`,
+          answer: `$(${k}${v})^2 ${add ? "+" : "-"} ${c}$`,
+        };
+      },
     },
-    { prompt: "“Square x, add 5, then double”", changed: "Double last.", answer: "$2(x^2 + 5)$" },
-    { prompt: "“Square x, add 5, then halve”", changed: "Halve.", answer: "$\\frac{x^2 + 5}{2}$" },
+    {
+      prompt: "“Square x, add 5, then double”",
+      changed: "Double last.",
+      answer: "$2(x^2 + 5)$",
+      vary: (r) => {
+        const [[w, k], c, v, add] = [
+          r.pick([
+            ["double", 2],
+            ["treble", 3],
+          ] as const),
+          r.int(1, 9),
+          r.pick(["x", "n", "y", "a"]),
+          r.bool(),
+        ];
+        return {
+          prompt: `“Square ${v}, ${add ? "add" : "subtract"} ${c}, then ${w}”`,
+          answer: `$${k}(${v}^2 ${add ? "+" : "-"} ${c})$`,
+        };
+      },
+    },
+    {
+      prompt: "“Square x, add 5, then halve”",
+      changed: "Halve.",
+      answer: "$\\frac{x^2 + 5}{2}$",
+      vary: (r) => {
+        const [k, c, v, add] = [r.int(2, 5), r.int(1, 9), r.pick(["x", "n", "y", "a"]), r.bool()];
+        const w = k === 2 ? "halve" : `divide by ${k}`;
+        return {
+          prompt: `“Square ${v}, ${add ? "add" : "subtract"} ${c}, then ${w}”`,
+          answer: `$\\frac{${v}^2 ${add ? "+" : "-"} ${c}}{${k}}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$4ab$ means…", answer: "$4 \\times a \\times b$" },
-    { prompt: "Say $\\frac{n + 6}{3}$ in words.", answer: "Add 6 to n, then divide by 3" },
-    { prompt: "$y \\div 4$ in shorthand?", answer: "$\\frac{y}{4}$" },
-    { prompt: "Is $3n^2$ the same as $(3n)^2$?", answer: "No: $(3n)^2 = 9n^2$" },
+    {
+      prompt: "$4ab$ means…",
+      answer: "$4 \\times a \\times b$",
+      vary: (r) => {
+        const [k, [a, b]] = [
+          r.int(2, 9),
+          draw(r, ["a", "b", "c", "m", "n", "p", "x", "y"], 2, (s, t) => s < t),
+        ];
+        return { prompt: `$${k}${a}${b}$ means…`, answer: `$${k} \\times ${a} \\times ${b}$` };
+      },
+    },
+    {
+      prompt: "Say $\\frac{n + 6}{3}$ in words.",
+      answer: "Add 6 to n, then divide by 3",
+      vary: (r) => {
+        const [c, k, v, add] = [r.int(1, 12), r.int(2, 9), r.pick(["n", "x", "y", "a"]), r.bool()];
+        return {
+          prompt: `Say $\\frac{${v} ${add ? "+" : "-"} ${c}}{${k}}$ in words.`,
+          answer: add
+            ? `Add ${c} to ${v}, then divide by ${k}`
+            : `Subtract ${c} from ${v}, then divide by ${k}`,
+        };
+      },
+    },
+    {
+      prompt: "$y \\div 4$ in shorthand?",
+      answer: "$\\frac{y}{4}$",
+      vary: (r) => {
+        const [k, v] = [r.int(2, 12), r.pick(["y", "x", "n", "a", "m"])];
+        return { prompt: `$${v} \\div ${k}$ in shorthand?`, answer: `$\\frac{${v}}{${k}}$` };
+      },
+    },
+    {
+      prompt: "Is $3n^2$ the same as $(3n)^2$?",
+      answer: "No: $(3n)^2 = 9n^2$",
+      vary: (r) => {
+        const [k, v] = [r.int(2, 9), r.pick(["n", "x", "y", "a"])];
+        return {
+          prompt: `Is $${k}${v}^2$ the same as $(${k}${v})^2$?`,
+          answer: `No: $(${k}${v})^2 = ${k * k}${v}^2$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -203,17 +327,108 @@ const vocabulary: TeachPlan = {
     answer: "An identity; 2 terms",
   },
   change: [
-    { prompt: "Terms in $5a^2 - 2ab + 3$?", answer: "3" },
-    { prompt: "In $5a^2 \\times 2ab$?", changed: "Times, not minus.", answer: "1" },
-    { prompt: "In $5a^2 - 2ab + 3 - b$?", changed: "One more.", answer: "4" },
-    { prompt: "In $5(a + 2)$?", changed: "A bracket.", answer: "1" },
-    { prompt: "In $5a + 10$?", changed: "Expanded.", answer: "2" },
+    {
+      prompt: "Terms in $5a^2 - 2ab + 3$?",
+      answer: "3",
+      vary: (r) => {
+        const n = r.int(2, 5);
+        const parts = r
+          .sample(["a^2", "ab", "a", "b", "b^2"], n - 1)
+          .map((v, i) => [r.int(2, 9) * (i === 0 || r.bool() ? 1 : -1), v] as const);
+        return { prompt: `Terms in $${poly(...parts, [r.int(1, 9), ""])}$?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "In $5a^2 \\times 2ab$?",
+      changed: "Times, not minus.",
+      answer: "1",
+      vary: (r) => {
+        const [k, m] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `In $${k}a^2 \\times ${m}ab$?`, answer: "1" };
+      },
+    },
+    {
+      prompt: "In $5a^2 - 2ab + 3 - b$?",
+      changed: "One more.",
+      answer: "4",
+      vary: (r) => {
+        const n = r.int(1, 3);
+        const parts = r
+          .sample(["a^2", "ab", "b^2"], n)
+          .map((v, i) => [r.int(2, 9) * (i === 0 || r.bool() ? 1 : -1), v] as const);
+        return { prompt: `In $${poly(...parts, [r.int(1, 9), ""])} - b$?`, answer: `${n + 2}` };
+      },
+    },
+    {
+      prompt: "In $5(a + 2)$?",
+      changed: "A bracket.",
+      answer: "1",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 9), r.pick(["a", "x", "n", "y"])];
+        return { prompt: `In $${k}(${v} + ${c})$?`, answer: "1" };
+      },
+    },
+    {
+      prompt: "In $5a + 10$?",
+      changed: "Expanded.",
+      answer: "2",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 9), r.pick(["a", "x", "n", "y"])];
+        return { prompt: `In $${k}${v} + ${k * c}$?`, answer: "2" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$4y - 1$ is…", answer: "An expression" },
-    { prompt: "Write an identity using $3(x + 2)$.", answer: "$3(x + 2) \\equiv 3x + 6$" },
-    { prompt: "Write an equation with solution $x = 5$.", answer: "Such as $x + 1 = 6$" },
-    { prompt: "$v = u + at$ is…", answer: "A formula" },
+    {
+      prompt: "$4y - 1$ is…",
+      answer: "An expression",
+      vary: (r) => {
+        const [k, c, s, v] = [r.int(2, 9), r.int(1, 9), r.int(1, 9), r.pick(["y", "x", "n", "a"])];
+        const [shown, kind] = r.pick([
+          [`${k}${v} - ${c}`, "An expression"],
+          [`${k}${v} - ${c} = ${k * s - c}`, "An equation"],
+          [`${k}(${v} - ${c}) \\equiv ${k}${v} - ${k * c}`, "An identity"],
+        ] as const);
+        return { prompt: `$${shown}$ is…`, answer: kind };
+      },
+    },
+    {
+      prompt: "Write an identity using $3(x + 2)$.",
+      answer: "$3(x + 2) \\equiv 3x + 6$",
+      vary: (r) => {
+        const [k, c, v] = [r.int(2, 9), r.int(1, 9), r.pick(["x", "n", "y", "a"])];
+        return {
+          prompt: `Write an identity using $${k}(${v} + ${c})$.`,
+          answer: `$${k}(${v} + ${c}) \\equiv ${k}${v} + ${k * c}$`,
+        };
+      },
+    },
+    {
+      prompt: "Write an equation with solution $x = 5$.",
+      answer: "Such as $x + 1 = 6$",
+      vary: (r) => {
+        const [s, c, v] = [r.int(2, 20), r.int(1, 9), r.pick(["x", "n", "y", "a"])];
+        return {
+          prompt: `Write an equation with solution $${v} = ${s}$.`,
+          answer: `Such as $${v} + ${c} = ${s + c}$`,
+        };
+      },
+    },
+    {
+      prompt: "$v = u + at$ is…",
+      answer: "A formula",
+      vary: (r) => {
+        const f = r.pick([
+          "v = u + at",
+          "A = lw",
+          "P = 2l + 2w",
+          "C = 2\\pi r",
+          "s = \\frac{d}{t}",
+          "A = \\frac{1}{2}bh",
+        ]);
+        return { prompt: `$${f}$ is…`, answer: "A formula" };
+      },
+    },
   ],
   contexts: [
     {
@@ -319,17 +534,130 @@ const likeTerms: TeachPlan = {
     answer: "$6a + 3$ cm",
   },
   change: [
-    { prompt: "$5p - 3q - 2p + q$", answer: "$3p - 2q$" },
-    { prompt: "$5p - 3q + 2p + q$", changed: "Plus 2p.", answer: "$7p - 2q$" },
-    { prompt: "$5p + 3q - 2p - q$", changed: "Signs on q swap.", answer: "$3p + 2q$" },
-    { prompt: "$5p - 3q - 2p - q$", changed: "Minus q.", answer: "$3p - 4q$" },
-    { prompt: "$5p^2 - 3p - 2p^2 + p$", changed: "Squares.", answer: "$3p^2 - 2p$" },
+    {
+      prompt: "$5p - 3q - 2p + q$",
+      answer: "$3p - 2q$",
+      vary: (r) => {
+        const [[a, c], b, d] = [draw(r, range(2, 9), 2, (x, y) => x > y), r.int(2, 9), r.int(1, 9)];
+        if (b === d) reject();
+        return {
+          prompt: `$${poly([a, "p"], [-b, "q"], [-c, "p"], [d, "q"])}$`,
+          answer: `$${poly([a - c, "p"], [d - b, "q"])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$5p - 3q + 2p + q$",
+      changed: "Plus 2p.",
+      answer: "$7p - 2q$",
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(2, 9), r.int(2, 9), r.int(2, 9), r.int(1, 9)];
+        if (b === d) reject();
+        return {
+          prompt: `$${poly([a, "p"], [-b, "q"], [c, "p"], [d, "q"])}$`,
+          answer: `$${poly([a + c, "p"], [d - b, "q"])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$5p + 3q - 2p - q$",
+      changed: "Signs on q swap.",
+      answer: "$3p + 2q$",
+      vary: (r) => {
+        const [[a, c], [b, d]] = [
+          draw(r, range(2, 9), 2, (x, y) => x > y),
+          draw(r, range(1, 9), 2, (x, y) => x > y),
+        ];
+        return {
+          prompt: `$${poly([a, "p"], [b, "q"], [-c, "p"], [-d, "q"])}$`,
+          answer: `$${poly([a - c, "p"], [b - d, "q"])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$5p - 3q - 2p - q$",
+      changed: "Minus q.",
+      answer: "$3p - 4q$",
+      vary: (r) => {
+        const [[a, c], b, d] = [draw(r, range(2, 9), 2, (x, y) => x > y), r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `$${poly([a, "p"], [-b, "q"], [-c, "p"], [-d, "q"])}$`,
+          answer: `$${poly([a - c, "p"], [-b - d, "q"])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$5p^2 - 3p - 2p^2 + p$",
+      changed: "Squares.",
+      answer: "$3p^2 - 2p$",
+      vary: (r) => {
+        const [[a, c], b, d] = [draw(r, range(2, 9), 2, (x, y) => x > y), r.int(2, 9), r.int(1, 9)];
+        if (b === d) reject();
+        return {
+          prompt: `$${poly([a, "p^2"], [-b, "p"], [-c, "p^2"], [d, "p"])}$`,
+          answer: `$${poly([a - c, "p^2"], [d - b, "p"])}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$7a - 2a + a =$", answer: "$6a$" },
-    { prompt: "What do you add to $4m^2$ to get $3m^2$?", answer: "$-m^2$" },
-    { prompt: "Are $3x^2$ and $3x$ like terms?", answer: "No: different powers" },
-    { prompt: "Are $2ab$ and $5ba$ like terms?", answer: "Yes: $ba = ab$" },
+    {
+      prompt: "$7a - 2a + a =$",
+      answer: "$6a$",
+      vary: (r) => {
+        const [a, b, c, v] = [r.int(5, 12), r.int(1, 4), r.int(1, 4), r.pick(["a", "x", "n", "y"])];
+        return {
+          prompt: `$${poly([a, v], [-b, v], [c, v])} =$`,
+          answer: `$${poly([a - b + c, v])}$`,
+        };
+      },
+    },
+    {
+      prompt: "What do you add to $4m^2$ to get $3m^2$?",
+      answer: "$-m^2$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2);
+        const v = r.pick(["m", "x", "n", "a"]);
+        return {
+          prompt: `What do you add to $${poly([a, `${v}^2`])}$ to get $${poly([b, `${v}^2`])}$?`,
+          answer: `$${poly([b - a, `${v}^2`])}$`,
+        };
+      },
+    },
+    {
+      prompt: "Are $3x^2$ and $3x$ like terms?",
+      answer: "No: different powers",
+      vary: (r) => {
+        const [k, v, [p, q]] = [
+          r.int(2, 9),
+          r.pick(["x", "n", "y", "a"]),
+          r.pick([
+            [2, 1],
+            [1, 2],
+            [3, 2],
+            [2, 3],
+          ] as const),
+        ];
+        return {
+          prompt: `Are $${k}${pow(v, p)}$ and $${k}${pow(v, q)}$ like terms?`,
+          answer: "No: different powers",
+        };
+      },
+    },
+    {
+      prompt: "Are $2ab$ and $5ba$ like terms?",
+      answer: "Yes: $ba = ab$",
+      vary: (r) => {
+        const [[s, t], [a, b]] = [
+          draw(r, range(2, 9), 2),
+          draw(r, ["a", "b", "m", "n", "x", "y"], 2, (x, y) => x < y),
+        ];
+        return {
+          prompt: `Are $${s}${a}${b}$ and $${t}${b}${a}$ like terms?`,
+          answer: `Yes: $${b}${a} = ${a}${b}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -435,17 +763,99 @@ const expand: TeachPlan = {
     answer: "$5y + 3$",
   },
   change: [
-    { prompt: "$10 - 2(x - 3)$", answer: "$16 - 2x$" },
-    { prompt: "$10 + 2(x - 3)$", changed: "Plus.", answer: "$2x + 4$" },
-    { prompt: "$10 - 2(x + 3)$", changed: "Plus inside.", answer: "$4 - 2x$" },
-    { prompt: "$10 - (x - 3)$", changed: "No 2.", answer: "$13 - x$" },
-    { prompt: "$10x - 2(x - 3)$", changed: "10x.", answer: "$8x + 6$" },
+    {
+      prompt: "$10 - 2(x - 3)$",
+      answer: "$16 - 2x$",
+      vary: (r) => {
+        const [c, k, m] = [r.int(5, 20), r.int(2, 6), r.int(1, 9)];
+        return { prompt: `$${c} - ${k}(x - ${m})$`, answer: `$${c + k * m} - ${k}x$` };
+      },
+    },
+    {
+      prompt: "$10 + 2(x - 3)$",
+      changed: "Plus.",
+      answer: "$2x + 4$",
+      vary: (r) => {
+        const [c, k, m] = [r.int(5, 20), r.int(2, 6), r.int(1, 9)];
+        if (c === k * m) reject();
+        return {
+          prompt: `$${c} + ${k}(x - ${m})$`,
+          answer: `$${poly([k, "x"], [c - k * m, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$10 - 2(x + 3)$",
+      changed: "Plus inside.",
+      answer: "$4 - 2x$",
+      vary: (r) => {
+        const [c, k, m] = [r.int(5, 30), r.int(2, 6), r.int(1, 9)];
+        if (c <= k * m) reject();
+        return { prompt: `$${c} - ${k}(x + ${m})$`, answer: `$${c - k * m} - ${k}x$` };
+      },
+    },
+    {
+      prompt: "$10 - (x - 3)$",
+      changed: "No 2.",
+      answer: "$13 - x$",
+      vary: (r) => {
+        const [c, m, v] = [r.int(5, 20), r.int(1, 9), r.pick(["x", "y", "n", "a"])];
+        return { prompt: `$${c} - (${v} - ${m})$`, answer: `$${c + m} - ${v}$` };
+      },
+    },
+    {
+      prompt: "$10x - 2(x - 3)$",
+      changed: "10x.",
+      answer: "$8x + 6$",
+      vary: (r) => {
+        const [c, k, m] = [r.int(3, 12), r.int(2, 6), r.int(1, 9)];
+        if (c === k) reject();
+        return {
+          prompt: `$${c}x - ${k}(x - ${m})$`,
+          answer: `$${poly([c - k, "x"], [k * m, ""])}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\square(x + 3) = 5x + 15$. Find □.", answer: "5" },
-    { prompt: "$4(x - \\square) = 4x - 8$. Find □.", answer: "2" },
-    { prompt: "$-3(y + 2) =$", answer: "$-3y - 6$" },
-    { prompt: "Write a bracket that expands to $6m - 9$.", answer: "Such as $3(2m - 3)$" },
+    {
+      prompt: "$\\square(x + 3) = 5x + 15$. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const [k, m] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `$\\square(x + ${m}) = ${k}x + ${k * m}$. Find □.`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$4(x - \\square) = 4x - 8$. Find □.",
+      answer: "2",
+      vary: (r) => {
+        const [k, m] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `$${k}(x - \\square) = ${k}x - ${k * m}$. Find □.`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "$-3(y + 2) =$",
+      answer: "$-3y - 6$",
+      vary: (r) => {
+        const [k, m, v] = [r.int(2, 9), r.int(1, 9), r.pick(["y", "x", "n", "a"])];
+        return { prompt: `$-${k}(${v} + ${m}) =$`, answer: `$-${k}${v} - ${k * m}$` };
+      },
+    },
+    {
+      prompt: "Write a bracket that expands to $6m - 9$.",
+      answer: "Such as $3(2m - 3)$",
+      vary: (r) => {
+        const [g, [a, b]] = [
+          r.int(2, 6),
+          draw(r, range(1, 7), 2, (x, y) => x !== y && hcfOf(x, y) === 1),
+        ];
+        return {
+          prompt: `Write a bracket that expands to $${poly([g * a, "m"], [-g * b, ""])}$.`,
+          answer: `Such as $${g}(${poly([a, "m"], [-b, ""])})$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -555,17 +965,94 @@ const factorise: TeachPlan = {
     answer: "$2t(2t + 5)$",
   },
   change: [
-    { prompt: "$5a + 5$", answer: "$5(a + 1)$" },
-    { prompt: "$5a + 10$", changed: "10.", answer: "$5(a + 2)$" },
-    { prompt: "$5a^2 + 10a$", changed: "Squared.", answer: "$5a(a + 2)$" },
-    { prompt: "$5a^2 + a$", changed: "Just a.", answer: "$a(5a + 1)$" },
-    { prompt: "$5a^2 - 10a$", changed: "Minus.", answer: "$5a(a - 2)$" },
+    {
+      prompt: "$5a + 5$",
+      answer: "$5(a + 1)$",
+      vary: (r) => {
+        const [k, v] = [r.int(2, 12), r.pick(["a", "x", "n", "y"])];
+        return { prompt: `$${k}${v} + ${k}$`, answer: `$${k}(${v} + 1)$` };
+      },
+    },
+    {
+      prompt: "$5a + 10$",
+      changed: "10.",
+      answer: "$5(a + 2)$",
+      vary: (r) => {
+        const [k, m, v] = [r.int(2, 9), r.int(2, 9), r.pick(["a", "x", "n", "y"])];
+        return { prompt: `$${k}${v} + ${k * m}$`, answer: `$${k}(${v} + ${m})$` };
+      },
+    },
+    {
+      prompt: "$5a^2 + 10a$",
+      changed: "Squared.",
+      answer: "$5a(a + 2)$",
+      vary: (r) => {
+        const [k, m, v] = [r.int(2, 9), r.int(2, 9), r.pick(["a", "x", "n", "y"])];
+        return { prompt: `$${k}${v}^2 + ${k * m}${v}$`, answer: `$${k}${v}(${v} + ${m})$` };
+      },
+    },
+    {
+      prompt: "$5a^2 + a$",
+      changed: "Just a.",
+      answer: "$a(5a + 1)$",
+      vary: (r) => {
+        const [k, v] = [r.int(2, 12), r.pick(["a", "x", "n", "y"])];
+        return { prompt: `$${k}${v}^2 + ${v}$`, answer: `$${v}(${k}${v} + 1)$` };
+      },
+    },
+    {
+      prompt: "$5a^2 - 10a$",
+      changed: "Minus.",
+      answer: "$5a(a - 2)$",
+      vary: (r) => {
+        const [k, m, v] = [r.int(2, 9), r.int(2, 9), r.pick(["a", "x", "n", "y"])];
+        return { prompt: `$${k}${v}^2 - ${k * m}${v}$`, answer: `$${k}${v}(${v} - ${m})$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$3(\\square + 4) = 6x + 12$. Find □.", answer: "$2x$" },
-    { prompt: "$\\square(x - 5) = x^2 - 5x$. Find □.", answer: "x" },
-    { prompt: "Factorise fully $a^2 - 5a$.", answer: "$a(a - 5)$" },
-    { prompt: "Is $2(4x + 6)$ fully factorised?", answer: "No: $4(2x + 3)$" },
+    {
+      prompt: "$3(\\square + 4) = 6x + 12$. Find □.",
+      answer: "$2x$",
+      vary: (r) => {
+        const [k, a, m] = [r.int(2, 6), r.int(2, 5), r.int(1, 9)];
+        return {
+          prompt: `$${k}(\\square + ${m}) = ${k * a}x + ${k * m}$. Find □.`,
+          answer: `$${a}x$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square(x - 5) = x^2 - 5x$. Find □.",
+      answer: "x",
+      vary: (r) => {
+        const [m, v] = [r.int(2, 12), r.pick(["x", "a", "n", "y"])];
+        return { prompt: `$\\square(${v} - ${m}) = ${v}^2 - ${m}${v}$. Find □.`, answer: v };
+      },
+    },
+    {
+      prompt: "Factorise fully $a^2 - 5a$.",
+      answer: "$a(a - 5)$",
+      vary: (r) => {
+        const [m, v] = [r.int(2, 12), r.pick(["a", "x", "n", "y"])];
+        return { prompt: `Factorise fully $${v}^2 - ${m}${v}$.`, answer: `$${v}(${v} - ${m})$` };
+      },
+    },
+    {
+      prompt: "Is $2(4x + 6)$ fully factorised?",
+      answer: "No: $4(2x + 3)$",
+      vary: (r) => {
+        const [g, k, [a, b]] = [
+          r.int(2, 5),
+          r.int(2, 4),
+          draw(r, range(1, 7), 2, (x, y) => x !== y && hcfOf(x, y) === 1),
+        ];
+        return {
+          prompt: `Is $${g}(${k * a}x + ${k * b})$ fully factorised?`,
+          answer: `No: $${g * k}(${poly([a, "x"], [b, ""])})$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
