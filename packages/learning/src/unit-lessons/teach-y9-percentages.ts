@@ -1,6 +1,7 @@
 // Teacher plans for Year 9, Compound change and inverse proportion: compound interest,
 // depreciation, and more workers in less time. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, round, reject, an, gbp } from "./vary.ts";
 
 const compoundInterest: TeachPlan = {
   lesson: "y9-percentages/compound-interest",
@@ -71,16 +72,93 @@ const compoundInterest: TeachPlan = {
     answer: "£2249.73",
   },
   change: [
-    { prompt: "£600 at 5% for 1 year?", answer: "£630" },
-    { prompt: "£600 at 5% for 3 years?", changed: "More years.", answer: "£694.58" },
-    { prompt: "£600 at 10% for 3 years?", changed: "Double the rate.", answer: "£798.60" },
-    { prompt: "£1200 at 5% for 3 years?", changed: "Double the money.", answer: "£1389.15" },
-    { prompt: "£600 at 5% for 3 years, simple?", changed: "Simple interest.", answer: "£690" },
+    {
+      prompt: "£600 at 5% for 1 year?",
+      answer: "£630",
+      vary: (r) => {
+        const [p, k] = [100 * r.int(2, 20), r.pick([2, 3, 4, 5, 10])];
+        return { prompt: `£${p} at ${k}% for 1 year?`, answer: gbp(p * (100 + k)) };
+      },
+    },
+    {
+      prompt: "£600 at 5% for 3 years?",
+      changed: "More years.",
+      answer: "£694.58",
+      vary: (r) => {
+        const [p, k, n] = [100 * r.int(2, 20), r.pick([2, 3, 4, 5, 10]), r.int(2, 4)];
+        return {
+          prompt: `£${p} at ${k}% for ${n} years?`,
+          answer: gbp(p * 100 * (1 + k / 100) ** n),
+        };
+      },
+    },
+    {
+      prompt: "£600 at 10% for 3 years?",
+      changed: "Double the rate.",
+      answer: "£798.60",
+      vary: (r) => {
+        const [p, k, n] = [100 * r.int(2, 20), r.pick([2, 3, 4, 5, 10]), r.int(2, 4)];
+        return {
+          prompt: `£${p} at ${k}% for ${n} years?`,
+          answer: gbp(p * 100 * (1 + k / 100) ** n),
+        };
+      },
+    },
+    {
+      prompt: "£1200 at 5% for 3 years?",
+      changed: "Double the money.",
+      answer: "£1389.15",
+      vary: (r) => {
+        const [p, k, n] = [100 * r.int(2, 20), r.pick([2, 3, 4, 5, 10]), r.int(2, 4)];
+        return {
+          prompt: `£${p} at ${k}% for ${n} years?`,
+          answer: gbp(p * 100 * (1 + k / 100) ** n),
+        };
+      },
+    },
+    {
+      prompt: "£600 at 5% for 3 years, simple?",
+      changed: "Simple interest.",
+      answer: "£690",
+      vary: (r) => {
+        const [p, k, n] = [100 * r.int(2, 20), r.pick([2, 3, 4, 5, 10]), r.int(2, 5)];
+        return { prompt: `£${p} at ${k}% for ${n} years, simple?`, answer: gbp(p * (100 + k * n)) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "The multiplier for a 6% increase?", answer: "1.06" },
-    { prompt: "£x at 10% for 2 years gives £1210. Find x.", answer: "£1000" },
-    { prompt: "£1000 at 10%: how many years to pass £1300?", answer: "3 years" },
+    {
+      prompt: "The multiplier for a 6% increase?",
+      answer: "1.06",
+      vary: (r) => {
+        const k = r.int(1, 40);
+        return { prompt: `The multiplier for ${an(k)} ${k}% increase?`, answer: tn(1 + k / 100) };
+      },
+    },
+    {
+      prompt: "£x at 10% for 2 years gives £1210. Find x.",
+      answer: "£1000",
+      vary: (r) => {
+        const [p, k] = [100 * r.int(2, 20), r.pick([10, 20])];
+        return {
+          prompt: `£x at ${k}% for 2 years gives ${gbp(p * 100 * (1 + k / 100) ** 2)}. Find x.`,
+          answer: `£${p}`,
+        };
+      },
+    },
+    {
+      prompt: "£1000 at 10%: how many years to pass £1300?",
+      answer: "3 years",
+      vary: (r) => {
+        const [p, k, f] = [100 * r.int(5, 20), r.pick([5, 10, 20]), r.pick([1.3, 1.5, 2])];
+        let n = 1;
+        while ((1 + k / 100) ** n <= f) n++;
+        return {
+          prompt: `£${p} at ${k}%: how many years to pass £${tn(p * f)}?`,
+          answer: `${n} years`,
+        };
+      },
+    },
     { prompt: "Does compound interest earn the same each year?", answer: "No: more each year" },
   ],
   contexts: [
@@ -187,20 +265,130 @@ const depreciation: TeachPlan = {
     answer: "£7680",
   },
   change: [
-    { prompt: "£20 000, 10% a year, 2 years?", answer: "£16 200" },
-    { prompt: "£20 000, 20% a year, 2 years?", changed: "Double the rate.", answer: "£12 800" },
-    { prompt: "£20 000, 10% a year, 4 years?", changed: "More years.", answer: "£13 122" },
-    { prompt: "£20 000, 50% a year, 2 years?", changed: "Half each year.", answer: "£5000" },
-    { prompt: "£20 000, up 10% a year, 2 years?", changed: "Growth, not loss.", answer: "£24 200" },
+    {
+      prompt: "£20 000, 10% a year, 2 years?",
+      answer: "£16 200",
+      vary: (r) => {
+        const [p, k, n] = [
+          r.pick([10000, 12000, 15000, 20000, 25000, 30000]),
+          r.pick([5, 10, 15, 20, 25]),
+          r.int(2, 3),
+        ];
+        return {
+          prompt: `£${tn(p)}, ${k}% a year, ${n} years?`,
+          answer: gbp(p * 100 * (1 - k / 100) ** n),
+        };
+      },
+    },
+    {
+      prompt: "£20 000, 20% a year, 2 years?",
+      changed: "Double the rate.",
+      answer: "£12 800",
+      vary: (r) => {
+        const [p, k, n] = [
+          r.pick([10000, 12000, 15000, 20000, 25000, 30000]),
+          r.pick([5, 10, 15, 20, 25]),
+          r.int(2, 3),
+        ];
+        return {
+          prompt: `£${tn(p)}, ${k}% a year, ${n} years?`,
+          answer: gbp(p * 100 * (1 - k / 100) ** n),
+        };
+      },
+    },
+    {
+      prompt: "£20 000, 10% a year, 4 years?",
+      changed: "More years.",
+      answer: "£13 122",
+      vary: (r) => {
+        const [p, k, n] = [r.pick([10000, 20000, 30000]), r.pick([10, 20]), r.int(3, 5)];
+        return {
+          prompt: `£${tn(p)}, ${k}% a year, ${n} years?`,
+          answer: gbp(p * 100 * (1 - k / 100) ** n),
+        };
+      },
+    },
+    {
+      prompt: "£20 000, 50% a year, 2 years?",
+      changed: "Half each year.",
+      answer: "£5000",
+      vary: (r) => {
+        const [p, k, n] = [
+          r.pick([8000, 12000, 16000, 20000, 24000]),
+          r.pick([50, 25, 75]),
+          r.int(2, 3),
+        ];
+        return {
+          prompt: `£${tn(p)}, ${k}% a year, ${n} years?`,
+          answer: gbp(p * 100 * (1 - k / 100) ** n),
+        };
+      },
+    },
+    {
+      prompt: "£20 000, up 10% a year, 2 years?",
+      changed: "Growth, not loss.",
+      answer: "£24 200",
+      vary: (r) => {
+        const [p, k, n] = [
+          r.pick([10000, 12000, 15000, 20000, 25000, 30000]),
+          r.pick([5, 10, 15, 20]),
+          r.int(2, 3),
+        ];
+        return {
+          prompt: `£${tn(p)}, up ${k}% a year, ${n} years?`,
+          answer: gbp(p * 100 * (1 + k / 100) ** n),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "The multiplier for a 20% decrease?", answer: "0.8" },
+    {
+      prompt: "The multiplier for a 20% decrease?",
+      answer: "0.8",
+      vary: (r) => {
+        const k = r.int(1, 60);
+        return { prompt: `The multiplier for ${an(k)} ${k}% decrease?`, answer: tn(1 - k / 100) };
+      },
+    },
     {
       prompt: "A car is worth £8100 after 2 years losing 10% a year. Its first price?",
       answer: "£10 000",
+      vary: (r) => {
+        const [p, k] = [r.pick([5000, 10000, 20000, 30000, 40000]), r.pick([10, 20])];
+        return {
+          prompt: `A car is worth ${gbp(p * 100 * (1 - k / 100) ** 2)} after 2 years losing ${k}% a year. Its first price?`,
+          answer: `£${tn(p)}`,
+        };
+      },
     },
-    { prompt: "Losing 10% a year: how many years until worth under half?", answer: "7 years" },
-    { prompt: "Two years at 15% off: is that 30% off?", answer: "No: 27.75% off" },
+    {
+      prompt: "Losing 10% a year: how many years until worth under half?",
+      answer: "7 years",
+      vary: (r) => {
+        const k = r.pick([5, 10, 15, 20, 25, 30]);
+        const [part, f] = r.pick([
+          ["half", 0.5],
+          ["a quarter", 0.25],
+        ] as const);
+        let n = 1;
+        while ((1 - k / 100) ** n >= f) n++;
+        return {
+          prompt: `Losing ${k}% a year: how many years until worth under ${part}?`,
+          answer: `${n} year${n === 1 ? "" : "s"}`,
+        };
+      },
+    },
+    {
+      prompt: "Two years at 15% off: is that 30% off?",
+      answer: "No: 27.75% off",
+      vary: (r) => {
+        const k = r.pick([5, 10, 15, 20, 25, 30, 40, 50]);
+        return {
+          prompt: `Two years at ${k}% off: is that ${2 * k}% off?`,
+          answer: `No: ${tn(round(100 - (100 - k) ** 2 / 100, 2))}% off`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -306,20 +494,100 @@ const inverseProportion: TeachPlan = {
     answer: "6 hours",
   },
   change: [
-    { prompt: "6 people take 4 hours. How long for 12?", answer: "2 hours" },
-    { prompt: "How long for 3?", changed: "Fewer people.", answer: "8 hours" },
-    { prompt: "How long for 8?", changed: "Not a factor of 6.", answer: "3 hours" },
-    { prompt: "How long for 1?", changed: "Just one.", answer: "24 hours" },
-    { prompt: "How many people for 6 hours?", changed: "The unknown moves.", answer: "4" },
+    {
+      prompt: "6 people take 4 hours. How long for 12?",
+      answer: "2 hours",
+      vary: (r) => {
+        const [p, t, m] = [r.int(2, 8), r.int(2, 8), r.int(2, 16)];
+        if ((p * t) % m !== 0 || m === p) reject();
+        const h = (p * t) / m;
+        return {
+          prompt: `${p} people take ${t} hours. How long for ${m}?`,
+          answer: `${h} hour${h === 1 ? "" : "s"}`,
+        };
+      },
+    },
+    {
+      prompt: "How long for 3?",
+      changed: "Fewer people.",
+      answer: "8 hours",
+      vary: (r) => {
+        const [p, t, m] = [r.int(2, 8), r.int(2, 8), r.int(1, 8)];
+        if ((p * t) % m !== 0 || m >= p) reject();
+        return {
+          prompt: `${p} people take ${t} hours. How long for ${m}?`,
+          answer: `${(p * t) / m} hours`,
+        };
+      },
+    },
+    {
+      prompt: "How long for 8?",
+      changed: "Not a factor of 6.",
+      answer: "3 hours",
+      vary: (r) => {
+        const [p, t, m] = [r.int(2, 8), r.int(2, 8), r.int(2, 16)];
+        if ((p * t) % m !== 0 || m === p) reject();
+        const h = (p * t) / m;
+        return {
+          prompt: `${p} people take ${t} hours. How long for ${m}?`,
+          answer: `${h} hour${h === 1 ? "" : "s"}`,
+        };
+      },
+    },
+    {
+      prompt: "How long for 1?",
+      changed: "Just one.",
+      answer: "24 hours",
+      vary: (r) => {
+        const [p, t] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `${p} people take ${t} hours. How long for 1?`, answer: `${p * t} hours` };
+      },
+    },
+    {
+      prompt: "How many people for 6 hours?",
+      changed: "The unknown moves.",
+      answer: "4",
+      vary: (r) => {
+        const [p, t, h] = [r.int(2, 8), r.int(2, 8), r.int(1, 12)];
+        if ((p * t) % h !== 0 || h === t) reject();
+        return {
+          prompt: `${p} people take ${t} hours. How many people for ${h} hour${h === 1 ? "" : "s"}?`,
+          answer: `${(p * t) / h}`,
+        };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "Which is inverse proportion: speed and journey time, or pens and cost?",
       answer: "Speed and journey time",
     },
-    { prompt: "10 workers take 6 days. How many for 4 days?", answer: "15" },
+    {
+      prompt: "10 workers take 6 days. How many for 4 days?",
+      answer: "15",
+      vary: (r) => {
+        const [w, d, e] = [r.int(2, 12), r.int(2, 12), r.int(1, 12)];
+        if ((w * d) % e !== 0 || e === d) reject();
+        return {
+          prompt: `${w} workers take ${d} days. How many for ${e} day${e === 1 ? "" : "s"}?`,
+          answer: `${(w * d) / e}`,
+        };
+      },
+    },
     { prompt: "Workers × time stays the same. Why?", answer: "It's the size of the job" },
-    { prompt: "Twice the workers means…", answer: "Half the time" },
+    {
+      prompt: "Twice the workers means…",
+      answer: "Half the time",
+      vary: (r) => {
+        const [more, answer] = r.pick([
+          ["Twice the workers", "Half the time"],
+          ["Three times the workers", "A third of the time"],
+          ["Four times the workers", "A quarter of the time"],
+          ["Half the workers", "Twice the time"],
+        ] as const);
+        return { prompt: `${more} means…`, answer };
+      },
+    },
   ],
   contexts: [
     {

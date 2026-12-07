@@ -1,6 +1,7 @@
 // Teacher plans for Year 9, Simultaneous equations and inequalities: elimination, substitution,
 // and solving inequalities. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, range, reject, draw, poly } from "./vary.ts";
 
 const elimination: TeachPlan = {
   lesson: "y9-simultaneous/elimination",
@@ -77,29 +78,113 @@ const elimination: TeachPlan = {
     answer: "$x = 4$, $y = 3$",
   },
   change: [
-    { prompt: "$x + y = 10$ and $x - y = 2$.", answer: "$x = 6$, $y = 4$" },
+    {
+      prompt: "$x + y = 10$ and $x - y = 2$.",
+      answer: "$x = 6$, $y = 4$",
+      vary: (r) => {
+        const [y, x] = draw(r, range(1, 12), 2, (a, b) => a < b);
+        return {
+          prompt: `$x + y = ${x + y}$ and $x - y = ${x - y}$.`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
     {
       prompt: "$x + y = 10$ and $x - y = 4$.",
       changed: "A bigger difference.",
       answer: "$x = 7$, $y = 3$",
+      vary: (r) => {
+        const [y, x] = draw(r, range(1, 12), 2, (a, b) => a < b);
+        return {
+          prompt: `$x + y = ${x + y}$ and $x - y = ${x - y}$.`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
     },
-    { prompt: "$2x + y = 10$ and $x - y = 2$.", changed: "2x.", answer: "$x = 4$, $y = 2$" },
+    {
+      prompt: "$2x + y = 10$ and $x - y = 2$.",
+      changed: "2x.",
+      answer: "$x = 4$, $y = 2$",
+      vary: (r) => {
+        const [y, x] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        const a = r.int(2, 4);
+        return {
+          prompt: `$${a}x + y = ${a * x + y}$ and $x - y = ${x - y}$.`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
     {
       prompt: "$x + 2y = 10$ and $x + y = 7$.",
       changed: "Take away instead.",
       answer: "$x = 4$, $y = 3$",
+      vary: (r) => {
+        const [x, y, b] = [r.int(1, 9), r.int(1, 9), r.int(2, 4)];
+        return {
+          prompt: `$x + ${b}y = ${x + b * y}$ and $x + y = ${x + y}$.`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
     },
     {
       prompt: "$3x + 2y = 12$ and $x + y = 5$.",
       changed: "Match first.",
       answer: "$x = 2$, $y = 3$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 5), 2);
+        const [x, y] = [r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$${a}x + ${b}y = ${a * x + b * y}$ and $x + y = ${x + y}$.`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "To get rid of y in $4x + 3y = 18$ and $2x - 3y = 0$, you…", answer: "Add them" },
-    { prompt: "$x = 3$ solves $2x + y = 10$. Find y.", answer: "4" },
-    { prompt: "Two numbers add to 20 and differ by 6. Find them.", answer: "13 and 7" },
-    { prompt: "Check $x = 4$, $y = 3$ in $2x + y = 11$.", answer: "$8 + 3 = 11$ ✓" },
+    {
+      prompt: "To get rid of y in $4x + 3y = 18$ and $2x - 3y = 0$, you…",
+      answer: "Add them",
+      vary: (r) => {
+        const [a, c] = draw(r, range(1, 6), 2);
+        const [b, x, y] = [r.int(1, 5), r.int(1, 6), r.int(1, 6)];
+        const add = r.bool();
+        const s = add ? -b : b;
+        return {
+          prompt: `To get rid of y in $${poly([a, "x"], [b, "y"])} = ${a * x + b * y}$ and $${poly([c, "x"], [s, "y"])} = ${ln(c * x + s * y)}$, you…`,
+          answer: add ? "Add them" : "Subtract them",
+        };
+      },
+    },
+    {
+      prompt: "$x = 3$ solves $2x + y = 10$. Find y.",
+      answer: "4",
+      vary: (r) => {
+        const [a, x, y] = [r.int(2, 6), r.int(1, 9), r.int(1, 12)];
+        return { prompt: `$x = ${x}$ solves $${a}x + y = ${a * x + y}$. Find y.`, answer: `${y}` };
+      },
+    },
+    {
+      prompt: "Two numbers add to 20 and differ by 6. Find them.",
+      answer: "13 and 7",
+      vary: (r) => {
+        const [b, a] = draw(r, range(1, 30), 2, (p, q) => p < q);
+        return {
+          prompt: `Two numbers add to ${a + b} and differ by ${a - b}. Find them.`,
+          answer: `${a} and ${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Check $x = 4$, $y = 3$ in $2x + y = 11$.",
+      answer: "$8 + 3 = 11$ ✓",
+      vary: (r) => {
+        const [a, x, y] = [r.int(2, 6), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `Check $x = ${x}$, $y = ${y}$ in $${a}x + y = ${a * x + y}$.`,
+          answer: `$${a * x} + ${y} = ${a * x + y}$ ✓`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -204,25 +289,98 @@ const substitution: TeachPlan = {
     answer: "$x = 3$, $y = 7$",
   },
   change: [
-    { prompt: "$y = x + 1$ and $4x - y = 8$?", answer: "$x = 3$, $y = 4$" },
+    {
+      prompt: "$y = x + 1$ and $4x - y = 8$?",
+      answer: "$x = 3$, $y = 4$",
+      vary: (r) => {
+        const [x, c, a] = [r.int(1, 9), r.int(1, 5), r.int(2, 5)];
+        const y = x + c;
+        if (a * x - y <= 0) reject();
+        return {
+          prompt: `$y = x + ${c}$ and $${a}x - y = ${a * x - y}$?`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
     {
       prompt: "$y = x + 1$ and $x + y = 9$?",
       changed: "Add, not take.",
       answer: "$x = 4$, $y = 5$",
+      vary: (r) => {
+        const [x, c] = [r.int(1, 9), r.int(1, 5)];
+        return {
+          prompt: `$y = x + ${c}$ and $x + y = ${2 * x + c}$?`,
+          answer: `$x = ${x}$, $y = ${x + c}$`,
+        };
+      },
     },
-    { prompt: "$y = x + 1$ and $2x + y = 13$?", changed: "2x.", answer: "$x = 4$, $y = 5$" },
+    {
+      prompt: "$y = x + 1$ and $2x + y = 13$?",
+      changed: "2x.",
+      answer: "$x = 4$, $y = 5$",
+      vary: (r) => {
+        const [x, c, a] = [r.int(1, 9), r.int(1, 5), r.int(2, 4)];
+        return {
+          prompt: `$y = x + ${c}$ and $${a}x + y = ${a * x + x + c}$?`,
+          answer: `$x = ${x}$, $y = ${x + c}$`,
+        };
+      },
+    },
     {
       prompt: "$y = 2x - 1$ and $x + y = 11$?",
       changed: "y = 2x − 1.",
       answer: "$x = 4$, $y = 7$",
+      vary: (r) => {
+        const [x, m, c] = [r.int(1, 9), r.int(2, 4), r.int(1, 5)];
+        const y = m * x - c;
+        return {
+          prompt: `$y = ${m}x - ${c}$ and $x + y = ${ln(x + y)}$?`,
+          answer: `$x = ${x}$, $y = ${ln(y)}$`,
+        };
+      },
     },
-    { prompt: "$y = 9$ and $y = 2x + 1$?", changed: "y is a number.", answer: "$x = 4$" },
+    {
+      prompt: "$y = 9$ and $y = 2x + 1$?",
+      changed: "y is a number.",
+      answer: "$x = 4$",
+      vary: (r) => {
+        const [x, m, c] = [r.int(1, 9), r.int(2, 5), r.int(1, 9)];
+        return { prompt: `$y = ${m * x + c}$ and $y = ${m}x + ${c}$?`, answer: `$x = ${x}$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "On a graph, the solution is…", answer: "Where the lines cross" },
-    { prompt: "$x = 2y$ and $x + y = 12$. Find y.", answer: "4" },
-    { prompt: "Amy is 4 years older than Ben; together 30. How old is Ben?", answer: "13" },
-    { prompt: "Check $x = 3$, $y = 7$ in $y = 2x + 1$.", answer: "$6 + 1 = 7$ ✓" },
+    {
+      prompt: "$x = 2y$ and $x + y = 12$. Find y.",
+      answer: "4",
+      vary: (r) => {
+        const [k, y] = [r.int(2, 5), r.int(1, 9)];
+        return { prompt: `$x = ${k}y$ and $x + y = ${(k + 1) * y}$. Find y.`, answer: `${y}` };
+      },
+    },
+    {
+      prompt: "Amy is 4 years older than Ben; together 30. How old is Ben?",
+      answer: "13",
+      vary: (r) => {
+        const [d, b] = [r.int(2, 9), r.int(8, 40)];
+        return {
+          prompt: `Amy is ${d} years older than Ben; together ${2 * b + d}. How old is Ben?`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Check $x = 3$, $y = 7$ in $y = 2x + 1$.",
+      answer: "$6 + 1 = 7$ ✓",
+      vary: (r) => {
+        const [x, m, c] = [r.int(1, 9), r.int(2, 5), r.int(1, 9)];
+        return {
+          prompt: `Check $x = ${x}$, $y = ${m * x + c}$ in $y = ${m}x + ${c}$.`,
+          answer: `$${m * x} + ${c} = ${m * x + c}$ ✓`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -324,21 +482,114 @@ const inequalities: TeachPlan = {
     answer: "$x \\le 4$",
   },
   change: [
-    { prompt: "$2x + 3 \\le 9$. The circle?", answer: "Filled, at 3" },
-    { prompt: "$2x + 3 < 9$?", changed: "Strictly less.", answer: "Open, at 3" },
-    { prompt: "$2x + 3 \\ge 9$. The arrow?", changed: "Greater.", answer: "Points right" },
-    { prompt: "$2x + 3 > 9$. Is 3 a solution?", changed: "Is the end in?", answer: "No" },
+    {
+      prompt: "$2x + 3 \\le 9$. The circle?",
+      answer: "Filled, at 3",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 5), r.int(1, 9), r.int(-3, 8)];
+        const sign = r.pick(["\\le", "\\ge"]);
+        return {
+          prompt: `$${a}x + ${b} ${sign} ${ln(a * x + b)}$. The circle?`,
+          answer: `Filled, at ${tn(x)}`,
+        };
+      },
+    },
+    {
+      prompt: "$2x + 3 < 9$?",
+      changed: "Strictly less.",
+      answer: "Open, at 3",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 5), r.int(1, 9), r.int(-3, 8)];
+        const sign = r.pick(["<", ">"]);
+        return { prompt: `$${a}x + ${b} ${sign} ${ln(a * x + b)}$?`, answer: `Open, at ${tn(x)}` };
+      },
+    },
+    {
+      prompt: "$2x + 3 \\ge 9$. The arrow?",
+      changed: "Greater.",
+      answer: "Points right",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 5), r.int(1, 9), r.int(-3, 8)];
+        const [sign, way] = r.pick([
+          ["\\ge", "right"],
+          ["\\le", "left"],
+          [">", "right"],
+          ["<", "left"],
+        ] as const);
+        return {
+          prompt: `$${a}x + ${b} ${sign} ${ln(a * x + b)}$. The arrow?`,
+          answer: `Points ${way}`,
+        };
+      },
+    },
+    {
+      prompt: "$2x + 3 > 9$. Is 3 a solution?",
+      changed: "Is the end in?",
+      answer: "No",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 5), r.int(1, 9), r.int(-3, 8)];
+        const n = x + r.int(-2, 2);
+        return {
+          prompt: `$${a}x + ${b} > ${ln(a * x + b)}$. Is ${tn(n)} a solution?`,
+          answer: n > x ? "Yes" : "No",
+        };
+      },
+    },
     {
       prompt: "$2x + 3 > 9$, x a whole number. The smallest?",
       changed: "Whole numbers.",
       answer: "4",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 5), r.int(1, 9), r.int(0, 8)];
+        const strict = r.bool();
+        return {
+          prompt: `$${a}x + ${b} ${strict ? ">" : "\\ge"} ${a * x + b}$, x a whole number. The smallest?`,
+          answer: `${strict ? x + 1 : x}`,
+        };
+      },
     },
   ],
   unknown: [
     { prompt: "Which is drawn with a filled circle: $x > 2$ or $x \\ge 2$?", answer: "$x \\ge 2$" },
-    { prompt: "List the whole numbers with $1 < x \\le 4$.", answer: "2, 3, 4" },
-    { prompt: "Write the inequality: open circle at −1, arrow right.", answer: "$x > -1$" },
-    { prompt: "$x + 4 > 9$. Solve.", answer: "$x > 5$" },
+    {
+      prompt: "List the whole numbers with $1 < x \\le 4$.",
+      answer: "2, 3, 4",
+      vary: (r) => {
+        const a = r.int(-3, 6);
+        const b = r.int(a + 2, a + 5);
+        const [lo, hi] = [r.bool(), r.bool()];
+        const items = range(a, b).filter((n) => (lo ? n > a : n >= a) && (hi ? n <= b : n < b));
+        return {
+          prompt: `List the whole numbers with $${ln(a)} ${lo ? "<" : "\\le"} x ${hi ? "\\le" : "<"} ${ln(b)}$.`,
+          answer: items.map(tn).join(", "),
+        };
+      },
+    },
+    {
+      prompt: "Write the inequality: open circle at −1, arrow right.",
+      answer: "$x > -1$",
+      vary: (r) => {
+        const n = r.int(-6, 9);
+        const [open, right] = [r.bool(), r.bool()];
+        const sign = right ? (open ? ">" : "\\ge") : open ? "<" : "\\le";
+        return {
+          prompt: `Write the inequality: ${open ? "open" : "filled"} circle at ${tn(n)}, arrow ${right ? "right" : "left"}.`,
+          answer: `$x ${sign} ${ln(n)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$x + 4 > 9$. Solve.",
+      answer: "$x > 5$",
+      vary: (r) => {
+        const [b, x] = [r.int(1, 12), r.int(-5, 12)];
+        const sign = r.pick([">", "<", "\\ge", "\\le"]);
+        return {
+          prompt: `$x + ${b} ${sign} ${ln(x + b)}$. Solve.`,
+          answer: `$x ${sign} ${ln(x)}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {

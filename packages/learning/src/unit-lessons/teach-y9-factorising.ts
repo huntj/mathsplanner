@@ -1,6 +1,7 @@
 // Teacher plans for Year 9, Factorising and proof: factorising quadratics, with negatives, and
 // proving with algebra. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, hcfOf, range, draw, factors, list, poly, WORDS } from "./vary.ts";
 
 const positive: TeachPlan = {
   lesson: "y9-factorising/positive",
@@ -81,21 +82,112 @@ const positive: TeachPlan = {
     answer: "$(x + 3)(x + 5)$",
   },
   change: [
-    { prompt: "Factorise $x^2 + 11x + 18$.", answer: "$(x + 2)(x + 9)$" },
+    {
+      prompt: "Factorise $x^2 + 11x + 18$.",
+      answer: "$(x + 2)(x + 9)$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 12), 2, (a, b) => a < b);
+        return {
+          prompt: `Factorise $${poly([1, "x^2"], [p + q, "x"], [p * q, ""])}$.`,
+          answer: `$(x + ${p})(x + ${q})$`,
+        };
+      },
+    },
     {
       prompt: "Factorise $x^2 + 19x + 18$.",
       changed: "A bigger sum.",
       answer: "$(x + 1)(x + 18)$",
+      vary: (r) => {
+        const q = r.int(2, 20);
+        return {
+          prompt: `Factorise $${poly([1, "x^2"], [1 + q, "x"], [q, ""])}$.`,
+          answer: `$(x + 1)(x + ${q})$`,
+        };
+      },
     },
-    { prompt: "Factorise $x^2 + 9x + 18$.", changed: "A smaller sum.", answer: "$(x + 3)(x + 6)$" },
-    { prompt: "Factorise $x^2 + 6x + 9$.", changed: "A square.", answer: "$(x + 3)^2$" },
-    { prompt: "Factorise $x^2 + 10x$.", changed: "No number on its own.", answer: "$x(x + 10)$" },
+    {
+      prompt: "Factorise $x^2 + 9x + 18$.",
+      changed: "A smaller sum.",
+      answer: "$(x + 3)(x + 6)$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(2, 12), 2, (a, b) => a < b);
+        return {
+          prompt: `Factorise $${poly([1, "x^2"], [p + q, "x"], [p * q, ""])}$.`,
+          answer: `$(x + ${p})(x + ${q})$`,
+        };
+      },
+    },
+    {
+      prompt: "Factorise $x^2 + 6x + 9$.",
+      changed: "A square.",
+      answer: "$(x + 3)^2$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return {
+          prompt: `Factorise $${poly([1, "x^2"], [2 * p, "x"], [p * p, ""])}$.`,
+          answer: `$(x + ${p})^2$`,
+        };
+      },
+    },
+    {
+      prompt: "Factorise $x^2 + 10x$.",
+      changed: "No number on its own.",
+      answer: "$x(x + 10)$",
+      vary: (r) => {
+        const p = r.int(2, 20);
+        return { prompt: `Factorise $x^2 + ${p}x$.`, answer: `$x(x + ${p})$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$x^2 + bx + 12 = (x + 3)(x + 4)$. Find b.", answer: "7" },
-    { prompt: "$x^2 + 8x + c = (x + 2)(x + 6)$. Find c.", answer: "12" },
-    { prompt: "$x^2 + 10x + 21 = (x + 3)(x + \\square)$. Find □.", answer: "7" },
-    { prompt: "Give a b so that $x^2 + bx + 16$ factorises.", answer: "Such as 8, 10 or 17" },
+    {
+      prompt: "$x^2 + bx + 12 = (x + 3)(x + 4)$. Find b.",
+      answer: "7",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 12), 2, (a, b) => a < b);
+        return {
+          prompt: `$x^2 + bx + ${p * q} = (x + ${p})(x + ${q})$. Find b.`,
+          answer: `${p + q}`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 + 8x + c = (x + 2)(x + 6)$. Find c.",
+      answer: "12",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 12), 2, (a, b) => a < b);
+        return {
+          prompt: `$x^2 + ${p + q}x + c = (x + ${p})(x + ${q})$. Find c.`,
+          answer: `${p * q}`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 + 10x + 21 = (x + 3)(x + \\square)$. Find □.",
+      answer: "7",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 12), 2);
+        return {
+          prompt: `$${poly([1, "x^2"], [p + q, "x"], [p * q, ""])} = (x + ${p})(x + \\square)$. Find □.`,
+          answer: `${q}`,
+        };
+      },
+    },
+    {
+      prompt: "Give a b so that $x^2 + bx + 16$ factorises.",
+      answer: "Such as 8, 10 or 17",
+      vary: (r) => {
+        const c = r.pick([12, 18, 20, 24, 30, 36, 40]);
+        const sums = factors(c)
+          .filter((f) => f * f <= c)
+          .map((f) => f + c / f)
+          .sort((a, b) => a - b);
+        return {
+          prompt: `Give a b so that $x^2 + bx + ${c}$ factorises.`,
+          answer: `Such as ${list(sums.slice(0, 3))}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -200,17 +292,110 @@ const negatives: TeachPlan = {
     answer: "$(x - 5)(x + 2)$",
   },
   change: [
-    { prompt: "Factorise $x^2 + 6x + 8$.", answer: "$(x + 2)(x + 4)$" },
-    { prompt: "Factorise $x^2 - 6x + 8$.", changed: "b negative.", answer: "$(x - 2)(x - 4)$" },
-    { prompt: "Factorise $x^2 + 2x - 8$.", changed: "c negative.", answer: "$(x + 4)(x - 2)$" },
-    { prompt: "Factorise $x^2 - 2x - 8$.", changed: "Both negative.", answer: "$(x - 4)(x + 2)$" },
-    { prompt: "Factorise $x^2 - 9$.", changed: "No x term.", answer: "$(x + 3)(x - 3)$" },
+    {
+      prompt: "Factorise $x^2 + 6x + 8$.",
+      answer: "$(x + 2)(x + 4)$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `Factorise $${poly([1, "x^2"], [p + q, "x"], [p * q, ""])}$.`,
+          answer: `$(x + ${p})(x + ${q})$`,
+        };
+      },
+    },
+    {
+      prompt: "Factorise $x^2 - 6x + 8$.",
+      changed: "b negative.",
+      answer: "$(x - 2)(x - 4)$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `Factorise $${poly([1, "x^2"], [-(p + q), "x"], [p * q, ""])}$.`,
+          answer: `$(x - ${p})(x - ${q})$`,
+        };
+      },
+    },
+    {
+      prompt: "Factorise $x^2 + 2x - 8$.",
+      changed: "c negative.",
+      answer: "$(x + 4)(x - 2)$",
+      vary: (r) => {
+        const [q, p] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `Factorise $${poly([1, "x^2"], [p - q, "x"], [-p * q, ""])}$.`,
+          answer: `$(x + ${p})(x - ${q})$`,
+        };
+      },
+    },
+    {
+      prompt: "Factorise $x^2 - 2x - 8$.",
+      changed: "Both negative.",
+      answer: "$(x - 4)(x + 2)$",
+      vary: (r) => {
+        const [q, p] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `Factorise $${poly([1, "x^2"], [q - p, "x"], [-p * q, ""])}$.`,
+          answer: `$(x - ${p})(x + ${q})$`,
+        };
+      },
+    },
+    {
+      prompt: "Factorise $x^2 - 9$.",
+      changed: "No x term.",
+      answer: "$(x + 3)(x - 3)$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return { prompt: `Factorise $x^2 - ${p * p}$.`, answer: `$(x + ${p})(x - ${p})$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$x^2 + bx - 12 = (x - 6)(x + 2)$. Find b.", answer: "−4" },
-    { prompt: "$x^2 - 7x + c = (x - 3)(x - 4)$. Find c.", answer: "12" },
-    { prompt: "$x^2 - x - 20 = (x - 5)(x + \\square)$. Find □.", answer: "4" },
-    { prompt: "c is positive and b is negative. The signs in the brackets?", answer: "Both minus" },
+    {
+      prompt: "$x^2 + bx - 12 = (x - 6)(x + 2)$. Find b.",
+      answer: "−4",
+      vary: (r) => {
+        const [q, p] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `$x^2 + bx - ${p * q} = (x - ${p})(x + ${q})$. Find b.`,
+          answer: tn(q - p),
+        };
+      },
+    },
+    {
+      prompt: "$x^2 - 7x + c = (x - 3)(x - 4)$. Find c.",
+      answer: "12",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `$${poly([1, "x^2"], [-(p + q), "x"])} + c = (x - ${p})(x - ${q})$. Find c.`,
+          answer: `${p * q}`,
+        };
+      },
+    },
+    {
+      prompt: "$x^2 - x - 20 = (x - 5)(x + \\square)$. Find □.",
+      answer: "4",
+      vary: (r) => {
+        const [q, p] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        return {
+          prompt: `$${poly([1, "x^2"], [q - p, "x"], [-p * q, ""])} = (x - ${p})(x + \\square)$. Find □.`,
+          answer: `${q}`,
+        };
+      },
+    },
+    {
+      prompt: "c is positive and b is negative. The signs in the brackets?",
+      answer: "Both minus",
+      vary: (r) => {
+        const [c, b, answer] = r.pick([
+          ["positive", "negative", "Both minus"],
+          ["positive", "positive", "Both plus"],
+          ["negative", "positive", "One plus, one minus"],
+          ["negative", "negative", "One plus, one minus"],
+        ] as const);
+        return { prompt: `c is ${c} and b is ${b}. The signs in the brackets?`, answer };
+      },
+    },
   ],
   contexts: [
     {
@@ -315,36 +500,96 @@ const proof: TeachPlan = {
     answer: "$2(a + b)$",
   },
   change: [
-    { prompt: "$4n + 8$ is a multiple of 4 because it equals…", answer: "$4(n + 2)$" },
+    {
+      prompt: "$4n + 8$ is a multiple of 4 because it equals…",
+      answer: "$4(n + 2)$",
+      vary: (r) => {
+        const [k, m] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `$${k}n + ${k * m}$ is a multiple of ${k} because it equals…`,
+          answer: `$${k}(n + ${m})$`,
+        };
+      },
+    },
     {
       prompt: "$6n + 9$ is a multiple of 3 because it equals…",
       changed: "A different factor.",
       answer: "$3(2n + 3)$",
+      vary: (r) => {
+        const k = r.int(2, 5);
+        const [a, b] = draw(r, range(2, 7), 2, (x, y) => hcfOf(x, y) === 1);
+        return {
+          prompt: `$${k * a}n + ${k * b}$ is a multiple of ${k} because it equals…`,
+          answer: `$${k}(${a}n + ${b})$`,
+        };
+      },
     },
     {
       prompt: "$2n + 2$ is always even because it equals…",
       changed: "Even.",
       answer: "$2(n + 1)$",
+      vary: (r) => {
+        const m = r.int(1, 12);
+        return {
+          prompt: `$2n + ${2 * m}$ is always even because it equals…`,
+          answer: `$2(n + ${m})$`,
+        };
+      },
     },
     {
       prompt: "$2n + 3$ is always odd because it equals…",
       changed: "Odd.",
       answer: "$2(n + 1) + 1$",
+      vary: (r) => {
+        const m = r.int(1, 12);
+        return {
+          prompt: `$2n + ${2 * m + 1}$ is always odd because it equals…`,
+          answer: `$2(n + ${m}) + 1$`,
+        };
+      },
     },
     {
       prompt: "$5n + 10$ is a multiple of 5 because it equals…",
       changed: "Fives.",
       answer: "$5(n + 2)$",
+      vary: (r) => {
+        const [k, m] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `$${k}n + ${k * m}$ is a multiple of ${k} because it equals…`,
+          answer: `$${k}(n + ${m})$`,
+        };
+      },
     },
   ],
   unknown: [
     { prompt: "Which is any odd number: $2n$ or $2n + 1$?", answer: "$2n + 1$" },
-    { prompt: "Prove $(n + 1)^2 - n^2$ is always odd.", answer: "It's $2n + 1$" },
+    {
+      prompt: "Prove $(n + 1)^2 - n^2$ is always odd.",
+      answer: "It's $2n + 1$",
+      vary: (r) => {
+        const a = r.pick([1, 3, 5, 7, 9]);
+        return {
+          prompt: `Prove $(n + ${a})^2 - n^2$ is always odd.`,
+          answer: `It's $${poly([2 * a, "n"], [a * a, ""])}$`,
+        };
+      },
+    },
     {
       prompt: "Is 'n² + n is always even' true? Show why.",
       answer: "Yes: $n(n + 1)$, one of them even",
     },
-    { prompt: "Write four numbers in a row in algebra.", answer: "$n$, $n + 1$, $n + 2$, $n + 3$" },
+    {
+      prompt: "Write four numbers in a row in algebra.",
+      answer: "$n$, $n + 1$, $n + 2$, $n + 3$",
+      vary: (r) => {
+        const k = r.int(2, 6);
+        const terms = range(0, k - 1).map((i) => (i === 0 ? "$n$" : `$n + ${i}$`));
+        return {
+          prompt: `Write ${(WORDS[k] ?? "").toLowerCase()} numbers in a row in algebra.`,
+          answer: terms.join(", "),
+        };
+      },
+    },
   ],
   contexts: [
     {

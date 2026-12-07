@@ -1,6 +1,7 @@
 // Teacher plans for Year 9, Straight-line graphs: the gradient, the intercept, parallel lines,
 // rearranging into y = mx + c, and what a line means. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, round, range, reject, draw, poly, pt } from "./vary.ts";
 
 const gradient: TeachPlan = {
   lesson: "y9-straight-line/gradient",
@@ -77,17 +78,100 @@ const gradient: TeachPlan = {
     answer: "0.5",
   },
   change: [
-    { prompt: "(0, 0) to (2, 6)?", answer: "3" },
-    { prompt: "(0, 0) to (3, 6)?", changed: "Further across.", answer: "2" },
-    { prompt: "(0, 0) to (6, 3)?", changed: "Swapped.", answer: "0.5" },
-    { prompt: "(0, 6) to (2, 0)?", changed: "Going down.", answer: "−3" },
-    { prompt: "(0, 4) to (5, 4)?", changed: "Flat.", answer: "0" },
+    {
+      prompt: "(0, 0) to (2, 6)?",
+      answer: "3",
+      vary: (r) => {
+        const [a, m] = [r.int(1, 6), r.int(1, 6)];
+        return { prompt: `(0, 0) to ${pt(a, a * m)}?`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "(0, 0) to (3, 6)?",
+      changed: "Further across.",
+      answer: "2",
+      vary: (r) => {
+        const [a, m] = [r.int(1, 6), r.int(1, 6)];
+        return { prompt: `(0, 0) to ${pt(a, a * m)}?`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "(0, 0) to (6, 3)?",
+      changed: "Swapped.",
+      answer: "0.5",
+      vary: (r) => {
+        const m = r.pick([0.5, 0.25, 0.2, 1.5, 2.5]);
+        const xs = range(2, 9).filter((x) => Number.isInteger(x * m));
+        const x = r.pick(xs);
+        return { prompt: `(0, 0) to ${pt(x, x * m)}?`, answer: tn(m) };
+      },
+    },
+    {
+      prompt: "(0, 6) to (2, 0)?",
+      changed: "Going down.",
+      answer: "−3",
+      vary: (r) => {
+        const [a, m] = [r.int(1, 6), r.int(1, 6)];
+        return { prompt: `${pt(0, a * m)} to ${pt(a, 0)}?`, answer: tn(-m) };
+      },
+    },
+    {
+      prompt: "(0, 4) to (5, 4)?",
+      changed: "Flat.",
+      answer: "0",
+      vary: (r) => {
+        const [a, c] = [r.int(1, 9), r.int(-5, 9)];
+        return { prompt: `${pt(0, c)} to ${pt(a, c)}?`, answer: "0" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Gradient 2, from (1, 3) across 4. Where is the other point?", answer: "(5, 11)" },
-    { prompt: "(2, k) and (4, 10) have gradient 3. Find k.", answer: "4" },
-    { prompt: "A line slopes down from left to right. Its gradient is…", answer: "Negative" },
-    { prompt: "Gradient 0.083 and a 0.5 m rise. About how far across?", answer: "6 m" },
+    {
+      prompt: "Gradient 2, from (1, 3) across 4. Where is the other point?",
+      answer: "(5, 11)",
+      vary: (r) => {
+        const [m, x, y, a] = [r.int(-3, 5), r.int(0, 5), r.int(0, 9), r.int(2, 6)];
+        if (m === 0) reject();
+        return {
+          prompt: `Gradient ${tn(m)}, from ${pt(x, y)} across ${a}. Where is the other point?`,
+          answer: pt(x + a, y + m * a),
+        };
+      },
+    },
+    {
+      prompt: "(2, k) and (4, 10) have gradient 3. Find k.",
+      answer: "4",
+      vary: (r) => {
+        const [m, x, k, a] = [r.int(1, 5), r.int(0, 5), r.int(-3, 9), r.int(1, 4)];
+        return {
+          prompt: `(${tn(x)}, k) and ${pt(x + a, k + m * a)} have gradient ${m}. Find k.`,
+          answer: tn(k),
+        };
+      },
+    },
+    {
+      prompt: "A line slopes down from left to right. Its gradient is…",
+      answer: "Negative",
+      vary: (r) => {
+        const [way, answer] = r.pick([
+          ["slopes down from left to right", "Negative"],
+          ["slopes up from left to right", "Positive"],
+          ["is flat", "0"],
+        ] as const);
+        return { prompt: `A line ${way}. Its gradient is…`, answer };
+      },
+    },
+    {
+      prompt: "Gradient 0.083 and a 0.5 m rise. About how far across?",
+      answer: "6 m",
+      vary: (r) => {
+        const [rise, a] = [r.pick([0.5, 1]), r.int(2, 12)];
+        return {
+          prompt: `Gradient ${tn(round(rise / a, 3))} and a ${tn(rise)} m rise. About how far across?`,
+          answer: `${a} m`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -190,17 +274,98 @@ const intercept: TeachPlan = {
     answer: "$y = 4x - 3$",
   },
   change: [
-    { prompt: "Gradient 2, through (3, 11). c?", answer: "5" },
-    { prompt: "Gradient 2, through (3, 8)?", changed: "Lower point.", answer: "2" },
-    { prompt: "Gradient 2, through (3, 4)?", changed: "Lower again.", answer: "−2" },
-    { prompt: "Gradient 2, through (0, 4)?", changed: "On the y-axis.", answer: "4" },
-    { prompt: "Gradient −2, through (3, 4)?", changed: "Negative gradient.", answer: "10" },
+    {
+      prompt: "Gradient 2, through (3, 11). c?",
+      answer: "5",
+      vary: (r) => {
+        const [m, x, c] = [r.int(1, 5), r.int(1, 5), r.int(1, 9)];
+        return { prompt: `Gradient ${m}, through ${pt(x, m * x + c)}. c?`, answer: `${c}` };
+      },
+    },
+    {
+      prompt: "Gradient 2, through (3, 8)?",
+      changed: "Lower point.",
+      answer: "2",
+      vary: (r) => {
+        const [m, x, c] = [r.int(1, 5), r.int(1, 5), r.int(1, 9)];
+        return { prompt: `Gradient ${m}, through ${pt(x, m * x + c)}?`, answer: `${c}` };
+      },
+    },
+    {
+      prompt: "Gradient 2, through (3, 4)?",
+      changed: "Lower again.",
+      answer: "−2",
+      vary: (r) => {
+        const [m, x, c] = [r.int(1, 5), r.int(1, 5), r.int(-9, -1)];
+        return { prompt: `Gradient ${m}, through ${pt(x, m * x + c)}?`, answer: tn(c) };
+      },
+    },
+    {
+      prompt: "Gradient 2, through (0, 4)?",
+      changed: "On the y-axis.",
+      answer: "4",
+      vary: (r) => {
+        const [m, c] = [r.int(-5, 5), r.int(-9, 9)];
+        if (m === 0) reject();
+        return { prompt: `Gradient ${tn(m)}, through ${pt(0, c)}?`, answer: tn(c) };
+      },
+    },
+    {
+      prompt: "Gradient −2, through (3, 4)?",
+      changed: "Negative gradient.",
+      answer: "10",
+      vary: (r) => {
+        const [m, x, c] = [r.int(-5, -1), r.int(1, 5), r.int(-3, 12)];
+        return { prompt: `Gradient ${tn(m)}, through ${pt(x, m * x + c)}?`, answer: tn(c) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$y = 3x + 1$ goes through (k, 13). Find k.", answer: "4" },
-    { prompt: "$y = mx + 2$ goes through (3, 14). Find m.", answer: "4" },
-    { prompt: "Where does $y = 6 - x$ cross the y-axis?", answer: "(0, 6)" },
-    { prompt: "The line through (0, 3) and (2, 7)?", answer: "$y = 2x + 3$" },
+    {
+      prompt: "$y = 3x + 1$ goes through (k, 13). Find k.",
+      answer: "4",
+      vary: (r) => {
+        const [m, c, k] = [r.int(2, 6), r.int(-5, 9), r.int(1, 9)];
+        return {
+          prompt: `$y = ${poly([m, "x"], [c, ""])}$ goes through (k, ${tn(m * k + c)}). Find k.`,
+          answer: `${k}`,
+        };
+      },
+    },
+    {
+      prompt: "$y = mx + 2$ goes through (3, 14). Find m.",
+      answer: "4",
+      vary: (r) => {
+        const [m, c, x] = [r.int(2, 6), r.int(1, 9), r.int(2, 6)];
+        return {
+          prompt: `$y = mx + ${c}$ goes through ${pt(x, m * x + c)}. Find m.`,
+          answer: `${m}`,
+        };
+      },
+    },
+    {
+      prompt: "Where does $y = 6 - x$ cross the y-axis?",
+      answer: "(0, 6)",
+      vary: (r) => {
+        const [c, m] = [r.int(2, 12), r.int(1, 5)];
+        return {
+          prompt: `Where does $y = ${c} - ${m === 1 ? "" : m}x$ cross the y-axis?`,
+          answer: pt(0, c),
+        };
+      },
+    },
+    {
+      prompt: "The line through (0, 3) and (2, 7)?",
+      answer: "$y = 2x + 3$",
+      vary: (r) => {
+        const [c, m, x] = [r.int(-5, 9), r.int(-4, 5), r.int(1, 5)];
+        if (m === 0 || c === 0) reject();
+        return {
+          prompt: `The line through ${pt(0, c)} and ${pt(x, m * x + c)}?`,
+          answer: `$y = ${poly([m, "x"], [c, ""])}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -304,35 +469,107 @@ const parallel: TeachPlan = {
     answer: "$y = -3x + 7$",
   },
   change: [
-    { prompt: "Parallel to $y = 5x$, through (1, 9)?", answer: "$y = 5x + 4$" },
+    {
+      prompt: "Parallel to $y = 5x$, through (1, 9)?",
+      answer: "$y = 5x + 4$",
+      vary: (r) => {
+        const [m, x, c] = [r.int(2, 6), r.int(1, 4), r.int(1, 9)];
+        return {
+          prompt: `Parallel to $y = ${m}x$, through ${pt(x, m * x + c)}?`,
+          answer: `$y = ${poly([m, "x"], [c, ""])}$`,
+        };
+      },
+    },
     {
       prompt: "Parallel to $y = 5x$, through (2, 9)?",
       changed: "A different point.",
       answer: "$y = 5x - 1$",
+      vary: (r) => {
+        const [m, x, c] = [r.int(2, 6), r.int(1, 4), r.int(-5, -1)];
+        return {
+          prompt: `Parallel to $y = ${m}x$, through ${pt(x, m * x + c)}?`,
+          answer: `$y = ${poly([m, "x"], [c, ""])}$`,
+        };
+      },
     },
     {
       prompt: "Parallel to $y = 5x$, through (0, 9)?",
       changed: "On the y-axis.",
       answer: "$y = 5x + 9$",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(-9, 12)];
+        if (c === 0) reject();
+        return {
+          prompt: `Parallel to $y = ${m}x$, through ${pt(0, c)}?`,
+          answer: `$y = ${poly([m, "x"], [c, ""])}$`,
+        };
+      },
     },
     {
       prompt: "Parallel to $y = -5x$, through (1, 9)?",
       changed: "Negative gradient.",
       answer: "$y = -5x + 14$",
+      vary: (r) => {
+        const [m, x, y] = [r.int(2, 6), r.int(1, 4), r.int(1, 9)];
+        return {
+          prompt: `Parallel to $y = -${m}x$, through ${pt(x, y)}?`,
+          answer: `$y = ${poly([-m, "x"], [y + m * x, ""])}$`,
+        };
+      },
     },
     {
       prompt: "Parallel to $y = 5x + 2$, through (0, 2)?",
       changed: "A point on it.",
       answer: "The same line",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `Parallel to $y = ${m}x + ${c}$, through ${pt(0, c)}?`,
+          answer: "The same line",
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "Which is parallel to $y = 4x - 3$: $y = 4x + 7$ or $y = 3x + 4$?",
       answer: "$y = 4x + 7$",
+      vary: (r) => {
+        const [m, n] = draw(r, range(2, 9), 2);
+        const [c, d, e] = [r.int(-9, 9), r.int(1, 9), r.int(1, 9)];
+        if (c === 0) reject();
+        const right = `$y = ${m}x + ${d}$`;
+        const wrong = `$y = ${n}x + ${e}$`;
+        const [one, two] = r.bool() ? [right, wrong] : [wrong, right];
+        return {
+          prompt: `Which is parallel to $y = ${poly([m, "x"], [c, ""])}$: ${one} or ${two}?`,
+          answer: right,
+        };
+      },
     },
-    { prompt: "$y = kx + 1$ is parallel to $y = 6x - 2$. Find k.", answer: "6" },
-    { prompt: "Are $y = 2x + 1$ and $2y = 4x + 5$ parallel?", answer: "Yes: both gradient 2" },
+    {
+      prompt: "$y = kx + 1$ is parallel to $y = 6x - 2$. Find k.",
+      answer: "6",
+      vary: (r) => {
+        const [m, c, d] = [r.int(2, 9), r.int(1, 9), r.int(-9, 9)];
+        if (d === 0) reject();
+        return {
+          prompt: `$y = kx + ${c}$ is parallel to $y = ${poly([m, "x"], [d, ""])}$. Find k.`,
+          answer: `${m}`,
+        };
+      },
+    },
+    {
+      prompt: "Are $y = 2x + 1$ and $2y = 4x + 5$ parallel?",
+      answer: "Yes: both gradient 2",
+      vary: (r) => {
+        const [m, a, c, d] = [r.int(2, 5), r.int(2, 3), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `Are $y = ${m}x + ${c}$ and $${a}y = ${a * m}x + ${d}$ parallel?`,
+          answer: `Yes: both gradient ${m}`,
+        };
+      },
+    },
     {
       prompt: "How many lines parallel to $y = x$ go through (3, 3)?",
       answer: "One: $y = x$ itself",
@@ -447,17 +684,100 @@ const rearrange: TeachPlan = {
     answer: "Gradient 2, intercept 3",
   },
   change: [
-    { prompt: "The gradient of $y + 6x = 8$?", answer: "−6" },
-    { prompt: "Of $2y + 6x = 8$?", changed: "A 2 in front of y.", answer: "−3" },
-    { prompt: "Of $2y - 6x = 8$?", changed: "Minus, not plus.", answer: "3" },
-    { prompt: "Of $3y + 6x = 8$?", changed: "A 3 in front of y.", answer: "−2" },
-    { prompt: "Of $6x - 2y = 8$?", changed: "y comes second, with a minus.", answer: "3" },
+    {
+      prompt: "The gradient of $y + 6x = 8$?",
+      answer: "−6",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `The gradient of $y + ${m}x = ${c}$?`, answer: tn(-m) };
+      },
+    },
+    {
+      prompt: "Of $2y + 6x = 8$?",
+      changed: "A 2 in front of y.",
+      answer: "−3",
+      vary: (r) => {
+        const [a, k, c] = [r.int(2, 5), r.int(1, 5), r.int(1, 12)];
+        return { prompt: `Of $${a}y + ${a * k}x = ${c}$?`, answer: tn(-k) };
+      },
+    },
+    {
+      prompt: "Of $2y - 6x = 8$?",
+      changed: "Minus, not plus.",
+      answer: "3",
+      vary: (r) => {
+        const [a, k, c] = [r.int(2, 5), r.int(1, 5), r.int(1, 12)];
+        return { prompt: `Of $${a}y - ${a * k}x = ${c}$?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "Of $3y + 6x = 8$?",
+      changed: "A 3 in front of y.",
+      answer: "−2",
+      vary: (r) => {
+        const [a, k, c] = [r.int(2, 5), r.int(1, 5), r.int(1, 12)];
+        return { prompt: `Of $${a}y + ${a * k}x = ${c}$?`, answer: tn(-k) };
+      },
+    },
+    {
+      prompt: "Of $6x - 2y = 8$?",
+      changed: "y comes second, with a minus.",
+      answer: "3",
+      vary: (r) => {
+        const [a, k, c] = [r.int(2, 5), r.int(1, 5), r.int(1, 12)];
+        return { prompt: `Of $${a * k}x - ${a}y = ${c}$?`, answer: `${k}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$ky + 4x = 8$ has gradient −2. Find k.", answer: "2" },
-    { prompt: "Are $2y = 4x + 1$ and $y = 2x - 5$ parallel?", answer: "Yes" },
-    { prompt: "Where does $3y + 6x = 12$ cross the y-axis?", answer: "(0, 4)" },
-    { prompt: "Write $y = 2x + 3$ in the form $ay + bx = c$.", answer: "Such as $y - 2x = 3$" },
+    {
+      prompt: "$ky + 4x = 8$ has gradient −2. Find k.",
+      answer: "2",
+      vary: (r) => {
+        const [a, m, c] = [r.int(2, 5), r.int(1, 5), r.int(1, 12)];
+        return {
+          prompt: `$ky + ${a * m}x = ${c}$ has gradient ${tn(-m)}. Find k.`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "Are $2y = 4x + 1$ and $y = 2x - 5$ parallel?",
+      answer: "Yes",
+      vary: (r) => {
+        const [a, m, c, d] = [r.int(2, 4), r.int(1, 5), r.int(1, 9), r.int(-9, 9)];
+        if (d === 0) reject();
+        const yes = r.bool();
+        const n = yes ? m : m + r.pick([-1, 1]);
+        if (n === 0) reject();
+        return {
+          prompt: `Are $${a}y = ${a * m}x + ${c}$ and $y = ${poly([n, "x"], [d, ""])}$ parallel?`,
+          answer: yes ? "Yes" : "No",
+        };
+      },
+    },
+    {
+      prompt: "Where does $3y + 6x = 12$ cross the y-axis?",
+      answer: "(0, 4)",
+      vary: (r) => {
+        const [a, b, k] = [r.int(2, 5), r.int(1, 9), r.int(1, 6)];
+        return {
+          prompt: `Where does $${a}y + ${b}x = ${a * k}$ cross the y-axis?`,
+          answer: pt(0, k),
+        };
+      },
+    },
+    {
+      prompt: "Write $y = 2x + 3$ in the form $ay + bx = c$.",
+      answer: "Such as $y - 2x = 3$",
+      vary: (r) => {
+        const [m, c] = [r.int(1, 9), r.int(1, 12)];
+        return {
+          prompt: `Write $y = ${poly([m, "x"], [c, ""])}$ in the form $ay + bx = c$.`,
+          answer: `Such as $${poly([1, "y"], [-m, "x"])} = ${c}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -567,20 +887,84 @@ const meaning: TeachPlan = {
     answer: "£50 fixed, £20 a guest; £650",
   },
   change: [
-    { prompt: "$h = 12 - 2t$: burns out after?", answer: "6 hours" },
-    { prompt: "$h = 12 - 3t$?", changed: "Burns faster.", answer: "4 hours" },
-    { prompt: "$h = 18 - 3t$?", changed: "Taller.", answer: "6 hours" },
-    { prompt: "$h = 15 - 2t$?", changed: "Odd start.", answer: "7.5 hours" },
-    { prompt: "$h = 15 + 2t$?", changed: "Plus.", answer: "Never: it's growing" },
+    {
+      prompt: "$h = 12 - 2t$: burns out after?",
+      answer: "6 hours",
+      vary: (r) => {
+        const [k, t] = [r.int(2, 5), r.int(2, 10)];
+        return { prompt: `$h = ${k * t} - ${k}t$: burns out after?`, answer: `${t} hours` };
+      },
+    },
+    {
+      prompt: "$h = 12 - 3t$?",
+      changed: "Burns faster.",
+      answer: "4 hours",
+      vary: (r) => {
+        const [k, t] = [r.int(2, 5), r.int(2, 10)];
+        return { prompt: `$h = ${k * t} - ${k}t$?`, answer: `${t} hours` };
+      },
+    },
+    {
+      prompt: "$h = 18 - 3t$?",
+      changed: "Taller.",
+      answer: "6 hours",
+      vary: (r) => {
+        const [k, t] = [r.int(2, 5), r.int(2, 10)];
+        return { prompt: `$h = ${k * t} - ${k}t$?`, answer: `${t} hours` };
+      },
+    },
+    {
+      prompt: "$h = 15 - 2t$?",
+      changed: "Odd start.",
+      answer: "7.5 hours",
+      vary: (r) => {
+        const n = 2 * r.int(2, 14) + 1;
+        return { prompt: `$h = ${n} - 2t$?`, answer: `${tn(n / 2)} hours` };
+      },
+    },
+    {
+      prompt: "$h = 15 + 2t$?",
+      changed: "Plus.",
+      answer: "Never: it's growing",
+      vary: (r) => {
+        const [n, k] = [r.int(5, 30), r.int(1, 5)];
+        return { prompt: `$h = ${n} + ${k === 1 ? "" : k}t$?`, answer: "Never: it's growing" };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "A candle starts at 20 cm and burns out after 5 hours. Its equation?",
       answer: "$h = 20 - 4t$",
+      vary: (r) => {
+        const [k, t] = [r.int(2, 5), r.int(2, 10)];
+        return {
+          prompt: `A candle starts at ${k * t} cm and burns out after ${t} hours. Its equation?`,
+          answer: `$h = ${k * t} - ${k}t$`,
+        };
+      },
     },
-    { prompt: "$C = 5n + 10$ and C = 40. Find n.", answer: "6" },
+    {
+      prompt: "$C = 5n + 10$ and C = 40. Find n.",
+      answer: "6",
+      vary: (r) => {
+        const [a, b, n] = [r.int(2, 9), r.int(1, 20), r.int(2, 12)];
+        return { prompt: `$C = ${a}n + ${b}$ and C = ${a * n + b}. Find n.`, answer: `${n}` };
+      },
+    },
     { prompt: "A line has gradient 0. In a story, that means…", answer: "Nothing changes" },
-    { prompt: "Which is the fixed charge in $C = 15h + 35$?", answer: "£35" },
+    {
+      prompt: "Which is the fixed charge in $C = 15h + 35$?",
+      answer: "£35",
+      vary: (r) => {
+        const [a, b] = draw(
+          r,
+          range(2, 12).map((k) => 5 * k),
+          2,
+        );
+        return { prompt: `Which is the fixed charge in $C = ${a}h + ${b}$?`, answer: `£${b}` };
+      },
+    },
   ],
   contexts: [
     {

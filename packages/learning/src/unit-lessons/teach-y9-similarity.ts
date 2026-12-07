@@ -2,6 +2,7 @@
 // cylinder, similar shapes, enlargement, and proving with angle facts. See teach-plan.ts for the
 // stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, round, hcfOf, range, reject, draw, an, An, pt, WORDS } from "./vary.ts";
 
 const surfaceArea: TeachPlan = {
   lesson: "y9-similarity/surface-area",
@@ -85,17 +86,110 @@ const surfaceArea: TeachPlan = {
     answer: "88 cm²",
   },
   change: [
-    { prompt: "A cube of side 1 cm.", answer: "6 cm²" },
-    { prompt: "A cube of side 2 cm.", changed: "Twice the side.", answer: "24 cm²" },
-    { prompt: "A cube of side 5 cm.", changed: "Bigger again.", answer: "150 cm²" },
-    { prompt: "A cube of side 10 cm.", changed: "Double that.", answer: "600 cm²" },
-    { prompt: "A 10 by 10 by 5 cm cuboid.", changed: "Half the height.", answer: "400 cm²" },
+    {
+      prompt: "A cube of side 1 cm.",
+      answer: "6 cm²",
+      vary: (r) => {
+        const s = r.int(1, 12);
+        return { prompt: `A cube of side ${s} cm.`, answer: `${tn(6 * s * s)} cm²` };
+      },
+    },
+    {
+      prompt: "A cube of side 2 cm.",
+      changed: "Twice the side.",
+      answer: "24 cm²",
+      vary: (r) => {
+        const s = r.int(1, 12);
+        return { prompt: `A cube of side ${s} cm.`, answer: `${tn(6 * s * s)} cm²` };
+      },
+    },
+    {
+      prompt: "A cube of side 5 cm.",
+      changed: "Bigger again.",
+      answer: "150 cm²",
+      vary: (r) => {
+        const s = r.int(1, 12);
+        return { prompt: `A cube of side ${s} cm.`, answer: `${tn(6 * s * s)} cm²` };
+      },
+    },
+    {
+      prompt: "A cube of side 10 cm.",
+      changed: "Double that.",
+      answer: "600 cm²",
+      vary: (r) => {
+        const s = r.pick([10, 20, 30, 40, 50, 100]);
+        return { prompt: `A cube of side ${s} cm.`, answer: `${tn(6 * s * s)} cm²` };
+      },
+    },
+    {
+      prompt: "A 10 by 10 by 5 cm cuboid.",
+      changed: "Half the height.",
+      answer: "400 cm²",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 12), r.int(2, 12), r.int(2, 12)];
+        return {
+          prompt: `${An(a)} ${a} by ${b} by ${c} cm cuboid.`,
+          answer: `${tn(2 * (a * b + b * c + a * c))} cm²`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A cube's surface area is 96 cm². Its side?", answer: "4 cm" },
-    { prompt: "A cuboid is 5 by 3 by h; surface area 62. Find h.", answer: "2 cm" },
-    { prompt: "How many rectangular faces has a triangular prism?", answer: "3" },
-    { prompt: "The side of a cube doubles. Its surface area…", answer: "Is 4 times as big" },
+    {
+      prompt: "A cube's surface area is 96 cm². Its side?",
+      answer: "4 cm",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        return {
+          prompt: `A cube's surface area is ${tn(6 * s * s)} cm². Its side?`,
+          answer: `${s} cm`,
+        };
+      },
+    },
+    {
+      prompt: "A cuboid is 5 by 3 by h; surface area 62. Find h.",
+      answer: "2 cm",
+      vary: (r) => {
+        const [a, b, h] = [r.int(2, 9), r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `A cuboid is ${a} by ${b} by h; surface area ${2 * (a * b + a * h + b * h)}. Find h.`,
+          answer: `${h} cm`,
+        };
+      },
+    },
+    {
+      prompt: "How many rectangular faces has a triangular prism?",
+      answer: "3",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["triangular", 3],
+          ["pentagonal", 5],
+          ["hexagonal", 6],
+          ["octagonal", 8],
+        ] as const);
+        return {
+          prompt: `How many rectangular faces has ${name === "octagonal" ? "an" : "a"} ${name} prism?`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "The side of a cube doubles. Its surface area…",
+      answer: "Is 4 times as big",
+      vary: (r) => {
+        const [word, k] = r.pick([
+          ["doubles", 2],
+          ["trebles", 3],
+          ["is multiplied by 4", 4],
+          ["is multiplied by 5", 5],
+          ["is multiplied by 10", 10],
+        ] as const);
+        return {
+          prompt: `The side of a cube ${word}. Its surface area…`,
+          answer: `Is ${k * k} times as big`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -201,16 +295,106 @@ const cylinder: TeachPlan = {
     answer: "226.2 cm³",
   },
   change: [
-    { prompt: "Radius 2, height 9. Volume?", answer: "113.1 cm³" },
-    { prompt: "Diameter 4, height 9?", changed: "The diameter is given.", answer: "113.1 cm³" },
-    { prompt: "Radius 4, height 9?", changed: "Double the radius.", answer: "452.4 cm³" },
-    { prompt: "Radius 2, height 18?", changed: "Double the height.", answer: "226.2 cm³" },
-    { prompt: "Radius 2, height 9, in terms of π?", changed: "Exact.", answer: "$36\\pi$ cm³" },
+    {
+      prompt: "Radius 2, height 9. Volume?",
+      answer: "113.1 cm³",
+      vary: (r) => {
+        const [a, h] = [r.int(1, 9), r.int(2, 15)];
+        return {
+          prompt: `Radius ${a}, height ${h}. Volume?`,
+          answer: `${tn(round(Math.PI * a * a * h, 1))} cm³`,
+        };
+      },
+    },
+    {
+      prompt: "Diameter 4, height 9?",
+      changed: "The diameter is given.",
+      answer: "113.1 cm³",
+      vary: (r) => {
+        const [d, h] = [2 * r.int(1, 8), r.int(2, 15)];
+        return {
+          prompt: `Diameter ${d}, height ${h}?`,
+          answer: `${tn(round((Math.PI * d * d * h) / 4, 1))} cm³`,
+        };
+      },
+    },
+    {
+      prompt: "Radius 4, height 9?",
+      changed: "Double the radius.",
+      answer: "452.4 cm³",
+      vary: (r) => {
+        const [a, h] = [r.int(1, 9), r.int(2, 15)];
+        return {
+          prompt: `Radius ${a}, height ${h}?`,
+          answer: `${tn(round(Math.PI * a * a * h, 1))} cm³`,
+        };
+      },
+    },
+    {
+      prompt: "Radius 2, height 18?",
+      changed: "Double the height.",
+      answer: "226.2 cm³",
+      vary: (r) => {
+        const [a, h] = [r.int(1, 9), r.int(2, 20)];
+        return {
+          prompt: `Radius ${a}, height ${h}?`,
+          answer: `${tn(round(Math.PI * a * a * h, 1))} cm³`,
+        };
+      },
+    },
+    {
+      prompt: "Radius 2, height 9, in terms of π?",
+      changed: "Exact.",
+      answer: "$36\\pi$ cm³",
+      vary: (r) => {
+        const [a, h] = [r.int(1, 9), r.int(2, 12)];
+        return {
+          prompt: `Radius ${a}, height ${h}, in terms of π?`,
+          answer: `$${a * a * h}\\pi$ cm³`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A cylinder's volume is $50\\pi$; its radius is 5. The height?", answer: "2" },
-    { prompt: "A cylinder's volume is $72\\pi$; its height is 8. The radius?", answer: "3" },
-    { prompt: "The radius doubles. The volume…", answer: "Is 4 times as big" },
+    {
+      prompt: "A cylinder's volume is $50\\pi$; its radius is 5. The height?",
+      answer: "2",
+      vary: (r) => {
+        const [a, h] = [r.int(2, 9), r.int(2, 12)];
+        return {
+          prompt: `A cylinder's volume is $${a * a * h}\\pi$; its radius is ${a}. The height?`,
+          answer: `${h}`,
+        };
+      },
+    },
+    {
+      prompt: "A cylinder's volume is $72\\pi$; its height is 8. The radius?",
+      answer: "3",
+      vary: (r) => {
+        const [a, h] = [r.int(2, 9), r.int(2, 12)];
+        return {
+          prompt: `A cylinder's volume is $${a * a * h}\\pi$; its height is ${h}. The radius?`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "The radius doubles. The volume…",
+      answer: "Is 4 times as big",
+      vary: (r) => {
+        const [part, word, k] = r.pick([
+          ["radius", "doubles", 4],
+          ["radius", "trebles", 9],
+          ["height", "doubles", 2],
+          ["height", "trebles", 3],
+          ["radius", "halves", 0.25],
+        ] as const);
+        return {
+          prompt: `The ${part} ${word}. The volume…`,
+          answer: k < 1 ? "Is a quarter as big" : `Is ${k} times as big`,
+        };
+      },
+    },
     {
       prompt: "Which is the volume of a cylinder: $\\pi r^2 h$ or $2\\pi r h$?",
       answer: "$\\pi r^2 h$",
@@ -320,22 +504,120 @@ const similarShapes: TeachPlan = {
     answer: "6 cm",
   },
   change: [
-    { prompt: "4 → 10. A 6 cm side?", answer: "15 cm" },
-    { prompt: "4 → 8. A 6 cm side?", changed: "Scale factor 2.", answer: "12 cm" },
-    { prompt: "4 → 2. A 6 cm side?", changed: "Smaller.", answer: "3 cm" },
-    { prompt: "4 → 10. Which side gives 20 cm?", changed: "The unknown moves.", answer: "8 cm" },
-    { prompt: "4 → 5. A 6 cm side?", changed: "Scale factor 1.25.", answer: "7.5 cm" },
+    {
+      prompt: "4 → 10. A 6 cm side?",
+      answer: "15 cm",
+      vary: (r) => {
+        const a = r.int(2, 8);
+        const b = r.int(a + 1, 20);
+        const ss = range(2, 15).filter((x) => x !== a && (x * b) % a === 0);
+        if (b % a === 0 || ss.length === 0) reject();
+        const s = r.pick(ss);
+        return { prompt: `${a} → ${b}. ${An(s)} ${s} cm side?`, answer: `${(s * b) / a} cm` };
+      },
+    },
+    {
+      prompt: "4 → 8. A 6 cm side?",
+      changed: "Scale factor 2.",
+      answer: "12 cm",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 8), r.int(2, 5)];
+        const s = r.pick(range(2, 15).filter((x) => x !== a));
+        return { prompt: `${a} → ${a * k}. ${An(s)} ${s} cm side?`, answer: `${s * k} cm` };
+      },
+    },
+    {
+      prompt: "4 → 2. A 6 cm side?",
+      changed: "Smaller.",
+      answer: "3 cm",
+      vary: (r) => {
+        const [b, k] = [r.int(1, 6), r.int(2, 4)];
+        const s = b * k * r.int(1, 4);
+        return { prompt: `${b * k} → ${b}. ${An(s)} ${s} cm side?`, answer: `${s / k} cm` };
+      },
+    },
+    {
+      prompt: "4 → 10. Which side gives 20 cm?",
+      changed: "The unknown moves.",
+      answer: "8 cm",
+      vary: (r) => {
+        const a = r.int(2, 8);
+        const b = r.int(a + 1, 20);
+        const ts = range(2, 40).filter((x) => x !== b && (x * a) % b === 0);
+        if (ts.length === 0) reject();
+        const t = r.pick(ts);
+        return { prompt: `${a} → ${b}. Which side gives ${t} cm?`, answer: `${(t * a) / b} cm` };
+      },
+    },
+    {
+      prompt: "4 → 5. A 6 cm side?",
+      changed: "Scale factor 1.25.",
+      answer: "7.5 cm",
+      vary: (r) => {
+        const a = r.pick([2, 4]);
+        const b = r.int(a + 1, 15);
+        const ss = range(2, 15).filter((x) => (x * b) % a !== 0 && (2 * x * b) % a === 0);
+        if (ss.length === 0) reject();
+        const s = r.pick(ss);
+        return { prompt: `${a} → ${b}. ${An(s)} ${s} cm side?`, answer: `${tn((s * b) / a)} cm` };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "Which is similar to a 4 cm by 6 cm rectangle: 6 by 9, or 6 by 8?",
       answer: "6 by 9",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 5), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const [m, n] = draw(r, range(1, 5), 2);
+        const right = `${p * n} by ${q * n}`;
+        const wrong = `${p * n} by ${q * n + r.pick([-1, 1])}`;
+        const [one, two] = r.bool() ? [right, wrong] : [wrong, right];
+        return {
+          prompt: `Which is similar to ${an(p * m)} ${p * m} cm by ${q * m} cm rectangle: ${one}, or ${two}?`,
+          answer: right,
+        };
+      },
     },
-    { prompt: "A 3 by 5 photo is enlarged to 12 wide. How tall?", answer: "20" },
-    { prompt: "Similar shapes: angles 40°, 60°. The third angle in the other?", answer: "80°" },
+    {
+      prompt: "A 3 by 5 photo is enlarged to 12 wide. How tall?",
+      answer: "20",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 9), 2);
+        const k = r.int(2, 6);
+        return {
+          prompt: `${An(a)} ${a} by ${b} photo is enlarged to ${a * k} wide. How tall?`,
+          answer: `${b * k}`,
+        };
+      },
+    },
+    {
+      prompt: "Similar shapes: angles 40°, 60°. The third angle in the other?",
+      answer: "80°",
+      vary: (r) => {
+        const [a, b] = draw(
+          r,
+          range(4, 16).map((k) => 5 * k),
+          2,
+        );
+        if (a + b >= 170) reject();
+        return {
+          prompt: `Similar shapes: angles ${a}°, ${b}°. The third angle in the other?`,
+          answer: `${180 - a - b}°`,
+        };
+      },
+    },
     {
       prompt: "A model is $\\frac{1}{50}$ of the real size. A 3 m room is how long on the model?",
       answer: "6 cm",
+      vary: (r) => {
+        const n = r.pick([10, 20, 25, 50, 100]);
+        const m = r.pick(range(2, 20).filter((x) => (x * 100) % n === 0));
+        return {
+          prompt: `A model is $\\frac{1}{${n}}$ of the real size. ${An(m)} ${m} m room is how long on the model?`,
+          answer: `${(m * 100) / n} cm`,
+        };
+      },
     },
   ],
   contexts: [
@@ -442,16 +724,90 @@ const enlargement: TeachPlan = {
     answer: "(4, 2), (8, 2), (4, 4)",
   },
   change: [
-    { prompt: "(3, 1), scale factor 2?", answer: "(6, 2)" },
-    { prompt: "(3, 1), scale factor 4?", changed: "Bigger.", answer: "(12, 4)" },
-    { prompt: "(3, 1), scale factor ⅓?", changed: "Smaller.", answer: "(1, ⅓)" },
-    { prompt: "(3, 1), scale factor −2?", changed: "Negative.", answer: "(−6, −2)" },
-    { prompt: "(0, 0), scale factor 5?", changed: "The centre.", answer: "(0, 0)" },
+    {
+      prompt: "(3, 1), scale factor 2?",
+      answer: "(6, 2)",
+      vary: (r) => {
+        const [x, y, k] = [r.int(1, 9), r.int(1, 9), r.int(2, 5)];
+        return { prompt: `${pt(x, y)}, scale factor ${k}?`, answer: pt(k * x, k * y) };
+      },
+    },
+    {
+      prompt: "(3, 1), scale factor 4?",
+      changed: "Bigger.",
+      answer: "(12, 4)",
+      vary: (r) => {
+        const [x, y, k] = [r.int(-6, 9), r.int(-6, 9), r.int(2, 6)];
+        return { prompt: `${pt(x, y)}, scale factor ${k}?`, answer: pt(k * x, k * y) };
+      },
+    },
+    {
+      prompt: "(3, 1), scale factor ⅓?",
+      changed: "Smaller.",
+      answer: "(1, ⅓)",
+      vary: (r) => {
+        const d = r.int(2, 4);
+        const [a, b] = [r.int(1, 6), r.int(0, 6)];
+        return {
+          prompt: `${pt(a * d, b * d)}, scale factor ${["½", "⅓", "¼"][d - 2] ?? ""}?`,
+          answer: pt(a, b),
+        };
+      },
+    },
+    {
+      prompt: "(3, 1), scale factor −2?",
+      changed: "Negative.",
+      answer: "(−6, −2)",
+      vary: (r) => {
+        const [x, y, k] = [r.int(1, 9), r.int(1, 9), r.int(-4, -1)];
+        return { prompt: `${pt(x, y)}, scale factor ${tn(k)}?`, answer: pt(k * x, k * y) };
+      },
+    },
+    {
+      prompt: "(0, 0), scale factor 5?",
+      changed: "The centre.",
+      answer: "(0, 0)",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `(0, 0), scale factor ${k}?`, answer: "(0, 0)" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "(2, 3) goes to (8, 12). The scale factor?", answer: "4" },
-    { prompt: "After scale factor 3, a corner is at (9, 6). Where was it?", answer: "(3, 2)" },
-    { prompt: "A side goes from 5 cm to 2 cm. The scale factor?", answer: "0.4" },
+    {
+      prompt: "(2, 3) goes to (8, 12). The scale factor?",
+      answer: "4",
+      vary: (r) => {
+        const [x, y, k] = [r.int(1, 9), r.int(1, 9), r.int(2, 6)];
+        return {
+          prompt: `${pt(x, y)} goes to ${pt(k * x, k * y)}. The scale factor?`,
+          answer: `${k}`,
+        };
+      },
+    },
+    {
+      prompt: "After scale factor 3, a corner is at (9, 6). Where was it?",
+      answer: "(3, 2)",
+      vary: (r) => {
+        const [x, y, k] = [r.int(1, 9), r.int(1, 9), r.int(2, 5)];
+        return {
+          prompt: `After scale factor ${k}, a corner is at ${pt(k * x, k * y)}. Where was it?`,
+          answer: pt(x, y),
+        };
+      },
+    },
+    {
+      prompt: "A side goes from 5 cm to 2 cm. The scale factor?",
+      answer: "0.4",
+      vary: (r) => {
+        const a = r.pick([2, 4, 5, 8, 10]);
+        const b = r.int(1, a - 1);
+        return {
+          prompt: `A side goes from ${a} cm to ${b} cm. The scale factor?`,
+          answer: tn(b / a),
+        };
+      },
+    },
     { prompt: "Does an enlargement change the angles?", answer: "No" },
   ],
   contexts: [
@@ -587,7 +943,18 @@ const proof: TeachPlan = {
     answer: "Two triangles: 360°, for every quadrilateral",
   },
   change: [
-    { prompt: "Three triangles each make 180°. A proof?", answer: "No: only those three" },
+    {
+      prompt: "Three triangles each make 180°. A proof?",
+      answer: "No: only those three",
+      vary: (r) => {
+        const n = r.int(2, 9);
+        const w = WORDS[n] ?? "";
+        return {
+          prompt: `${w} triangles each make 180°. A proof?`,
+          answer: `No: only those ${w.toLowerCase()}`,
+        };
+      },
+    },
     {
       prompt: "Ten triangles each make 180°. A proof?",
       changed: "More examples.",
@@ -607,6 +974,11 @@ const proof: TeachPlan = {
       prompt: "Co-interior angles: one is 75°. The other?",
       changed: "A different fact.",
       answer: "105°",
+      vary: (r) => {
+        const a = r.int(20, 160);
+        if (a === 90) reject();
+        return { prompt: `Co-interior angles: one is ${a}°. The other?`, answer: `${180 - a}°` };
+      },
     },
   ],
   unknown: [
@@ -614,10 +986,33 @@ const proof: TeachPlan = {
     {
       prompt: "An exterior angle is 120°; one opposite interior is 50°. The other?",
       answer: "70°",
+      vary: (r) => {
+        const e = r.int(60, 170);
+        const a = r.int(10, e - 10);
+        return {
+          prompt: `An exterior angle is ${e}°; one opposite interior is ${a}°. The other?`,
+          answer: `${e - a}°`,
+        };
+      },
     },
     {
       prompt: "Prove a pentagon's angles add to 540°.",
       answer: "Three triangles: $3 \\times 180$",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["a quadrilateral's", 4],
+          ["a pentagon's", 5],
+          ["a hexagon's", 6],
+          ["a heptagon's", 7],
+          ["an octagon's", 8],
+          ["a nonagon's", 9],
+          ["a decagon's", 10],
+        ] as const);
+        return {
+          prompt: `Prove ${name} angles add to ${(n - 2) * 180}°.`,
+          answer: `${WORDS[n - 2] ?? ""} triangles: $${n - 2} \\times 180$`,
+        };
+      },
     },
     { prompt: "What does a proof need at every step?", answer: "A known fact as its reason" },
   ],

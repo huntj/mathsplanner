@@ -3,6 +3,7 @@
 // draw them: the right angle at the bottom right, the angle θ at the bottom left.
 // See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, round, fixed, range, reject, draw, an, An } from "./vary.ts";
 import type { ShapePic } from "./types.ts";
 
 type Label = string | null;
@@ -113,17 +114,129 @@ const longestSide: TeachPlan = {
     answer: "10.4 cm",
   },
   change: [
-    { prompt: "Shorter sides 3 and 4. c?", answer: "5" },
-    { prompt: "Shorter sides 6 and 8?", changed: "Doubled.", answer: "10" },
-    { prompt: "Shorter sides 1.5 and 2?", changed: "Halved.", answer: "2.5" },
-    { prompt: "Shorter sides 5 and 5?", changed: "Equal sides.", answer: "7.1" },
-    { prompt: "Shorter sides 8 and 15?", changed: "A new triple.", answer: "17" },
+    {
+      prompt: "Shorter sides 3 and 4. c?",
+      answer: "5",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+        ] as const);
+        const k = r.int(1, 4);
+        return { prompt: `Shorter sides ${a * k} and ${b * k}. c?`, answer: `${c * k}` };
+      },
+    },
+    {
+      prompt: "Shorter sides 6 and 8?",
+      changed: "Doubled.",
+      answer: "10",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+        ] as const);
+        const k = r.int(1, 4);
+        return { prompt: `Shorter sides ${a * k} and ${b * k}?`, answer: `${c * k}` };
+      },
+    },
+    {
+      prompt: "Shorter sides 1.5 and 2?",
+      changed: "Halved.",
+      answer: "2.5",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+        ] as const);
+        const k = r.pick([0.5, 1.5, 2.5, 0.1, 0.2]);
+        return { prompt: `Shorter sides ${tn(a * k)} and ${tn(b * k)}?`, answer: tn(c * k) };
+      },
+    },
+    {
+      prompt: "Shorter sides 5 and 5?",
+      changed: "Equal sides.",
+      answer: "7.1",
+      vary: (r) => {
+        const a = r.int(2, 15);
+        return { prompt: `Shorter sides ${a} and ${a}?`, answer: tn(round(a * Math.SQRT2, 1)) };
+      },
+    },
+    {
+      prompt: "Shorter sides 8 and 15?",
+      changed: "A new triple.",
+      answer: "17",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+          [20, 21, 29],
+          [9, 40, 41],
+        ] as const);
+        const k = r.int(1, 3);
+        return { prompt: `Shorter sides ${a * k} and ${b * k}?`, answer: `${c * k}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Is a 7, 24, 25 triangle right-angled?", answer: "Yes: $49 + 576 = 625$" },
-    { prompt: "Is a 5, 6, 8 triangle right-angled?", answer: "No: $25 + 36 \\ne 64$" },
-    { prompt: "The diagonal of a 1 m square?", answer: "1.41 m" },
-    { prompt: "c² is 50. About how long is c?", answer: "7.1" },
+    {
+      prompt: "Is a 7, 24, 25 triangle right-angled?",
+      answer: "Yes: $49 + 576 = 625$",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+          [20, 21, 29],
+        ] as const);
+        const k = r.int(1, 3);
+        const [x, y, z] = [a * k, b * k, c * k];
+        return {
+          prompt: `Is ${an(x)} ${x}, ${y}, ${z} triangle right-angled?`,
+          answer: `Yes: $${ln(x * x)} + ${ln(y * y)} = ${ln(z * z)}$`,
+        };
+      },
+    },
+    {
+      prompt: "Is a 5, 6, 8 triangle right-angled?",
+      answer: "No: $25 + 36 \\ne 64$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(3, 12), 2, (x, y) => x < y);
+        const c = r.int(b + 1, a + b - 1);
+        if (a * a + b * b === c * c) reject();
+        return {
+          prompt: `Is ${an(a)} ${a}, ${b}, ${c} triangle right-angled?`,
+          answer: `No: $${a * a} + ${b * b} \\ne ${c * c}$`,
+        };
+      },
+    },
+    {
+      prompt: "The diagonal of a 1 m square?",
+      answer: "1.41 m",
+      vary: (r) => {
+        const s = r.int(1, 9);
+        return {
+          prompt: `The diagonal of ${an(s)} ${s} m square?`,
+          answer: `${tn(round(s * Math.SQRT2, 2))} m`,
+        };
+      },
+    },
+    {
+      prompt: "c² is 50. About how long is c?",
+      answer: "7.1",
+      vary: (r) => {
+        const n = r.int(10, 150);
+        if (Number.isInteger(Math.sqrt(n))) reject();
+        return { prompt: `c² is ${n}. About how long is c?`, answer: tn(round(Math.sqrt(n), 1)) };
+      },
+    },
   ],
   contexts: [
     {
@@ -232,23 +345,132 @@ const shorterSide: TeachPlan = {
     answer: "8 cm",
   },
   change: [
-    { prompt: "Hypotenuse 13, side 5. a?", answer: "12" },
-    { prompt: "Hypotenuse 13, side 12?", changed: "The other side given.", answer: "5" },
-    { prompt: "Hypotenuse 10, side 6?", changed: "Smaller.", answer: "8" },
-    { prompt: "Hypotenuse 10, side 5.5?", changed: "A decimal.", answer: "8.4" },
-    { prompt: "Sides 5 and 12: the hypotenuse?", changed: "Back to the longest.", answer: "13" },
+    {
+      prompt: "Hypotenuse 13, side 5. a?",
+      answer: "12",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+        ] as const);
+        const k = r.int(1, 3);
+        return { prompt: `Hypotenuse ${c * k}, side ${a * k}. a?`, answer: `${b * k}` };
+      },
+    },
+    {
+      prompt: "Hypotenuse 13, side 12?",
+      changed: "The other side given.",
+      answer: "5",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+        ] as const);
+        const k = r.int(1, 3);
+        return { prompt: `Hypotenuse ${c * k}, side ${b * k}?`, answer: `${a * k}` };
+      },
+    },
+    {
+      prompt: "Hypotenuse 10, side 6?",
+      changed: "Smaller.",
+      answer: "8",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+        ] as const);
+        const k = r.int(1, 4);
+        const [s, t] = r.bool() ? [a, b] : [b, a];
+        return { prompt: `Hypotenuse ${c * k}, side ${s * k}?`, answer: `${t * k}` };
+      },
+    },
+    {
+      prompt: "Hypotenuse 10, side 5.5?",
+      changed: "A decimal.",
+      answer: "8.4",
+      vary: (r) => {
+        const h = r.int(5, 15);
+        const s = r.int(2, h - 1) + 0.5;
+        return {
+          prompt: `Hypotenuse ${h}, side ${tn(s)}?`,
+          answer: tn(round(Math.sqrt(h * h - s * s), 1)),
+        };
+      },
+    },
+    {
+      prompt: "Sides 5 and 12: the hypotenuse?",
+      changed: "Back to the longest.",
+      answer: "13",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+        ] as const);
+        const k = r.int(1, 3);
+        return { prompt: `Sides ${a * k} and ${b * k}: the hypotenuse?`, answer: `${c * k}` };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "The hypotenuse is 10 cm. Could another side be 12 cm?",
       answer: "No: it must be shorter",
+      vary: (r) => {
+        const h = r.int(4, 20);
+        const s = r.int(h + 1, h + 6);
+        return {
+          prompt: `The hypotenuse is ${h} cm. Could another side be ${s} cm?`,
+          answer: "No: it must be shorter",
+        };
+      },
     },
     {
       prompt: "A 4 m ladder reaches 3.5 m up. How far out is its foot, to 1 d.p.?",
       answer: "1.9 m",
+      vary: (r) => {
+        const n = r.int(3, 8);
+        const up = r.pick(range(2 * n - 4, 2 * n - 1).map((k) => k / 2));
+        return {
+          prompt: `${An(n)} ${n} m ladder reaches ${tn(up)} m up. How far out is its foot, to 1 d.p.?`,
+          answer: `${fixed(Math.sqrt(n * n - up * up), 1)} m`,
+        };
+      },
     },
-    { prompt: "Sides 8, 15 and the hypotenuse x. Find x.", answer: "17" },
-    { prompt: "The diagonal of a square is 10 cm. Its side, to 1 d.p.?", answer: "7.1 cm" },
+    {
+      prompt: "Sides 8, 15 and the hypotenuse x. Find x.",
+      answer: "17",
+      vary: (r) => {
+        const [a, b, c] = r.pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+        ] as const);
+        const k = r.int(1, 3);
+        return {
+          prompt: `Sides ${a * k}, ${b * k} and the hypotenuse x. Find x.`,
+          answer: `${c * k}`,
+        };
+      },
+    },
+    {
+      prompt: "The diagonal of a square is 10 cm. Its side, to 1 d.p.?",
+      answer: "7.1 cm",
+      vary: (r) => {
+        const d = r.int(3, 20);
+        return {
+          prompt: `The diagonal of a square is ${d} cm. Its side, to 1 d.p.?`,
+          answer: `${fixed(d / Math.SQRT2, 1)} cm`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -364,15 +586,87 @@ const sine: TeachPlan = {
     answer: "6.9 cm",
   },
   change: [
-    { prompt: "H 10, angle 30°. O?", answer: "5" },
-    { prompt: "H 20, angle 30°?", changed: "Double H.", answer: "10" },
-    { prompt: "H 20, angle 50°?", changed: "A steeper angle.", answer: "15.3" },
-    { prompt: "O 5, angle 30°. H?", changed: "H is missing.", answer: "10" },
-    { prompt: "O 10, angle 40°. H?", changed: "Another angle.", answer: "15.6" },
+    {
+      prompt: "H 10, angle 30°. O?",
+      answer: "5",
+      vary: (r) => {
+        const [h, t] = [r.int(4, 30), 5 * r.int(2, 16)];
+        return {
+          prompt: `H ${h}, angle ${t}°. O?`,
+          answer: tn(round(h * Math.sin((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "H 20, angle 30°?",
+      changed: "Double H.",
+      answer: "10",
+      vary: (r) => {
+        const [h, t] = [r.int(4, 30), 5 * r.int(2, 16)];
+        return {
+          prompt: `H ${h}, angle ${t}°?`,
+          answer: tn(round(h * Math.sin((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "H 20, angle 50°?",
+      changed: "A steeper angle.",
+      answer: "15.3",
+      vary: (r) => {
+        const [h, t] = [r.int(4, 30), 5 * r.int(2, 16)];
+        return {
+          prompt: `H ${h}, angle ${t}°?`,
+          answer: tn(round(h * Math.sin((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "O 5, angle 30°. H?",
+      changed: "H is missing.",
+      answer: "10",
+      vary: (r) => {
+        const [o, t] = [r.int(2, 20), 5 * r.int(2, 16)];
+        return {
+          prompt: `O ${o}, angle ${t}°. H?`,
+          answer: tn(round(o / Math.sin((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "O 10, angle 40°. H?",
+      changed: "Another angle.",
+      answer: "15.6",
+      vary: (r) => {
+        const [o, t] = [r.int(2, 20), 5 * r.int(2, 16)];
+        return {
+          prompt: `O ${o}, angle ${t}°. H?`,
+          answer: tn(round(o / Math.sin((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Opposite 6 cm, hypotenuse 12 cm. Find sin θ.", answer: "0.5" },
-    { prompt: "sin θ = 0.5. What is θ?", answer: "30°" },
+    {
+      prompt: "Opposite 6 cm, hypotenuse 12 cm. Find sin θ.",
+      answer: "0.5",
+      vary: (r) => {
+        const h = r.pick([2, 4, 5, 8, 10, 20]);
+        const o = r.int(1, h - 1);
+        return { prompt: `Opposite ${o} cm, hypotenuse ${h} cm. Find sin θ.`, answer: tn(o / h) };
+      },
+    },
+    {
+      prompt: "sin θ = 0.5. What is θ?",
+      answer: "30°",
+      vary: (r) => {
+        const s = r.int(1, 9) / 10;
+        return {
+          prompt: `sin θ = ${tn(s)}. What is θ?`,
+          answer: `${tn(round((Math.asin(s) * 180) / Math.PI, 1))}°`,
+        };
+      },
+    },
     {
       prompt: "Why must sin θ be less than 1 in a right-angled triangle?",
       answer: "O is shorter than H",
@@ -380,6 +674,13 @@ const sine: TeachPlan = {
     {
       prompt: "A 5 m ladder at 70° to the ground. How high up the wall, to 1 d.p.?",
       answer: "4.7 m",
+      vary: (r) => {
+        const [n, t] = [r.int(3, 10), 5 * r.int(11, 16)];
+        return {
+          prompt: `${An(n)} ${n} m ladder at ${t}° to the ground. How high up the wall, to 1 d.p.?`,
+          answer: `${fixed(n * Math.sin((t * Math.PI) / 180), 1)} m`,
+        };
+      },
     },
   ],
   contexts: [
@@ -488,17 +789,111 @@ const cosine: TeachPlan = {
     answer: "13.6 cm",
   },
   change: [
-    { prompt: "H 12, angle 40°. A?", answer: "9.2" },
-    { prompt: "H 12, angle 50°?", changed: "A steeper angle.", answer: "7.7" },
-    { prompt: "H 12, angle 40°. O?", changed: "The other side.", answer: "7.7" },
-    { prompt: "H 24, angle 40°. A?", changed: "Double H.", answer: "18.4" },
-    { prompt: "A 9.2, angle 40°. H?", changed: "H missing.", answer: "12.0" },
+    {
+      prompt: "H 12, angle 40°. A?",
+      answer: "9.2",
+      vary: (r) => {
+        const [h, t] = [r.int(4, 30), 5 * r.int(2, 16)];
+        return {
+          prompt: `H ${h}, angle ${t}°. A?`,
+          answer: tn(round(h * Math.cos((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "H 12, angle 50°?",
+      changed: "A steeper angle.",
+      answer: "7.7",
+      vary: (r) => {
+        const [h, t] = [r.int(4, 30), 5 * r.int(2, 16)];
+        return {
+          prompt: `H ${h}, angle ${t}°?`,
+          answer: tn(round(h * Math.cos((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "H 12, angle 40°. O?",
+      changed: "The other side.",
+      answer: "7.7",
+      vary: (r) => {
+        const [h, t] = [r.int(4, 30), 5 * r.int(2, 16)];
+        return {
+          prompt: `H ${h}, angle ${t}°. O?`,
+          answer: tn(round(h * Math.sin((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "H 24, angle 40°. A?",
+      changed: "Double H.",
+      answer: "18.4",
+      vary: (r) => {
+        const [h, t] = [r.int(4, 30), 5 * r.int(2, 16)];
+        return {
+          prompt: `H ${h}, angle ${t}°. A?`,
+          answer: tn(round(h * Math.cos((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "A 9.2, angle 40°. H?",
+      changed: "H missing.",
+      answer: "12.0",
+      vary: (r) => {
+        const [a, t] = [r.int(20, 150) / 10, 5 * r.int(2, 16)];
+        return {
+          prompt: `A ${tn(a)}, angle ${t}°. H?`,
+          answer: fixed(a / Math.cos((t * Math.PI) / 180), 1),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Adjacent 5, hypotenuse 10. Find cos θ.", answer: "0.5" },
-    { prompt: "cos θ = 0.5. What is θ?", answer: "60°" },
-    { prompt: "Which ratio uses A and H?", answer: "cos" },
-    { prompt: "As θ gets bigger, cos θ…", answer: "Gets smaller" },
+    {
+      prompt: "Adjacent 5, hypotenuse 10. Find cos θ.",
+      answer: "0.5",
+      vary: (r) => {
+        const h = r.pick([2, 4, 5, 8, 10, 20]);
+        const a = r.int(1, h - 1);
+        return { prompt: `Adjacent ${a}, hypotenuse ${h}. Find cos θ.`, answer: tn(a / h) };
+      },
+    },
+    {
+      prompt: "cos θ = 0.5. What is θ?",
+      answer: "60°",
+      vary: (r) => {
+        const c = r.int(1, 9) / 10;
+        return {
+          prompt: `cos θ = ${tn(c)}. What is θ?`,
+          answer: `${tn(round((Math.acos(c) * 180) / Math.PI, 1))}°`,
+        };
+      },
+    },
+    {
+      prompt: "Which ratio uses A and H?",
+      answer: "cos",
+      vary: (r) => {
+        const [pair, ratio] = r.pick([
+          ["A and H", "cos"],
+          ["O and H", "sin"],
+          ["O and A", "tan"],
+        ] as const);
+        return { prompt: `Which ratio uses ${pair}?`, answer: ratio };
+      },
+    },
+    {
+      prompt: "As θ gets bigger, cos θ…",
+      answer: "Gets smaller",
+      vary: (r) => {
+        const [f, answer] = r.pick([
+          ["cos", "Gets smaller"],
+          ["sin", "Gets bigger"],
+          ["tan", "Gets bigger"],
+        ] as const);
+        return { prompt: `As θ gets bigger, ${f} θ…`, answer };
+      },
+    },
   ],
   contexts: [
     {
@@ -607,16 +1002,88 @@ const tangent: TeachPlan = {
     answer: "4.6 cm",
   },
   change: [
-    { prompt: "A 5, angle 55°. O?", answer: "7.1" },
-    { prompt: "A 5, angle 35°?", changed: "A shallower angle.", answer: "3.5" },
-    { prompt: "A 5, angle 45°?", changed: "45°.", answer: "5" },
-    { prompt: "A 10, angle 55°?", changed: "Double A.", answer: "14.3" },
-    { prompt: "O 5, angle 55°. A?", changed: "A missing.", answer: "3.5" },
+    {
+      prompt: "A 5, angle 55°. O?",
+      answer: "7.1",
+      vary: (r) => {
+        const [a, t] = [r.int(2, 20), 5 * r.int(2, 16)];
+        return {
+          prompt: `A ${a}, angle ${t}°. O?`,
+          answer: tn(round(a * Math.tan((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "A 5, angle 35°?",
+      changed: "A shallower angle.",
+      answer: "3.5",
+      vary: (r) => {
+        const [a, t] = [r.int(2, 20), 5 * r.int(2, 16)];
+        return {
+          prompt: `A ${a}, angle ${t}°?`,
+          answer: tn(round(a * Math.tan((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "A 5, angle 45°?",
+      changed: "45°.",
+      answer: "5",
+      vary: (r) => {
+        const a = r.int(2, 30);
+        return { prompt: `A ${a}, angle 45°?`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "A 10, angle 55°?",
+      changed: "Double A.",
+      answer: "14.3",
+      vary: (r) => {
+        const [a, t] = [r.int(2, 20), 5 * r.int(2, 16)];
+        return {
+          prompt: `A ${a}, angle ${t}°?`,
+          answer: tn(round(a * Math.tan((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
+    {
+      prompt: "O 5, angle 55°. A?",
+      changed: "A missing.",
+      answer: "3.5",
+      vary: (r) => {
+        const [o, t] = [r.int(2, 20), 5 * r.int(2, 16)];
+        return {
+          prompt: `O ${o}, angle ${t}°. A?`,
+          answer: tn(round(o / Math.tan((t * Math.PI) / 180), 1)),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Know A, want O. Which ratio?", answer: "tan" },
+    {
+      prompt: "Know A, want O. Which ratio?",
+      answer: "tan",
+      vary: (r) => {
+        const [know, want, ratio] = r.pick([
+          ["A", "O", "tan"],
+          ["O", "A", "tan"],
+          ["H", "O", "sin"],
+          ["O", "H", "sin"],
+          ["H", "A", "cos"],
+          ["A", "H", "cos"],
+        ] as const);
+        return { prompt: `Know ${know}, want ${want}. Which ratio?`, answer: ratio };
+      },
+    },
     { prompt: "tan 45° is…", answer: "1" },
-    { prompt: "Opposite 7, adjacent 7. The angle?", answer: "45°" },
+    {
+      prompt: "Opposite 7, adjacent 7. The angle?",
+      answer: "45°",
+      vary: (r) => {
+        const n = r.int(2, 30);
+        return { prompt: `Opposite ${n}, adjacent ${n}. The angle?`, answer: "45°" };
+      },
+    },
     { prompt: "Can tan θ be more than 1?", answer: "Yes: when O is longer than A" },
   ],
   contexts: [
@@ -732,15 +1199,91 @@ const angles: TeachPlan = {
     answer: "26.6°",
   },
   change: [
-    { prompt: "O 5, A 5. θ?", answer: "45°" },
-    { prompt: "O 5, A 10?", changed: "A longer adjacent.", answer: "26.6°" },
-    { prompt: "O 10, A 4?", changed: "A longer opposite.", answer: "68.2°" },
-    { prompt: "O 5, H 10?", changed: "Hypotenuse given.", answer: "30°" },
-    { prompt: "A 5, H 10?", changed: "Adjacent and hypotenuse.", answer: "60°" },
+    {
+      prompt: "O 5, A 5. θ?",
+      answer: "45°",
+      vary: (r) => {
+        const n = r.int(2, 30);
+        return { prompt: `O ${n}, A ${n}. θ?`, answer: "45°" };
+      },
+    },
+    {
+      prompt: "O 5, A 10?",
+      changed: "A longer adjacent.",
+      answer: "26.6°",
+      vary: (r) => {
+        const [o, a] = draw(r, range(1, 15), 2);
+        return {
+          prompt: `O ${o}, A ${a}?`,
+          answer: `${tn(round((Math.atan(o / a) * 180) / Math.PI, 1))}°`,
+        };
+      },
+    },
+    {
+      prompt: "O 10, A 4?",
+      changed: "A longer opposite.",
+      answer: "68.2°",
+      vary: (r) => {
+        const [o, a] = draw(r, range(1, 15), 2);
+        return {
+          prompt: `O ${o}, A ${a}?`,
+          answer: `${tn(round((Math.atan(o / a) * 180) / Math.PI, 1))}°`,
+        };
+      },
+    },
+    {
+      prompt: "O 5, H 10?",
+      changed: "Hypotenuse given.",
+      answer: "30°",
+      vary: (r) => {
+        const [o, h] = draw(r, range(1, 15), 2, (x, y) => x < y);
+        return {
+          prompt: `O ${o}, H ${h}?`,
+          answer: `${tn(round((Math.asin(o / h) * 180) / Math.PI, 1))}°`,
+        };
+      },
+    },
+    {
+      prompt: "A 5, H 10?",
+      changed: "Adjacent and hypotenuse.",
+      answer: "60°",
+      vary: (r) => {
+        const [a, h] = draw(r, range(1, 15), 2, (x, y) => x < y);
+        return {
+          prompt: `A ${a}, H ${h}?`,
+          answer: `${tn(round((Math.acos(a / h) * 180) / Math.PI, 1))}°`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "sin θ = 0.8. θ, to 1 d.p.?", answer: "53.1°" },
-    { prompt: "A ramp rises 1 m over 10 m. Its angle, to 1 d.p.?", answer: "5.7°" },
+    {
+      prompt: "sin θ = 0.8. θ, to 1 d.p.?",
+      answer: "53.1°",
+      vary: (r) => {
+        const [f, inv] = r.pick([
+          ["sin", Math.asin],
+          ["cos", Math.acos],
+          ["tan", Math.atan],
+        ] as const);
+        const v = r.int(1, f === "tan" ? 30 : 9) / 10;
+        return {
+          prompt: `${f} θ = ${tn(v)}. θ, to 1 d.p.?`,
+          answer: `${fixed((inv(v) * 180) / Math.PI, 1)}°`,
+        };
+      },
+    },
+    {
+      prompt: "A ramp rises 1 m over 10 m. Its angle, to 1 d.p.?",
+      answer: "5.7°",
+      vary: (r) => {
+        const [up, along] = [r.int(1, 3), r.int(5, 20)];
+        return {
+          prompt: `A ramp rises ${up} m over ${along} m. Its angle, to 1 d.p.?`,
+          answer: `${fixed((Math.atan(up / along) * 180) / Math.PI, 1)}°`,
+        };
+      },
+    },
     {
       prompt: "Which turns a ratio back into an angle?",
       answer: "The inverse: $\\sin^{-1}$, $\\cos^{-1}$, $\\tan^{-1}$",
