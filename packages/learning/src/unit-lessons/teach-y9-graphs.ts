@@ -1,6 +1,7 @@
 // Teacher plans for Year 9, Graphs and sequences: reading a graph, solving with a quadratic graph,
 // geometric sequences, and special sequences. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, round, fixed, range, reject, ordinal } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 const MILES: Picture = {
@@ -94,16 +95,67 @@ const reading: TeachPlan = {
     answer: "About 7.5 miles",
   },
   change: [
-    { prompt: "3 km in miles?", answer: "About 1.9" },
-    { prompt: "3 miles in km?", changed: "The other way.", answer: "About 4.8" },
-    { prompt: "6 km in miles?", changed: "Double.", answer: "About 3.8" },
-    { prompt: "6 miles in km?", changed: "The other way again.", answer: "About 9.6" },
+    {
+      prompt: "3 km in miles?",
+      answer: "About 1.9",
+      vary: (r) => {
+        const k = r.int(1, 16);
+        return { prompt: `${k} km in miles?`, answer: `About ${tn(round(k / 1.6, 1))}` };
+      },
+    },
+    {
+      prompt: "3 miles in km?",
+      changed: "The other way.",
+      answer: "About 4.8",
+      vary: (r) => {
+        const m = r.int(1, 10);
+        return { prompt: `${m} miles in km?`, answer: `About ${tn(round(m * 1.6, 1))}` };
+      },
+    },
+    {
+      prompt: "6 km in miles?",
+      changed: "Double.",
+      answer: "About 3.8",
+      vary: (r) => {
+        const k = r.int(1, 16);
+        return { prompt: `${k} km in miles?`, answer: `About ${tn(round(k / 1.6, 1))}` };
+      },
+    },
+    {
+      prompt: "6 miles in km?",
+      changed: "The other way again.",
+      answer: "About 9.6",
+      vary: (r) => {
+        const m = r.int(1, 10);
+        return { prompt: `${m} miles in km?`, answer: `About ${tn(round(m * 1.6, 1))}` };
+      },
+    },
     { prompt: "0 miles in km?", changed: "The origin.", answer: "0" },
   ],
   unknown: [
     { prompt: "To read a graph, you start on…", answer: "The axis of the value you know" },
-    { prompt: "Using 1 mile ≈ 1.6 km, about how many km is 4 miles?", answer: "6.4" },
-    { prompt: "A taxi graph: £3 then £2 a km. What does 2 km cost?", answer: "£7" },
+    {
+      prompt: "Using 1 mile ≈ 1.6 km, about how many km is 4 miles?",
+      answer: "6.4",
+      vary: (r) => {
+        const m = r.int(2, 30);
+        return {
+          prompt: `Using 1 mile ≈ 1.6 km, about how many km is ${m} miles?`,
+          answer: tn(round(m * 1.6, 1)),
+        };
+      },
+    },
+    {
+      prompt: "A taxi graph: £3 then £2 a km. What does 2 km cost?",
+      answer: "£7",
+      vary: (r) => {
+        const [a, b, k] = [r.int(2, 6), r.int(1, 4), r.int(2, 12)];
+        return {
+          prompt: `A taxi graph: £${a} then £${b} a km. What does ${k} km cost?`,
+          answer: `£${a + b * k}`,
+        };
+      },
+    },
     {
       prompt: "Why is a conversion graph a straight line through (0, 0)?",
       answer: "The two are in direct proportion",
@@ -214,21 +266,79 @@ const quadratic: TeachPlan = {
     answer: "$x = -2$ or $x = 4$",
   },
   change: [
-    { prompt: "Solve $x^2 = 9$.", answer: "$x = \\pm 3$" },
-    { prompt: "Solve $x^2 = 4$.", changed: "A smaller number.", answer: "$x = \\pm 2$" },
+    {
+      prompt: "Solve $x^2 = 9$.",
+      answer: "$x = \\pm 3$",
+      vary: (r) => {
+        const n = r.int(1, 12);
+        return { prompt: `Solve $x^2 = ${n * n}$.`, answer: `$x = \\pm ${n}$` };
+      },
+    },
+    {
+      prompt: "Solve $x^2 = 4$.",
+      changed: "A smaller number.",
+      answer: "$x = \\pm 2$",
+      vary: (r) => {
+        const n = r.int(1, 12);
+        return { prompt: `Solve $x^2 = ${n * n}$.`, answer: `$x = \\pm ${n}$` };
+      },
+    },
     { prompt: "Solve $x^2 = 0$.", changed: "Zero.", answer: "$x = 0$" },
     {
       prompt: "Solve $x^2 = -1$.",
       changed: "Negative.",
       answer: "No solution: the curve never goes below 0",
+      vary: (r) => {
+        const n = r.int(1, 25);
+        return {
+          prompt: `Solve $x^2 = -${n}$.`,
+          answer: "No solution: the curve never goes below 0",
+        };
+      },
     },
-    { prompt: "Solve $x^2 = 2$, positive, to 1 d.p.", changed: "Not a square.", answer: "1.4" },
+    {
+      prompt: "Solve $x^2 = 2$, positive, to 1 d.p.",
+      changed: "Not a square.",
+      answer: "1.4",
+      vary: (r) => {
+        const n = r.int(2, 50);
+        if (Number.isInteger(Math.sqrt(n))) reject();
+        return {
+          prompt: `Solve $x^2 = ${n}$, positive, to 1 d.p.`,
+          answer: fixed(Math.sqrt(n), 1),
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "How many times can a straight line cross $y = x^2$?", answer: "0, 1 or 2" },
-    { prompt: "$x^2 - 9 = 0$. The positive answer?", answer: "3" },
-    { prompt: "A ball: $h = 4x - x^2$. When does it land?", answer: "$x = 4$" },
-    { prompt: "$h = 4x - x^2$: its greatest height?", answer: "4 m, at x = 2" },
+    {
+      prompt: "$x^2 - 9 = 0$. The positive answer?",
+      answer: "3",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `$x^2 - ${n * n} = 0$. The positive answer?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "A ball: $h = 4x - x^2$. When does it land?",
+      answer: "$x = 4$",
+      vary: (r) => {
+        const a = r.int(2, 10);
+        return { prompt: `A ball: $h = ${a}x - x^2$. When does it land?`, answer: `$x = ${a}$` };
+      },
+    },
+    {
+      prompt: "$h = 4x - x^2$: its greatest height?",
+      answer: "4 m, at x = 2",
+      vary: (r) => {
+        const a = 2 * r.int(1, 6);
+        return {
+          prompt: `$h = ${a}x - x^2$: its greatest height?`,
+          answer: `${(a / 2) ** 2} m, at x = ${a / 2}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -336,21 +446,96 @@ const geometric: TeachPlan = {
     answer: "Ratio 3; 108, 324",
   },
   change: [
-    { prompt: "3, 12, 48, … the ratio?", answer: "4" },
-    { prompt: "3, 12, 48, … the next term?", changed: "Continue it.", answer: "192" },
-    { prompt: "48, 12, 3, … the next term?", changed: "Shrinking.", answer: "0.75" },
-    { prompt: "3, −6, 12, … the next term?", changed: "A negative ratio.", answer: "−24" },
+    {
+      prompt: "3, 12, 48, … the ratio?",
+      answer: "4",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 9), r.int(2, 5)];
+        return { prompt: `${a}, ${a * k}, ${a * k * k}, … the ratio?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "3, 12, 48, … the next term?",
+      changed: "Continue it.",
+      answer: "192",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 9), r.int(2, 5)];
+        return { prompt: `${a}, ${a * k}, ${a * k * k}, … the next term?`, answer: tn(a * k ** 3) };
+      },
+    },
+    {
+      prompt: "48, 12, 3, … the next term?",
+      changed: "Shrinking.",
+      answer: "0.75",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 9), r.pick([2, 4, 5, 10])];
+        return { prompt: `${tn(a * k * k)}, ${a * k}, ${a}, … the next term?`, answer: tn(a / k) };
+      },
+    },
+    {
+      prompt: "3, −6, 12, … the next term?",
+      changed: "A negative ratio.",
+      answer: "−24",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 9), r.int(2, 5)];
+        return {
+          prompt: `${a}, ${tn(-a * k)}, ${a * k * k}, … the next term?`,
+          answer: tn(-a * k ** 3),
+        };
+      },
+    },
     {
       prompt: "3, 9, 15, … geometric?",
       changed: "Adding, not multiplying.",
       answer: "No: it adds 6",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 9), r.int(2, 9)];
+        return { prompt: `${a}, ${a + d}, ${a + 2 * d}, … geometric?`, answer: `No: it adds ${d}` };
+      },
     },
   ],
   unknown: [
-    { prompt: "A geometric sequence: 2, □, 18. Find □.", answer: "6" },
-    { prompt: "Ratio 2, third term 20. The first?", answer: "5" },
-    { prompt: "Which is geometric: 1, 3, 9, 27 or 1, 3, 5, 7?", answer: "1, 3, 9, 27" },
-    { prompt: "The nth term of 3, 6, 12, …?", answer: "$3 \\times 2^{n-1}$" },
+    {
+      prompt: "A geometric sequence: 2, □, 18. Find □.",
+      answer: "6",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 9), r.int(2, 5)];
+        return {
+          prompt: `A geometric sequence: ${a}, □, ${a * k * k}. Find □.`,
+          answer: `${a * k}`,
+        };
+      },
+    },
+    {
+      prompt: "Ratio 2, third term 20. The first?",
+      answer: "5",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 9), r.int(2, 5)];
+        return { prompt: `Ratio ${k}, third term ${a * k * k}. The first?`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "Which is geometric: 1, 3, 9, 27 or 1, 3, 5, 7?",
+      answer: "1, 3, 9, 27",
+      vary: (r) => {
+        const k = r.int(2, 5);
+        const geo = `1, ${k}, ${k * k}, ${k ** 3}`;
+        const ari = `1, ${k}, ${2 * k - 1}, ${3 * k - 2}`;
+        const [one, two] = r.bool() ? [geo, ari] : [ari, geo];
+        return { prompt: `Which is geometric: ${one} or ${two}?`, answer: geo };
+      },
+    },
+    {
+      prompt: "The nth term of 3, 6, 12, …?",
+      answer: "$3 \\times 2^{n-1}$",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 9), r.int(2, 5)];
+        return {
+          prompt: `The nth term of ${a}, ${a * k}, ${a * k * k}, …?`,
+          answer: `$${a} \\times ${k}^{n-1}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -455,16 +640,75 @@ const special: TeachPlan = {
     answer: "36",
   },
   change: [
-    { prompt: "The 12th square number?", answer: "144" },
-    { prompt: "The 12th triangular number?", changed: "Triangular.", answer: "78" },
-    { prompt: "The 12th Fibonacci number?", changed: "Fibonacci.", answer: "144" },
-    { prompt: "The 12th even number?", changed: "Even.", answer: "24" },
-    { prompt: "The 12th cube number?", changed: "Cubes.", answer: "1728" },
+    {
+      prompt: "The 12th square number?",
+      answer: "144",
+      vary: (r) => {
+        const n = r.int(5, 20);
+        return { prompt: `The ${ordinal(n)} square number?`, answer: `${n * n}` };
+      },
+    },
+    {
+      prompt: "The 12th triangular number?",
+      changed: "Triangular.",
+      answer: "78",
+      vary: (r) => {
+        const n = r.int(5, 20);
+        return { prompt: `The ${ordinal(n)} triangular number?`, answer: `${(n * (n + 1)) / 2}` };
+      },
+    },
+    {
+      prompt: "The 12th Fibonacci number?",
+      changed: "Fibonacci.",
+      answer: "144",
+      vary: (r) => {
+        const n = r.int(5, 20);
+        const fib = [1, 1];
+        while (fib.length < n) fib.push((fib.at(-1) ?? 0) + (fib.at(-2) ?? 0));
+        return { prompt: `The ${ordinal(n)} Fibonacci number?`, answer: tn(fib[n - 1] ?? 0) };
+      },
+    },
+    {
+      prompt: "The 12th even number?",
+      changed: "Even.",
+      answer: "24",
+      vary: (r) => {
+        const n = r.int(5, 50);
+        return { prompt: `The ${ordinal(n)} even number?`, answer: `${2 * n}` };
+      },
+    },
+    {
+      prompt: "The 12th cube number?",
+      changed: "Cubes.",
+      answer: "1728",
+      vary: (r) => {
+        const n = r.int(3, 12);
+        return { prompt: `The ${ordinal(n)} cube number?`, answer: tn(n ** 3) };
+      },
+    },
   ],
   unknown: [
     { prompt: "Which square number is also triangular, under 50?", answer: "1 or 36" },
-    { prompt: "Fibonacci-type: 2, □, 7, 12. Find □.", answer: "5" },
-    { prompt: "Is 45 triangular?", answer: "Yes: the 9th" },
+    {
+      prompt: "Fibonacci-type: 2, □, 7, 12. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `Fibonacci-type: ${a}, □, ${a + b}, ${a + 2 * b}. Find □.`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Is 45 triangular?",
+      answer: "Yes: the 9th",
+      vary: (r) => {
+        const n = r.int(10, 80);
+        const k = range(1, 12).find((i) => (i * (i + 1)) / 2 === n);
+        return { prompt: `Is ${n} triangular?`, answer: k ? `Yes: the ${ordinal(k)}` : "No" };
+      },
+    },
     { prompt: "Two triangular numbers in a row add to a…", answer: "Square number" },
   ],
   contexts: [

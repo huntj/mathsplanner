@@ -2,6 +2,7 @@
 // multiplying and dividing powers, a power of a power, and the laws together. See teach-plan.ts
 // for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, range, reject, draw, VARS, sform, pow } from "./vary.ts";
 
 const multiplyStandardForm: TeachPlan = {
   lesson: "y9-indices/multiply-standard-form",
@@ -84,40 +85,133 @@ const multiplyStandardForm: TeachPlan = {
     answer: "$2.4 \\times 10^9$",
   },
   change: [
-    { prompt: "$(2 \\times 10^3) \\times (3 \\times 10^4)$", answer: "$6 \\times 10^7$" },
+    {
+      prompt: "$(2 \\times 10^3) \\times (3 \\times 10^4)$",
+      answer: "$6 \\times 10^7$",
+      vary: (r) => {
+        const [a, b] = [r.pick([1.5, 2, 2.5, 3, 4]), r.pick([2, 3, 4])];
+        if (a * b >= 10) reject();
+        const [p, q] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$(${ln(a)} \\times 10^{${p}}) \\times (${b} \\times 10^{${q}})$`,
+          answer: `$${sform(a * b, p + q)}$`,
+        };
+      },
+    },
     {
       prompt: "$(2 \\times 10^3) \\times (3 \\times 10^{-4})$",
       changed: "A negative power.",
       answer: "$6 \\times 10^{-1}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 4), r.int(2, 4)];
+        if (a * b >= 10) reject();
+        const [p, q] = [r.int(2, 9), r.int(-9, -2)];
+        if (p + q === 0) reject();
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) \\times (${b} \\times 10^{${q}})$`,
+          answer: `$${sform(a * b, p + q)}$`,
+        };
+      },
     },
     {
       prompt: "$(2 \\times 10^3) \\times (6 \\times 10^4)$",
       changed: "The numbers make 12.",
       answer: "$1.2 \\times 10^8$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        if (a * b < 10) reject();
+        const [p, q] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) \\times (${b} \\times 10^{${q}})$`,
+          answer: `$${sform(a * b, p + q)}$`,
+        };
+      },
     },
     {
       prompt: "$(6 \\times 10^7) \\div (3 \\times 10^4)$",
       changed: "Dividing.",
       answer: "$2 \\times 10^3$",
+      vary: (r) => {
+        const [b, c] = [r.int(2, 4), r.int(2, 4)];
+        if (b * c >= 10) reject();
+        const q = r.int(2, 7);
+        const p = r.int(q + 1, 12);
+        return {
+          prompt: `$(${b * c} \\times 10^{${p}}) \\div (${b} \\times 10^{${q}})$`,
+          answer: `$${sform(c, p - q)}$`,
+        };
+      },
     },
     {
       prompt: "$(3 \\times 10^7) \\div (6 \\times 10^4)$",
       changed: "The number is less than 1.",
       answer: "$5 \\times 10^2$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x < y && (x * 1000) % y === 0);
+        const q = r.int(2, 7);
+        const p = r.int(q + 2, 12);
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) \\div (${b} \\times 10^{${q}})$`,
+          answer: `$${sform(a / b, p - q)}$`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "$(2 \\times 10^5) \\times (\\square \\times 10^3) = 8 \\times 10^8$. Find □.",
       answer: "4",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 4), r.int(2, 4)];
+        if (a * b >= 10) reject();
+        const [p, q] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) \\times (\\square \\times 10^{${q}}) = ${a * b} \\times 10^{${p + q}}$. Find □.`,
+          answer: `${b}`,
+        };
+      },
     },
     {
       prompt:
         "$(3 \\times 10^{\\square}) \\times (2 \\times 10^4) = 6 \\times 10^9$. Find the power.",
       answer: "5",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 4), r.int(2, 4)];
+        if (a * b >= 10) reject();
+        const [p, q] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$(${a} \\times 10^{\\square}) \\times (${b} \\times 10^{${q}}) = ${a * b} \\times 10^{${p + q}}$. Find the power.`,
+          answer: `${p}`,
+        };
+      },
     },
-    { prompt: "What times $4 \\times 10^2$ gives $8 \\times 10^6$?", answer: "$2 \\times 10^4$" },
-    { prompt: "Is $(5 \\times 10^3)^2$ equal to $2.5 \\times 10^7$?", answer: "Yes" },
+    {
+      prompt: "What times $4 \\times 10^2$ gives $8 \\times 10^6$?",
+      answer: "$2 \\times 10^4$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 4), r.int(2, 4)];
+        if (a * b >= 10) reject();
+        const [p, q] = [r.int(2, 6), r.int(2, 6)];
+        return {
+          prompt: `What times $${b} \\times 10^{${q}}$ gives $${a * b} \\times 10^{${p + q}}$?`,
+          answer: `$${a} \\times 10^{${p}}$`,
+        };
+      },
+    },
+    {
+      prompt: "Is $(5 \\times 10^3)^2$ equal to $2.5 \\times 10^7$?",
+      answer: "Yes",
+      vary: (r) => {
+        const [a, p] = [r.int(2, 9), r.int(2, 6)];
+        const right = sform(a * a, 2 * p);
+        const wrong = sform(a * a, 2 * p + r.pick([-1, 1]));
+        const yes = r.bool();
+        return {
+          prompt: `Is $(${a} \\times 10^{${p}})^2$ equal to $${yes ? right : wrong}$?`,
+          answer: yes ? "Yes" : `No: it's $${right}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -237,36 +331,94 @@ const addStandardForm: TeachPlan = {
     answer: "$5.3 \\times 10^5$",
   },
   change: [
-    { prompt: "$(4 \\times 10^5) + (3 \\times 10^5)$", answer: "$7 \\times 10^5$" },
+    {
+      prompt: "$(4 \\times 10^5) + (3 \\times 10^5)$",
+      answer: "$7 \\times 10^5$",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 8), r.int(1, 8)];
+        if (a + b >= 10) reject();
+        const p = r.int(2, 9);
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) + (${b} \\times 10^{${p}})$`,
+          answer: `$${sform(a + b, p)}$`,
+        };
+      },
+    },
     {
       prompt: "$(4 \\times 10^5) + (3 \\times 10^4)$",
       changed: "A smaller second power.",
       answer: "$4.3 \\times 10^5$",
+      vary: (r) => {
+        const [a, b, p] = [r.int(1, 9), r.int(1, 9), r.int(3, 9)];
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) + (${b} \\times 10^{${p - 1}})$`,
+          answer: `$${sform(a * 10 + b, p - 1)}$`,
+        };
+      },
     },
     {
       prompt: "$(4 \\times 10^5) + (3 \\times 10^3)$",
       changed: "Smaller again.",
       answer: "$4.03 \\times 10^5$",
+      vary: (r) => {
+        const [a, b, p] = [r.int(1, 9), r.int(1, 9), r.int(3, 9)];
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) + (${b} \\times 10^{${p - 2}})$`,
+          answer: `$${sform(a * 100 + b, p - 2)}$`,
+        };
+      },
     },
     {
       prompt: "$(4 \\times 10^5) - (3 \\times 10^4)$",
       changed: "Take away.",
       answer: "$3.7 \\times 10^5$",
+      vary: (r) => {
+        const [a, b, p] = [r.int(2, 9), r.int(1, 9), r.int(3, 9)];
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) - (${b} \\times 10^{${p - 1}})$`,
+          answer: `$${sform(a * 10 - b, p - 1)}$`,
+        };
+      },
     },
     {
       prompt: "$(8 \\times 10^5) + (3 \\times 10^5)$",
       changed: "The total passes 10.",
       answer: "$1.1 \\times 10^6$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        if (a + b < 10) reject();
+        const p = r.int(2, 9);
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) + (${b} \\times 10^{${p}})$`,
+          answer: `$${sform(a + b, p)}$`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "$(4 \\times 10^5) + \\square = 4.3 \\times 10^5$. What is □?",
       answer: "$3 \\times 10^4$",
+      vary: (r) => {
+        const [a, b, p] = [r.int(1, 9), r.int(1, 9), r.int(3, 9)];
+        return {
+          prompt: `$(${a} \\times 10^{${p}}) + \\square = ${sform(a * 10 + b, p - 1)}$. What is □?`,
+          answer: `$${b} \\times 10^{${p - 1}}$`,
+        };
+      },
     },
     {
       prompt: "$\\square - (2 \\times 10^3) = 5 \\times 10^3$. What is □?",
       answer: "$7 \\times 10^3$",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 8), r.int(1, 8)];
+        if (a + b >= 10) reject();
+        const p = r.int(2, 9);
+        return {
+          prompt: `$\\square - (${a} \\times 10^{${p}}) = ${b} \\times 10^{${p}}$. What is □?`,
+          answer: `$${a + b} \\times 10^{${p}}$`,
+        };
+      },
     },
     {
       prompt: "Why can't you add the powers when adding?",
@@ -275,6 +427,14 @@ const addStandardForm: TeachPlan = {
     {
       prompt: "Write $(2 \\times 10^4) + (3 \\times 10^2)$ as an ordinary number.",
       answer: "20 300",
+      vary: (r) => {
+        const [a, b, p] = [r.int(1, 9), r.int(1, 9), r.int(3, 6)];
+        const q = r.int(1, p - 1);
+        return {
+          prompt: `Write $(${a} \\times 10^{${p}}) + (${b} \\times 10^{${q}})$ as an ordinary number.`,
+          answer: tn(a * 10 ** p + b * 10 ** q),
+        };
+      },
     },
   ],
   contexts: [
@@ -387,17 +547,99 @@ const multiplyPowers: TeachPlan = {
     answer: "$a^4$",
   },
   change: [
-    { prompt: "$3^5 \\times 3^2$", answer: "$3^7$" },
-    { prompt: "$3^5 \\div 3^2$", changed: "Divide.", answer: "$3^3$" },
-    { prompt: "$3^5 \\times 3^{-2}$", changed: "A negative power.", answer: "$3^3$" },
-    { prompt: "$3^5 \\div 3^5$", changed: "The same power.", answer: "$3^0 = 1$" },
-    { prompt: "$3^5 \\times 2^2$", changed: "A different base.", answer: "It can't be one power" },
+    {
+      prompt: "$3^5 \\times 3^2$",
+      answer: "$3^7$",
+      vary: (r) => {
+        const [b, m, n] = [r.int(2, 9), r.int(2, 9), r.int(2, 9)];
+        return { prompt: `$${b}^{${m}} \\times ${b}^{${n}}$`, answer: `$${b}^{${m + n}}$` };
+      },
+    },
+    {
+      prompt: "$3^5 \\div 3^2$",
+      changed: "Divide.",
+      answer: "$3^3$",
+      vary: (r) => {
+        const [b, n] = [r.int(2, 9), r.int(2, 8)];
+        const m = r.int(n + 2, 12);
+        return { prompt: `$${b}^{${m}} \\div ${b}^{${n}}$`, answer: `$${b}^{${m - n}}$` };
+      },
+    },
+    {
+      prompt: "$3^5 \\times 3^{-2}$",
+      changed: "A negative power.",
+      answer: "$3^3$",
+      vary: (r) => {
+        const [b, n] = [r.int(2, 9), r.int(2, 8)];
+        const m = r.int(n + 2, 12);
+        return { prompt: `$${b}^{${m}} \\times ${b}^{-${n}}$`, answer: `$${b}^{${m - n}}$` };
+      },
+    },
+    {
+      prompt: "$3^5 \\div 3^5$",
+      changed: "The same power.",
+      answer: "$3^0 = 1$",
+      vary: (r) => {
+        const [b, m] = [r.int(2, 9), r.int(2, 12)];
+        return { prompt: `$${b}^{${m}} \\div ${b}^{${m}}$`, answer: `$${b}^0 = 1$` };
+      },
+    },
+    {
+      prompt: "$3^5 \\times 2^2$",
+      changed: "A different base.",
+      answer: "It can't be one power",
+      vary: (r) => {
+        const [b, c] = draw(r, [2, 3, 5, 6, 7, 10], 2);
+        const [m, n] = draw(r, range(2, 9), 2);
+        return { prompt: `$${b}^{${m}} \\times ${c}^{${n}}$`, answer: "It can't be one power" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$5^{\\square} \\times 5^3 = 5^{10}$. Find □.", answer: "7" },
-    { prompt: "$\\frac{x^{\\square}}{x^2} = x^5$. Find □.", answer: "7" },
-    { prompt: "$2^4 \\times 2^n = 2^{12}$. Find n.", answer: "8" },
-    { prompt: "Is $2^3 \\times 2^3 = 4^6$?", answer: "No: it's $2^6$" },
+    {
+      prompt: "$5^{\\square} \\times 5^3 = 5^{10}$. Find □.",
+      answer: "7",
+      vary: (r) => {
+        const [b, m, n] = [r.int(2, 9), r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$${b}^{\\square} \\times ${b}^{${n}} = ${b}^{${m + n}}$. Find □.`,
+          answer: `${m}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{x^{\\square}}{x^2} = x^5$. Find □.",
+      answer: "7",
+      vary: (r) => {
+        const [v, m, n] = [r.pick(VARS), r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$\\frac{${v}^{\\square}}{${v}^{${n}}} = ${v}^{${m}}$. Find □.`,
+          answer: `${m + n}`,
+        };
+      },
+    },
+    {
+      prompt: "$2^4 \\times 2^n = 2^{12}$. Find n.",
+      answer: "8",
+      vary: (r) => {
+        const [b, m, n] = [r.int(2, 9), r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$${b}^{${m}} \\times ${b}^n = ${b}^{${m + n}}$. Find n.`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "Is $2^3 \\times 2^3 = 4^6$?",
+      answer: "No: it's $2^6$",
+      vary: (r) => {
+        const [b, m, n] = [r.int(2, 6), r.int(2, 6), r.int(2, 6)];
+        return {
+          prompt: `Is $${b}^{${m}} \\times ${b}^{${n}} = ${b * b}^{${m + n}}$?`,
+          answer: `No: it's $${b}^{${m + n}}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -505,17 +747,100 @@ const powerOfAPower: TeachPlan = {
     answer: "$8x^{15}$",
   },
   change: [
-    { prompt: "$(4y^3)^2$", answer: "$16y^6$" },
-    { prompt: "$(4y^3)^3$", changed: "Cubed.", answer: "$64y^9$" },
-    { prompt: "$(4y)^2$", changed: "No power on y.", answer: "$16y^2$" },
-    { prompt: "$4(y^3)^2$", changed: "The 4 is outside.", answer: "$4y^6$" },
-    { prompt: "$(y^3)^0$", changed: "Power 0.", answer: "1" },
+    {
+      prompt: "$(4y^3)^2$",
+      answer: "$16y^6$",
+      vary: (r) => {
+        const [k, p, v] = [r.int(2, 9), r.int(2, 6), r.pick(VARS)];
+        return { prompt: `$(${k}${v}^{${p}})^2$`, answer: `$${k * k}${v}^{${2 * p}}$` };
+      },
+    },
+    {
+      prompt: "$(4y^3)^3$",
+      changed: "Cubed.",
+      answer: "$64y^9$",
+      vary: (r) => {
+        const [k, p, v] = [r.int(2, 5), r.int(2, 5), r.pick(VARS)];
+        return { prompt: `$(${k}${v}^{${p}})^3$`, answer: `$${k ** 3}${v}^{${3 * p}}$` };
+      },
+    },
+    {
+      prompt: "$(4y)^2$",
+      changed: "No power on y.",
+      answer: "$16y^2$",
+      vary: (r) => {
+        const [k, n, v] = [r.int(2, 9), r.pick([2, 3]), r.pick(VARS)];
+        if (n === 3 && k > 5) reject();
+        return { prompt: `$(${k}${v})^${n}$`, answer: `$${k ** n}${v}^${n}$` };
+      },
+    },
+    {
+      prompt: "$4(y^3)^2$",
+      changed: "The 4 is outside.",
+      answer: "$4y^6$",
+      vary: (r) => {
+        const [k, p, n, v] = [r.int(2, 9), r.int(2, 6), r.int(2, 4), r.pick(VARS)];
+        return { prompt: `$${k}(${v}^{${p}})^${n}$`, answer: `$${k}${v}^{${p * n}}$` };
+      },
+    },
+    {
+      prompt: "$(y^3)^0$",
+      changed: "Power 0.",
+      answer: "1",
+      vary: (r) => {
+        const [p, v] = [r.int(2, 9), r.pick(VARS)];
+        return { prompt: `$(${v}^{${p}})^0$`, answer: "1" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$(2^3)^2 = 2^n$. Find n.", answer: "6" },
-    { prompt: "$(x^{\\square})^4 = x^{20}$. Find □.", answer: "5" },
-    { prompt: "$(\\square y^2)^2 = 25y^4$. Find □.", answer: "5" },
-    { prompt: "Write $8^2$ as a power of 2.", answer: "$2^6$" },
+    {
+      prompt: "$(2^3)^2 = 2^n$. Find n.",
+      answer: "6",
+      vary: (r) => {
+        const [b, p, q] = [r.int(2, 9), r.int(2, 6), r.int(2, 6)];
+        return { prompt: `$(${b}^{${p}})^{${q}} = ${b}^n$. Find n.`, answer: `${p * q}` };
+      },
+    },
+    {
+      prompt: "$(x^{\\square})^4 = x^{20}$. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const [v, p, q] = [r.pick(VARS), r.int(2, 9), r.int(2, 6)];
+        return { prompt: `$(${v}^{\\square})^{${q}} = ${v}^{${p * q}}$. Find □.`, answer: `${p}` };
+      },
+    },
+    {
+      prompt: "$(\\square y^2)^2 = 25y^4$. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const [k, p, v] = [r.int(2, 12), r.int(2, 6), r.pick(VARS)];
+        return {
+          prompt: `$(\\square ${v}^{${p}})^2 = ${k * k}${v}^{${2 * p}}$. Find □.`,
+          answer: `${k}`,
+        };
+      },
+    },
+    {
+      prompt: "Write $8^2$ as a power of 2.",
+      answer: "$2^6$",
+      vary: (r) => {
+        const [b, e] = r.pick([
+          [2, 2],
+          [2, 3],
+          [2, 4],
+          [3, 2],
+          [3, 3],
+          [5, 2],
+          [10, 2],
+        ] as const);
+        const n = r.int(2, 5);
+        return {
+          prompt: `Write $${b ** e}^{${n}}$ as a power of ${b}.`,
+          answer: `$${b}^{${e * n}}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -621,19 +946,115 @@ const simplify: TeachPlan = {
     answer: "$4x^7$",
   },
   change: [
-    { prompt: "$4x^3 \\times 3x^2$", answer: "$12x^5$" },
-    { prompt: "$\\frac{12x^3}{3x^2}$", changed: "Divide.", answer: "$4x$" },
-    { prompt: "$4x^3 \\times 3y^2$", changed: "Different letters.", answer: "$12x^3y^2$" },
-    { prompt: "$(4x^3)^2$", changed: "A power of a power.", answer: "$16x^6$" },
-    { prompt: "$4x^3 \\times 3x^2y$", changed: "A second letter on one term.", answer: "$12x^5y$" },
+    {
+      prompt: "$4x^3 \\times 3x^2$",
+      answer: "$12x^5$",
+      vary: (r) => {
+        const [a, b, m, n, v] = [r.int(2, 9), r.int(2, 9), r.int(2, 6), r.int(1, 6), r.pick(VARS)];
+        return {
+          prompt: `$${a}${pow(v, m)} \\times ${b}${pow(v, n)}$`,
+          answer: `$${a * b}${pow(v, m + n)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{12x^3}{3x^2}$",
+      changed: "Divide.",
+      answer: "$4x$",
+      vary: (r) => {
+        const [b, k, n, v] = [r.int(2, 6), r.int(2, 9), r.int(1, 5), r.pick(VARS)];
+        const m = r.int(n + 1, 9);
+        return {
+          prompt: `$\\frac{${b * k}${pow(v, m)}}{${b}${pow(v, n)}}$`,
+          answer: `$${k}${pow(v, m - n)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$4x^3 \\times 3y^2$",
+      changed: "Different letters.",
+      answer: "$12x^3y^2$",
+      vary: (r) => {
+        const [u, w] = r.pick([
+          ["a", "b"],
+          ["m", "n"],
+          ["p", "q"],
+          ["x", "y"],
+        ] as const);
+        const [a, b, m, n] = [r.int(2, 9), r.int(2, 9), r.int(1, 6), r.int(1, 6)];
+        return {
+          prompt: `$${a}${pow(u, m)} \\times ${b}${pow(w, n)}$`,
+          answer: `$${a * b}${pow(u, m)}${pow(w, n)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(4x^3)^2$",
+      changed: "A power of a power.",
+      answer: "$16x^6$",
+      vary: (r) => {
+        const [k, p, v] = [r.int(2, 9), r.int(2, 6), r.pick(VARS)];
+        return { prompt: `$(${k}${v}^{${p}})^2$`, answer: `$${k * k}${v}^{${2 * p}}$` };
+      },
+    },
+    {
+      prompt: "$4x^3 \\times 3x^2y$",
+      changed: "A second letter on one term.",
+      answer: "$12x^5y$",
+      vary: (r) => {
+        const [a, b, m, n] = [r.int(2, 9), r.int(2, 9), r.int(1, 6), r.int(1, 6)];
+        return {
+          prompt: `$${a}${pow("x", m)} \\times ${b}${pow("x", n)}y$`,
+          answer: `$${a * b}${pow("x", m + n)}y$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\square x^2 \\times 3x^4 = 15x^6$. Find □.", answer: "5" },
-    { prompt: "$\\frac{20x^{\\square}}{4x^2} = 5x^3$. Find □.", answer: "5" },
-    { prompt: "A rectangle's area is $12x^7$; one side is $2x^3$. The other?", answer: "$6x^4$" },
+    {
+      prompt: "$\\square x^2 \\times 3x^4 = 15x^6$. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const [a, b, m, n] = [r.int(2, 9), r.int(2, 9), r.int(1, 6), r.int(1, 6)];
+        return {
+          prompt: `$\\square ${pow("x", m)} \\times ${b}${pow("x", n)} = ${a * b}${pow("x", m + n)}$. Find □.`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{20x^{\\square}}{4x^2} = 5x^3$. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const [b, k, n, d] = [r.int(2, 6), r.int(2, 9), r.int(1, 5), r.int(2, 6)];
+        return {
+          prompt: `$\\frac{${b * k}x^{\\square}}{${b}${pow("x", n)}} = ${k}${pow("x", d)}$. Find □.`,
+          answer: `${n + d}`,
+        };
+      },
+    },
+    {
+      prompt: "A rectangle's area is $12x^7$; one side is $2x^3$. The other?",
+      answer: "$6x^4$",
+      vary: (r) => {
+        const [b, k, n, d] = [r.int(2, 6), r.int(2, 9), r.int(1, 5), r.int(1, 6)];
+        return {
+          prompt: `A rectangle's area is $${b * k}${pow("x", n + d)}$; one side is $${b}${pow("x", n)}$. The other?`,
+          answer: `$${k}${pow("x", d)}$`,
+        };
+      },
+    },
     {
       prompt: "$2x^a \\times 3x^b = 6x^8$. Give a and b.",
       answer: "Any pair adding to 8, such as 3 and 5",
+      vary: (r) => {
+        const [c, d, s] = [r.int(2, 5), r.int(2, 5), r.int(4, 12)];
+        const k = r.int(1, s - 1);
+        return {
+          prompt: `$${c}x^a \\times ${d}x^b = ${c * d}x^{${s}}$. Give a and b.`,
+          answer: `Any pair adding to ${s}, such as ${k} and ${s - k}`,
+        };
+      },
     },
   ],
   contexts: [

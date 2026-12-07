@@ -279,3 +279,34 @@ export function gbp(pence: number, smallInPence = false): string {
   if (smallInPence && Math.abs(p) < 100) return `${p}p`;
   return p % 100 === 0 ? `£${tn(p / 100)}` : `£${(p / 100).toFixed(2)}`;
 }
+
+/**
+ * m × 10^e in standard form as LaTeX, with m from 1 up to 10: sform(12, 3) is
+ * 1.2 \times 10^{4}.
+ */
+export function sform(m: number, e = 0): string {
+  let [a, p] = [m, e];
+  while (Math.abs(a) >= 10) [a, p] = [a / 10, p + 1];
+  while (a !== 0 && Math.abs(a) < 1) [a, p] = [a * 10, p - 1];
+  return `${ln(Number(a.toPrecision(12)))} \\times 10^{${p}}`;
+}
+
+/** A letter to a power as LaTeX: pow("x", 1) is x, pow("x", 0) is nothing, pow("x", 5) is x^{5}. */
+export const pow = (v: string, n: number) => (n === 0 ? "" : n === 1 ? v : `${v}^{${n}}`);
+
+/** Numbers as words, for the start of a sentence: WORDS[3] is "Three". */
+export const WORDS = [
+  "Zero",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+] as const;

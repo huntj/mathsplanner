@@ -1,6 +1,7 @@
 // Teacher plans for Year 9, Probability: listing outcomes, Venn diagrams, single events, and two
 // events at once. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, hcfOf, range, reject, an, WORDS } from "./vary.ts";
 
 const listing: TeachPlan = {
   lesson: "y9-probability/listing",
@@ -81,16 +82,87 @@ const listing: TeachPlan = {
     answer: "15",
   },
   change: [
-    { prompt: "2 starters and 5 mains?", answer: "10" },
-    { prompt: "4 starters and 5 mains?", changed: "More starters.", answer: "20" },
-    { prompt: "4 starters, 5 mains, 2 desserts?", changed: "A third course.", answer: "40" },
-    { prompt: "A coin and a 10-sided spinner?", changed: "A spinner.", answer: "20" },
-    { prompt: "Codes using 1, 2, 3 once each?", changed: "No repeats.", answer: "6" },
+    {
+      prompt: "2 starters and 5 mains?",
+      answer: "10",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `${a} starters and ${b} mains?`, answer: `${a * b}` };
+      },
+    },
+    {
+      prompt: "4 starters and 5 mains?",
+      changed: "More starters.",
+      answer: "20",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `${a} starters and ${b} mains?`, answer: `${a * b}` };
+      },
+    },
+    {
+      prompt: "4 starters, 5 mains, 2 desserts?",
+      changed: "A third course.",
+      answer: "40",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 6), r.int(2, 6), r.int(2, 6)];
+        return { prompt: `${a} starters, ${b} mains, ${c} desserts?`, answer: `${a * b * c}` };
+      },
+    },
+    {
+      prompt: "A coin and a 10-sided spinner?",
+      changed: "A spinner.",
+      answer: "20",
+      vary: (r) => {
+        const n = r.int(3, 12);
+        return { prompt: `A coin and ${an(n)} ${n}-sided spinner?`, answer: `${2 * n}` };
+      },
+    },
+    {
+      prompt: "Codes using 1, 2, 3 once each?",
+      changed: "No repeats.",
+      answer: "6",
+      vary: (r) => {
+        const k = r.int(2, 5);
+        return {
+          prompt: `Codes using ${range(1, k).join(", ")} once each?`,
+          answer: `${range(1, k).reduce((p, q) => p * q, 1)}`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A menu gives 24 meals; 4 starters. How many mains?", answer: "6" },
-    { prompt: "Two dice: P(total 4)?", answer: "$\\frac{3}{36} = \\frac{1}{12}$" },
-    { prompt: "3-letter codes from A, B, C, repeats allowed?", answer: "27" },
+    {
+      prompt: "A menu gives 24 meals; 4 starters. How many mains?",
+      answer: "6",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `A menu gives ${a * b} meals; ${a} starters. How many mains?`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Two dice: P(total 4)?",
+      answer: "$\\frac{3}{36} = \\frac{1}{12}$",
+      vary: (r) => {
+        const t = r.int(2, 12);
+        const w = 6 - Math.abs(t - 7);
+        if (hcfOf(w, 36) === 1) reject();
+        return { prompt: `Two dice: P(total ${t})?`, answer: `$\\frac{${w}}{36} = ${fr(w, 36)}$` };
+      },
+    },
+    {
+      prompt: "3-letter codes from A, B, C, repeats allowed?",
+      answer: "27",
+      vary: (r) => {
+        const [k, n] = [r.int(2, 5), r.int(2, 4)];
+        return {
+          prompt: `${n}-letter codes from ${"ABCDE".slice(0, k).split("").join(", ")}, repeats allowed?`,
+          answer: `${k ** n}`,
+        };
+      },
+    },
     { prompt: "Why list in a grid?", answer: "So none are missed or counted twice" },
   ],
   contexts: [
@@ -196,16 +268,101 @@ const venn: TeachPlan = {
     answer: "5",
   },
   change: [
-    { prompt: "30 pupils: 20 cat, 14 dog, 8 both. Cat only?", answer: "12" },
-    { prompt: "Dog only?", changed: "The other set.", answer: "6" },
-    { prompt: "Cat or dog?", changed: "Either.", answer: "26" },
-    { prompt: "Neither?", changed: "Outside.", answer: "4" },
-    { prompt: "P(both)?", changed: "A probability.", answer: "$\\frac{8}{30}$" },
+    {
+      prompt: "30 pupils: 20 cat, 14 dog, 8 both. Cat only?",
+      answer: "12",
+      vary: (r) => {
+        const [c, d, b] = [r.int(8, 20), r.int(8, 20), r.int(2, 7)];
+        const t = c + d - b + r.int(0, 6);
+        return {
+          prompt: `${t} pupils: ${c} cat, ${d} dog, ${b} both. Cat only?`,
+          answer: `${c - b}`,
+        };
+      },
+    },
+    {
+      prompt: "Dog only?",
+      changed: "The other set.",
+      answer: "6",
+      vary: (r) => {
+        const [c, d, b] = [r.int(8, 20), r.int(8, 20), r.int(2, 7)];
+        const t = c + d - b + r.int(0, 6);
+        return {
+          prompt: `${t} pupils: ${c} cat, ${d} dog, ${b} both. Dog only?`,
+          answer: `${d - b}`,
+        };
+      },
+    },
+    {
+      prompt: "Cat or dog?",
+      changed: "Either.",
+      answer: "26",
+      vary: (r) => {
+        const [c, d, b] = [r.int(8, 20), r.int(8, 20), r.int(2, 7)];
+        const t = c + d - b + r.int(0, 6);
+        return {
+          prompt: `${t} pupils: ${c} cat, ${d} dog, ${b} both. Cat or dog?`,
+          answer: `${c + d - b}`,
+        };
+      },
+    },
+    {
+      prompt: "Neither?",
+      changed: "Outside.",
+      answer: "4",
+      vary: (r) => {
+        const [c, d, b, n] = [r.int(8, 20), r.int(8, 20), r.int(2, 7), r.int(0, 6)];
+        return {
+          prompt: `${c + d - b + n} pupils: ${c} cat, ${d} dog, ${b} both. Neither?`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "P(both)?",
+      changed: "A probability.",
+      answer: "$\\frac{8}{30}$",
+      vary: (r) => {
+        const [c, d, b] = [r.int(8, 20), r.int(8, 20), r.int(2, 7)];
+        const t = c + d - b + r.int(0, 6);
+        return {
+          prompt: `${t} pupils: ${c} cat, ${d} dog, ${b} both. P(both)?`,
+          answer: `$\\frac{${b}}{${t}}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "In a Venn diagram, 'A and B' means…", answer: "The overlap" },
-    { prompt: "30 pupils; 5 neither; football 18; tennis 12. How many both?", answer: "5" },
-    { prompt: "Where does 10 go: even, and multiples of 5?", answer: "The overlap" },
+    {
+      prompt: "30 pupils; 5 neither; football 18; tennis 12. How many both?",
+      answer: "5",
+      vary: (r) => {
+        const [f, s, b, n] = [r.int(8, 20), r.int(8, 20), r.int(2, 7), r.int(1, 6)];
+        return {
+          prompt: `${f + s - b + n} pupils; ${n} neither; football ${f}; tennis ${s}. How many both?`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Where does 10 go: even, and multiples of 5?",
+      answer: "The overlap",
+      vary: (r) => {
+        const k = r.pick([3, 5]);
+        const n = r.int(1, 30);
+        const [even, mult] = [n % 2 === 0, n % k === 0];
+        const answer =
+          even && mult
+            ? "The overlap"
+            : even
+              ? "Even only"
+              : mult
+                ? `Multiples of ${k} only`
+                : "Outside both";
+        return { prompt: `Where does ${n} go: even, and multiples of ${k}?`, answer };
+      },
+    },
     { prompt: "Can the overlap be bigger than either set?", answer: "No" },
   ],
   contexts: [
@@ -315,21 +472,107 @@ const single: TeachPlan = {
     answer: "$\\frac{7}{10}$",
   },
   change: [
-    { prompt: "6 red, 3 blue, 1 green. P(red)?", answer: "$\\frac{6}{10}$" },
-    { prompt: "2 red, 2 blue, 2 green. P(red)?", changed: "Equal amounts.", answer: "$\\frac13$" },
-    { prompt: "0 red, 10 blue. P(blue)?", changed: "All one colour.", answer: "1" },
-    { prompt: "5 red, 5 green. P(blue)?", changed: "None of that colour.", answer: "0" },
+    {
+      prompt: "6 red, 3 blue, 1 green. P(red)?",
+      answer: "$\\frac{6}{10}$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 9), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `${a} red, ${b} blue, ${c} green. P(red)?`,
+          answer: `$\\frac{${a}}{${a + b + c}}$`,
+        };
+      },
+    },
+    {
+      prompt: "2 red, 2 blue, 2 green. P(red)?",
+      changed: "Equal amounts.",
+      answer: "$\\frac13$",
+      vary: (r) => {
+        const [k, n] = [r.int(2, 4), r.int(1, 6)];
+        const colours = ["red", "blue", "green", "yellow"].slice(0, k);
+        return {
+          prompt: `${colours.map((c) => `${n} ${c}`).join(", ")}. P(red)?`,
+          answer: `$${fr(1, k)}$`,
+        };
+      },
+    },
+    {
+      prompt: "0 red, 10 blue. P(blue)?",
+      changed: "All one colour.",
+      answer: "1",
+      vary: (r) => {
+        const n = r.int(2, 20);
+        return { prompt: `0 red, ${n} blue. P(blue)?`, answer: "1" };
+      },
+    },
+    {
+      prompt: "5 red, 5 green. P(blue)?",
+      changed: "None of that colour.",
+      answer: "0",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return { prompt: `${a} red, ${b} green. P(blue)?`, answer: "0" };
+      },
+    },
     {
       prompt: "6 red, 3 blue, 1 green. P(red or green)?",
       changed: "Either.",
       answer: "$\\frac{7}{10}$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 9), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `${a} red, ${b} blue, ${c} green. P(red or green)?`,
+          answer: `$\\frac{${a + c}}{${a + b + c}}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "P(rain) = 0.3. P(no rain)?", answer: "0.7" },
-    { prompt: "P(red) = $\\frac14$ from 20 counters. How many red?", answer: "5" },
-    { prompt: "A bag of 12 has P(blue) = $\\frac13$. How many blue?", answer: "4" },
-    { prompt: "Add a red to 3 red and 1 blue. P(red) now?", answer: "$\\frac45$" },
+    {
+      prompt: "P(rain) = 0.3. P(no rain)?",
+      answer: "0.7",
+      vary: (r) => {
+        const p = r.int(1, 19) / 20;
+        return { prompt: `P(rain) = ${tn(p)}. P(no rain)?`, answer: tn(1 - p) };
+      },
+    },
+    {
+      prompt: "P(red) = $\\frac14$ from 20 counters. How many red?",
+      answer: "5",
+      vary: (r) => {
+        const d = r.int(2, 6);
+        const a = r.pick(range(1, d - 1).filter((x) => hcfOf(x, d) === 1));
+        const n = d * r.int(2, 8);
+        return {
+          prompt: `P(red) = $${fr(a, d)}$ from ${n} counters. How many red?`,
+          answer: `${(n * a) / d}`,
+        };
+      },
+    },
+    {
+      prompt: "A bag of 12 has P(blue) = $\\frac13$. How many blue?",
+      answer: "4",
+      vary: (r) => {
+        const d = r.int(2, 6);
+        const a = r.pick(range(1, d - 1).filter((x) => hcfOf(x, d) === 1));
+        const n = d * r.int(2, 8);
+        return {
+          prompt: `A bag of ${n} has P(blue) = $${fr(a, d)}$. How many blue?`,
+          answer: `${(n * a) / d}`,
+        };
+      },
+    },
+    {
+      prompt: "Add a red to 3 red and 1 blue. P(red) now?",
+      answer: "$\\frac45$",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `Add a red to ${a} red and ${b} blue. P(red) now?`,
+          answer: `$\\frac{${a + 1}}{${a + b + 1}}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -438,17 +681,80 @@ const combined: TeachPlan = {
     answer: "$\\frac19$",
   },
   change: [
-    { prompt: "Two dice. P(total 7)?", answer: "$\\frac{6}{36}$" },
-    { prompt: "P(total 12)?", changed: "The biggest total.", answer: "$\\frac{1}{36}$" },
+    {
+      prompt: "Two dice. P(total 7)?",
+      answer: "$\\frac{6}{36}$",
+      vary: (r) => {
+        const t = r.int(2, 12);
+        return {
+          prompt: `Two dice. P(total ${t})?`,
+          answer: `$\\frac{${6 - Math.abs(t - 7)}}{36}$`,
+        };
+      },
+    },
+    {
+      prompt: "P(total 12)?",
+      changed: "The biggest total.",
+      answer: "$\\frac{1}{36}$",
+      vary: (r) => {
+        const t = r.int(2, 12);
+        return {
+          prompt: `Two dice. P(total ${t})?`,
+          answer: `$\\frac{${6 - Math.abs(t - 7)}}{36}$`,
+        };
+      },
+    },
     { prompt: "P(a double)?", changed: "Both the same.", answer: "$\\frac{6}{36}$" },
     { prompt: "P(at least one 6)?", changed: "Either dice.", answer: "$\\frac{11}{36}$" },
-    { prompt: "Two coins. P(two tails)?", changed: "Coins.", answer: "$\\frac14$" },
+    {
+      prompt: "Two coins. P(two tails)?",
+      changed: "Coins.",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const n = r.int(2, 5);
+        const w = (WORDS[n] ?? "").toLowerCase();
+        const side = r.pick(["heads", "tails"]);
+        return {
+          prompt: `${WORDS[n] ?? ""} coins. P(${w} ${side})?`,
+          answer: `$${fr(1, 2 ** n)}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Which total is most likely with two dice?", answer: "7" },
-    { prompt: "Two dice. P(total 2)?", answer: "$\\frac{1}{36}$" },
-    { prompt: "A coin and a dice. P(head and a 6)?", answer: "$\\frac{1}{12}$" },
-    { prompt: "Two dice. P(total less than 4)?", answer: "$\\frac{3}{36}$" },
+    {
+      prompt: "Two dice. P(total 2)?",
+      answer: "$\\frac{1}{36}$",
+      vary: (r) => {
+        const t = r.int(2, 12);
+        return {
+          prompt: `Two dice. P(total ${t})?`,
+          answer: `$\\frac{${6 - Math.abs(t - 7)}}{36}$`,
+        };
+      },
+    },
+    {
+      prompt: "A coin and a dice. P(head and a 6)?",
+      answer: "$\\frac{1}{12}$",
+      vary: (r) => {
+        const n = r.int(3, 10);
+        const k = r.int(1, n);
+        return {
+          prompt: `A coin and ${an(n)} ${n}-sided spinner. P(head and ${an(k)} ${k})?`,
+          answer: `$${fr(1, 2 * n)}$`,
+        };
+      },
+    },
+    {
+      prompt: "Two dice. P(total less than 4)?",
+      answer: "$\\frac{3}{36}$",
+      vary: (r) => {
+        const t = r.int(3, 8);
+        const w = range(2, t - 1).reduce((s, x) => s + 6 - Math.abs(x - 7), 0);
+        return { prompt: `Two dice. P(total less than ${t})?`, answer: `$\\frac{${w}}{36}$` };
+      },
+    },
   ],
   contexts: [
     {

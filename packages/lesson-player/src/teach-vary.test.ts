@@ -40,6 +40,7 @@ describe("more like this", () => {
   it.each([
     ["y7-", 0.95],
     ["y8-", 0.8],
+    ["y9-", 0.85],
   ] as const)("covers the variation questions in %s lessons", (year, share) => {
     const inYear = ITEMS.filter(({ lesson }) => lesson.startsWith(year));
     const varied = inYear.filter(({ item }) => item.vary);
