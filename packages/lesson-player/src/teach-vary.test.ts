@@ -52,6 +52,15 @@ describe("more like this", () => {
     ["gf-proportion/", 0.8],
     ["gf-rates/", 0.8],
     ["gf-measures/", 0.8],
+    ["gf-equations/", 0.8],
+    ["gf-expressions-", 0.8],
+    ["gf-formulae/", 0.8],
+    ["gf-graphs/", 0.7],
+    ["gf-proof/", 0.7],
+    ["gf-quadratics/", 0.8],
+    ["gf-sequences/", 0.8],
+    ["gf-simultaneous/", 0.7],
+    ["gf-straight-line/", 0.8],
   ] as const)("covers the variation questions in %s lessons", (year, share) => {
     const inYear = ITEMS.filter(({ lesson }) => lesson.startsWith(year));
     const varied = inYear.filter(({ item }) => item.vary);

@@ -2,6 +2,7 @@
 // reciprocal graph, distance–time graphs and other real-life graphs. Each opens with the pupil
 // lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, reject, poly, pt, gbp } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 const RANGE = { xMin: -4, xMax: 4, yMin: -5, yMax: 5 };
@@ -96,17 +97,93 @@ const linearQuadratic: TeachPlan = {
     answer: "∩, top at (0, 9)",
   },
   change: [
-    { prompt: "$y = x^2$?", answer: "∪ through (0, 0)" },
-    { prompt: "$y = x^2 + 2$?", changed: "+ 2.", answer: "∪ through (0, 2)" },
-    { prompt: "$y = -x^2 + 2$?", changed: "Negative.", answer: "∩ through (0, 2)" },
-    { prompt: "$y = 2 - x$?", changed: "No square.", answer: "A line sloping down" },
-    { prompt: "$y = 2$?", changed: "No x.", answer: "A flat line" },
+    {
+      prompt: "$y = x^2$?",
+      answer: "∪ through (0, 0)",
+      vary: (r) => {
+        const c = r.int(-9, 9);
+        return { prompt: `$y = ${poly([1, "x^2"], [c, ""])}$?`, answer: `∪ through ${pt(0, c)}` };
+      },
+    },
+    {
+      prompt: "$y = x^2 + 2$?",
+      changed: "+ 2.",
+      answer: "∪ through (0, 2)",
+      vary: (r) => {
+        const c = r.int(-9, 9);
+        return { prompt: `$y = ${poly([1, "x^2"], [c, ""])}$?`, answer: `∪ through ${pt(0, c)}` };
+      },
+    },
+    {
+      prompt: "$y = -x^2 + 2$?",
+      changed: "Negative.",
+      answer: "∩ through (0, 2)",
+      vary: (r) => {
+        const c = r.int(-9, 9);
+        return { prompt: `$y = ${poly([-1, "x^2"], [c, ""])}$?`, answer: `∩ through ${pt(0, c)}` };
+      },
+    },
+    {
+      prompt: "$y = 2 - x$?",
+      changed: "No square.",
+      answer: "A line sloping down",
+      vary: (r) => {
+        const [c, k, up] = [r.int(1, 9), r.int(1, 5), r.bool()];
+        return {
+          prompt: `$y = ${poly([c, ""], [up ? k : -k, "x"])}$?`,
+          answer: `A line sloping ${up ? "up" : "down"}`,
+        };
+      },
+    },
+    {
+      prompt: "$y = 2$?",
+      changed: "No x.",
+      answer: "A flat line",
+      vary: (r) => {
+        const c = r.int(-9, 9);
+        return { prompt: `$y = ${c}$?`, answer: "A flat line" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$y = x^2 + 5$: y-intercept?", answer: "(0, 5)" },
-    { prompt: "Lowest point of $y = x^2 - 3$?", answer: "(0, −3)" },
-    { prompt: "Is $y = 3x$ a parabola?", answer: "No: a line" },
-    { prompt: "Which way does $y = -x^2$ open?", answer: "Down" },
+    {
+      prompt: "$y = x^2 + 5$: y-intercept?",
+      answer: "(0, 5)",
+      vary: (r) => {
+        const c = r.int(-12, 12);
+        return { prompt: `$y = ${poly([1, "x^2"], [c, ""])}$: y-intercept?`, answer: pt(0, c) };
+      },
+    },
+    {
+      prompt: "Lowest point of $y = x^2 - 3$?",
+      answer: "(0, −3)",
+      vary: (r) => {
+        const c = r.int(-12, 12);
+        return { prompt: `Lowest point of $y = ${poly([1, "x^2"], [c, ""])}$?`, answer: pt(0, c) };
+      },
+    },
+    {
+      prompt: "Is $y = 3x$ a parabola?",
+      answer: "No: a line",
+      vary: (r) => {
+        const [k, sq] = [r.int(2, 9), r.bool()];
+        return {
+          prompt: `Is $y = ${k}x${sq ? "^2" : ""}$ a parabola?`,
+          answer: sq ? "Yes" : "No: a line",
+        };
+      },
+    },
+    {
+      prompt: "Which way does $y = -x^2$ open?",
+      answer: "Down",
+      vary: (r) => {
+        const [k, c, up] = [r.int(1, 5), r.int(-9, 9), r.bool()];
+        return {
+          prompt: `Which way does $y = ${poly([up ? k : -k, "x^2"], [c, ""])}$ open?`,
+          answer: up ? "Up" : "Down",
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -200,17 +277,83 @@ const cubic: TeachPlan = {
     answer: "−10, −3, −2, −1, 6",
   },
   change: [
-    { prompt: "$y = x^3$: its shape?", answer: "Bottom left to top right" },
-    { prompt: "$y = -x^3$?", changed: "Negative.", answer: "Top left to bottom right" },
-    { prompt: "$y = x^2$?", changed: "Square.", answer: "∪" },
-    { prompt: "$y = \\frac1x$?", changed: "Reciprocal.", answer: "Two separate curves" },
-    { prompt: "$y = x^3 + 4$?", changed: "+ 4.", answer: "S through (0, 4)" },
+    {
+      prompt: "$y = x^3$: its shape?",
+      answer: "Bottom left to top right",
+      vary: (r) => {
+        const [c, up] = [r.int(-9, 9), r.bool()];
+        return {
+          prompt: `$y = ${poly([up ? 1 : -1, "x^3"], [c, ""])}$: its shape?`,
+          answer: up ? "Bottom left to top right" : "Top left to bottom right",
+        };
+      },
+    },
+    {
+      prompt: "$y = -x^3$?",
+      changed: "Negative.",
+      answer: "Top left to bottom right",
+      vary: (r) => {
+        const c = r.int(-9, 9);
+        return {
+          prompt: `$y = ${poly([-1, "x^3"], [c, ""])}$: its shape?`,
+          answer: "Top left to bottom right",
+        };
+      },
+    },
+    {
+      prompt: "$y = x^2$?",
+      changed: "Square.",
+      answer: "∪",
+      vary: (r) => {
+        const c = r.int(-9, 9);
+        return { prompt: `$y = ${poly([1, "x^2"], [c, ""])}$: its shape?`, answer: "∪" };
+      },
+    },
+    {
+      prompt: "$y = \\frac1x$?",
+      changed: "Reciprocal.",
+      answer: "Two separate curves",
+      vary: (r) => {
+        const k = r.int(1, 12);
+        return { prompt: `$y = \\frac{${k}}{x}$: its shape?`, answer: "Two separate curves" };
+      },
+    },
+    {
+      prompt: "$y = x^3 + 4$?",
+      changed: "+ 4.",
+      answer: "S through (0, 4)",
+      vary: (r) => {
+        const c = r.int(-9, 9);
+        return { prompt: `$y = ${poly([1, "x^3"], [c, ""])}$?`, answer: `S through ${pt(0, c)}` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Cubic graphs have an S-like shape:", answer: "True" },
-    { prompt: "$x^3 = 64$. x?", answer: "4" },
-    { prompt: "$x^3 = -1$. x?", answer: "−1" },
-    { prompt: "How many times can $y = x^3$ cross y = 5?", answer: "Once" },
+    {
+      prompt: "$x^3 = 64$. x?",
+      answer: "4",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `$x^3 = ${n ** 3}$. x?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "$x^3 = -1$. x?",
+      answer: "−1",
+      vary: (r) => {
+        const n = r.int(-6, -1);
+        return { prompt: `$x^3 = ${n ** 3}$. x?`, answer: tn(n) };
+      },
+    },
+    {
+      prompt: "How many times can $y = x^3$ cross y = 5?",
+      answer: "Once",
+      vary: (r) => {
+        const c = r.int(-20, 20);
+        return { prompt: `How many times can $y = x^3$ cross y = ${tn(c)}?`, answer: "Once" };
+      },
+    },
   ],
   contexts: [
     {
@@ -306,16 +449,56 @@ const reciprocal: TeachPlan = {
     answer: "4 h, 2 h, 1 h",
   },
   change: [
-    { prompt: "$y = \\frac1x$?", answer: "Top right and bottom left" },
-    { prompt: "$y = -\\frac1x$?", changed: "Negative.", answer: "Top left and bottom right" },
+    {
+      prompt: "$y = \\frac1x$?",
+      answer: "Top right and bottom left",
+      vary: (r) => {
+        const k = r.int(1, 12);
+        return { prompt: `$y = \\frac{${k}}{x}$?`, answer: "Top right and bottom left" };
+      },
+    },
+    {
+      prompt: "$y = -\\frac1x$?",
+      changed: "Negative.",
+      answer: "Top left and bottom right",
+      vary: (r) => {
+        const k = r.int(1, 12);
+        return { prompt: `$y = -\\frac{${k}}{x}$?`, answer: "Top left and bottom right" };
+      },
+    },
     { prompt: "$y = x^2$?", changed: "Square.", answer: "∪" },
     { prompt: "$y = x^3$?", changed: "Cube.", answer: "S" },
-    { prompt: "$y = \\frac4x$?", changed: "k = 4.", answer: "Same shape, further out" },
+    {
+      prompt: "$y = \\frac4x$?",
+      changed: "k = 4.",
+      answer: "Same shape, further out",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return {
+          prompt: `$y = \\frac{${k}}{x}$, next to $y = \\frac1x$?`,
+          answer: "Same shape, further out",
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$y = \\frac1x$ crosses the axes…", answer: "Never" },
+    {
+      prompt: "$y = \\frac1x$ crosses the axes…",
+      answer: "Never",
+      vary: (r) => {
+        const k = r.int(1, 12);
+        return { prompt: `$y = \\frac{${k}}{x}$ crosses the axes…`, answer: "Never" };
+      },
+    },
     { prompt: "Why no value at $x = 0$?", answer: "You can't divide by 0" },
-    { prompt: "$y = \\frac{k}{x}$ through (2, 3). k?", answer: "6" },
+    {
+      prompt: "$y = \\frac{k}{x}$ through (2, 3). k?",
+      answer: "6",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return { prompt: `$y = \\frac{k}{x}$ through ${pt(a, b)}. k?`, answer: `${a * b}` };
+      },
+    },
     { prompt: "Which graph has asymptotes on both axes?", answer: "$y = \\frac1x$" },
   ],
   contexts: [
@@ -418,17 +601,64 @@ const distanceTime: TeachPlan = {
     answer: "15 km/h",
   },
   change: [
-    { prompt: "2 km in 30 min?", answer: "4 km/h" },
-    { prompt: "3 km in 30 min?", changed: "Further.", answer: "6 km/h" },
-    { prompt: "3 km in 15 min?", changed: "Quicker.", answer: "12 km/h" },
-    { prompt: "3 km in 45 min?", changed: "Slower.", answer: "4 km/h" },
-    { prompt: "0 km in 10 min?", changed: "Flat.", answer: "0: stopped" },
+    {
+      prompt: "2 km in 30 min?",
+      answer: "4 km/h",
+      vary: (r) => {
+        const d = r.int(1, 12);
+        return { prompt: `${d} km in 30 min?`, answer: `${2 * d} km/h` };
+      },
+    },
+    {
+      prompt: "3 km in 30 min?",
+      changed: "Further.",
+      answer: "6 km/h",
+      vary: (r) => {
+        const d = r.int(1, 12);
+        return { prompt: `${d} km in 30 min?`, answer: `${2 * d} km/h` };
+      },
+    },
+    {
+      prompt: "3 km in 15 min?",
+      changed: "Quicker.",
+      answer: "12 km/h",
+      vary: (r) => {
+        const d = r.int(1, 10);
+        return { prompt: `${d} km in 15 min?`, answer: `${4 * d} km/h` };
+      },
+    },
+    {
+      prompt: "3 km in 45 min?",
+      changed: "Slower.",
+      answer: "4 km/h",
+      vary: (r) => {
+        const d = 3 * r.int(1, 8);
+        return { prompt: `${d} km in 45 min?`, answer: `${(4 * d) / 3} km/h` };
+      },
+    },
+    {
+      prompt: "0 km in 10 min?",
+      changed: "Flat.",
+      answer: "0: stopped",
+      vary: (r) => {
+        const m = 5 * r.int(1, 12);
+        return { prompt: `0 km in ${m} min?`, answer: "0: stopped" };
+      },
+    },
   ],
   unknown: [
     { prompt: "The gradient of a distance–time graph is…", answer: "Speed" },
     { prompt: "The steeper part means…", answer: "Faster" },
     { prompt: "A line sloping down means…", answer: "Coming back" },
-    { prompt: "□ km in 20 min at 9 km/h.", answer: "3" },
+    {
+      prompt: "□ km in 20 min at 9 km/h.",
+      answer: "3",
+      vary: (r) => {
+        const [m, s] = [r.pick([10, 15, 20, 30, 40, 45]), r.int(2, 24)];
+        if ((s * m) % 60 !== 0) reject();
+        return { prompt: `□ km in ${m} min at ${s} km/h.`, answer: `${(s * m) / 60}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -536,11 +766,62 @@ const realLife: TeachPlan = {
     answer: "A straight line from (0, 10), gradient 0.05",
   },
   change: [
-    { prompt: "£10 in euros (£1 = €1.2)?", answer: "€12" },
-    { prompt: "£25?", changed: "More.", answer: "€30" },
-    { prompt: "€12 in pounds?", changed: "Back.", answer: "£10" },
-    { prompt: "€30 in pounds?", changed: "More back.", answer: "£25" },
-    { prompt: "£0?", changed: "Nothing.", answer: "€0" },
+    {
+      prompt: "£10 in euros (£1 = €1.2)?",
+      answer: "€12",
+      vary: (r) => {
+        const [x, e] = [5 * r.int(1, 20), r.pick([1.1, 1.2, 1.3, 1.4])];
+        return {
+          prompt: `£${x} in euros (£1 = €${tn(e)})?`,
+          answer: gbp(x * e * 100).replace("£", "€"),
+        };
+      },
+    },
+    {
+      prompt: "£25?",
+      changed: "More.",
+      answer: "€30",
+      vary: (r) => {
+        const [x, e] = [5 * r.int(1, 20), r.pick([1.1, 1.2, 1.3, 1.4])];
+        return {
+          prompt: `£${x} in euros (£1 = €${tn(e)})?`,
+          answer: gbp(x * e * 100).replace("£", "€"),
+        };
+      },
+    },
+    {
+      prompt: "€12 in pounds?",
+      changed: "Back.",
+      answer: "£10",
+      vary: (r) => {
+        const [x, e] = [5 * r.int(1, 20), r.pick([1.1, 1.2, 1.3, 1.4])];
+        return {
+          prompt: `${gbp(x * e * 100).replace("£", "€")} in pounds (£1 = €${tn(e)})?`,
+          answer: `£${x}`,
+        };
+      },
+    },
+    {
+      prompt: "€30 in pounds?",
+      changed: "More back.",
+      answer: "£25",
+      vary: (r) => {
+        const [x, e] = [5 * r.int(1, 20), r.pick([1.1, 1.2, 1.3, 1.4])];
+        return {
+          prompt: `${gbp(x * e * 100).replace("£", "€")} in pounds (£1 = €${tn(e)})?`,
+          answer: `£${x}`,
+        };
+      },
+    },
+    {
+      prompt: "£0?",
+      changed: "Nothing.",
+      answer: "€0",
+      vary: (r) => {
+        const e = r.pick([1.1, 1.15, 1.2, 1.25, 1.3, 1.4]);
+        return { prompt: `£0 in euros (£1 = €${tn(e)})?`, answer: "€0" };
+      },
+    },
   ],
   unknown: [
     { prompt: "A flat section on a real-life graph means…", answer: "No change" },

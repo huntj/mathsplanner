@@ -2,6 +2,7 @@
 // expressions are equal, and algebra in an argument. Each opens with the pupil lesson's real-world
 // problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { poly } from "./vary.ts";
 
 const equationIdentity: TeachPlan = {
   lesson: "gf-proof/equation-identity",
@@ -74,21 +75,99 @@ const equationIdentity: TeachPlan = {
     answer: "Yes: an identity",
   },
   change: [
-    { prompt: "$(x + 1)^2 \\equiv x^2 + 1$?", answer: "No: it's $x^2 + 2x + 1$" },
-    { prompt: "$(x + 1)^2 \\equiv x^2 + 2x + 1$?", changed: "Middle term.", answer: "Yes" },
-    { prompt: "$(x - 1)^2 \\equiv x^2 - 2x + 1$?", changed: "Minus.", answer: "Yes" },
+    {
+      prompt: "$(x + 1)^2 \\equiv x^2 + 1$?",
+      answer: "No: it's $x^2 + 2x + 1$",
+      vary: (r) => {
+        const p = r.int(1, 9);
+        return {
+          prompt: `$(x + ${p})^2 \\equiv x^2 + ${p * p}$?`,
+          answer: `No: it's $${poly([1, "x^2"], [2 * p, "x"], [p * p, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 1)^2 \\equiv x^2 + 2x + 1$?",
+      changed: "Middle term.",
+      answer: "Yes",
+      vary: (r) => {
+        const p = r.int(1, 9);
+        return {
+          prompt: `$(x + ${p})^2 \\equiv ${poly([1, "x^2"], [2 * p, "x"], [p * p, ""])}$?`,
+          answer: "Yes",
+        };
+      },
+    },
+    {
+      prompt: "$(x - 1)^2 \\equiv x^2 - 2x + 1$?",
+      changed: "Minus.",
+      answer: "Yes",
+      vary: (r) => {
+        const p = r.int(1, 9);
+        return {
+          prompt: `$(x - ${p})^2 \\equiv ${poly([1, "x^2"], [-2 * p, "x"], [p * p, ""])}$?`,
+          answer: "Yes",
+        };
+      },
+    },
     {
       prompt: "$(x - 1)^2 \\equiv x^2 - 1$?",
       changed: "Missing term.",
       answer: "No: $x^2 - 2x + 1$",
+      vary: (r) => {
+        const p = r.int(1, 9);
+        return {
+          prompt: `$(x - ${p})^2 \\equiv x^2 - ${p * p}$?`,
+          answer: `No: $${poly([1, "x^2"], [-2 * p, "x"], [p * p, ""])}$`,
+        };
+      },
     },
-    { prompt: "$(x + 1)(x - 1) \\equiv x^2 - 1$?", changed: "One of each.", answer: "Yes" },
+    {
+      prompt: "$(x + 1)(x - 1) \\equiv x^2 - 1$?",
+      changed: "One of each.",
+      answer: "Yes",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return { prompt: `$(x + ${p})(x - ${p}) \\equiv x^2 - ${p * p}$?`, answer: "Yes" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$F = ma$ is…", answer: "A formula" },
+    {
+      prompt: "$F = ma$ is…",
+      answer: "A formula",
+      vary: (r) => {
+        const f = r.pick([
+          "F = ma",
+          "v = u + at",
+          "A = lw",
+          "V = IR",
+          "C = \\pi d",
+          "s = \\frac{d}{t}",
+        ]);
+        return { prompt: `$${f}$ is…`, answer: "A formula" };
+      },
+    },
     { prompt: "≡ means…", answer: "Identically equal" },
-    { prompt: "$4(x + \\square) \\equiv 4x + 12$. Find □.", answer: "3" },
-    { prompt: "Is $2x + 5 = 11$ an identity?", answer: "No: an equation" },
+    {
+      prompt: "$4(x + \\square) \\equiv 4x + 12$. Find □.",
+      answer: "3",
+      vary: (r) => {
+        const [k, m] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `$${k}(x + \\square) \\equiv ${k}x + ${k * m}$. Find □.`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "Is $2x + 5 = 11$ an identity?",
+      answer: "No: an equation",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `Is $${a}x + ${b} = ${a * x + b}$ an identity?`,
+          answer: "No: an equation",
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -190,15 +269,76 @@ const showEquivalent: TeachPlan = {
     answer: "Shown",
   },
   change: [
-    { prompt: "$(x - 2)^2$", answer: "$x^2 - 4x + 4$" },
-    { prompt: "$(x + 2)^2$", changed: "Plus.", answer: "$x^2 + 4x + 4$" },
-    { prompt: "$(x + 3)^2$", changed: "3.", answer: "$x^2 + 6x + 9$" },
-    { prompt: "$(x + 3)^2 - 9$", changed: "Minus 9.", answer: "$x^2 + 6x$" },
-    { prompt: "$(x + 3)^2 - 6x$", changed: "Minus 6x.", answer: "$x^2 + 9$" },
+    {
+      prompt: "$(x - 2)^2$",
+      answer: "$x^2 - 4x + 4$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return {
+          prompt: `$(x - ${p})^2$`,
+          answer: `$${poly([1, "x^2"], [-2 * p, "x"], [p * p, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 2)^2$",
+      changed: "Plus.",
+      answer: "$x^2 + 4x + 4$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return {
+          prompt: `$(x + ${p})^2$`,
+          answer: `$${poly([1, "x^2"], [2 * p, "x"], [p * p, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 3)^2$",
+      changed: "3.",
+      answer: "$x^2 + 6x + 9$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return {
+          prompt: `$(x + ${p})^2$`,
+          answer: `$${poly([1, "x^2"], [2 * p, "x"], [p * p, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 3)^2 - 9$",
+      changed: "Minus 9.",
+      answer: "$x^2 + 6x$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return {
+          prompt: `$(x + ${p})^2 - ${p * p}$`,
+          answer: `$${poly([1, "x^2"], [2 * p, "x"])}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + 3)^2 - 6x$",
+      changed: "Minus 6x.",
+      answer: "$x^2 + 9$",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return { prompt: `$(x + ${p})^2 - ${2 * p}x$`, answer: `$x^2 + ${p * p}$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "In a “show that”, the marks are for…", answer: "The steps" },
-    { prompt: "$(x + \\square)^2 \\equiv x^2 + 8x + 16$. Find □.", answer: "4" },
+    {
+      prompt: "$(x + \\square)^2 \\equiv x^2 + 8x + 16$. Find □.",
+      answer: "4",
+      vary: (r) => {
+        const p = r.int(1, 12);
+        return {
+          prompt: `$(x + \\square)^2 \\equiv ${poly([1, "x^2"], [2 * p, "x"], [p * p, ""])}$. Find □.`,
+          answer: `${p}`,
+        };
+      },
+    },
     { prompt: "Which side do you start from?", answer: "The messier one" },
     { prompt: "Can you work on both sides at once?", answer: "Better to go one side to the other" },
   ],
@@ -302,11 +442,50 @@ const argument: TeachPlan = {
     answer: "$4(n + 1)$",
   },
   change: [
-    { prompt: "$2(3n + 2)$ is always…", answer: "Even" },
-    { prompt: "$2(3n + 2) + 1$?", changed: "Plus 1.", answer: "Odd" },
-    { prompt: "$3(n + 1)$?", changed: "3 outside.", answer: "A multiple of 3" },
-    { prompt: "$6n + 4$?", changed: "Expanded.", answer: "Even" },
-    { prompt: "$6n + 3$?", changed: "Plus 3.", answer: "Odd, and a multiple of 3" },
+    {
+      prompt: "$2(3n + 2)$ is always…",
+      answer: "Even",
+      vary: (r) => {
+        const [b, c] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `$2(${b}n + ${c})$ is always…`, answer: "Even" };
+      },
+    },
+    {
+      prompt: "$2(3n + 2) + 1$?",
+      changed: "Plus 1.",
+      answer: "Odd",
+      vary: (r) => {
+        const [b, c] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `$2(${b}n + ${c}) + 1$?`, answer: "Odd" };
+      },
+    },
+    {
+      prompt: "$3(n + 1)$?",
+      changed: "3 outside.",
+      answer: "A multiple of 3",
+      vary: (r) => {
+        const [k, c] = [r.int(3, 9), r.int(1, 9)];
+        return { prompt: `$${k}(n + ${c})$?`, answer: `A multiple of ${k}` };
+      },
+    },
+    {
+      prompt: "$6n + 4$?",
+      changed: "Expanded.",
+      answer: "Even",
+      vary: (r) => {
+        const [a, c] = [2 * r.int(2, 6), 2 * r.int(1, 6)];
+        return { prompt: `$${a}n + ${c}$?`, answer: "Even" };
+      },
+    },
+    {
+      prompt: "$6n + 3$?",
+      changed: "Plus 3.",
+      answer: "Odd, and a multiple of 3",
+      vary: (r) => {
+        const [a, c] = [6 * r.int(1, 3), r.pick([3, 9, 15, 21])];
+        return { prompt: `$${a}n + ${c}$?`, answer: "Odd, and a multiple of 3" };
+      },
+    },
   ],
   unknown: [
     { prompt: "Examples can…", answer: "Suggest a rule" },

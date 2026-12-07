@@ -2,6 +2,7 @@
 // substitution, solving with graphs and solving inequalities. Each opens with the pupil lesson's
 // real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, range, reject, draw, poly, pt } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 /** Straight lines y = mx + c on a graph. */
@@ -81,16 +82,80 @@ const elimination: TeachPlan = {
     answer: "Adult £7.50, child £4",
   },
   change: [
-    { prompt: "$x + y = 11$, $x - y = 5$", answer: "$x = 8$, $y = 3$" },
-    { prompt: "$x + y = 11$, $x - y = 1$", changed: "1.", answer: "$x = 6$, $y = 5$" },
-    { prompt: "$x + y = 11$, $x - y = -3$", changed: "Negative.", answer: "$x = 4$, $y = 7$" },
-    { prompt: "$2x + y = 11$, $2x - y = 5$", changed: "2x.", answer: "$x = 4$, $y = 3$" },
-    { prompt: "$x + 2y = 11$, $x - 2y = -1$", changed: "2y.", answer: "$x = 5$, $y = 3$" },
+    {
+      prompt: "$x + y = 11$, $x - y = 5$",
+      answer: "$x = 8$, $y = 3$",
+      vary: (r) => {
+        const [y, x] = draw(r, range(1, 12), 2, (a, b) => b - a >= 2);
+        return {
+          prompt: `$x + y = ${x + y}$, $x - y = ${x - y}$`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
+    {
+      prompt: "$x + y = 11$, $x - y = 1$",
+      changed: "1.",
+      answer: "$x = 6$, $y = 5$",
+      vary: (r) => {
+        const y = r.int(1, 12);
+        return {
+          prompt: `$x + y = ${2 * y + 1}$, $x - y = 1$`,
+          answer: `$x = ${y + 1}$, $y = ${y}$`,
+        };
+      },
+    },
+    {
+      prompt: "$x + y = 11$, $x - y = -3$",
+      changed: "Negative.",
+      answer: "$x = 4$, $y = 7$",
+      vary: (r) => {
+        const [x, y] = draw(r, range(1, 12), 2, (a, b) => a < b);
+        return {
+          prompt: `$x + y = ${x + y}$, $x - y = ${x - y}$`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
+    {
+      prompt: "$2x + y = 11$, $2x - y = 5$",
+      changed: "2x.",
+      answer: "$x = 4$, $y = 3$",
+      vary: (r) => {
+        const [a, x, y] = [r.int(2, 5), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$${a}x + y = ${a * x + y}$, $${a}x - y = ${a * x - y}$`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
+    {
+      prompt: "$x + 2y = 11$, $x - 2y = -1$",
+      changed: "2y.",
+      answer: "$x = 5$, $y = 3$",
+      vary: (r) => {
+        const [b, x, y] = [r.int(2, 5), r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `$x + ${b}y = ${x + b * y}$, $x - ${b}y = ${x - b * y}$`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Same signs, same coefficient:", answer: "Subtract" },
     { prompt: "Opposite signs, same coefficient:", answer: "Add" },
-    { prompt: "Two numbers add to 20 and differ by 6. Find them.", answer: "13 and 7" },
+    {
+      prompt: "Two numbers add to 20 and differ by 6. Find them.",
+      answer: "13 and 7",
+      vary: (r) => {
+        const [b, a] = draw(r, range(1, 30), 2, (p, q) => p < q);
+        return {
+          prompt: `Two numbers add to ${a + b} and differ by ${a - b}. Find them.`,
+          answer: `${a} and ${b}`,
+        };
+      },
+    },
     { prompt: "How do you check?", answer: "Put both values in both equations" },
   ],
   contexts: [
@@ -188,17 +253,89 @@ const substitution: TeachPlan = {
     answer: "Width 6 cm, length 12 cm",
   },
   change: [
-    { prompt: "$y = 2x - 3$, $5x - y = 12$", answer: "$x = 3$, $y = 3$" },
-    { prompt: "$y = 2x - 3$, $5x + y = 11$", changed: "Plus y.", answer: "$x = 2$, $y = 1$" },
-    { prompt: "$y = 2x + 3$, $5x - y = 6$", changed: "Plus 3.", answer: "$x = 3$, $y = 9$" },
-    { prompt: "$y = 3 - 2x$, $5x - y = 18$", changed: "Minus 2x.", answer: "$x = 3$, $y = -3$" },
-    { prompt: "$y = 2x$, $5x - y = 12$", changed: "No 3.", answer: "$x = 4$, $y = 8$" },
+    {
+      prompt: "$y = 2x - 3$, $5x - y = 12$",
+      answer: "$x = 3$, $y = 3$",
+      vary: (r) => {
+        const [a, c, b, x] = [r.int(2, 3), r.int(4, 7), r.int(1, 9), r.int(1, 6)];
+        const y = a * x - b;
+        return {
+          prompt: `$y = ${a}x - ${b}$, $${c}x - y = ${c * x - y}$`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y = 2x - 3$, $5x + y = 11$",
+      changed: "Plus y.",
+      answer: "$x = 2$, $y = 1$",
+      vary: (r) => {
+        const [a, c, b, x] = [r.int(2, 3), r.int(2, 7), r.int(1, 9), r.int(1, 6)];
+        const y = a * x - b;
+        return {
+          prompt: `$y = ${a}x - ${b}$, $${c}x + y = ${c * x + y}$`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y = 2x + 3$, $5x - y = 6$",
+      changed: "Plus 3.",
+      answer: "$x = 3$, $y = 9$",
+      vary: (r) => {
+        const [a, c, b, x] = [r.int(2, 3), r.int(4, 7), r.int(1, 9), r.int(1, 6)];
+        const y = a * x + b;
+        return {
+          prompt: `$y = ${a}x + ${b}$, $${c}x - y = ${c * x - y}$`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y = 3 - 2x$, $5x - y = 18$",
+      changed: "Minus 2x.",
+      answer: "$x = 3$, $y = -3$",
+      vary: (r) => {
+        const [a, c, b, x] = [r.int(2, 3), r.int(2, 7), r.int(1, 9), r.int(1, 6)];
+        const y = b - a * x;
+        return {
+          prompt: `$y = ${b} - ${a}x$, $${c}x - y = ${c * x - y}$`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y = 2x$, $5x - y = 12$",
+      changed: "No 3.",
+      answer: "$x = 4$, $y = 8$",
+      vary: (r) => {
+        const [a, c, x] = [r.int(2, 3), r.int(4, 7), r.int(1, 9)];
+        return {
+          prompt: `$y = ${a}x$, $${c}x - y = ${(c - a) * x}$`,
+          answer: `$x = ${x}$, $y = ${a * x}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Substitution suits equations with…", answer: "A letter on its own" },
     { prompt: "Why brackets when swapping in?", answer: "So the sign multiplies every term" },
-    { prompt: "$x = 3y$, $x + y = 20$. y?", answer: "5" },
-    { prompt: "$a = b - 2$, $a + b = 10$. a?", answer: "4" },
+    {
+      prompt: "$x = 3y$, $x + y = 20$. y?",
+      answer: "5",
+      vary: (r) => {
+        const [k, y] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `$x = ${k}y$, $x + y = ${(k + 1) * y}$. y?`, answer: `${y}` };
+      },
+    },
+    {
+      prompt: "$a = b - 2$, $a + b = 10$. a?",
+      answer: "4",
+      vary: (r) => {
+        const [d, a] = [r.int(1, 9), r.int(1, 12)];
+        return { prompt: `$a = b - ${d}$, $a + b = ${2 * a + d}$. a?`, answer: `${a}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -312,16 +449,81 @@ const graphs: TeachPlan = {
     answer: "At 2 visits, both £20",
   },
   change: [
-    { prompt: "$y = x + 3$, $y = 2x$", answer: "$x = 3$, $y = 6$" },
-    { prompt: "$y = x + 3$, $y = 4x - 3$", changed: "Steeper.", answer: "$x = 2$, $y = 5$" },
-    { prompt: "$y = x + 3$, $y = 2x - 1$", changed: "Minus 1.", answer: "$x = 4$, $y = 7$" },
-    { prompt: "$y = x + 3$, $y = x + 1$", changed: "Parallel.", answer: "No solution" },
-    { prompt: "$y = x + 3$, $y = 3$", changed: "Flat.", answer: "$x = 0$, $y = 3$" },
+    {
+      prompt: "$y = x + 3$, $y = 2x$",
+      answer: "$x = 3$, $y = 6$",
+      vary: (r) => {
+        const [m, x] = [r.int(2, 4), r.int(1, 6)];
+        return {
+          prompt: `$y = x + ${(m - 1) * x}$, $y = ${m}x$`,
+          answer: `$x = ${x}$, $y = ${m * x}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x + 3$, $y = 4x - 3$",
+      changed: "Steeper.",
+      answer: "$x = 2$, $y = 5$",
+      vary: (r) => {
+        const [m, x, c] = [r.int(2, 5), r.int(1, 6), r.int(1, 9)];
+        const k = (m - 1) * x - c;
+        if (k <= 0) reject();
+        return {
+          prompt: `$y = x + ${c}$, $y = ${m}x - ${k}$`,
+          answer: `$x = ${x}$, $y = ${x + c}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x + 3$, $y = 2x - 1$",
+      changed: "Minus 1.",
+      answer: "$x = 4$, $y = 7$",
+      vary: (r) => {
+        const [m, x, c] = [r.int(2, 5), r.int(1, 6), r.int(1, 9)];
+        const k = (m - 1) * x - c;
+        if (k <= 0) reject();
+        return {
+          prompt: `$y = x + ${c}$, $y = ${m}x - ${k}$`,
+          answer: `$x = ${x}$, $y = ${x + c}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y = x + 3$, $y = x + 1$",
+      changed: "Parallel.",
+      answer: "No solution",
+      vary: (r) => {
+        const [m, [c, d]] = [r.int(1, 5), draw(r, range(-9, 9), 2)];
+        return {
+          prompt: `$y = ${poly([m, "x"], [c, ""])}$, $y = ${poly([m, "x"], [d, ""])}$`,
+          answer: "No solution",
+        };
+      },
+    },
+    {
+      prompt: "$y = x + 3$, $y = 3$",
+      changed: "Flat.",
+      answer: "$x = 0$, $y = 3$",
+      vary: (r) => {
+        const [c, k] = [r.int(1, 9), r.int(-9, 12)];
+        return { prompt: `$y = x + ${c}$, $y = ${k}$`, answer: `$x = ${k - c}$, $y = ${k}$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "The crossing point gives…", answer: "The solution" },
     { prompt: "Lines with the same gradient:", answer: "Never cross: no solution" },
-    { prompt: "$y = 2x + c$ passes through (3, 7). Find c.", answer: "1" },
+    {
+      prompt: "$y = 2x + c$ passes through (3, 7). Find c.",
+      answer: "1",
+      vary: (r) => {
+        const [m, x, c] = [r.int(2, 5), r.int(1, 6), r.int(-9, 9)];
+        return {
+          prompt: `$y = ${m}x + c$ passes through ${pt(x, m * x + c)}. Find c.`,
+          answer: tn(c),
+        };
+      },
+    },
     { prompt: "Why check in both equations?", answer: "Graphs can be misread" },
   ],
   contexts: [
@@ -424,17 +626,95 @@ const inequalities: TeachPlan = {
     answer: "$x \\le -3$",
   },
   change: [
-    { prompt: "Integers: $1 \\le x < 4$", answer: "1, 2, 3" },
-    { prompt: "$1 < x \\le 4$", changed: "Ends swap.", answer: "2, 3, 4" },
-    { prompt: "$-2 \\le x < 1$", changed: "Negatives.", answer: "−2, −1, 0" },
-    { prompt: "$-2 < x \\le 1$", changed: "Ends swap.", answer: "−1, 0, 1" },
-    { prompt: "$-2 < x < 1$", changed: "Both open.", answer: "−1, 0" },
+    {
+      prompt: "Integers: $1 \\le x < 4$",
+      answer: "1, 2, 3",
+      vary: (r) => {
+        const [a, n] = [r.int(-3, 9), r.int(2, 5)];
+        return {
+          prompt: `Integers: $${a} \\le x < ${a + n}$`,
+          answer: range(a, a + n - 1)
+            .map(tn)
+            .join(", "),
+        };
+      },
+    },
+    {
+      prompt: "$1 < x \\le 4$",
+      changed: "Ends swap.",
+      answer: "2, 3, 4",
+      vary: (r) => {
+        const [a, n] = [r.int(-3, 9), r.int(2, 5)];
+        return {
+          prompt: `Integers: $${a} < x \\le ${a + n}$`,
+          answer: range(a + 1, a + n)
+            .map(tn)
+            .join(", "),
+        };
+      },
+    },
+    {
+      prompt: "$-2 \\le x < 1$",
+      changed: "Negatives.",
+      answer: "−2, −1, 0",
+      vary: (r) => {
+        const [a, n] = [r.int(-6, -1), r.int(2, 5)];
+        return {
+          prompt: `Integers: $${a} \\le x < ${a + n}$`,
+          answer: range(a, a + n - 1)
+            .map(tn)
+            .join(", "),
+        };
+      },
+    },
+    {
+      prompt: "$-2 < x \\le 1$",
+      changed: "Ends swap.",
+      answer: "−1, 0, 1",
+      vary: (r) => {
+        const [a, n] = [r.int(-6, -1), r.int(2, 5)];
+        return {
+          prompt: `Integers: $${a} < x \\le ${a + n}$`,
+          answer: range(a + 1, a + n)
+            .map(tn)
+            .join(", "),
+        };
+      },
+    },
+    {
+      prompt: "$-2 < x < 1$",
+      changed: "Both open.",
+      answer: "−1, 0",
+      vary: (r) => {
+        const [a, n] = [r.int(-6, -1), r.int(3, 6)];
+        return {
+          prompt: `Integers: $${a} < x < ${a + n}$`,
+          answer: range(a + 1, a + n - 1)
+            .map(tn)
+            .join(", "),
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "When does the sign flip?", answer: "× or ÷ by a negative" },
     { prompt: "Filled circle means…", answer: "≤ or ≥: included" },
-    { prompt: "Solve $3x - 2 \\ge 10$.", answer: "$x \\ge 4$" },
-    { prompt: "The largest integer with $x < 5.5$?", answer: "5" },
+    {
+      prompt: "Solve $3x - 2 \\ge 10$.",
+      answer: "$x \\ge 4$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 9)];
+        return { prompt: `Solve $${a}x - ${b} \\ge ${a * x - b}$.`, answer: `$x \\ge ${x}$` };
+      },
+    },
+    {
+      prompt: "The largest integer with $x < 5.5$?",
+      answer: "5",
+      vary: (r) => {
+        const [n, d] = [r.int(-5, 20), r.pick([0.2, 0.5, 0.8])];
+        return { prompt: `The largest integer with $x < ${ln(n + d)}$?`, answer: tn(n) };
+      },
+    },
   ],
   contexts: [
     {

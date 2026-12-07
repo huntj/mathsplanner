@@ -2,6 +2,7 @@
 // numbers, arithmetic and geometric, Fibonacci-type, quadratic sequences and the nth term. Each
 // opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, round, range, reject, draw, poly, ordinal } from "./vary.ts";
 
 const termToTerm: TeachPlan = {
   lesson: "gf-sequences/term-to-term",
@@ -78,16 +79,89 @@ const termToTerm: TeachPlan = {
     answer: "22 cm",
   },
   change: [
-    { prompt: "15, 10, 5, … next?", answer: "0" },
-    { prompt: "15, 10, 5, 0, … next?", changed: "Past zero.", answer: "−5" },
-    { prompt: "3, 1, −1, … next?", changed: "Negatives.", answer: "−3" },
-    { prompt: "−8, −4, 0, … next?", changed: "Going up.", answer: "4" },
-    { prompt: "−8, 4, −2, … next?", changed: "× −½.", answer: "1" },
+    {
+      prompt: "15, 10, 5, … next?",
+      answer: "0",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const a = r.int(3 * d, 3 * d + 20);
+        return { prompt: `${a}, ${a - d}, ${a - 2 * d}, … next?`, answer: tn(a - 3 * d) };
+      },
+    },
+    {
+      prompt: "15, 10, 5, 0, … next?",
+      changed: "Past zero.",
+      answer: "−5",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const a = r.int(3 * d, 4 * d - 1);
+        return {
+          prompt: `${a}, ${a - d}, ${a - 2 * d}, ${a - 3 * d}, … next?`,
+          answer: tn(a - 4 * d),
+        };
+      },
+    },
+    {
+      prompt: "3, 1, −1, … next?",
+      changed: "Negatives.",
+      answer: "−3",
+      vary: (r) => {
+        const d = r.int(2, 5);
+        const a = r.int(d + 1, 2 * d - 1);
+        return { prompt: `${a}, ${a - d}, ${tn(a - 2 * d)}, … next?`, answer: tn(a - 3 * d) };
+      },
+    },
+    {
+      prompt: "−8, −4, 0, … next?",
+      changed: "Going up.",
+      answer: "4",
+      vary: (r) => {
+        const d = r.int(2, 6);
+        const a = r.int(-3 * d, -d - 1);
+        return {
+          prompt: `${tn(a)}, ${tn(a + d)}, ${tn(a + 2 * d)}, … next?`,
+          answer: tn(a + 3 * d),
+        };
+      },
+    },
+    {
+      prompt: "−8, 4, −2, … next?",
+      changed: "× −½.",
+      answer: "1",
+      vary: (r) => {
+        const a = 8 * r.int(1, 6) * (r.bool() ? 1 : -1);
+        return { prompt: `${tn(a)}, ${tn(-a / 2)}, ${tn(a / 4)}, … next?`, answer: tn(-a / 8) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "First 3, rule × 2 + 1. 3rd term?", answer: "15" },
-    { prompt: "□, 9, 13, 17. Find □.", answer: "5" },
-    { prompt: "2, 6, □, 54. Find □.", answer: "18" },
+    {
+      prompt: "First 3, rule × 2 + 1. 3rd term?",
+      answer: "15",
+      vary: (r) => {
+        const [f, m, c] = [r.int(1, 9), r.int(2, 4), r.int(1, 9)];
+        return {
+          prompt: `First ${f}, rule × ${m} + ${c}. 3rd term?`,
+          answer: `${(f * m + c) * m + c}`,
+        };
+      },
+    },
+    {
+      prompt: "□, 9, 13, 17. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 20), r.int(2, 9)];
+        return { prompt: `□, ${a + d}, ${a + 2 * d}, ${a + 3 * d}. Find □.`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "2, 6, □, 54. Find □.",
+      answer: "18",
+      vary: (r) => {
+        const [a, m] = [r.int(1, 5), r.int(2, 5)];
+        return { prompt: `${a}, ${a * m}, □, ${a * m ** 3}. Find □.`, answer: `${a * m * m}` };
+      },
+    },
     {
       prompt: "Can a term-to-term rule find the 100th term quickly?",
       answer: "No: you'd need all 99 before",
@@ -193,17 +267,89 @@ const positionToTerm: TeachPlan = {
     answer: "Yes, the 19th",
   },
   change: [
-    { prompt: "$2n^2$: 10th term?", answer: "200" },
-    { prompt: "$(2n)^2$?", changed: "Brackets.", answer: "400" },
-    { prompt: "$n^2 + 2$?", changed: "Add 2.", answer: "102" },
-    { prompt: "$2n^2 - 1$?", changed: "Minus 1.", answer: "199" },
-    { prompt: "$2n - 1$?", changed: "No square.", answer: "19" },
+    {
+      prompt: "$2n^2$: 10th term?",
+      answer: "200",
+      vary: (r) => {
+        const [k, m] = [r.int(2, 5), r.int(2, 12)];
+        return { prompt: `$${k}n^2$: ${ordinal(m)} term?`, answer: `${k * m * m}` };
+      },
+    },
+    {
+      prompt: "$(2n)^2$?",
+      changed: "Brackets.",
+      answer: "400",
+      vary: (r) => {
+        const [k, m] = [r.int(2, 5), r.int(2, 12)];
+        return { prompt: `$(${k}n)^2$: ${ordinal(m)} term?`, answer: `${(k * m) ** 2}` };
+      },
+    },
+    {
+      prompt: "$n^2 + 2$?",
+      changed: "Add 2.",
+      answer: "102",
+      vary: (r) => {
+        const [c, m] = [r.int(1, 9), r.int(2, 12)];
+        return { prompt: `$n^2 + ${c}$: ${ordinal(m)} term?`, answer: `${m * m + c}` };
+      },
+    },
+    {
+      prompt: "$2n^2 - 1$?",
+      changed: "Minus 1.",
+      answer: "199",
+      vary: (r) => {
+        const [k, c, m] = [r.int(2, 5), r.int(1, 9), r.int(2, 12)];
+        return { prompt: `$${k}n^2 - ${c}$: ${ordinal(m)} term?`, answer: `${k * m * m - c}` };
+      },
+    },
+    {
+      prompt: "$2n - 1$?",
+      changed: "No square.",
+      answer: "19",
+      vary: (r) => {
+        const [k, c, m] = [r.int(2, 9), r.int(1, 9), r.int(5, 20)];
+        return { prompt: `$${k}n - ${c}$: ${ordinal(m)} term?`, answer: `${k * m - c}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Is 50 a term of $3n + 1$?", answer: "No: n = 16.33" },
-    { prompt: "$5n + \\square$ has first term 8. Find □.", answer: "3" },
-    { prompt: "Which term of $2n + 3$ is 43?", answer: "20th" },
-    { prompt: "$10 - n$: the 15th term?", answer: "−5" },
+    {
+      prompt: "Is 50 a term of $3n + 1$?",
+      answer: "No: n = 16.33",
+      vary: (r) => {
+        const [a, b, v] = [r.int(3, 9), r.int(1, 9), r.int(20, 99)];
+        if ((v - b) % a === 0) reject();
+        return {
+          prompt: `Is ${v} a term of $${a}n + ${b}$?`,
+          answer: `No: n = ${tn(round((v - b) / a, 2))}`,
+        };
+      },
+    },
+    {
+      prompt: "$5n + \\square$ has first term 8. Find □.",
+      answer: "3",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `$${a}n + \\square$ has first term ${a + b}. Find □.`, answer: `${b}` };
+      },
+    },
+    {
+      prompt: "Which term of $2n + 3$ is 43?",
+      answer: "20th",
+      vary: (r) => {
+        const [a, b, m] = [r.int(2, 9), r.int(1, 9), r.int(5, 30)];
+        return { prompt: `Which term of $${a}n + ${b}$ is ${a * m + b}?`, answer: ordinal(m) };
+      },
+    },
+    {
+      prompt: "$10 - n$: the 15th term?",
+      answer: "−5",
+      vary: (r) => {
+        const c = r.int(5, 20);
+        const m = r.int(c + 1, c + 15);
+        return { prompt: `$${c} - n$: the ${ordinal(m)} term?`, answer: tn(c - m) };
+      },
+    },
   ],
   contexts: [
     {
@@ -305,17 +451,82 @@ const specialNumbers: TeachPlan = {
     answer: "36",
   },
   change: [
-    { prompt: "$2^3$", answer: "8" },
-    { prompt: "$3^3$", changed: "3.", answer: "27" },
-    { prompt: "$4^3$", changed: "4.", answer: "64" },
-    { prompt: "$10^3$", changed: "10.", answer: "1000" },
-    { prompt: "$5^3$", changed: "5.", answer: "125" },
+    {
+      prompt: "$2^3$",
+      answer: "8",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `$${n}^3$`, answer: tn(n ** 3) };
+      },
+    },
+    {
+      prompt: "$3^3$",
+      changed: "3.",
+      answer: "27",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `$${n}^3$`, answer: tn(n ** 3) };
+      },
+    },
+    {
+      prompt: "$4^3$",
+      changed: "4.",
+      answer: "64",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `$${n}^3$`, answer: tn(n ** 3) };
+      },
+    },
+    {
+      prompt: "$10^3$",
+      changed: "10.",
+      answer: "1000",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `$${n}^3$`, answer: tn(n ** 3) };
+      },
+    },
+    {
+      prompt: "$5^3$",
+      changed: "5.",
+      answer: "125",
+      vary: (r) => {
+        const n = r.int(2, 10);
+        return { prompt: `$${n}^3$`, answer: tn(n ** 3) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Which is a cube: 100 or 1000?", answer: "1000" },
+    {
+      prompt: "Which is a cube: 100 or 1000?",
+      answer: "1000",
+      vary: (r) => {
+        const c = r.int(2, 10) ** 3;
+        const other = r.pick([c + 1, c - 1, c + 10, c * 2]);
+        const [a, b] = r.bool() ? [c, other] : [other, c];
+        return { prompt: `Which is a cube: ${tn(a)} or ${tn(b)}?`, answer: tn(c) };
+      },
+    },
     { prompt: "A number that's square and cube, over 1?", answer: "64" },
-    { prompt: "The 10th triangular number?", answer: "55" },
-    { prompt: "Two square numbers that add to 25?", answer: "9 and 16" },
+    {
+      prompt: "The 10th triangular number?",
+      answer: "55",
+      vary: (r) => {
+        const n = r.int(3, 20);
+        return { prompt: `The ${ordinal(n)} triangular number?`, answer: `${(n * (n + 1)) / 2}` };
+      },
+    },
+    {
+      prompt: "Two square numbers that add to 25?",
+      answer: "9 and 16",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 10), 2, (p, q) => p < q);
+        const s = a * a + b * b;
+        const ways = range(1, 10).filter((p) => range(p, 10).some((q) => p * p + q * q === s));
+        if (ways.length > 1) reject();
+        return { prompt: `Two square numbers that add to ${s}?`, answer: `${a * a} and ${b * b}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -417,16 +628,82 @@ const arithmeticGeometric: TeachPlan = {
     answer: "Geometric; £8192",
   },
   change: [
-    { prompt: "2, 8, 32, … next?", answer: "128" },
-    { prompt: "2, 8, 14, … next?", changed: "Adding.", answer: "20" },
-    { prompt: "2, −4, 8, … next?", changed: "× −2.", answer: "−16" },
-    { prompt: "2, 3, 4.5, … next?", changed: "× 1.5.", answer: "6.75" },
-    { prompt: "2, 1, 0.5, … next?", changed: "Halving.", answer: "0.25" },
+    {
+      prompt: "2, 8, 32, … next?",
+      answer: "128",
+      vary: (r) => {
+        const [a, m] = [r.int(1, 5), r.int(2, 5)];
+        return { prompt: `${a}, ${a * m}, ${a * m * m}, … next?`, answer: tn(a * m ** 3) };
+      },
+    },
+    {
+      prompt: "2, 8, 14, … next?",
+      changed: "Adding.",
+      answer: "20",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 20), r.int(2, 12)];
+        return { prompt: `${a}, ${a + d}, ${a + 2 * d}, … next?`, answer: `${a + 3 * d}` };
+      },
+    },
+    {
+      prompt: "2, −4, 8, … next?",
+      changed: "× −2.",
+      answer: "−16",
+      vary: (r) => {
+        const [a, m] = [r.int(1, 5), r.int(2, 4)];
+        return { prompt: `${a}, ${tn(-a * m)}, ${a * m * m}, … next?`, answer: tn(-a * m ** 3) };
+      },
+    },
+    {
+      prompt: "2, 3, 4.5, … next?",
+      changed: "× 1.5.",
+      answer: "6.75",
+      vary: (r) => {
+        const a = 2 * r.int(1, 10);
+        return { prompt: `${a}, ${tn(1.5 * a)}, ${tn(2.25 * a)}, … next?`, answer: tn(3.375 * a) };
+      },
+    },
+    {
+      prompt: "2, 1, 0.5, … next?",
+      changed: "Halving.",
+      answer: "0.25",
+      vary: (r) => {
+        const a = r.int(2, 20);
+        return { prompt: `${a}, ${tn(a / 2)}, ${tn(a / 4)}, … next?`, answer: tn(a / 8) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Geometric: 4, □, 36. Find □ (positive).", answer: "12" },
-    { prompt: "Arithmetic: 4, □, 36. Find □.", answer: "20" },
-    { prompt: "Ratio of 81, 27, 9, …?", answer: "$\\frac13$" },
+    {
+      prompt: "Geometric: 4, □, 36. Find □ (positive).",
+      answer: "12",
+      vary: (r) => {
+        const [a, m] = [r.int(1, 6), r.int(2, 5)];
+        return {
+          prompt: `Geometric: ${a}, □, ${a * m * m}. Find □ (positive).`,
+          answer: `${a * m}`,
+        };
+      },
+    },
+    {
+      prompt: "Arithmetic: 4, □, 36. Find □.",
+      answer: "20",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 20), r.int(2, 20)];
+        return { prompt: `Arithmetic: ${a}, □, ${a + 2 * d}. Find □.`, answer: `${a + d}` };
+      },
+    },
+    {
+      prompt: "Ratio of 81, 27, 9, …?",
+      answer: "$\\frac13$",
+      vary: (r) => {
+        const [c, m] = [r.int(1, 5), r.int(2, 5)];
+        return {
+          prompt: `Ratio of ${c * m ** 3}, ${c * m * m}, ${c * m}, …?`,
+          answer: `$${fr(1, m)}$`,
+        };
+      },
+    },
     { prompt: "Can a sequence be both?", answer: "Yes: 5, 5, 5, …" },
   ],
   contexts: [
@@ -526,16 +803,92 @@ const fibonacci: TeachPlan = {
     answer: "7.5",
   },
   change: [
-    { prompt: "2, 3, 5, 8, … next?", answer: "13" },
-    { prompt: "The 6th?", changed: "One more.", answer: "21" },
-    { prompt: "1, 4, 5, 9, … next?", changed: "New start.", answer: "14" },
-    { prompt: "0, 2, 2, 4, … next?", changed: "Zero start.", answer: "6" },
-    { prompt: "−1, 3, 2, 5, … next?", changed: "Negative.", answer: "7" },
+    {
+      prompt: "2, 3, 5, 8, … next?",
+      answer: "13",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (p, q) => p < q);
+        return {
+          prompt: `${a}, ${b}, ${a + b}, ${a + 2 * b}, … next?`,
+          answer: `${2 * a + 3 * b}`,
+        };
+      },
+    },
+    {
+      prompt: "The 6th?",
+      changed: "One more.",
+      answer: "21",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (p, q) => p < q);
+        return {
+          prompt: `${a}, ${b}, ${a + b}, ${a + 2 * b}, … The 6th?`,
+          answer: `${3 * a + 5 * b}`,
+        };
+      },
+    },
+    {
+      prompt: "1, 4, 5, 9, … next?",
+      changed: "New start.",
+      answer: "14",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (p, q) => p < q);
+        return {
+          prompt: `${a}, ${b}, ${a + b}, ${a + 2 * b}, … next?`,
+          answer: `${2 * a + 3 * b}`,
+        };
+      },
+    },
+    {
+      prompt: "0, 2, 2, 4, … next?",
+      changed: "Zero start.",
+      answer: "6",
+      vary: (r) => {
+        const b = r.int(1, 9);
+        return { prompt: `0, ${b}, ${b}, ${2 * b}, … next?`, answer: `${3 * b}` };
+      },
+    },
+    {
+      prompt: "−1, 3, 2, 5, … next?",
+      changed: "Negative.",
+      answer: "7",
+      vary: (r) => {
+        const [a, b] = [r.int(-5, -1), r.int(2, 9)];
+        return {
+          prompt: `${tn(a)}, ${b}, ${tn(a + b)}, ${tn(a + 2 * b)}, … next?`,
+          answer: tn(2 * a + 3 * b),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "□, 5, 8, 13. Find □.", answer: "3" },
-    { prompt: "a, b, … the 5th term?", answer: "$2a + 3b$" },
-    { prompt: "4, □, 10. Find □.", answer: "6" },
+    {
+      prompt: "□, 5, 8, 13. Find □.",
+      answer: "3",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return { prompt: `□, ${b}, ${a + b}, ${a + 2 * b}. Find □.`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "a, b, … the 5th term?",
+      answer: "$2a + 3b$",
+      vary: (r) => {
+        const m = r.int(3, 7);
+        const fib = [0, 1, 1, 2, 3, 5, 8];
+        return {
+          prompt: `a, b, … the ${ordinal(m)} term?`,
+          answer: `$${poly([fib[m - 2] ?? 0, "a"], [fib[m - 1] ?? 0, "b"])}$`,
+        };
+      },
+    },
+    {
+      prompt: "4, □, 10. Find □.",
+      answer: "6",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 12), r.int(1, 12)];
+        return { prompt: `${a}, □, ${a + b}. Find □.`, answer: `${b}` };
+      },
+    },
     { prompt: "Is 1, 2, 4, 8 Fibonacci-type?", answer: "No: it doubles" },
   ],
   contexts: [
@@ -634,17 +987,96 @@ const quadraticSequences: TeachPlan = {
     answer: "Quadratic; 27",
   },
   change: [
-    { prompt: "6, 9, 14, 21, …", answer: "30" },
-    { prompt: "6, 9, 14, 21, 30, …", changed: "One more.", answer: "41" },
-    { prompt: "6, 8, 12, 18, …", changed: "Gaps 2, 4, 6.", answer: "26" },
-    { prompt: "30, 21, 14, 9, …", changed: "Going down.", answer: "6" },
-    { prompt: "6, 9, 12, 15, …", changed: "Equal gaps.", answer: "18: linear" },
+    {
+      prompt: "6, 9, 14, 21, …",
+      answer: "30",
+      vary: (r) => {
+        const [b, c] = [r.int(-2, 3), r.int(1, 9)];
+        const t = (n: number) => n * n + b * n + c;
+        return { prompt: `${t(1)}, ${t(2)}, ${t(3)}, ${t(4)}, …`, answer: `${t(5)}` };
+      },
+    },
+    {
+      prompt: "6, 9, 14, 21, 30, …",
+      changed: "One more.",
+      answer: "41",
+      vary: (r) => {
+        const [b, c] = [r.int(-2, 3), r.int(1, 9)];
+        const t = (n: number) => n * n + b * n + c;
+        return { prompt: `${t(1)}, ${t(2)}, ${t(3)}, ${t(4)}, ${t(5)}, …`, answer: `${t(6)}` };
+      },
+    },
+    {
+      prompt: "6, 8, 12, 18, …",
+      changed: "Gaps 2, 4, 6.",
+      answer: "26",
+      vary: (r) => {
+        const [b, c] = [r.int(-2, 3), r.int(1, 9)];
+        const t = (n: number) => n * n + b * n + c;
+        return { prompt: `${t(1)}, ${t(2)}, ${t(3)}, ${t(4)}, …`, answer: `${t(5)}` };
+      },
+    },
+    {
+      prompt: "30, 21, 14, 9, …",
+      changed: "Going down.",
+      answer: "6",
+      vary: (r) => {
+        const [b, c] = [r.int(-2, 3), r.int(1, 9)];
+        const t = (n: number) => n * n + b * n + c;
+        return { prompt: `${t(5)}, ${t(4)}, ${t(3)}, ${t(2)}, …`, answer: `${t(1)}` };
+      },
+    },
+    {
+      prompt: "6, 9, 12, 15, …",
+      changed: "Equal gaps.",
+      answer: "18: linear",
+      vary: (r) => {
+        const [a, d] = [r.int(1, 12), r.int(2, 9)];
+        return {
+          prompt: `${a}, ${a + d}, ${a + 2 * d}, ${a + 3 * d}, …`,
+          answer: `${a + 4 * d}: linear`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Linear or quadratic: 10, 20, 30?", answer: "Linear" },
-    { prompt: "2, 5, 10, □, 26. Find □.", answer: "17" },
-    { prompt: "Second differences of $n^2$?", answer: "2" },
-    { prompt: "Second differences of $3n^2$?", answer: "6" },
+    {
+      prompt: "Linear or quadratic: 10, 20, 30?",
+      answer: "Linear",
+      vary: (r) => {
+        const [a, d, b, c, lin] = [r.int(1, 12), r.int(2, 10), r.int(-2, 3), r.int(1, 9), r.bool()];
+        const t = lin ? [a, a + d, a + 2 * d] : [1, 2, 3].map((n) => n * n + b * n + c);
+        return {
+          prompt: `Linear or quadratic: ${t.join(", ")}?`,
+          answer: lin ? "Linear" : "Quadratic",
+        };
+      },
+    },
+    {
+      prompt: "2, 5, 10, □, 26. Find □.",
+      answer: "17",
+      vary: (r) => {
+        const [b, c] = [r.int(-2, 3), r.int(1, 9)];
+        const t = (n: number) => n * n + b * n + c;
+        return { prompt: `${t(1)}, ${t(2)}, ${t(3)}, □, ${t(5)}. Find □.`, answer: `${t(4)}` };
+      },
+    },
+    {
+      prompt: "Second differences of $n^2$?",
+      answer: "2",
+      vary: (r) => {
+        const b = r.int(-5, 5);
+        return { prompt: `Second differences of $${poly([1, "n^2"], [b, "n"])}$?`, answer: "2" };
+      },
+    },
+    {
+      prompt: "Second differences of $3n^2$?",
+      answer: "6",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        return { prompt: `Second differences of $${a}n^2$?`, answer: `${2 * a}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -750,17 +1182,93 @@ const nthTerm: TeachPlan = {
     answer: "$3n + 1$",
   },
   change: [
-    { prompt: "6, 8, 10, 12", answer: "$2n + 4$" },
-    { prompt: "7, 10, 13, 16", changed: "Gap 3.", answer: "$3n + 4$" },
-    { prompt: "1, 3, 5, 7", changed: "Odd numbers.", answer: "$2n - 1$" },
-    { prompt: "12, 10, 8, 6", changed: "Going down.", answer: "$14 - 2n$" },
-    { prompt: "5, 10, 15, 20", changed: "A times table.", answer: "$5n$" },
+    {
+      prompt: "6, 8, 10, 12",
+      answer: "$2n + 4$",
+      vary: (r) => {
+        const [d, c] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: [1, 2, 3, 4].map((n) => d * n + c).join(", "), answer: `$${d}n + ${c}$` };
+      },
+    },
+    {
+      prompt: "7, 10, 13, 16",
+      changed: "Gap 3.",
+      answer: "$3n + 4$",
+      vary: (r) => {
+        const [d, c] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: [1, 2, 3, 4].map((n) => d * n + c).join(", "), answer: `$${d}n + ${c}$` };
+      },
+    },
+    {
+      prompt: "1, 3, 5, 7",
+      changed: "Odd numbers.",
+      answer: "$2n - 1$",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const c = r.int(1, d - 1);
+        return { prompt: [1, 2, 3, 4].map((n) => d * n - c).join(", "), answer: `$${d}n - ${c}$` };
+      },
+    },
+    {
+      prompt: "12, 10, 8, 6",
+      changed: "Going down.",
+      answer: "$14 - 2n$",
+      vary: (r) => {
+        const d = r.int(2, 6);
+        const c = r.int(4 * d + 1, 4 * d + 10);
+        return { prompt: [1, 2, 3, 4].map((n) => c - d * n).join(", "), answer: `$${c} - ${d}n$` };
+      },
+    },
+    {
+      prompt: "5, 10, 15, 20",
+      changed: "A times table.",
+      answer: "$5n$",
+      vary: (r) => {
+        const d = r.int(2, 12);
+        return { prompt: [1, 2, 3, 4].map((n) => d * n).join(", "), answer: `$${d}n$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\square n + 3$ gives 7, 11, 15. Find □.", answer: "4" },
-    { prompt: "$6n - \\square$ gives 1, 7, 13. Find □.", answer: "5" },
-    { prompt: "nth term $3n + 2$: the 50th?", answer: "152" },
-    { prompt: "Check $3n + 2$ for n = 1.", answer: "5 ✓" },
+    {
+      prompt: "$\\square n + 3$ gives 7, 11, 15. Find □.",
+      answer: "4",
+      vary: (r) => {
+        const [d, c] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `$\\square n + ${c}$ gives ${d + c}, ${2 * d + c}, ${3 * d + c}. Find □.`,
+          answer: `${d}`,
+        };
+      },
+    },
+    {
+      prompt: "$6n - \\square$ gives 1, 7, 13. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const d = r.int(3, 9);
+        const c = r.int(1, d - 1);
+        return {
+          prompt: `$${d}n - \\square$ gives ${d - c}, ${2 * d - c}, ${3 * d - c}. Find □.`,
+          answer: `${c}`,
+        };
+      },
+    },
+    {
+      prompt: "nth term $3n + 2$: the 50th?",
+      answer: "152",
+      vary: (r) => {
+        const [d, c, m] = [r.int(2, 9), r.int(1, 9), 10 * r.int(2, 10)];
+        return { prompt: `nth term $${d}n + ${c}$: the ${ordinal(m)}?`, answer: `${d * m + c}` };
+      },
+    },
+    {
+      prompt: "Check $3n + 2$ for n = 1.",
+      answer: "5 ✓",
+      vary: (r) => {
+        const [d, c] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `Check $${d}n + ${c}$ for n = 1.`, answer: `${d + c} ✓` };
+      },
+    },
   ],
   contexts: [
     {

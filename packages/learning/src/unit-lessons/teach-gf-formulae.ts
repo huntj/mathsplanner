@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Formulae: substituting, using formulae, the standard formulae
 // and changing the subject. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fixed, range, reject, draw } from "./vary.ts";
 
 const expressions: TeachPlan = {
   lesson: "gf-formulae/expressions",
@@ -78,17 +79,91 @@ const expressions: TeachPlan = {
     answer: "14",
   },
   change: [
-    { prompt: "$p = 4$, $q = -3$: $p - q$", answer: "7" },
-    { prompt: "$p - q^2$", changed: "Square q.", answer: "−5" },
-    { prompt: "$p^2 - q$", changed: "Square p.", answer: "19" },
-    { prompt: "$pq$", changed: "Multiply.", answer: "−12" },
-    { prompt: "$pq^2$", changed: "Square q.", answer: "36" },
+    {
+      prompt: "$p = 4$, $q = -3$: $p - q$",
+      answer: "7",
+      vary: (r) => {
+        const [p, q] = [r.int(2, 9), r.int(-9, -1)];
+        return { prompt: `$p = ${p}$, $q = ${q}$: $p - q$`, answer: tn(p - q) };
+      },
+    },
+    {
+      prompt: "$p - q^2$",
+      changed: "Square q.",
+      answer: "−5",
+      vary: (r) => {
+        const [p, q] = [r.int(2, 9), r.int(-6, -1)];
+        return { prompt: `$p = ${p}$, $q = ${q}$: $p - q^2$`, answer: tn(p - q * q) };
+      },
+    },
+    {
+      prompt: "$p^2 - q$",
+      changed: "Square p.",
+      answer: "19",
+      vary: (r) => {
+        const [p, q] = [r.int(2, 9), r.int(-9, -1)];
+        return { prompt: `$p = ${p}$, $q = ${q}$: $p^2 - q$`, answer: tn(p * p - q) };
+      },
+    },
+    {
+      prompt: "$pq$",
+      changed: "Multiply.",
+      answer: "−12",
+      vary: (r) => {
+        const [p, q] = [r.int(2, 9), r.int(-9, -1)];
+        return { prompt: `$p = ${p}$, $q = ${q}$: $pq$`, answer: tn(p * q) };
+      },
+    },
+    {
+      prompt: "$pq^2$",
+      changed: "Square q.",
+      answer: "36",
+      vary: (r) => {
+        const [p, q] = [r.int(2, 9), r.int(-6, -1)];
+        return { prompt: `$p = ${p}$, $q = ${q}$: $pq^2$`, answer: tn(p * q * q) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$x = \\square$ makes $3x + 1 = 13$.", answer: "4" },
-    { prompt: "$p = 3$, $q = 5$: $\\frac{p + q}{2}$", answer: "4" },
-    { prompt: "Find a value of x where $x^2 = 25$ but $x \\ne 5$.", answer: "−5" },
-    { prompt: "$y = -1$: is $y^3$ positive or negative?", answer: "Negative: −1" },
+    {
+      prompt: "$x = \\square$ makes $3x + 1 = 13$.",
+      answer: "4",
+      vary: (r) => {
+        const [a, x, b] = [r.int(2, 9), r.int(1, 12), r.int(1, 9)];
+        return { prompt: `$x = \\square$ makes $${a}x + ${b} = ${a * x + b}$.`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$p = 3$, $q = 5$: $\\frac{p + q}{2}$",
+      answer: "4",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 15), 2, (a, b) => a !== b && (a + b) % 2 === 0);
+        return { prompt: `$p = ${p}$, $q = ${q}$: $\\frac{p + q}{2}$`, answer: `${(p + q) / 2}` };
+      },
+    },
+    {
+      prompt: "Find a value of x where $x^2 = 25$ but $x \\ne 5$.",
+      answer: "−5",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return {
+          prompt: `Find a value of x where $x^2 = ${n * n}$ but $x \\ne ${n}$.`,
+          answer: tn(-n),
+        };
+      },
+    },
+    {
+      prompt: "$y = -1$: is $y^3$ positive or negative?",
+      answer: "Negative: −1",
+      vary: (r) => {
+        const [y, n] = [r.int(-4, -1), r.int(2, 5)];
+        const v = y ** n;
+        return {
+          prompt: `$y = ${y}$: is $y^${n}$ positive or negative?`,
+          answer: `${v > 0 ? "Positive" : "Negative"}: ${tn(v)}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -194,17 +269,90 @@ const formulae: TeachPlan = {
     answer: "25.1 cm",
   },
   change: [
-    { prompt: "$F = \\frac95 C + 32$, $C = 0$", answer: "32" },
-    { prompt: "$C = 100$", changed: "Boiling.", answer: "212" },
-    { prompt: "$C = -5$", changed: "Below zero.", answer: "23" },
-    { prompt: "$C = -15$", changed: "Colder.", answer: "5" },
-    { prompt: "$C = -40$", changed: "Colder still.", answer: "−40" },
+    {
+      prompt: "$F = \\frac95 C + 32$, $C = 0$",
+      answer: "32",
+      vary: (r) => {
+        const c = 5 * r.int(0, 8);
+        return { prompt: `$F = \\frac95 C + 32$, $C = ${c}$`, answer: tn((9 * c) / 5 + 32) };
+      },
+    },
+    {
+      prompt: "$C = 100$",
+      changed: "Boiling.",
+      answer: "212",
+      vary: (r) => {
+        const c = 5 * r.int(8, 30);
+        return { prompt: `$F = \\frac95 C + 32$, $C = ${c}$`, answer: tn((9 * c) / 5 + 32) };
+      },
+    },
+    {
+      prompt: "$C = -5$",
+      changed: "Below zero.",
+      answer: "23",
+      vary: (r) => {
+        const c = -5 * r.int(1, 3);
+        return { prompt: `$F = \\frac95 C + 32$, $C = ${c}$`, answer: tn((9 * c) / 5 + 32) };
+      },
+    },
+    {
+      prompt: "$C = -15$",
+      changed: "Colder.",
+      answer: "5",
+      vary: (r) => {
+        const c = -5 * r.int(2, 6);
+        return { prompt: `$F = \\frac95 C + 32$, $C = ${c}$`, answer: tn((9 * c) / 5 + 32) };
+      },
+    },
+    {
+      prompt: "$C = -40$",
+      changed: "Colder still.",
+      answer: "−40",
+      vary: (r) => {
+        const c = -5 * r.int(4, 10);
+        return { prompt: `$F = \\frac95 C + 32$, $C = ${c}$`, answer: tn((9 * c) / 5 + 32) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$v = u + at$: $u = 5$, $t = 2$, $v = 11$. Find a.", answer: "3" },
-    { prompt: "$A = lw$: $A = 24$, $l = 6$. Find w.", answer: "4" },
-    { prompt: "$E = mc^2$: $E = 50$, $m = 2$. Find c.", answer: "5" },
-    { prompt: "$P = 2(l + w)$: $l = 7$, $w = 3$. Find P.", answer: "20" },
+    {
+      prompt: "$v = u + at$: $u = 5$, $t = 2$, $v = 11$. Find a.",
+      answer: "3",
+      vary: (r) => {
+        const [a, u, t] = [r.int(1, 9), r.int(0, 20), r.int(2, 10)];
+        return {
+          prompt: `$v = u + at$: $u = ${u}$, $t = ${t}$, $v = ${u + a * t}$. Find a.`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "$A = lw$: $A = 24$, $l = 6$. Find w.",
+      answer: "4",
+      vary: (r) => {
+        const [l, w] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `$A = lw$: $A = ${l * w}$, $l = ${l}$. Find w.`, answer: `${w}` };
+      },
+    },
+    {
+      prompt: "$E = mc^2$: $E = 50$, $m = 2$. Find c.",
+      answer: "5",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `$E = mc^2$: $E = ${m * c * c}$, $m = ${m}$. Find c.`, answer: `${c}` };
+      },
+    },
+    {
+      prompt: "$P = 2(l + w)$: $l = 7$, $w = 3$. Find P.",
+      answer: "20",
+      vary: (r) => {
+        const [l, w] = [r.int(2, 15), r.int(1, 9)];
+        return {
+          prompt: `$P = 2(l + w)$: $l = ${l}$, $w = ${w}$. Find P.`,
+          answer: `${2 * (l + w)}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -313,23 +461,111 @@ const standard: TeachPlan = {
     answer: "8 cm²",
   },
   change: [
-    { prompt: "Circle, radius 6 cm: area?", answer: "113.1 cm²" },
+    {
+      prompt: "Circle, radius 6 cm: area?",
+      answer: "113.1 cm²",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return {
+          prompt: `Circle, radius ${n} cm: area?`,
+          answer: `${fixed(Math.PI * n * n, 1)} cm²`,
+        };
+      },
+    },
     {
       prompt: "Circle, radius 6 cm: circumference?",
       changed: "Round the edge.",
       answer: "37.7 cm",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return {
+          prompt: `Circle, radius ${n} cm: circumference?`,
+          answer: `${fixed(2 * Math.PI * n, 1)} cm`,
+        };
+      },
     },
-    { prompt: "Circle, diameter 6 cm: area?", changed: "Diameter.", answer: "28.3 cm²" },
-    { prompt: "Semicircle, radius 6 cm: area?", changed: "Half.", answer: "56.5 cm²" },
-    { prompt: "Square, side 6 cm: area?", changed: "A square.", answer: "36 cm²" },
+    {
+      prompt: "Circle, diameter 6 cm: area?",
+      changed: "Diameter.",
+      answer: "28.3 cm²",
+      vary: (r) => {
+        const n = r.int(2, 20);
+        return {
+          prompt: `Circle, diameter ${n} cm: area?`,
+          answer: `${fixed((Math.PI * n * n) / 4, 1)} cm²`,
+        };
+      },
+    },
+    {
+      prompt: "Semicircle, radius 6 cm: area?",
+      changed: "Half.",
+      answer: "56.5 cm²",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return {
+          prompt: `Semicircle, radius ${n} cm: area?`,
+          answer: `${fixed((Math.PI * n * n) / 2, 1)} cm²`,
+        };
+      },
+    },
+    {
+      prompt: "Square, side 6 cm: area?",
+      changed: "A square.",
+      answer: "36 cm²",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `Square, side ${n} cm: area?`, answer: `${n * n} cm²` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A rectangle has area 48 cm² and length 8 cm. Width?", answer: "6 cm" },
-    { prompt: "A triangle has area 20 cm², base 5 cm. Height?", answer: "8 cm" },
-    { prompt: "A cuboid is 2 by 3 by 5 cm. Volume?", answer: "30 cm³" },
+    {
+      prompt: "A rectangle has area 48 cm² and length 8 cm. Width?",
+      answer: "6 cm",
+      vary: (r) => {
+        const [l, w] = draw(r, range(2, 15), 2, (a, b) => a > b);
+        return {
+          prompt: `A rectangle has area ${l * w} cm² and length ${l} cm. Width?`,
+          answer: `${w} cm`,
+        };
+      },
+    },
+    {
+      prompt: "A triangle has area 20 cm², base 5 cm. Height?",
+      answer: "8 cm",
+      vary: (r) => {
+        const [b, h] = [r.int(2, 12), r.int(2, 12)];
+        if ((b * h) % 2 !== 0) reject();
+        return {
+          prompt: `A triangle has area ${(b * h) / 2} cm², base ${b} cm. Height?`,
+          answer: `${h} cm`,
+        };
+      },
+    },
+    {
+      prompt: "A cuboid is 2 by 3 by 5 cm. Volume?",
+      answer: "30 cm³",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 9), r.int(2, 9), r.int(2, 12)];
+        return {
+          prompt: `A cuboid is ${a} by ${b} by ${c} cm. Volume?`,
+          answer: `${a * b * c} cm³`,
+        };
+      },
+    },
     {
       prompt: "Which formula: $\\pi r^2$ or $2\\pi r$, for a fence round a pond?",
       answer: "$2\\pi r$",
+      vary: (r) => {
+        const [what, f] = r.pick([
+          ["a fence round a pond", "2\\pi r"],
+          ["grass seed for a round lawn", "\\pi r^2"],
+          ["ribbon round a cake", "2\\pi r"],
+          ["paint for a round table top", "\\pi r^2"],
+          ["edging for a round flower bed", "2\\pi r"],
+        ] as const);
+        return { prompt: `Which formula: $\\pi r^2$ or $2\\pi r$, for ${what}?`, answer: `$${f}$` };
+      },
     },
   ],
   contexts: [
@@ -436,21 +672,115 @@ const rearrange: TeachPlan = {
     answer: "$m = \\frac{F - 4}{a}$",
   },
   change: [
-    { prompt: "x from $y = 2x - 7$", answer: "$x = \\frac{y + 7}{2}$" },
-    { prompt: "x from $y = 2(x - 7)$", changed: "A bracket.", answer: "$x = \\frac{y}{2} + 7$" },
-    { prompt: "x from $y = 7 - 2x$", changed: "Minus 2x.", answer: "$x = \\frac{7 - y}{2}$" },
+    {
+      prompt: "x from $y = 2x - 7$",
+      answer: "$x = \\frac{y + 7}{2}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `x from $y = ${a}x - ${b}$`, answer: `$x = \\frac{y + ${b}}{${a}}$` };
+      },
+    },
+    {
+      prompt: "x from $y = 2(x - 7)$",
+      changed: "A bracket.",
+      answer: "$x = \\frac{y}{2} + 7$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `x from $y = ${a}(x - ${b})$`, answer: `$x = \\frac{y}{${a}} + ${b}$` };
+      },
+    },
+    {
+      prompt: "x from $y = 7 - 2x$",
+      changed: "Minus 2x.",
+      answer: "$x = \\frac{7 - y}{2}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `x from $y = ${b} - ${a}x$`, answer: `$x = \\frac{${b} - y}{${a}}$` };
+      },
+    },
     {
       prompt: "x from $y = \\frac{2x - 7}{3}$",
       changed: "Divided by 3.",
       answer: "$x = \\frac{3y + 7}{2}$",
+      vary: (r) => {
+        const [[a, c], b] = [draw(r, range(2, 9), 2), r.int(1, 12)];
+        return {
+          prompt: `x from $y = \\frac{${a}x - ${b}}{${c}}$`,
+          answer: `$x = \\frac{${c}y + ${b}}{${a}}$`,
+        };
+      },
     },
-    { prompt: "x from $y = 2x^2$", changed: "Squared.", answer: "$x = \\sqrt{\\frac{y}{2}}$" },
+    {
+      prompt: "x from $y = 2x^2$",
+      changed: "Squared.",
+      answer: "$x = \\sqrt{\\frac{y}{2}}$",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        return { prompt: `x from $y = ${a}x^2$`, answer: `$x = \\sqrt{\\frac{y}{${a}}}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Make m the subject of $F = ma$.", answer: "$m = \\frac{F}{a}$" },
-    { prompt: "Make r the subject of $C = 2\\pi r$.", answer: "$r = \\frac{C}{2\\pi}$" },
-    { prompt: "$P = 2l + 2w$. Make l the subject.", answer: "$l = \\frac{P - 2w}{2}$" },
-    { prompt: "$A = \\pi r^2$. The last step to undo when finding r?", answer: "Square root" },
+    {
+      prompt: "Make m the subject of $F = ma$.",
+      answer: "$m = \\frac{F}{a}$",
+      vary: (r) => {
+        const [f, v, ans] = r.pick([
+          ["F = ma", "m", "\\frac{F}{a}"],
+          ["F = ma", "a", "\\frac{F}{m}"],
+          ["V = IR", "I", "\\frac{V}{R}"],
+          ["d = st", "t", "\\frac{d}{s}"],
+          ["A = lw", "w", "\\frac{A}{l}"],
+        ] as const);
+        return { prompt: `Make ${v} the subject of $${f}$.`, answer: `$${v} = ${ans}$` };
+      },
+    },
+    {
+      prompt: "Make r the subject of $C = 2\\pi r$.",
+      answer: "$r = \\frac{C}{2\\pi}$",
+      vary: (r) => {
+        const [f, v, ans] = r.pick([
+          ["C = 2\\pi r", "r", "\\frac{C}{2\\pi}"],
+          ["C = \\pi d", "d", "\\frac{C}{\\pi}"],
+          ["P = 4s", "s", "\\frac{P}{4}"],
+          ["A = \\frac{1}{2}bh", "h", "\\frac{2A}{b}"],
+          ["V = lwh", "h", "\\frac{V}{lw}"],
+          ["A = \\frac{1}{2}bh", "b", "\\frac{2A}{h}"],
+        ] as const);
+        return { prompt: `Make ${v} the subject of $${f}$.`, answer: `$${v} = ${ans}$` };
+      },
+    },
+    {
+      prompt: "$P = 2l + 2w$. Make l the subject.",
+      answer: "$l = \\frac{P - 2w}{2}$",
+      vary: (r) => {
+        const [f, v, ans] = r.pick([
+          ["P = 2l + 2w", "l", "\\frac{P - 2w}{2}"],
+          ["P = 2l + 2w", "w", "\\frac{P - 2l}{2}"],
+          ["y = mx + c", "x", "\\frac{y - c}{m}"],
+          ["v = u + at", "t", "\\frac{v - u}{a}"],
+          ["v = u + at", "u", "v - at"],
+          ["y = mx + c", "c", "y - mx"],
+          ["P = 2a + b", "a", "\\frac{P - b}{2}"],
+        ] as const);
+        return { prompt: `$${f}$. Make ${v} the subject.`, answer: `$${v} = ${ans}$` };
+      },
+    },
+    {
+      prompt: "$A = \\pi r^2$. The last step to undo when finding r?",
+      answer: "Square root",
+      vary: (r) => {
+        const [f, v, ans] = r.pick([
+          ["A = \\pi r^2", "r", "Square root"],
+          ["A = s^2", "s", "Square root"],
+          ["V = s^3", "s", "Cube root"],
+          ["y = \\sqrt{x}", "x", "Square"],
+          ["V = \\pi r^2 h", "r", "Square root"],
+          ["E = mc^2", "c", "Square root"],
+        ] as const);
+        return { prompt: `$${f}$. The last step to undo when finding ${v}?`, answer: ans };
+      },
+    },
   ],
   contexts: [
     {
