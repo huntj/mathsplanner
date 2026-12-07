@@ -3,6 +3,7 @@
 // are drawn as the pupil lessons draw them. See teach-plan.ts for the stages.
 import { parallels, type Corner } from "./geometry.ts";
 import type { TeachPlan } from "./teach-plan.ts";
+import { range, reject, draw, TRIANGLES } from "./vary.ts";
 import type { DrawingPic, ShapePic } from "./types.ts";
 import { PRISM } from "./y8-shapes.ts";
 
@@ -118,30 +119,70 @@ const alternate: TeachPlan = {
       prompt: "Find x.",
       picture: lines(75, ["up-right", "75°"], ["down-left", "x"]),
       answer: "75°",
+      vary: (r) => {
+        const d = r.pick(range(7, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-right", `${d}°`], ["down-left", "x"]),
+          answer: `${d}°`,
+        };
+      },
     },
     {
       prompt: "Find x.",
       picture: lines(40, ["up-right", "40°"], ["down-left", "x"]),
       changed: "A different angle.",
       answer: "40°",
+      vary: (r) => {
+        const d = r.pick(range(7, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-right", `${d}°`], ["down-left", "x"]),
+          answer: `${d}°`,
+        };
+      },
     },
     {
       prompt: "Find x.",
       picture: lines(75, ["up-left", "105°"], ["down-right", "x"]),
       changed: "The other Z.",
       answer: "105°",
+      vary: (r) => {
+        const d = r.pick(range(8, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-left", `${180 - d}°`], ["down-right", "x"]),
+          answer: `${180 - d}°`,
+        };
+      },
     },
     {
       prompt: "Find y.",
       picture: lines(75, ["up-right", "75°"], ["down-right", "y"]),
       changed: "Same side: not a Z.",
       answer: "105°",
+      vary: (r) => {
+        const d = r.pick(range(8, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find y.",
+          picture: lines(d, ["up-right", `${d}°`], ["down-right", "y"]),
+          answer: `${180 - d}°`,
+        };
+      },
     },
     {
       prompt: "Find x.",
       picture: lines(110, ["up-right", "110°"], ["down-left", "x"]),
       changed: "A steeper crossing.",
       answer: "110°",
+      vary: (r) => {
+        const d = r.pick(range(20, 28).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-right", `${d}°`], ["down-left", "x"]),
+          answer: `${d}°`,
+        };
+      },
     },
   ],
   unknown: [
@@ -149,12 +190,44 @@ const alternate: TeachPlan = {
       prompt: "Find x.",
       picture: lines(70, ["up-right", "x"], ["down-left", "70°"]),
       answer: "$x = 70°$",
+      vary: (r) => {
+        const d = r.pick(range(8, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-right", "x"], ["down-left", `${d}°`]),
+          answer: `$x = ${d}°$`,
+        };
+      },
     },
-    { prompt: "Alternate angles are $3x$ and 60°. Find x.", answer: "20" },
-    { prompt: "Alternate angles are $x + 20$ and 75°. Find x.", answer: "55" },
+    {
+      prompt: "Alternate angles are $3x$ and 60°. Find x.",
+      answer: "20",
+      vary: (r) => {
+        const [a, x] = [r.int(2, 6), r.int(8, 30)];
+        if (a * x >= 180) reject();
+        return { prompt: `Alternate angles are $${a}x$ and ${a * x}°. Find x.`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "Alternate angles are $x + 20$ and 75°. Find x.",
+      answer: "55",
+      vary: (r) => {
+        const [c, b] = [r.pick([10, 15, 20, 25, 30, 40]), r.int(50, 140)];
+        return { prompt: `Alternate angles are $x + ${c}$ and ${b}°. Find x.`, answer: `${b - c}` };
+      },
+    },
     {
       prompt: "Two Z angles are 50° and 55°. Are the lines parallel?",
       answer: "No: alternate angles would be equal",
+      vary: (r) => {
+        const a = r.int(40, 130);
+        const b = r.bool() ? a : a + r.pick([-5, -3, -2, 2, 3, 5]);
+        return {
+          prompt: `Two Z angles are ${a}° and ${b}°. Are the lines parallel?`,
+          answer:
+            a === b ? "Yes: alternate angles are equal" : "No: alternate angles would be equal",
+        };
+      },
     },
   ],
   contexts: [
@@ -289,30 +362,70 @@ const corresponding: TeachPlan = {
       prompt: "Find x.",
       picture: lines(60, ["up-right", "60°"], ["up-right", "x"]),
       answer: "60°",
+      vary: (r) => {
+        const d = r.pick(range(8, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-right", `${d}°`], ["up-right", "x"]),
+          answer: `${d}°`,
+        };
+      },
     },
     {
       prompt: "Find x.",
       picture: lines(60, ["down-left", "60°"], ["down-left", "x"]),
       changed: "The other corner.",
       answer: "60°",
+      vary: (r) => {
+        const d = r.pick(range(8, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["down-left", `${d}°`], ["down-left", "x"]),
+          answer: `${d}°`,
+        };
+      },
     },
     {
       prompt: "Find x.",
       picture: lines(60, ["up-left", "120°"], ["up-left", "x"]),
       changed: "An obtuse angle.",
       answer: "120°",
+      vary: (r) => {
+        const d = r.pick(range(8, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-left", `${180 - d}°`], ["up-left", "x"]),
+          answer: `${180 - d}°`,
+        };
+      },
     },
     {
       prompt: "Find x.",
       picture: lines(60, ["up-right", "60°"], ["up-left", "x"]),
       changed: "Not the same position.",
       answer: "120°",
+      vary: (r) => {
+        const d = r.pick(range(8, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-right", `${d}°`], ["up-left", "x"]),
+          answer: `${180 - d}°`,
+        };
+      },
     },
     {
       prompt: "Find x.",
       picture: lines(60, ["up-right", "60°"], ["down-left", "x"]),
       changed: "Now a Z.",
       answer: "60°",
+      vary: (r) => {
+        const d = r.pick(range(8, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-right", `${d}°`], ["down-left", "x"]),
+          answer: `${d}°`,
+        };
+      },
     },
   ],
   unknown: [
@@ -320,9 +433,38 @@ const corresponding: TeachPlan = {
       prompt: "Find x.",
       picture: lines(75, ["up-right", "x"], ["up-right", "75°"]),
       answer: "$x = 75°$",
+      vary: (r) => {
+        const d = r.pick(range(8, 16).map((k) => 5 * k));
+        return {
+          prompt: "Find x.",
+          picture: lines(d, ["up-right", "x"], ["up-right", `${d}°`]),
+          answer: `$x = ${d}°$`,
+        };
+      },
     },
-    { prompt: "Corresponding angles are $2x$ and 70°. Find x.", answer: "35" },
-    { prompt: "Corresponding angles are $x - 10$ and 100°. Find x.", answer: "110" },
+    {
+      prompt: "Corresponding angles are $2x$ and 70°. Find x.",
+      answer: "35",
+      vary: (r) => {
+        const [a, x] = [r.int(2, 6), r.int(8, 30)];
+        if (a * x >= 180) reject();
+        return {
+          prompt: `Corresponding angles are $${a}x$ and ${a * x}°. Find x.`,
+          answer: `${x}`,
+        };
+      },
+    },
+    {
+      prompt: "Corresponding angles are $x - 10$ and 100°. Find x.",
+      answer: "110",
+      vary: (r) => {
+        const [c, b] = [r.pick([10, 15, 20, 25, 30, 40]), r.int(40, 140)];
+        return {
+          prompt: `Corresponding angles are $x - ${c}$ and ${b}°. Find x.`,
+          answer: `${b + c}`,
+        };
+      },
+    },
     { prompt: "Which letter do corresponding angles make?", answer: "F" },
   ],
   contexts: [
@@ -451,24 +593,102 @@ const naming: TeachPlan = {
     answer: "PQ; the angle at P",
   },
   change: [
-    { prompt: "$\\angle BAC$ is the angle at…", answer: "A" },
+    {
+      prompt: "$\\angle BAC$ is the angle at…",
+      answer: "A",
+      vary: (r) => {
+        const [p, q, s] = draw(r, r.pick(TRIANGLES), 3);
+        return { prompt: `$\\angle ${p}${q}${s}$ is the angle at…`, answer: q };
+      },
+    },
     {
       prompt: "$\\angle ACB$ is the angle at…",
       changed: "A different middle letter.",
       answer: "C",
+      vary: (r) => {
+        const [p, q, s] = draw(r, r.pick(TRIANGLES), 3);
+        return { prompt: `$\\angle ${p}${q}${s}$ is the angle at…`, answer: q };
+      },
     },
-    { prompt: "$\\angle CBA$ is the angle at…", changed: "Letters in another order.", answer: "B" },
-    { prompt: "Side a is…", changed: "Now a side.", answer: "BC" },
-    { prompt: "Side c is…", changed: "A different side.", answer: "AB" },
+    {
+      prompt: "$\\angle CBA$ is the angle at…",
+      changed: "Letters in another order.",
+      answer: "B",
+      vary: (r) => {
+        const [p, q, s] = draw(r, r.pick(TRIANGLES), 3);
+        return { prompt: `$\\angle ${p}${q}${s}$ is the angle at…`, answer: q };
+      },
+    },
+    {
+      prompt: "Side a is…",
+      changed: "Now a side.",
+      answer: "BC",
+      vary: (r) => {
+        const names = r.pick(TRIANGLES);
+        const corner = r.pick(names);
+        const ends = names.filter((p) => p !== corner).join("");
+        return { prompt: `Side ${corner.toLowerCase()} is…`, answer: ends };
+      },
+    },
+    {
+      prompt: "Side c is…",
+      changed: "A different side.",
+      answer: "AB",
+      vary: (r) => {
+        const names = r.pick(TRIANGLES);
+        const corner = r.pick(names);
+        const ends = names.filter((p) => p !== corner).join("");
+        return { prompt: `Side ${corner.toLowerCase()} is…`, answer: ends };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Which side is opposite $\\angle ABC$?", answer: "AC, side b" },
+    {
+      prompt: "Which side is opposite $\\angle ABC$?",
+      answer: "AC, side b",
+      vary: (r) => {
+        const [p, q, s] = draw(r, r.pick(TRIANGLES), 3);
+        return {
+          prompt: `Which side is opposite $\\angle ${p}${q}${s}$?`,
+          answer: `${[p, s].sort().join("")}, side ${q.toLowerCase()}`,
+        };
+      },
+    },
     {
       prompt: "Write the angle at C with three letters.",
       answer: "$\\angle ACB$ or $\\angle BCA$",
+      vary: (r) => {
+        const [v, p, s] = draw(r, r.pick(TRIANGLES), 3);
+        const [x, y] = [p, s].sort();
+        return {
+          prompt: `Write the angle at ${v} with three letters.`,
+          answer: `$\\angle ${x}${v}${y}$ or $\\angle ${y}${v}${x}$`,
+        };
+      },
     },
-    { prompt: "Side AB is called…", answer: "c" },
-    { prompt: "Are $\\angle ABC$ and $\\angle CBA$ the same angle?", answer: "Yes: both at B" },
+    {
+      prompt: "Side AB is called…",
+      answer: "c",
+      vary: (r) => {
+        const names = r.pick(TRIANGLES);
+        const [p, s] = draw(r, names, 2, (x, y) => x < y);
+        const side = names.find((c) => c !== p && c !== s) ?? "";
+        return { prompt: `Side ${p}${s} is called…`, answer: side.toLowerCase() };
+      },
+    },
+    {
+      prompt: "Are $\\angle ABC$ and $\\angle CBA$ the same angle?",
+      answer: "Yes: both at B",
+      vary: (r) => {
+        const [p, q, s] = draw(r, r.pick(TRIANGLES), 3);
+        const same = r.bool();
+        const [p2, q2, s2] = same ? [s, q, p] : [q, p, s];
+        return {
+          prompt: `Are $\\angle ${p}${q}${s}$ and $\\angle ${p2}${q2}${s2}$ the same angle?`,
+          answer: same ? `Yes: both at ${q}` : `No: one is at ${q}, one at ${q2}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -716,28 +936,80 @@ const properties: TeachPlan = {
     answer: "125°, 55°, 125°",
   },
   change: [
-    { prompt: "Isosceles triangle, top 50°. Each base angle?", answer: "65°" },
+    {
+      prompt: "Isosceles triangle, top 50°. Each base angle?",
+      answer: "65°",
+      vary: (r) => {
+        const t = r.pick(range(10, 70).map((k) => 2 * k));
+        return {
+          prompt: `Isosceles triangle, top ${t}°. Each base angle?`,
+          answer: `${(180 - t) / 2}°`,
+        };
+      },
+    },
     {
       prompt: "Isosceles triangle, top 80°. Each base angle?",
       changed: "A bigger top.",
       answer: "50°",
+      vary: (r) => {
+        const t = r.pick(range(10, 70).map((k) => 2 * k));
+        return {
+          prompt: `Isosceles triangle, top ${t}°. Each base angle?`,
+          answer: `${(180 - t) / 2}°`,
+        };
+      },
     },
     {
       prompt: "Isosceles triangle, base angles 70°. The top?",
       changed: "The unknown moves.",
       answer: "40°",
+      vary: (r) => {
+        const b = r.int(25, 85);
+        return {
+          prompt: `Isosceles triangle, base angles ${b}°. The top?`,
+          answer: `${180 - 2 * b}°`,
+        };
+      },
     },
     {
       prompt: "Parallelogram, one angle 80°. The one next to it?",
       changed: "A quadrilateral.",
       answer: "100°",
+      vary: (r) => {
+        const a = r.int(30, 150);
+        if (a === 90) reject();
+        return {
+          prompt: `Parallelogram, one angle ${a}°. The one next to it?`,
+          answer: `${180 - a}°`,
+        };
+      },
     },
-    { prompt: "Kite, angles 110° and 70°, two equal. Each?", changed: "A kite.", answer: "90°" },
+    {
+      prompt: "Kite, angles 110° and 70°, two equal. Each?",
+      changed: "A kite.",
+      answer: "90°",
+      vary: (r) => {
+        const [a, b] = [r.int(40, 150), r.int(30, 120)];
+        const each = (360 - a - b) / 2;
+        if (!Number.isInteger(each) || each < 40 || each > 150 || a === b) reject();
+        return { prompt: `Kite, angles ${a}° and ${b}°, two equal. Each?`, answer: `${each}°` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Four equal sides and a right angle: which shape?", answer: "A square" },
     { prompt: "One pair of parallel sides: which shape?", answer: "A trapezium" },
-    { prompt: "A rhombus has angle x and 3x next to it. Find x.", answer: "45°" },
+    {
+      prompt: "A rhombus has angle x and 3x next to it. Find x.",
+      answer: "45°",
+      vary: (r) => {
+        const k = r.pick([2, 3, 4, 5, 8, 9]);
+        return {
+          prompt: `A rhombus has angle x and ${k}x next to it. Find x.`,
+          answer: `${180 / (k + 1)}°`,
+        };
+      },
+    },
     { prompt: "Must a rectangle's diagonals be equal?", answer: "Yes" },
   ],
   contexts: [
@@ -849,17 +1121,143 @@ const solids: TeachPlan = {
     answer: "6, 12, 8",
   },
   change: [
-    { prompt: "Edges of a cube?", answer: "12" },
-    { prompt: "Edges of a triangular prism?", changed: "Triangle ends.", answer: "9" },
-    { prompt: "Edges of a pentagonal prism?", changed: "Pentagon ends.", answer: "15" },
-    { prompt: "Edges of a square-based pyramid?", changed: "A pyramid.", answer: "8" },
-    { prompt: "Edges of a hexagonal prism?", changed: "Hexagon ends.", answer: "18" },
+    {
+      prompt: "Edges of a cube?",
+      answer: "12",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["a cube", 4],
+          ["a cuboid", 4],
+          ["a triangular prism", 3],
+          ["a pentagonal prism", 5],
+          ["a hexagonal prism", 6],
+          ["a heptagonal prism", 7],
+          ["an octagonal prism", 8],
+          ["a decagonal prism", 10],
+        ] as const);
+        return { prompt: `Edges of ${name}?`, answer: `${3 * n}` };
+      },
+    },
+    {
+      prompt: "Edges of a triangular prism?",
+      changed: "Triangle ends.",
+      answer: "9",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["a cube", 4],
+          ["a cuboid", 4],
+          ["a triangular prism", 3],
+          ["a pentagonal prism", 5],
+          ["a hexagonal prism", 6],
+          ["a heptagonal prism", 7],
+          ["an octagonal prism", 8],
+          ["a decagonal prism", 10],
+        ] as const);
+        return { prompt: `Edges of ${name}?`, answer: `${3 * n}` };
+      },
+    },
+    {
+      prompt: "Edges of a pentagonal prism?",
+      changed: "Pentagon ends.",
+      answer: "15",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["a cube", 4],
+          ["a cuboid", 4],
+          ["a triangular prism", 3],
+          ["a pentagonal prism", 5],
+          ["a hexagonal prism", 6],
+          ["a heptagonal prism", 7],
+          ["an octagonal prism", 8],
+          ["a decagonal prism", 10],
+        ] as const);
+        return { prompt: `Edges of ${name}?`, answer: `${3 * n}` };
+      },
+    },
+    {
+      prompt: "Edges of a square-based pyramid?",
+      changed: "A pyramid.",
+      answer: "8",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["a triangle-based pyramid", 3],
+          ["a square-based pyramid", 4],
+          ["a pentagon-based pyramid", 5],
+          ["a hexagon-based pyramid", 6],
+          ["an octagon-based pyramid", 8],
+          ["a decagon-based pyramid", 10],
+        ] as const);
+        return { prompt: `Edges of ${name}?`, answer: `${2 * n}` };
+      },
+    },
+    {
+      prompt: "Edges of a hexagonal prism?",
+      changed: "Hexagon ends.",
+      answer: "18",
+      vary: (r) => {
+        const [name, n] = r.pick([
+          ["a cube", 4],
+          ["a cuboid", 4],
+          ["a triangular prism", 3],
+          ["a pentagonal prism", 5],
+          ["a hexagonal prism", 6],
+          ["a heptagonal prism", 7],
+          ["an octagonal prism", 8],
+          ["a decagonal prism", 10],
+        ] as const);
+        return { prompt: `Edges of ${name}?`, answer: `${3 * n}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "7 faces and 10 vertices. How many edges?", answer: "15" },
-    { prompt: "A prism has 12 vertices. What shape are its ends?", answer: "Hexagons" },
-    { prompt: "A solid has 5 faces, 9 edges. Vertices?", answer: "6" },
-    { prompt: "A pyramid has 6 faces. What is its base?", answer: "A pentagon" },
+    {
+      prompt: "7 faces and 10 vertices. How many edges?",
+      answer: "15",
+      vary: (r) => {
+        const n = r.int(3, 10);
+        const [f, v] = r.bool() ? [n + 2, 2 * n] : [n + 1, n + 1];
+        return { prompt: `${f} faces and ${v} vertices. How many edges?`, answer: `${f + v - 2}` };
+      },
+    },
+    {
+      prompt: "A prism has 12 vertices. What shape are its ends?",
+      answer: "Hexagons",
+      vary: (r) => {
+        const [ends, n] = r.pick([
+          ["Triangles", 3],
+          ["Squares or rectangles", 4],
+          ["Pentagons", 5],
+          ["Heptagons", 7],
+          ["Octagons", 8],
+          ["Decagons", 10],
+        ] as const);
+        return { prompt: `A prism has ${2 * n} vertices. What shape are its ends?`, answer: ends };
+      },
+    },
+    {
+      prompt: "A solid has 5 faces, 9 edges. Vertices?",
+      answer: "6",
+      vary: (r) => {
+        const n = r.int(3, 10);
+        const [f, e] = r.bool() ? [n + 2, 3 * n] : [n + 1, 2 * n];
+        return { prompt: `A solid has ${f} faces, ${e} edges. Vertices?`, answer: `${e - f + 2}` };
+      },
+    },
+    {
+      prompt: "A pyramid has 6 faces. What is its base?",
+      answer: "A pentagon",
+      vary: (r) => {
+        const [base, n] = r.pick([
+          ["A triangle", 3],
+          ["A square or other quadrilateral", 4],
+          ["A hexagon", 6],
+          ["A heptagon", 7],
+          ["An octagon", 8],
+          ["A decagon", 10],
+        ] as const);
+        return { prompt: `A pyramid has ${n + 1} faces. What is its base?`, answer: base };
+      },
+    },
   ],
   contexts: [
     {

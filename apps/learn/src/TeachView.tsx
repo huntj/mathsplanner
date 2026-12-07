@@ -380,6 +380,9 @@ function MoreLike({
   onClose: () => void;
 }) {
   const shown = copies.slice(0, count);
+  // Copies that ask the same words with a new picture, such as "Find x.", show the words once,
+  // in the title, so a card holds just its picture and answer.
+  const sameWords = shown.every((c) => c.prompt === item.prompt);
   return (
     <>
       <h1 className="teach-title teach-more-title">
@@ -428,7 +431,7 @@ function MoreLike({
           <li key={`${i}-${c.prompt}`}>
             <button type="button" className="teach-item" onClick={() => onItem(i)}>
               <span className="teach-item-number">{i + 1}</span>
-              <W text={c.prompt} className="teach-item-prompt" />
+              {!sameWords && <W text={c.prompt} className="teach-item-prompt" />}
               {c.picture && (
                 <span className="teach-item-picture">
                   <PictureView picture={c.picture} />

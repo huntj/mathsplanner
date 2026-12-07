@@ -3,6 +3,7 @@
 // constructions are taught with compasses at the board, so each step says what to draw.
 // See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, range, reject, an, An, pt } from "./vary.ts";
 
 const R = " : ";
 
@@ -84,21 +85,115 @@ const scale: TeachPlan = {
     answer: "1.8 m",
   },
   change: [
-    { prompt: "1 cm to 250 m. 4 cm on the map, in km?", answer: "1 km" },
-    { prompt: "1 cm to 250 m. 8 cm, in km?", changed: "Double the map length.", answer: "2 km" },
-    { prompt: `1${R}50 000. 4 cm, in km?`, changed: "Written as a ratio.", answer: "2 km" },
+    {
+      prompt: "1 cm to 250 m. 4 cm on the map, in km?",
+      answer: "1 km",
+      vary: (r) => {
+        const s = r.pick([100, 200, 250, 500]);
+        const n = r.pick(range(2, 20).filter((k) => (k * s) % 1000 === 0));
+        return {
+          prompt: `1 cm to ${s} m. ${n} cm on the map, in km?`,
+          answer: `${(n * s) / 1000} km`,
+        };
+      },
+    },
+    {
+      prompt: "1 cm to 250 m. 8 cm, in km?",
+      changed: "Double the map length.",
+      answer: "2 km",
+      vary: (r) => {
+        const s = r.pick([100, 200, 250, 500]);
+        const n = r.pick(range(2, 24).filter((k) => (k * s) % 1000 === 0));
+        return { prompt: `1 cm to ${s} m. ${n} cm, in km?`, answer: `${(n * s) / 1000} km` };
+      },
+    },
+    {
+      prompt: `1${R}50 000. 4 cm, in km?`,
+      changed: "Written as a ratio.",
+      answer: "2 km",
+      vary: (r) => {
+        const s = r.pick([10000, 20000, 25000, 50000, 100000]);
+        const n = r.pick(range(2, 20).filter((k) => (k * s) % 100000 === 0));
+        return {
+          prompt: `1\u00a0:\u00a0${tn(s)}. ${n} cm, in km?`,
+          answer: `${(n * s) / 100000} km`,
+        };
+      },
+    },
     {
       prompt: "1 cm to 250 m. 2 km real is how many cm on the map?",
       changed: "Real to map.",
       answer: "8 cm",
+      vary: (r) => {
+        const s = r.pick([100, 200, 250, 500]);
+        const km = r.pick(range(1, 6).filter((k) => (k * 1000) % s === 0));
+        return {
+          prompt: `1 cm to ${s} m. ${km} km real is how many cm on the map?`,
+          answer: `${(km * 1000) / s} cm`,
+        };
+      },
     },
-    { prompt: "1 cm to 250 m. 3.5 cm on the map, in m?", changed: "A decimal.", answer: "875 m" },
+    {
+      prompt: "1 cm to 250 m. 3.5 cm on the map, in m?",
+      changed: "A decimal.",
+      answer: "875 m",
+      vary: (r) => {
+        const s = r.pick([100, 200, 250, 500]);
+        const n = r.int(1, 9) + 0.5;
+        return {
+          prompt: `1 cm to ${s} m. ${tn(n)} cm on the map, in m?`,
+          answer: `${tn(n * s)} m`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A 4 cm line stands for 20 km. What does 1 cm stand for?", answer: "5 km" },
-    { prompt: "A 3 m wall is 6 cm on a plan. Write the scale as 1 : n.", answer: `1${R}50` },
-    { prompt: "Enlarge by scale factor 3: a 5 cm side becomes…", answer: "15 cm" },
-    { prompt: "A model is 1 : 100. The real house is 9 m tall. The model?", answer: "9 cm" },
+    {
+      prompt: "A 4 cm line stands for 20 km. What does 1 cm stand for?",
+      answer: "5 km",
+      vary: (r) => {
+        const [n, k] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `${An(n)} ${n} cm line stands for ${n * k} km. What does 1 cm stand for?`,
+          answer: `${k} km`,
+        };
+      },
+    },
+    {
+      prompt: "A 3 m wall is 6 cm on a plan. Write the scale as 1 : n.",
+      answer: `1${R}50`,
+      vary: (r) => {
+        const scale = r.pick([20, 25, 50, 100, 200]);
+        const cm = r.pick(range(2, 20).filter((c) => (c * scale) % 100 === 0));
+        return {
+          prompt: `${An((cm * scale) / 100)} ${tn((cm * scale) / 100)} m wall is ${cm} cm on a plan. Write the scale as 1\u00a0:\u00a0n.`,
+          answer: `1\u00a0:\u00a0${scale}`,
+        };
+      },
+    },
+    {
+      prompt: "Enlarge by scale factor 3: a 5 cm side becomes…",
+      answer: "15 cm",
+      vary: (r) => {
+        const [k, s] = [r.int(2, 6), r.int(2, 12)];
+        return {
+          prompt: `Enlarge by scale factor ${k}: ${an(s)} ${s} cm side becomes…`,
+          answer: `${k * s} cm`,
+        };
+      },
+    },
+    {
+      prompt: "A model is 1 : 100. The real house is 9 m tall. The model?",
+      answer: "9 cm",
+      vary: (r) => {
+        const n = r.pick([20, 50, 100, 200]);
+        const m = r.pick(range(2, 30).filter((x) => (x * 100) % n === 0));
+        return {
+          prompt: `A model is 1\u00a0:\u00a0${n}. The real house is ${m} m tall. The model?`,
+          answer: `${(m * 100) / n} cm`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -208,12 +303,34 @@ const perpendicularBisector: TeachPlan = {
     answer: "A line through the midpoint at 90°",
   },
   change: [
-    { prompt: "AB is 6 cm. Open the compass more than…", answer: "3 cm" },
-    { prompt: "AB is 9 cm. More than…", changed: "A longer line.", answer: "4.5 cm" },
+    {
+      prompt: "AB is 6 cm. Open the compass more than…",
+      answer: "3 cm",
+      vary: (r) => {
+        const a = r.int(4, 14);
+        return { prompt: `AB is ${a} cm. Open the compass more than…`, answer: `${tn(a / 2)} cm` };
+      },
+    },
+    {
+      prompt: "AB is 9 cm. More than…",
+      changed: "A longer line.",
+      answer: "4.5 cm",
+      vary: (r) => {
+        const a = r.int(4, 14);
+        return { prompt: `AB is ${a} cm. More than…`, answer: `${tn(a / 2)} cm` };
+      },
+    },
     {
       prompt: "P is on the bisector, 6 cm from A. How far from B?",
       changed: "A point on it.",
       answer: "6 cm",
+      vary: (r) => {
+        const a = r.int(3, 15);
+        return {
+          prompt: `P is on the bisector, ${a} cm from A. How far from B?`,
+          answer: `${a} cm`,
+        };
+      },
     },
     {
       prompt: "Ben changes the width before drawing from B. Still a bisector?",
@@ -229,7 +346,19 @@ const perpendicularBisector: TeachPlan = {
   unknown: [
     { prompt: "The bisector meets AB at…", answer: "Its midpoint, at 90°" },
     { prompt: "Points on the bisector of AB are…", answer: "Equally far from A and B" },
-    { prompt: "Q is 5 cm from A and 7 cm from B. Is it on the bisector?", answer: "No" },
+    {
+      prompt: "Q is 5 cm from A and 7 cm from B. Is it on the bisector?",
+      answer: "No",
+      vary: (r) => {
+        const a = r.int(3, 12);
+        const same = r.bool();
+        const b = same ? a : a + r.pick([-2, -1, 1, 2, 3]);
+        return {
+          prompt: `Q is ${a} cm from A and ${b} cm from B. Is it on the bisector?`,
+          answer: same ? "Yes" : "No",
+        };
+      },
+    },
     { prompt: "Why must the compass open more than half of AB?", answer: "So the arcs meet" },
   ],
   contexts: [
@@ -489,9 +618,32 @@ const angleBisector: TeachPlan = {
     answer: "Two angles of 55°",
   },
   change: [
-    { prompt: "Bisect 70°. Each half?", answer: "35°" },
-    { prompt: "Bisect 35°. Each half?", changed: "Half again.", answer: "17.5°" },
-    { prompt: "Bisect 60°, then a half again. Each piece?", changed: "Twice.", answer: "15°" },
+    {
+      prompt: "Bisect 70°. Each half?",
+      answer: "35°",
+      vary: (r) => {
+        const a = r.pick(range(10, 85).map((k) => 2 * k));
+        return { prompt: `Bisect ${a}°. Each half?`, answer: `${a / 2}°` };
+      },
+    },
+    {
+      prompt: "Bisect 35°. Each half?",
+      changed: "Half again.",
+      answer: "17.5°",
+      vary: (r) => {
+        const a = r.pick(range(10, 85).map((k) => 2 * k + 1));
+        return { prompt: `Bisect ${a}°. Each half?`, answer: `${tn(a / 2)}°` };
+      },
+    },
+    {
+      prompt: "Bisect 60°, then a half again. Each piece?",
+      changed: "Twice.",
+      answer: "15°",
+      vary: (r) => {
+        const a = r.pick(range(5, 40).map((k) => 4 * k));
+        return { prompt: `Bisect ${a}°, then a half again. Each piece?`, answer: `${a / 4}°` };
+      },
+    },
     { prompt: "Bisect 180°. Each half?", changed: "A straight angle.", answer: "90°" },
     {
       prompt: "Zoe joins the two first crossings. A bisector?",
@@ -500,7 +652,14 @@ const angleBisector: TeachPlan = {
     },
   ],
   unknown: [
-    { prompt: "Each half is 25°. The whole angle?", answer: "50°" },
+    {
+      prompt: "Each half is 25°. The whole angle?",
+      answer: "50°",
+      vary: (r) => {
+        const h = r.int(10, 85);
+        return { prompt: `Each half is ${h}°. The whole angle?`, answer: `${2 * h}°` };
+      },
+    },
     { prompt: "Points on an angle bisector are equally far from…", answer: "Both arms" },
     { prompt: "How do you make 30° with compasses only?", answer: "Construct 60°, then bisect it" },
     { prompt: "Bisecting 180° gives which construction?", answer: "A perpendicular" },
@@ -612,23 +771,89 @@ const shortest: TeachPlan = {
     answer: "3 units",
   },
   change: [
-    { prompt: "From (4, 6) to the x-axis?", answer: "6" },
-    { prompt: "From (4, −6) to the x-axis?", changed: "Below the axis.", answer: "6" },
-    { prompt: "From (4, 6) to the y-axis?", changed: "The other axis.", answer: "4" },
-    { prompt: "From (4, 6) to the line $y = 2$?", changed: "A different line.", answer: "4" },
-    { prompt: "From (4, 6) to the line $x = 7$?", changed: "An upright line.", answer: "3" },
+    {
+      prompt: "From (4, 6) to the x-axis?",
+      answer: "6",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return { prompt: `From ${pt(a, b)} to the x-axis?`, answer: `${b}` };
+      },
+    },
+    {
+      prompt: "From (4, −6) to the x-axis?",
+      changed: "Below the axis.",
+      answer: "6",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return { prompt: `From ${pt(r.bool() ? a : -a, -b)} to the x-axis?`, answer: `${b}` };
+      },
+    },
+    {
+      prompt: "From (4, 6) to the y-axis?",
+      changed: "The other axis.",
+      answer: "4",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return { prompt: `From ${pt(a, b)} to the y-axis?`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "From (4, 6) to the line $y = 2$?",
+      changed: "A different line.",
+      answer: "4",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 9), r.int(1, 9), r.int(-3, 8)];
+        if (b === c) reject();
+        return {
+          prompt: `From ${pt(a, b)} to the line $y = ${ln(c)}$?`,
+          answer: `${Math.abs(b - c)}`,
+        };
+      },
+    },
+    {
+      prompt: "From (4, 6) to the line $x = 7$?",
+      changed: "An upright line.",
+      answer: "3",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 9), r.int(1, 9), r.int(-3, 10)];
+        if (a === c) reject();
+        return {
+          prompt: `From ${pt(a, b)} to the line $x = ${ln(c)}$?`,
+          answer: `${Math.abs(a - c)}`,
+        };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "A point is 5 from the x-axis, on the line x = 2, above. Where is it?",
       answer: "(2, 5)",
+      vary: (r) => {
+        const [d, x] = [r.int(1, 9), r.int(-6, 6)];
+        const above = r.bool();
+        return {
+          prompt: `A point is ${d} from the x-axis, on the line x = ${tn(x)}, ${above ? "above" : "below"}. Where is it?`,
+          answer: pt(x, above ? d : -d),
+        };
+      },
     },
     {
       prompt: "Why is a slanted path longer?",
       answer: "It's the hypotenuse of a right-angled triangle",
     },
     { prompt: "The shortest path from a point to a line is…", answer: "Perpendicular to it" },
-    { prompt: "A point is 3 from the y-axis, at y = 1, on the left. Where?", answer: "(−3, 1)" },
+    {
+      prompt: "A point is 3 from the y-axis, at y = 1, on the left. Where?",
+      answer: "(−3, 1)",
+      vary: (r) => {
+        const [d, y] = [r.int(1, 9), r.int(-6, 6)];
+        const left = r.bool();
+        return {
+          prompt: `A point is ${d} from the y-axis, at y = ${tn(y)}, on the ${left ? "left" : "right"}. Where?`,
+          answer: pt(left ? -d : d, y),
+        };
+      },
+    },
   ],
   contexts: [
     {

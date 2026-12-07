@@ -1,6 +1,7 @@
 // Teacher plans for Year 8, Data and probability: bar charts, pie charts, vertical line charts,
 // scatter graphs, correlation, and the missing probability. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, dec, range, reject, draw, pt } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 const FRUIT: Picture = {
@@ -130,30 +131,132 @@ const barCharts: TeachPlan = {
     answer: "1",
   },
   change: [
-    { prompt: "How many chose apple?", picture: FRUIT, answer: "8" },
-    { prompt: "How many chose grape?", picture: FRUIT, changed: "A shorter bar.", answer: "3" },
-    { prompt: "Apple or grape?", picture: FRUIT, changed: "Two bars added.", answer: "11" },
+    {
+      prompt: "How many chose apple?",
+      picture: FRUIT,
+      answer: "8",
+      vary: (r) => {
+        const [a, b, g, o] = [r.int(1, 10), r.int(1, 10), r.int(1, 10), r.int(1, 10)];
+        const bars = [
+          { label: "Apple", value: a },
+          { label: "Banana", value: b },
+          { label: "Grape", value: g },
+          { label: "Orange", value: o },
+        ];
+        return {
+          prompt: "How many chose apple?",
+          picture: { kind: "bar-chart", bars, max: 10, step: 2, axis: "Pupils" },
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "How many chose grape?",
+      picture: FRUIT,
+      changed: "A shorter bar.",
+      answer: "3",
+      vary: (r) => {
+        const [a, b, g, o] = [r.int(1, 10), r.int(1, 10), r.int(1, 10), r.int(1, 10)];
+        const bars = [
+          { label: "Apple", value: a },
+          { label: "Banana", value: b },
+          { label: "Grape", value: g },
+          { label: "Orange", value: o },
+        ];
+        return {
+          prompt: "How many chose grape?",
+          picture: { kind: "bar-chart", bars, max: 10, step: 2, axis: "Pupils" },
+          answer: `${g}`,
+        };
+      },
+    },
+    {
+      prompt: "Apple or grape?",
+      picture: FRUIT,
+      changed: "Two bars added.",
+      answer: "11",
+      vary: (r) => {
+        const [a, b, g, o] = [r.int(1, 10), r.int(1, 10), r.int(1, 10), r.int(1, 10)];
+        const bars = [
+          { label: "Apple", value: a },
+          { label: "Banana", value: b },
+          { label: "Grape", value: g },
+          { label: "Orange", value: o },
+        ];
+        return {
+          prompt: "Apple or grape?",
+          picture: { kind: "bar-chart", bars, max: 10, step: 2, axis: "Pupils" },
+          answer: `${a + g}`,
+        };
+      },
+    },
     {
       prompt: "How many more chose orange than grape?",
       picture: FRUIT,
       changed: "A difference.",
       answer: "3",
+      vary: (r) => {
+        const [a, b, g, o] = [r.int(1, 10), r.int(1, 10), r.int(1, 8), r.int(3, 10)];
+        if (o <= g) reject();
+        const bars = [
+          { label: "Apple", value: a },
+          { label: "Banana", value: b },
+          { label: "Grape", value: g },
+          { label: "Orange", value: o },
+        ];
+        return {
+          prompt: "How many more chose orange than grape?",
+          picture: { kind: "bar-chart", bars, max: 10, step: 2, axis: "Pupils" },
+          answer: `${o - g}`,
+        };
+      },
     },
     {
       prompt: "How many did not choose apple?",
       picture: FRUIT,
       changed: "From the total.",
       answer: "14",
+      vary: (r) => {
+        const [a, b, g, o] = [r.int(1, 10), r.int(1, 10), r.int(1, 10), r.int(1, 10)];
+        const bars = [
+          { label: "Apple", value: a },
+          { label: "Banana", value: b },
+          { label: "Grape", value: g },
+          { label: "Orange", value: o },
+        ];
+        return {
+          prompt: "How many did not choose apple?",
+          picture: { kind: "bar-chart", bars, max: 10, step: 2, axis: "Pupils" },
+          answer: `${b + g + o}`,
+        };
+      },
     },
   ],
   unknown: [
     {
       prompt: "22 pupils were asked. Apple 8, banana 5, orange 6. How many chose grape?",
       answer: "3",
+      vary: (r) => {
+        const [a, b, g, o] = [r.int(2, 12), r.int(2, 12), r.int(2, 12), r.int(2, 12)];
+        return {
+          prompt: `${a + b + g + o} pupils were asked. Apple ${a}, banana ${b}, orange ${o}. How many chose grape?`,
+          answer: `${g}`,
+        };
+      },
     },
     { prompt: "Twice as many chose apple as chose which fruit?", answer: "None: no bar is 4" },
     { prompt: "In a frequency table, the frequencies add up to…", answer: "The total counted" },
-    { prompt: "The scale goes up in 5s. A bar is 3 squares. Its value?", answer: "15" },
+    {
+      prompt: "The scale goes up in 5s. A bar is 3 squares. Its value?",
+      answer: "15",
+      vary: (r) => {
+        const [s, n] = [r.pick([2, 4, 5, 10, 20, 25]), r.int(2, 9)];
+        return {
+          prompt: `The scale goes up in ${s}s. A bar is ${n} squares. Its value?`,
+          answer: `${s * n}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -259,17 +362,103 @@ const pieCharts: TeachPlan = {
     answer: "144°, 90°, 72°, 54°",
   },
   change: [
-    { prompt: "Degrees for one person, out of 30?", answer: "12°" },
-    { prompt: "Out of 60?", changed: "Twice the people.", answer: "6°" },
-    { prompt: "Out of 10?", changed: "Fewer people.", answer: "36°" },
-    { prompt: "Out of 360?", changed: "One degree each.", answer: "1°" },
-    { prompt: "Out of 45?", changed: "Not a factor you know well.", answer: "8°" },
+    {
+      prompt: "Degrees for one person, out of 30?",
+      answer: "12°",
+      vary: (r) => {
+        const n = r.pick([12, 18, 20, 24, 36, 40, 45, 60, 72, 90, 120]);
+        return { prompt: `Degrees for one person, out of ${n}?`, answer: `${360 / n}°` };
+      },
+    },
+    {
+      prompt: "Out of 60?",
+      changed: "Twice the people.",
+      answer: "6°",
+      vary: (r) => {
+        const n = r.pick([12, 18, 20, 24, 36, 40, 45, 72, 90, 120]);
+        return { prompt: `Out of ${n}?`, answer: `${360 / n}°` };
+      },
+    },
+    {
+      prompt: "Out of 10?",
+      changed: "Fewer people.",
+      answer: "36°",
+      vary: (r) => {
+        const n = r.pick([4, 5, 6, 8, 9, 12, 15, 18, 20]);
+        return { prompt: `Out of ${n}?`, answer: `${360 / n}°` };
+      },
+    },
+    {
+      prompt: "Out of 360?",
+      changed: "One degree each.",
+      answer: "1°",
+      vary: (r) => {
+        const n = r.pick([180, 120, 90, 72, 40, 36]);
+        return { prompt: `Out of ${n}?`, answer: `${360 / n}°` };
+      },
+    },
+    {
+      prompt: "Out of 45?",
+      changed: "Not a factor you know well.",
+      answer: "8°",
+      vary: (r) => {
+        const n = r.pick([24, 36, 40, 60, 72, 90, 120]);
+        return { prompt: `Out of ${n}?`, answer: `${360 / n}°` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A slice is 120° of a pie chart of 30. How many people?", answer: "10" },
-    { prompt: "Half the pie chart is one slice. Its angle?", answer: "180°" },
-    { prompt: "A pictogram box is 6 cars. Two and a half boxes?", answer: "15 cars" },
-    { prompt: "Slices are 100°, 80° and x. Find x.", answer: "180°" },
+    {
+      prompt: "A slice is 120° of a pie chart of 30. How many people?",
+      answer: "10",
+      vary: (r) => {
+        const n = r.pick([20, 24, 30, 36, 40, 45, 60, 72, 90]);
+        const k = r.int(2, Math.floor(n / 3));
+        return {
+          prompt: `A slice is ${(k * 360) / n}° of a pie chart of ${n}. How many people?`,
+          answer: `${k}`,
+        };
+      },
+    },
+    {
+      prompt: "Half the pie chart is one slice. Its angle?",
+      answer: "180°",
+      vary: (r) => {
+        const [words, a] = r.pick([
+          ["A quarter of", 90],
+          ["A third of", 120],
+          ["Three quarters of", 270],
+          ["A sixth of", 60],
+          ["A tenth of", 36],
+          ["An eighth of", 45],
+          ["A fifth of", 72],
+        ] as const);
+        return { prompt: `${words} the pie chart is one slice. Its angle?`, answer: `${a}°` };
+      },
+    },
+    {
+      prompt: "A pictogram box is 6 cars. Two and a half boxes?",
+      answer: "15 cars",
+      vary: (r) => {
+        const k = r.pick([2, 4, 6, 8, 10, 12, 20]);
+        const [words, n] = r.pick([
+          ["One and a half", 1.5],
+          ["Two and a half", 2.5],
+          ["Three and a half", 3.5],
+          ["Four and a half", 4.5],
+        ] as const);
+        return { prompt: `A pictogram box is ${k} cars. ${words} boxes?`, answer: `${k * n} cars` };
+      },
+    },
+    {
+      prompt: "Slices are 100°, 80° and x. Find x.",
+      answer: "180°",
+      vary: (r) => {
+        const [a, b] = [r.int(4, 16) * 10, r.int(3, 12) * 10];
+        if (a + b >= 330) reject();
+        return { prompt: `Slices are ${a}°, ${b}° and x. Find x.`, answer: `${360 - a - b}°` };
+      },
+    },
   ],
   contexts: [
     {
@@ -380,30 +569,69 @@ const lineCharts: TeachPlan = {
     answer: "6",
   },
   change: [
-    { prompt: "The mode: 0 goals 3, 1 goal 5, 2 goals 4.", answer: "1 goal" },
+    {
+      prompt: "The mode: 0 goals 3, 1 goal 5, 2 goals 4.",
+      answer: "1 goal",
+      vary: (r) => {
+        const [p, q, s] = draw(r, range(1, 9), 3, (x, y, z) => y > x && y > z);
+        return { prompt: `The mode: 0 goals ${p}, 1 goal ${q}, 2 goals ${s}.`, answer: "1 goal" };
+      },
+    },
     {
       prompt: "The mode: 0 goals 3, 1 goal 4, 2 goals 6.",
       changed: "A taller line at 2.",
       answer: "2 goals",
+      vary: (r) => {
+        const [p, q, s] = draw(r, range(1, 9), 3, (x, y, z) => z > x && z > y);
+        return { prompt: `The mode: 0 goals ${p}, 1 goal ${q}, 2 goals ${s}.`, answer: "2 goals" };
+      },
     },
     {
       prompt: "The mode: 0 goals 6, 1 goal 4, 2 goals 3.",
       changed: "Tallest at 0.",
       answer: "0 goals",
+      vary: (r) => {
+        const [p, q, s] = draw(r, range(1, 9), 3, (x, y, z) => x > y && x > z);
+        return { prompt: `The mode: 0 goals ${p}, 1 goal ${q}, 2 goals ${s}.`, answer: "0 goals" };
+      },
     },
     {
       prompt: "The mode: 0 goals 5, 1 goal 5, 2 goals 2.",
       changed: "A tie.",
       answer: "0 and 1 goals",
+      vary: (r) => {
+        const [p, s] = draw(r, range(1, 9), 2, (x, y) => x > y);
+        return {
+          prompt: `The mode: 0 goals ${p}, 1 goal ${p}, 2 goals ${s}.`,
+          answer: "0 and 1 goals",
+        };
+      },
     },
     {
       prompt: "Total goals: 1 goal 5 times, 2 goals 4 times.",
       changed: "A total, not a mode.",
       answer: "13",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `Total goals: 1 goal ${a} times, 2 goals ${b} times.`,
+          answer: `${a + 2 * b}`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "14 matches: 3 with 0, 5 with 1, 2 with 3. How many with 2?", answer: "4" },
+    {
+      prompt: "14 matches: 3 with 0, 5 with 1, 2 with 3. How many with 2?",
+      answer: "4",
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(1, 8), r.int(1, 8), r.int(1, 8), r.int(1, 8)];
+        return {
+          prompt: `${a + b + c + d} matches: ${a} with 0, ${b} with 1, ${d} with 3. How many with 2?`,
+          answer: `${c}`,
+        };
+      },
+    },
     { prompt: "How many matches had no goals?", answer: "3" },
     { prompt: "Vertical line charts suit data that is…", answer: "Whole-number counts" },
     { prompt: "The mean goals per match, to 1 d.p.?", answer: "1.4" },
@@ -518,18 +746,63 @@ const scatter: TeachPlan = {
     answer: "Rising: more revision, higher scores",
   },
   change: [
-    { prompt: "7 hours, scored 8. The point?", answer: "(7, 8)" },
-    { prompt: "Scored 8, after 7 hours.", changed: "Said the other way.", answer: "(7, 8)" },
+    {
+      prompt: "7 hours, scored 8. The point?",
+      answer: "(7, 8)",
+      vary: (r) => {
+        const [h, s] = [r.int(1, 10), r.int(1, 10)];
+        return { prompt: `${h} hours, scored ${s}. The point?`, answer: pt(h, s) };
+      },
+    },
+    {
+      prompt: "Scored 8, after 7 hours.",
+      changed: "Said the other way.",
+      answer: "(7, 8)",
+      vary: (r) => {
+        const [h, s] = [r.int(1, 10), r.int(1, 10)];
+        return { prompt: `Scored ${s}, after ${h} hours.`, answer: pt(h, s) };
+      },
+    },
     {
       prompt: "Score across, hours up: 7 hours, scored 8.",
       changed: "Axes swapped.",
       answer: "(8, 7)",
+      vary: (r) => {
+        const [h, s] = draw(r, range(1, 10), 2);
+        return { prompt: `Score across, hours up: ${h} hours, scored ${s}.`, answer: pt(s, h) };
+      },
     },
-    { prompt: "0 hours, scored 2.", changed: "A zero.", answer: "(0, 2)" },
-    { prompt: "3.5 hours, scored 6.", changed: "Half an hour.", answer: "(3.5, 6)" },
+    {
+      prompt: "0 hours, scored 2.",
+      changed: "A zero.",
+      answer: "(0, 2)",
+      vary: (r) => {
+        const s = r.int(0, 10);
+        return { prompt: `0 hours, scored ${s}.`, answer: pt(0, s) };
+      },
+    },
+    {
+      prompt: "3.5 hours, scored 6.",
+      changed: "Half an hour.",
+      answer: "(3.5, 6)",
+      vary: (r) => {
+        const [h, s] = [r.int(0, 9) + 0.5, r.int(1, 10)];
+        return { prompt: `${tn(h)} hours, scored ${s}.`, answer: pt(h, s) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A point is at (6, 7). How long did they revise?", answer: "6 hours" },
+    {
+      prompt: "A point is at (6, 7). How long did they revise?",
+      answer: "6 hours",
+      vary: (r) => {
+        const [h, s] = [r.int(1, 10), r.int(1, 10)];
+        return {
+          prompt: `A point is at ${pt(h, s)}. How long did they revise?`,
+          answer: `${h} hours`,
+        };
+      },
+    },
     { prompt: "Each point on a scatter graph is…", answer: "One pair of values" },
     { prompt: "Two pupils both revised 3 hours. How many points?", answer: "Two" },
     {
@@ -773,23 +1046,109 @@ const missingProbability: TeachPlan = {
     answer: "0.3",
   },
   change: [
-    { prompt: "Red 0.5, blue 0.3, green the rest. P(green)?", answer: "0.2" },
-    { prompt: "Red 0.5, blue 0.5, green the rest?", changed: "Nothing left.", answer: "0" },
-    { prompt: "Red 0.05, blue 0.3?", changed: "A small first one.", answer: "0.65" },
+    {
+      prompt: "Red 0.5, blue 0.3, green the rest. P(green)?",
+      answer: "0.2",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 7), r.int(1, 7)];
+        if (a + b >= 10) reject();
+        return {
+          prompt: `Red ${tn(dec(a, 1))}, blue ${tn(dec(b, 1))}, green the rest. P(green)?`,
+          answer: tn(dec(10 - a - b, 1)),
+        };
+      },
+    },
+    {
+      prompt: "Red 0.5, blue 0.5, green the rest?",
+      changed: "Nothing left.",
+      answer: "0",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        if (a === 5) reject();
+        return {
+          prompt: `Red ${tn(dec(a, 1))}, blue ${tn(dec(10 - a, 1))}, green the rest?`,
+          answer: "0",
+        };
+      },
+    },
+    {
+      prompt: "Red 0.05, blue 0.3?",
+      changed: "A small first one.",
+      answer: "0.65",
+      vary: (r) => {
+        const [a, b] = [r.pick([5, 15, 25, 35, 45]), r.int(1, 5) * 10];
+        return {
+          prompt: `Red ${tn(dec(a, 2))}, blue ${tn(dec(b, 2))}?`,
+          answer: tn(dec(100 - a - b, 2)),
+        };
+      },
+    },
     {
       prompt: "Red 0.25, blue 0.25, yellow 0.25, green the rest?",
       changed: "Four outcomes.",
       answer: "0.25",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 4), r.int(1, 4), r.int(1, 4)];
+        if (a + b + c >= 10) reject();
+        return {
+          prompt: `Red ${tn(dec(a, 1))}, blue ${tn(dec(b, 1))}, yellow ${tn(dec(c, 1))}, green the rest?`,
+          answer: tn(dec(10 - a - b - c, 1)),
+        };
+      },
     },
-    { prompt: "Red 0.4, green x, blue x?", changed: "Two equal unknowns.", answer: "0.3 each" },
+    {
+      prompt: "Red 0.4, green x, blue x?",
+      changed: "Two equal unknowns.",
+      answer: "0.3 each",
+      vary: (r) => {
+        const a = r.pick([10, 20, 30, 40, 50, 60, 70, 80]);
+        return {
+          prompt: `Red ${tn(dec(a, 2))}, green x, blue x?`,
+          answer: `${tn((100 - a) / 200)} each`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "P(late) = 0.15. P(not late)?", answer: "0.85" },
-    { prompt: "P(not win) = 0.7. P(win)?", answer: "0.3" },
-    { prompt: "Red is 3 times as likely as blue; only red or blue. P(red)?", answer: "0.75" },
+    {
+      prompt: "P(late) = 0.15. P(not late)?",
+      answer: "0.85",
+      vary: (r) => {
+        const p = r.int(1, 99);
+        if (p % 10 === 0) reject();
+        return { prompt: `P(late) = ${tn(dec(p, 2))}. P(not late)?`, answer: tn(dec(100 - p, 2)) };
+      },
+    },
+    {
+      prompt: "P(not win) = 0.7. P(win)?",
+      answer: "0.3",
+      vary: (r) => {
+        const p = r.int(1, 9);
+        return { prompt: `P(not win) = ${tn(dec(p, 1))}. P(win)?`, answer: tn(dec(10 - p, 1)) };
+      },
+    },
+    {
+      prompt: "Red is 3 times as likely as blue; only red or blue. P(red)?",
+      answer: "0.75",
+      vary: (r) => {
+        const k = r.pick([3, 4, 9, 19, 24, 49]);
+        return {
+          prompt: `Red is ${k} times as likely as blue; only red or blue. P(red)?`,
+          answer: tn(k / (k + 1)),
+        };
+      },
+    },
     {
       prompt: "Can probabilities 0.5, 0.3 and 0.4 be all the outcomes?",
       answer: "No: they add to 1.2",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 6), r.int(1, 6), r.int(1, 6)];
+        const s = a + b + c;
+        return {
+          prompt: `Can probabilities ${tn(dec(a, 1))}, ${tn(dec(b, 1))} and ${tn(dec(c, 1))} be all the outcomes?`,
+          answer: s === 10 ? "Yes: they add to 1" : `No: they add to ${tn(dec(s, 1))}`,
+        };
+      },
     },
   ],
   contexts: [

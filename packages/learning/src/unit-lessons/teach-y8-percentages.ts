@@ -1,6 +1,7 @@
 // Teacher plans for Year 8, Percentages: one amount as a percentage of another, changing by a
 // percentage, finding the original, and simple interest. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, dec, range, gbp } from "./vary.ts";
 
 const ofAnother: TeachPlan = {
   lesson: "y8-percentages/of-another",
@@ -86,16 +87,83 @@ const ofAnother: TeachPlan = {
     answer: "80%",
   },
   change: [
-    { prompt: "What percentage is 9 out of 12?", answer: "75%" },
-    { prompt: "What percentage is 9 out of 36?", changed: "A bigger whole.", answer: "25%" },
-    { prompt: "What percentage is 9 out of 9?", changed: "The part is the whole.", answer: "100%" },
-    { prompt: "What percentage is 18 out of 12?", changed: "The part is bigger.", answer: "150%" },
-    { prompt: "What percentage of £2 is 50p?", changed: "Different units.", answer: "25%" },
+    {
+      prompt: "What percentage is 9 out of 12?",
+      answer: "75%",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90]);
+        const n = r.pick(range(2, 60).filter((x) => (x * p) % 100 === 0));
+        return { prompt: `What percentage is ${(n * p) / 100} out of ${n}?`, answer: `${p}%` };
+      },
+    },
+    {
+      prompt: "What percentage is 9 out of 36?",
+      changed: "A bigger whole.",
+      answer: "25%",
+      vary: (r) => {
+        const p = r.pick([5, 10, 15, 20, 25, 30, 40, 60, 75]);
+        const n = r.pick(range(10, 80).filter((x) => (x * p) % 100 === 0));
+        return { prompt: `What percentage is ${(n * p) / 100} out of ${n}?`, answer: `${p}%` };
+      },
+    },
+    {
+      prompt: "What percentage is 9 out of 9?",
+      changed: "The part is the whole.",
+      answer: "100%",
+      vary: (r) => {
+        const n = r.int(2, 50);
+        return { prompt: `What percentage is ${n} out of ${n}?`, answer: "100%" };
+      },
+    },
+    {
+      prompt: "What percentage is 18 out of 12?",
+      changed: "The part is bigger.",
+      answer: "150%",
+      vary: (r) => {
+        const p = r.pick([110, 120, 125, 150, 175, 200, 250, 300]);
+        const n = r.pick(range(2, 40).filter((x) => (x * p) % 100 === 0));
+        return { prompt: `What percentage is ${(n * p) / 100} out of ${n}?`, answer: `${p}%` };
+      },
+    },
+    {
+      prompt: "What percentage of £2 is 50p?",
+      changed: "Different units.",
+      answer: "25%",
+      vary: (r) => {
+        const a = r.int(1, 10);
+        const p = r.pick([5, 10, 20, 25, 50, 75].filter((x) => a * x < 100));
+        return { prompt: `What percentage of £${a} is ${a * p}p?`, answer: `${p}%` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "15 is 30% of what number?", answer: "50" },
-    { prompt: "What is 30% of 50?", answer: "15" },
-    { prompt: "A part of 80 is 25%. What is the part?", answer: "20" },
+    {
+      prompt: "15 is 30% of what number?",
+      answer: "50",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50, 60, 75, 80]);
+        const w = r.pick(range(4, 120).filter((x) => (x * p) % 100 === 0));
+        return { prompt: `${(w * p) / 100} is ${p}% of what number?`, answer: `${w}` };
+      },
+    },
+    {
+      prompt: "What is 30% of 50?",
+      answer: "15",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50, 60, 75, 80]);
+        const w = r.pick(range(4, 120).filter((x) => (x * p) % 100 === 0));
+        return { prompt: `What is ${p}% of ${w}?`, answer: `${(w * p) / 100}` };
+      },
+    },
+    {
+      prompt: "A part of 80 is 25%. What is the part?",
+      answer: "20",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50, 60, 75, 80]);
+        const w = r.pick(range(4, 120).filter((x) => (x * p) % 100 === 0));
+        return { prompt: `A part of ${w} is ${p}%. What is the part?`, answer: `${(w * p) / 100}` };
+      },
+    },
     { prompt: "Can a part be more than 100% of a whole?", answer: "Yes, if it's bigger" },
   ],
   contexts: [
@@ -199,21 +267,101 @@ const change: TeachPlan = {
     answer: "£90",
   },
   change: [
-    { prompt: "The multiplier for a 4% rise?", answer: "1.04" },
-    { prompt: "The multiplier for a 40% rise?", changed: "Ten times the change.", answer: "1.4" },
-    { prompt: "The multiplier for a 40% fall?", changed: "Down, not up.", answer: "0.6" },
-    { prompt: "The multiplier for a 100% rise?", changed: "Doubling.", answer: "2" },
+    {
+      prompt: "The multiplier for a 4% rise?",
+      answer: "1.04",
+      vary: (r) => {
+        const p = r.int(1, 9);
+        return { prompt: `The multiplier for a ${p}% rise?`, answer: tn(dec(100 + p, 2)) };
+      },
+    },
+    {
+      prompt: "The multiplier for a 40% rise?",
+      changed: "Ten times the change.",
+      answer: "1.4",
+      vary: (r) => {
+        const p = r.pick([10, 15, 20, 25, 30, 35, 45, 50, 60, 70, 75, 80, 90]);
+        return { prompt: `The multiplier for a ${p}% rise?`, answer: tn(dec(100 + p, 2)) };
+      },
+    },
+    {
+      prompt: "The multiplier for a 40% fall?",
+      changed: "Down, not up.",
+      answer: "0.6",
+      vary: (r) => {
+        const p = r.pick([5, 10, 15, 20, 25, 30, 35, 45, 50, 60, 70, 75, 80, 90]);
+        return { prompt: `The multiplier for a ${p}% fall?`, answer: tn(dec(100 - p, 2)) };
+      },
+    },
+    {
+      prompt: "The multiplier for a 100% rise?",
+      changed: "Doubling.",
+      answer: "2",
+      vary: (r) => {
+        const p = r.pick([120, 125, 150, 175, 200, 250, 300, 400, 500]);
+        return { prompt: `The multiplier for a ${p}% rise?`, answer: tn(dec(100 + p, 2)) };
+      },
+    },
     {
       prompt: "The multiplier for a 2.5% rise?",
       changed: "A decimal percentage.",
       answer: "1.025",
+      vary: (r) => {
+        const q = r.pick([15, 25, 35, 45, 55, 65, 75, 85, 95, 125, 175]);
+        return {
+          prompt: `The multiplier for a ${tn(dec(q, 1))}% rise?`,
+          answer: tn(dec(1000 + q, 3)),
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "A price is multiplied by 0.8. What happened?", answer: "A 20% decrease" },
-    { prompt: "A price is multiplied by 1.15. What happened?", answer: "A 15% increase" },
-    { prompt: "£50 rises to £60. What is the percentage increase?", answer: "20%" },
-    { prompt: "£80 falls to £60. What is the percentage decrease?", answer: "25%" },
+    {
+      prompt: "A price is multiplied by 0.8. What happened?",
+      answer: "A 20% decrease",
+      vary: (r) => {
+        const p = r.pick([5, 10, 15, 20, 25, 30, 40, 50, 60, 75]);
+        return {
+          prompt: `A price is multiplied by ${tn(dec(100 - p, 2))}. What happened?`,
+          answer: `A ${p}% decrease`,
+        };
+      },
+    },
+    {
+      prompt: "A price is multiplied by 1.15. What happened?",
+      answer: "A 15% increase",
+      vary: (r) => {
+        const p = r.pick([5, 10, 15, 20, 25, 30, 40, 50, 60, 75]);
+        return {
+          prompt: `A price is multiplied by ${tn(dec(100 + p, 2))}. What happened?`,
+          answer: `A ${p}% increase`,
+        };
+      },
+    },
+    {
+      prompt: "£50 rises to £60. What is the percentage increase?",
+      answer: "20%",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50, 75]);
+        const a = r.pick(range(10, 200).filter((x) => (x * p) % 100 === 0));
+        return {
+          prompt: `£${a} rises to £${a + (a * p) / 100}. What is the percentage increase?`,
+          answer: `${p}%`,
+        };
+      },
+    },
+    {
+      prompt: "£80 falls to £60. What is the percentage decrease?",
+      answer: "25%",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50, 75]);
+        const a = r.pick(range(10, 200).filter((x) => (x * p) % 100 === 0));
+        return {
+          prompt: `£${a} falls to £${a - (a * p) / 100}. What is the percentage decrease?`,
+          answer: `${p}%`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -319,27 +467,125 @@ const original: TeachPlan = {
     answer: "£50",
   },
   change: [
-    { prompt: "After 20% off, a top is £40. Before?", answer: "£50" },
+    {
+      prompt: "After 20% off, a top is £40. Before?",
+      answer: "£50",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40]);
+        const o = r.pick(range(10, 150).filter((x) => (x * p) % 100 === 0));
+        const thing = r.pick(["a top", "a coat", "a game", "a bike", "a lamp"]);
+        return {
+          prompt: `After ${p}% off, ${thing} is £${o - (o * p) / 100}. Before?`,
+          answer: `£${o}`,
+        };
+      },
+    },
     {
       prompt: "After 20% off, a top is £48. Before?",
       changed: "A different sale price.",
       answer: "£60",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40]);
+        const o = r.pick(range(10, 150).filter((x) => (x * p) % 100 === 0));
+        const thing = r.pick(["a top", "a coat", "a game", "a bike", "a lamp"]);
+        return {
+          prompt: `After ${p}% off, ${thing} is £${o - (o * p) / 100}. Before?`,
+          answer: `£${o}`,
+        };
+      },
     },
     {
       prompt: "After a 20% rise, a top is £48. Before?",
       changed: "A rise, not a fall.",
       answer: "£40",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50]);
+        const o = r.pick(range(10, 150).filter((x) => (x * p) % 100 === 0));
+        const thing = r.pick(["a top", "a coat", "a game", "a bike", "a lamp"]);
+        return {
+          prompt: `After a ${p}% rise, ${thing} is £${o + (o * p) / 100}. Before?`,
+          answer: `£${o}`,
+        };
+      },
     },
-    { prompt: "With 20% VAT, a top is £48. Before VAT?", changed: "VAT is a rise.", answer: "£40" },
-    { prompt: "After 50% off, a top is £48. Before?", changed: "Half price.", answer: "£96" },
+    {
+      prompt: "With 20% VAT, a top is £48. Before VAT?",
+      changed: "VAT is a rise.",
+      answer: "£40",
+      vary: (r) => {
+        const o = r.pick(range(10, 150).filter((x) => x % 5 === 0));
+        const thing = r.pick(["a top", "a coat", "a game", "a bike", "a lamp"]);
+        return {
+          prompt: `With 20% VAT, ${thing} is £${(o * 6) / 5}. Before VAT?`,
+          answer: `£${o}`,
+        };
+      },
+    },
+    {
+      prompt: "After 50% off, a top is £48. Before?",
+      changed: "Half price.",
+      answer: "£96",
+      vary: (r) => {
+        const p = r.pick([50, 60, 75, 80]);
+        const o = r.pick(range(10, 200).filter((x) => (x * p) % 100 === 0));
+        const thing = r.pick(["a top", "a coat", "a game", "a bike", "a lamp"]);
+        return {
+          prompt: `After ${p}% off, ${thing} is £${o - (o * p) / 100}. Before?`,
+          answer: `£${o}`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A £50 top is 20% off. The sale price?", answer: "£40" },
-    { prompt: "A top goes from £50 to £40. The percentage off?", answer: "20%" },
-    { prompt: "A top is £40 after a cut from £50. Check: is $40 \\div 0.8 = 50$?", answer: "Yes" },
+    {
+      prompt: "A £50 top is 20% off. The sale price?",
+      answer: "£40",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50]);
+        const o = r.pick(range(10, 150).filter((x) => (x * p) % 100 === 0));
+        return {
+          prompt: `A £${o} top is ${p}% off. The sale price?`,
+          answer: `£${o - (o * p) / 100}`,
+        };
+      },
+    },
+    {
+      prompt: "A top goes from £50 to £40. The percentage off?",
+      answer: "20%",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50]);
+        const o = r.pick(range(10, 150).filter((x) => (x * p) % 100 === 0));
+        return {
+          prompt: `A top goes from £${o} to £${o - (o * p) / 100}. The percentage off?`,
+          answer: `${p}%`,
+        };
+      },
+    },
+    {
+      prompt: "A top is £40 after a cut from £50. Check: is $40 \\div 0.8 = 50$?",
+      answer: "Yes",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 30, 40, 50]);
+        const o = r.pick(range(10, 150).filter((x) => (x * p) % 100 === 0));
+        const s = o - (o * p) / 100;
+        return {
+          prompt: `A top is £${s} after a cut from £${o}. Check: is $${s} \\div ${ln(dec(100 - p, 2))} = ${o}$?`,
+          answer: "Yes",
+        };
+      },
+    },
     {
       prompt: "Why isn't the original £36 + 25% of £36?",
       answer: "The 25% was of the original, not £36",
+      vary: (r) => {
+        const p = r.pick([10, 20, 25, 40, 50]);
+        const o = r.pick(range(10, 150).filter((x) => (x * p) % 100 === 0));
+        const s = o - (o * p) / 100;
+        return {
+          prompt: `Why isn't the original £${s} + ${p}% of £${s}?`,
+          answer: `The ${p}% was of the original, not £${s}`,
+        };
+      },
     },
   ],
   contexts: [
@@ -439,16 +685,86 @@ const interest: TeachPlan = {
     answer: "£324",
   },
   change: [
-    { prompt: "£600 at 2% for 5 years: the interest?", answer: "£60" },
-    { prompt: "£600 at 2% for 10 years?", changed: "Twice the years.", answer: "£120" },
-    { prompt: "£600 at 4% for 5 years?", changed: "Twice the rate.", answer: "£120" },
-    { prompt: "£1200 at 2% for 5 years?", changed: "Twice the money.", answer: "£120" },
-    { prompt: "£600 at 2% for 6 months?", changed: "Half a year.", answer: "£6" },
+    {
+      prompt: "£600 at 2% for 5 years: the interest?",
+      answer: "£60",
+      vary: (r) => {
+        const [a, p, n] = [r.int(2, 20) * 100, r.int(1, 6), r.int(2, 10)];
+        return { prompt: `£${a} at ${p}% for ${n} years: the interest?`, answer: gbp(a * p * n) };
+      },
+    },
+    {
+      prompt: "£600 at 2% for 10 years?",
+      changed: "Twice the years.",
+      answer: "£120",
+      vary: (r) => {
+        const [a, p, n] = [r.int(2, 20) * 100, r.int(1, 6), r.int(2, 10)];
+        return { prompt: `£${a} at ${p}% for ${n} years?`, answer: gbp(a * p * n) };
+      },
+    },
+    {
+      prompt: "£600 at 4% for 5 years?",
+      changed: "Twice the rate.",
+      answer: "£120",
+      vary: (r) => {
+        const [a, p, n] = [r.int(2, 20) * 100, r.int(1, 6), r.int(2, 10)];
+        return { prompt: `£${a} at ${p}% for ${n} years?`, answer: gbp(a * p * n) };
+      },
+    },
+    {
+      prompt: "£1200 at 2% for 5 years?",
+      changed: "Twice the money.",
+      answer: "£120",
+      vary: (r) => {
+        const [a, p, n] = [r.int(10, 50) * 100, r.int(1, 6), r.int(2, 10)];
+        return { prompt: `£${a} at ${p}% for ${n} years?`, answer: gbp(a * p * n) };
+      },
+    },
+    {
+      prompt: "£600 at 2% for 6 months?",
+      changed: "Half a year.",
+      answer: "£6",
+      vary: (r) => {
+        const [a, p] = [r.int(2, 20) * 100, r.int(1, 6)];
+        const m = r.pick([3, 6, 9]);
+        return { prompt: `£${a} at ${p}% for ${m} months?`, answer: gbp((a * p * m) / 12) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "£400 at 5% simple interest earns £100. How many years?", answer: "5" },
-    { prompt: "£500 earns £60 in 4 years. What rate?", answer: "3%" },
-    { prompt: "An amount at 2% earns £30 in 3 years. How much was put in?", answer: "£500" },
+    {
+      prompt: "£400 at 5% simple interest earns £100. How many years?",
+      answer: "5",
+      vary: (r) => {
+        const [a, p, n] = [r.int(2, 20) * 100, r.int(1, 6), r.int(2, 10)];
+        return {
+          prompt: `£${a} at ${p}% simple interest earns £${(a * p * n) / 100}. How many years?`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "£500 earns £60 in 4 years. What rate?",
+      answer: "3%",
+      vary: (r) => {
+        const [a, p, n] = [r.int(2, 20) * 100, r.int(1, 6), r.int(2, 10)];
+        return {
+          prompt: `£${a} earns £${(a * p * n) / 100} in ${n} years. What rate?`,
+          answer: `${p}%`,
+        };
+      },
+    },
+    {
+      prompt: "An amount at 2% earns £30 in 3 years. How much was put in?",
+      answer: "£500",
+      vary: (r) => {
+        const [a, p, n] = [r.int(2, 20) * 100, r.int(1, 6), r.int(2, 10)];
+        return {
+          prompt: `An amount at ${p}% earns £${(a * p * n) / 100} in ${n} years. How much was put in?`,
+          answer: `£${a}`,
+        };
+      },
+    },
     { prompt: "Does simple interest earn more each year?", answer: "No: the same each year" },
   ],
   contexts: [

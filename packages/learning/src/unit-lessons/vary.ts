@@ -29,7 +29,7 @@ export const MAX_COPIES = 10;
  * the same copies, so a teacher can go back to them.
  */
 export function copiesOf(
-  item: { prompt: Words; vary?: Vary },
+  item: { prompt: Words; picture?: Picture; vary?: Vary },
   count: number,
   seed: string,
 ): Copy[] {
@@ -38,7 +38,7 @@ export function copiesOf(
   // Draw plenty, then choose copies that share as few numbers as possible, so a set of ten
   // doesn't keep coming back to the same few.
   const pool: Copy[] = [];
-  const seen = new Set([item.prompt]);
+  const seen = new Set([keyOf(item)]);
   for (let i = 0; pool.length < count * 6 && i < count * 40; i++) {
     let copy: Copy;
     try {
@@ -47,8 +47,8 @@ export function copiesOf(
       if (e instanceof Reject) continue;
       throw e;
     }
-    if (seen.has(copy.prompt)) continue;
-    seen.add(copy.prompt);
+    if (seen.has(keyOf(copy))) continue;
+    seen.add(keyOf(copy));
     pool.push(copy);
   }
   const used = new Map<string, number>();
@@ -57,19 +57,31 @@ export function copiesOf(
     let best = 0;
     let bestScore = Infinity;
     pool.forEach((c, i) => {
-      const score = numbersIn(c.prompt).reduce((s, n) => s + (used.get(n) ?? 0), 0);
+      const score = numbersOf(c).reduce((s, n) => s + (used.get(n) ?? 0), 0);
       if (score < bestScore) [best, bestScore] = [i, score];
     });
     const [chosen] = pool.splice(best, 1);
     if (!chosen) break;
     copies.push(chosen);
-    for (const n of numbersIn(chosen.prompt)) used.set(n, (used.get(n) ?? 0) + 1);
+    for (const n of numbersOf(chosen)) used.set(n, (used.get(n) ?? 0) + 1);
   }
   return copies;
 }
 
-/** The numbers written in a question, each once. */
-const numbersIn = (text: string) => [...new Set(text.match(/\d+(?:\.\d+)?/g) ?? [])];
+/**
+ * A question as it is seen: its words and its picture, so "Find x." with a new picture is new.
+ * Spelling that renders the same is ignored: \frac{2}{5} is \frac25, and 10^{4} is 10^4.
+ */
+const keyOf = (c: { prompt: Words; picture?: Picture }) => {
+  const words = c.prompt.replace(/\{([^{}\s])\}/g, "$1").replace(/\s+/g, " ");
+  return c.picture ? `${words}|${JSON.stringify(c.picture)}` : words;
+};
+
+/** The numbers in a question, each once; for a picture, those in its answer stand in. */
+const numbersOf = (c: Copy) => {
+  const text = c.picture ? `${c.prompt} ${c.answer}` : c.prompt;
+  return [...new Set(text.match(/\d+(?:\.\d+)?/g) ?? [])];
+};
 
 /** A number without floating-point dust: 0.1 + 0.2 prints as 0.3. */
 const clean = (x: number) => {
@@ -186,6 +198,15 @@ export const list = (items: readonly (string | number)[], last = "or") =>
     ? String(items[0] ?? "")
     : `${items.slice(0, -1).join(", ")} ${last} ${String(items.at(-1))}`;
 
+/** Letters that name a triangle's corners. */
+export const TRIANGLES = [
+  ["A", "B", "C"],
+  ["P", "Q", "R"],
+  ["X", "Y", "Z"],
+  ["D", "E", "F"],
+  ["L", "M", "N"],
+] as const;
+
 /** Letters for algebra. */
 export const VARS = ["a", "b", "c", "k", "m", "n", "p", "t", "x", "y"] as const;
 
@@ -226,3 +247,35 @@ export function an(n: number): string {
 
 /** "A" or "An" before a number, to start a sentence. */
 export const An = (n: number) => (an(n) === "an" ? "An" : "A");
+
+/**
+ * Terms added up as LaTeX, signs tidied and zero terms left out: poly([2, "x^2"], [-3, "x"],
+ * [1, ""]) is 2x^2 - 3x + 1, and poly([1, "x"], [-1, ""]) is x - 1.
+ */
+export function poly(...terms: readonly (readonly [number, string])[]): string {
+  let out = "";
+  for (const [k, v] of terms) {
+    if (k === 0) continue;
+    const size = Math.abs(k) === 1 && v ? "" : ln(Math.abs(k));
+    const sign = k < 0 ? (out ? " - " : "-") : out ? " + " : "";
+    out += `${sign}${size}${v}`;
+  }
+  return out || "0";
+}
+
+/** 1st, 2nd, 3rd, 4th, 11th, 21st… */
+export function ordinal(n: number): string {
+  const teen = Math.floor(n / 10) % 10 === 1;
+  const end = teen ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${end}`;
+}
+
+/** A point in plain text: (2, −3). */
+export const pt = (x: number, y: number) => `(${tn(x)}, ${tn(y)})`;
+
+/** An amount of money from pence: £2.80, £3 when whole, or 35p under a pound if asked. */
+export function gbp(pence: number, smallInPence = false): string {
+  const p = Math.round(pence);
+  if (smallInPence && Math.abs(p) < 100) return `${p}p`;
+  return p % 100 === 0 ? `£${tn(p / 100)}` : `£${(p / 100).toFixed(2)}`;
+}

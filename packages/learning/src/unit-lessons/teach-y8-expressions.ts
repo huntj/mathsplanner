@@ -1,6 +1,7 @@
 // Teacher plans for Year 8, Expressions and sequences: two brackets, brackets with negatives,
 // writing formulae from words, and the nth term. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, range, DIGITS, reject, draw, poly, ordinal } from "./vary.ts";
 
 const twoBrackets: TeachPlan = {
   lesson: "y8-expressions/two-brackets",
@@ -82,31 +83,118 @@ const twoBrackets: TeachPlan = {
     answer: "$x^2 + 9x + 14$",
   },
   change: [
-    { prompt: "Expand $(x + 1)(x + 1)$.", answer: "$x^2 + 2x + 1$" },
+    {
+      prompt: "Expand $(x + 1)(x + 1)$.",
+      answer: "$x^2 + 2x + 1$",
+      vary: (r) => {
+        const a = r.int(1, 9);
+        return {
+          prompt: `Expand $(x + ${a})(x + ${a})$.`,
+          answer: `$${poly([1, "x^2"], [2 * a, "x"], [a * a, ""])}$`,
+        };
+      },
+    },
     {
       prompt: "Expand $(x + 1)(x + 2)$.",
       changed: "One number goes up.",
       answer: "$x^2 + 3x + 2$",
+      vary: (r) => {
+        const [a, b] = draw(r, DIGITS, 2, (x, y) => x < y);
+        return {
+          prompt: `Expand $(x + ${a})(x + ${b})$.`,
+          answer: `$${poly([1, "x^2"], [a + b, "x"], [a * b, ""])}$`,
+        };
+      },
     },
     {
       prompt: "Expand $(x + 1)(x + 10)$.",
       changed: "A bigger number.",
       answer: "$x^2 + 11x + 10$",
+      vary: (r) => {
+        const a = r.int(1, 4);
+        const b = r.int(10, 15);
+        return {
+          prompt: `Expand $(x + ${a})(x + ${b})$.`,
+          answer: `$${poly([1, "x^2"], [a + b, "x"], [a * b, ""])}$`,
+        };
+      },
     },
-    { prompt: "Expand $(x + 6)^2$.", changed: "A square.", answer: "$x^2 + 12x + 36$" },
+    {
+      prompt: "Expand $(x + 6)^2$.",
+      changed: "A square.",
+      answer: "$x^2 + 12x + 36$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Expand $(x + ${a})^2$.`,
+          answer: `$${poly([1, "x^2"], [2 * a, "x"], [a * a, ""])}$`,
+        };
+      },
+    },
     {
       prompt: "Expand $(2x + 1)(x + 3)$.",
       changed: "A number in front of x.",
       answer: "$2x^2 + 7x + 3$",
+      vary: (r) => {
+        const p = r.int(2, 5);
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `Expand $(${p}x + ${a})(x + ${b})$.`,
+          answer: `$${poly([p, "x^2"], [p * b + a, "x"], [a * b, ""])}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "$(x + 2)(x + \\square ) = x^2 + 7x + 10$. What is □?", answer: "5" },
-    { prompt: "$(x + \\square )^2 = x^2 + 8x + 16$. What is □?", answer: "4" },
-    { prompt: "Two brackets give $x^2 + 6x + 8$. What are they?", answer: "$(x + 2)(x + 4)$" },
+    {
+      prompt: "$(x + 2)(x + \\square ) = x^2 + 7x + 10$. What is □?",
+      answer: "5",
+      vary: (r) => {
+        const [a, b] = draw(r, DIGITS, 2);
+        return {
+          prompt: `$(x + ${a})(x + \\square ) = ${poly([1, "x^2"], [a + b, "x"], [a * b, ""])}$. What is □?`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "$(x + \\square )^2 = x^2 + 8x + 16$. What is □?",
+      answer: "4",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `$(x + \\square )^2 = ${poly([1, "x^2"], [2 * a, "x"], [a * a, ""])}$. What is □?`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "Two brackets give $x^2 + 6x + 8$. What are they?",
+      answer: "$(x + 2)(x + 4)$",
+      vary: (r) => {
+        const [a, b] = draw(r, DIGITS, 2, (x, y) => x < y);
+        return {
+          prompt: `Two brackets give $${poly([1, "x^2"], [a + b, "x"], [a * b, ""])}$. What are they?`,
+          answer: `$(x + ${a})(x + ${b})$`,
+        };
+      },
+    },
     {
       prompt: "Which expands to $x^2 + 5x + 4$: $(x + 1)(x + 4)$ or $(x + 2)(x + 2)$?",
       answer: "$(x + 1)(x + 4)$",
+      vary: (r) => {
+        const c = r.pick([4, 6, 8, 9, 10, 12, 16, 18, 20, 24, 30, 36]);
+        const pairs = range(1, Math.floor(Math.sqrt(c)))
+          .filter((f) => c % f === 0)
+          .map((f) => [f, c / f] as const);
+        const [right, wrong] = draw(r, pairs, 2);
+        const [first, second] = r.bool() ? [right, wrong] : [wrong, right];
+        const b = (p: readonly [number, number]) => `$(x + ${p[0]})(x + ${p[1]})$`;
+        return {
+          prompt: `Which expands to $${poly([1, "x^2"], [right[0] + right[1], "x"], [c, ""])}$: ${b(first)} or ${b(second)}?`,
+          answer: b(right),
+        };
+      },
     },
   ],
   contexts: [
@@ -223,25 +311,110 @@ const negatives: TeachPlan = {
     answer: "$x^2 - 7x + 10$",
   },
   change: [
-    { prompt: "Expand $(x + 3)(x + 3)$.", answer: "$x^2 + 6x + 9$" },
-    { prompt: "Expand $(x - 3)(x + 3)$.", changed: "One minus.", answer: "$x^2 - 9$" },
-    { prompt: "Expand $(x - 3)(x - 3)$.", changed: "Two minuses.", answer: "$x^2 - 6x + 9$" },
+    {
+      prompt: "Expand $(x + 3)(x + 3)$.",
+      answer: "$x^2 + 6x + 9$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Expand $(x + ${a})(x + ${a})$.`,
+          answer: `$${poly([1, "x^2"], [2 * a, "x"], [a * a, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "Expand $(x - 3)(x + 3)$.",
+      changed: "One minus.",
+      answer: "$x^2 - 9$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return { prompt: `Expand $(x - ${a})(x + ${a})$.`, answer: `$x^2 - ${a * a}$` };
+      },
+    },
+    {
+      prompt: "Expand $(x - 3)(x - 3)$.",
+      changed: "Two minuses.",
+      answer: "$x^2 - 6x + 9$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Expand $(x - ${a})(x - ${a})$.`,
+          answer: `$${poly([1, "x^2"], [-2 * a, "x"], [a * a, ""])}$`,
+        };
+      },
+    },
     {
       prompt: "Expand $(x - 3)(x + 5)$.",
       changed: "Different numbers.",
       answer: "$x^2 + 2x - 15$",
+      vary: (r) => {
+        const [a, b] = draw(r, DIGITS, 2);
+        return {
+          prompt: `Expand $(x - ${a})(x + ${b})$.`,
+          answer: `$${poly([1, "x^2"], [b - a, "x"], [-a * b, ""])}$`,
+        };
+      },
     },
     {
       prompt: "Expand $(2x - 1)(x + 3)$.",
       changed: "A number in front of x.",
       answer: "$2x^2 + 5x - 3$",
+      vary: (r) => {
+        const p = r.int(2, 5);
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        if (p * b === a) reject();
+        return {
+          prompt: `Expand $(${p}x - ${a})(x + ${b})$.`,
+          answer: `$${poly([p, "x^2"], [p * b - a, "x"], [-a * b, ""])}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "$(x - 2)(x + \\square ) = x^2 + 3x - 10$. What is □?", answer: "5" },
-    { prompt: "$(x - \\square )^2 = x^2 - 10x + 25$. What is □?", answer: "5" },
-    { prompt: "Two brackets give $x^2 - 16$. What are they?", answer: "$(x + 4)(x - 4)$" },
-    { prompt: "Why has $(x + 7)(x - 7)$ no x term?", answer: "$7x - 7x = 0$" },
+    {
+      prompt: "$(x - 2)(x + \\square ) = x^2 + 3x - 10$. What is □?",
+      answer: "5",
+      vary: (r) => {
+        const [a, b] = draw(r, DIGITS, 2);
+        return {
+          prompt: `$(x - ${a})(x + \\square ) = ${poly([1, "x^2"], [b - a, "x"], [-a * b, ""])}$. What is □?`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "$(x - \\square )^2 = x^2 - 10x + 25$. What is □?",
+      answer: "5",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `$(x - \\square )^2 = ${poly([1, "x^2"], [-2 * a, "x"], [a * a, ""])}$. What is □?`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "Two brackets give $x^2 - 16$. What are they?",
+      answer: "$(x + 4)(x - 4)$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Two brackets give $x^2 - ${a * a}$. What are they?`,
+          answer: `$(x + ${a})(x - ${a})$`,
+        };
+      },
+    },
+    {
+      prompt: "Why has $(x + 7)(x - 7)$ no x term?",
+      answer: "$7x - 7x = 0$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Why has $(x + ${a})(x - ${a})$ no x term?`,
+          answer: `$${a}x - ${a}x = 0$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -353,38 +526,115 @@ const model: TeachPlan = {
     answer: "$C = 25h + 40$",
   },
   change: [
-    { prompt: "Tickets £8 each. The cost of n tickets?", answer: "$8n$" },
+    {
+      prompt: "Tickets £8 each. The cost of n tickets?",
+      answer: "$8n$",
+      vary: (r) => {
+        const p = r.int(3, 15);
+        return { prompt: `Tickets £${p} each. The cost of n tickets?`, answer: `$${p}n$` };
+      },
+    },
     {
       prompt: "Tickets £8 each, one popcorn £5. The cost?",
       changed: "Something paid once.",
       answer: "$8n + 5$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(3, 15), 2);
+        return {
+          prompt: `Tickets £${p} each, one popcorn £${q}. The cost?`,
+          answer: `$${p}n + ${q}$`,
+        };
+      },
     },
     {
       prompt: "Tickets £8 each, a popcorn with each. The cost?",
       changed: "The popcorn now comes with each ticket.",
       answer: "$13n$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(3, 12), 2);
+        return {
+          prompt: `Tickets £${p} each, a £${q} popcorn with each. The cost?`,
+          answer: `$${p + q}n$`,
+        };
+      },
     },
     {
       prompt: "Tickets £8 each, minus a £5 voucher. The cost?",
       changed: "Money taken off once.",
       answer: "$8n - 5$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(3, 15), 2);
+        return {
+          prompt: `Tickets £${p} each, minus a £${q} voucher. The cost?`,
+          answer: `$${p}n - ${q}$`,
+        };
+      },
     },
     {
       prompt: "£5 a month plus 2p a text. In pence, for t texts?",
       changed: "Mixed units.",
       answer: "$2t + 500$",
+      vary: (r) => {
+        const a = r.int(3, 15);
+        const b = r.int(1, 9);
+        return {
+          prompt: `£${a} a month plus ${b}p a text. In pence, for t texts?`,
+          answer: `$${b}t + ${ln(a * 100)}$`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "$C = 2m + 3$ and the ride costs £15. How many miles?", answer: "6" },
-    { prompt: "$C = 8n + 5$. What does the 5 mean?", answer: "A one-off cost, such as a popcorn" },
+    {
+      prompt: "$C = 2m + 3$ and the ride costs £15. How many miles?",
+      answer: "6",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 5), r.int(2, 6)];
+        const m = r.int(3, 12);
+        return {
+          prompt: `$C = ${a}m + ${b}$ and the ride costs £${a * m + b}. How many miles?`,
+          answer: `${m}`,
+        };
+      },
+    },
+    {
+      prompt: "$C = 8n + 5$. What does the 5 mean?",
+      answer: "A one-off cost, such as a popcorn",
+      vary: (r) => {
+        const [p, q] = draw(r, range(2, 15), 2);
+        return {
+          prompt: `$C = ${p}n + ${q}$. What does the ${q} mean?`,
+          answer: "A one-off cost, such as a popcorn",
+        };
+      },
+    },
     {
       prompt: "A cost formula is $C = 4n + 10$. Write a story for it.",
       answer: "Such as £10 entry, then £4 a ride",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 20), 2);
+        return {
+          prompt: `A cost formula is $C = ${a}n + ${b}$. Write a story for it.`,
+          answer: `Such as £${b} entry, then £${a} a ride`,
+        };
+      },
     },
     {
       prompt: "Sam is s years old; his sister is 3 years younger. Their ages together?",
       answer: "$2s - 3$",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const [name, them] = r.pick([
+          ["Sam", "his"],
+          ["Ava", "her"],
+          ["Leo", "his"],
+          ["Mia", "her"],
+        ] as const);
+        return {
+          prompt: `${name} is s years old; ${them} sister is ${d} years younger. Their ages together?`,
+          answer: `$2s - ${d}$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -497,23 +747,117 @@ const nthTerm: TeachPlan = {
     answer: "$3n + 4$",
   },
   change: [
-    { prompt: "The nth term of 4, 8, 12, …", answer: "$4n$" },
-    { prompt: "The nth term of 5, 9, 13, …", changed: "Each term 1 more.", answer: "$4n + 1$" },
-    { prompt: "The nth term of 6, 10, 14, …", changed: "Each term 2 more.", answer: "$4n + 2$" },
+    {
+      prompt: "The nth term of 4, 8, 12, …",
+      answer: "$4n$",
+      vary: (r) => {
+        const d = r.int(2, 12);
+        return { prompt: `The nth term of ${d}, ${2 * d}, ${3 * d}, …`, answer: `$${d}n$` };
+      },
+    },
+    {
+      prompt: "The nth term of 5, 9, 13, …",
+      changed: "Each term 1 more.",
+      answer: "$4n + 1$",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const c = r.int(1, 9);
+        return {
+          prompt: `The nth term of ${d + c}, ${2 * d + c}, ${3 * d + c}, …`,
+          answer: `$${d}n + ${c}$`,
+        };
+      },
+    },
+    {
+      prompt: "The nth term of 6, 10, 14, …",
+      changed: "Each term 2 more.",
+      answer: "$4n + 2$",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const c = r.int(1, 9);
+        return {
+          prompt: `The nth term of ${d + c}, ${2 * d + c}, ${3 * d + c}, …`,
+          answer: `$${d}n + ${c}$`,
+        };
+      },
+    },
     {
       prompt: "The nth term of 6, 11, 16, …",
       changed: "A different difference.",
       answer: "$5n + 1$",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const c = r.int(1, 9);
+        return {
+          prompt: `The nth term of ${d + c}, ${2 * d + c}, ${3 * d + c}, …`,
+          answer: `$${d}n + ${c}$`,
+        };
+      },
     },
-    { prompt: "The nth term of 30, 26, 22, …", changed: "Going down.", answer: "$34 - 4n$" },
+    {
+      prompt: "The nth term of 30, 26, 22, …",
+      changed: "Going down.",
+      answer: "$34 - 4n$",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const a = r.int(3 * d, 60);
+        return {
+          prompt: `The nth term of ${a}, ${a - d}, ${a - 2 * d}, …`,
+          answer: `$${a + d} - ${d}n$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "The nth term is $2n + 7$. Find the 20th term.", answer: "47" },
-    { prompt: "The nth term is $3n + 1$. Which term is 100?", answer: "The 33rd" },
-    { prompt: "Is 50 in the sequence $4n + 1$?", answer: "No: $4n = 49$ isn't whole" },
+    {
+      prompt: "The nth term is $2n + 7$. Find the 20th term.",
+      answer: "47",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        const k = r.pick([10, 12, 15, 20, 25, 30, 50, 100]);
+        return {
+          prompt: `The nth term is $${a}n + ${b}$. Find the ${ordinal(k)} term.`,
+          answer: tn(a * k + b),
+        };
+      },
+    },
+    {
+      prompt: "The nth term is $3n + 1$. Which term is 100?",
+      answer: "The 33rd",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 9)];
+        const k = r.int(8, 40);
+        return {
+          prompt: `The nth term is $${a}n + ${b}$. Which term is ${a * k + b}?`,
+          answer: `The ${ordinal(k)}`,
+        };
+      },
+    },
+    {
+      prompt: "Is 50 in the sequence $4n + 1$?",
+      answer: "No: $4n = 49$ isn't whole",
+      vary: (r) => {
+        const [a, b] = [r.int(3, 9), r.int(1, 9)];
+        const v = r.int(30, 120);
+        const n = (v - b) / a;
+        return {
+          prompt: `Is ${v} in the sequence $${a}n + ${b}$?`,
+          answer: Number.isInteger(n)
+            ? `Yes: the ${ordinal(n)} term`
+            : `No: $${a}n = ${v - b}$ isn't whole`,
+        };
+      },
+    },
     {
       prompt: "A sequence has nth term $5n + \\square $ and first term 8. What is □?",
       answer: "3",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(1, 12)];
+        return {
+          prompt: `A sequence has nth term $${a}n + \\square $ and first term ${a + b}. What is □?`,
+          answer: `${b}`,
+        };
+      },
     },
   ],
   contexts: [

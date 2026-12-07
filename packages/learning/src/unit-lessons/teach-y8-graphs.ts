@@ -2,6 +2,7 @@
 // from a table, sketching y = mx + c, what a line means, reading a graph, and where lines cross.
 // See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, range, reject, draw, poly, pt } from "./vary.ts";
 import type { Picture, Point } from "./types.ts";
 
 /** A graph from −5 to 5 each way, with points marked. */
@@ -95,16 +96,78 @@ const coordinates: TeachPlan = {
     answer: "Top left",
   },
   change: [
-    { prompt: "Read the point 2 right, 3 down.", answer: "(2, −3)" },
-    { prompt: "Read the point 2 left, 3 down.", changed: "Left, not right.", answer: "(−2, −3)" },
-    { prompt: "Read the point 2 left, 3 up.", changed: "Up, not down.", answer: "(−2, 3)" },
-    { prompt: "Read the point 3 right, 2 down.", changed: "The numbers swap.", answer: "(3, −2)" },
-    { prompt: "Read the point 0 across, 4 down.", changed: "On an axis.", answer: "(0, −4)" },
+    {
+      prompt: "Read the point 2 right, 3 down.",
+      answer: "(2, −3)",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 8), r.int(1, 8)];
+        return { prompt: `Read the point ${a} right, ${b} down.`, answer: pt(a, -b) };
+      },
+    },
+    {
+      prompt: "Read the point 2 left, 3 down.",
+      changed: "Left, not right.",
+      answer: "(−2, −3)",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 8), r.int(1, 8)];
+        return { prompt: `Read the point ${a} left, ${b} down.`, answer: pt(-a, -b) };
+      },
+    },
+    {
+      prompt: "Read the point 2 left, 3 up.",
+      changed: "Up, not down.",
+      answer: "(−2, 3)",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 8), r.int(1, 8)];
+        return { prompt: `Read the point ${a} left, ${b} up.`, answer: pt(-a, b) };
+      },
+    },
+    {
+      prompt: "Read the point 3 right, 2 down.",
+      changed: "The numbers swap.",
+      answer: "(3, −2)",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 8), r.int(1, 8)];
+        return { prompt: `Read the point ${a} right, ${b} down.`, answer: pt(a, -b) };
+      },
+    },
+    {
+      prompt: "Read the point 0 across, 4 down.",
+      changed: "On an axis.",
+      answer: "(0, −4)",
+      vary: (r) => {
+        const b = r.int(1, 9);
+        return r.bool()
+          ? { prompt: `Read the point 0 across, ${b} down.`, answer: pt(0, -b) }
+          : { prompt: `Read the point ${b} left, 0 up.`, answer: pt(-b, 0) };
+      },
+    },
   ],
   unknown: [
     { prompt: "A point on the y-axis. Its x is…", answer: "0" },
-    { prompt: "A square has corners (1, 1), (1, −2) and (−2, −2). The fourth?", answer: "(−2, 1)" },
-    { prompt: "The midpoint of (−4, 2) and (2, 2)?", answer: "(−1, 2)" },
+    {
+      prompt: "A square has corners (1, 1), (1, −2) and (−2, −2). The fourth?",
+      answer: "(−2, 1)",
+      vary: (r) => {
+        const [x, y, s] = [r.int(-2, 4), r.int(-1, 4), r.int(2, 5)];
+        return {
+          prompt: `A square has corners ${pt(x, y)}, ${pt(x, y - s)} and ${pt(x - s, y - s)}. The fourth?`,
+          answer: pt(x - s, y),
+        };
+      },
+    },
+    {
+      prompt: "The midpoint of (−4, 2) and (2, 2)?",
+      answer: "(−1, 2)",
+      vary: (r) => {
+        const [a, b] = draw(r, range(-8, 8), 2, (p, q) => p < 0 && q > 0 && (p + q) % 2 === 0);
+        const y = r.int(-5, 5);
+        return {
+          prompt: `The midpoint of ${pt(a, y)} and ${pt(b, y)}?`,
+          answer: pt((a + b) / 2, y),
+        };
+      },
+    },
     { prompt: "Which quadrant has both coordinates negative?", answer: "Bottom left" },
   ],
   contexts: [
@@ -219,17 +282,91 @@ const fromATable: TeachPlan = {
     answer: "1, 5, 9, 13",
   },
   change: [
-    { prompt: "$y = 2x + 1$. y when $x = 2$?", answer: "5" },
-    { prompt: "$y = 2x + 1$. y when $x = -2$?", changed: "A negative x.", answer: "−3" },
-    { prompt: "$y = 2x + 1$. y when $x = 0$?", changed: "Zero.", answer: "1" },
-    { prompt: "$y = 2x + 1$. y when $x = 10$?", changed: "Off the grid.", answer: "21" },
-    { prompt: "$y = 2x - 1$. y when $x = 2$?", changed: "Minus, not plus.", answer: "3" },
+    {
+      prompt: "$y = 2x + 1$. y when $x = 2$?",
+      answer: "5",
+      vary: (r) => {
+        const [m, c, x] = [r.int(2, 6), r.int(1, 9), r.int(2, 6)];
+        return { prompt: `$y = ${m}x + ${c}$. y when $x = ${x}$?`, answer: tn(m * x + c) };
+      },
+    },
+    {
+      prompt: "$y = 2x + 1$. y when $x = -2$?",
+      changed: "A negative x.",
+      answer: "−3",
+      vary: (r) => {
+        const [m, c, x] = [r.int(2, 6), r.int(1, 9), r.int(1, 6)];
+        return { prompt: `$y = ${m}x + ${c}$. y when $x = -${x}$?`, answer: tn(c - m * x) };
+      },
+    },
+    {
+      prompt: "$y = 2x + 1$. y when $x = 0$?",
+      changed: "Zero.",
+      answer: "1",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `$y = ${m}x + ${c}$. y when $x = 0$?`, answer: tn(c) };
+      },
+    },
+    {
+      prompt: "$y = 2x + 1$. y when $x = 10$?",
+      changed: "Off the grid.",
+      answer: "21",
+      vary: (r) => {
+        const [m, c, x] = [r.int(2, 6), r.int(1, 9), r.pick([10, 20, 50, 100])];
+        return { prompt: `$y = ${m}x + ${c}$. y when $x = ${x}$?`, answer: tn(m * x + c) };
+      },
+    },
+    {
+      prompt: "$y = 2x - 1$. y when $x = 2$?",
+      changed: "Minus, not plus.",
+      answer: "3",
+      vary: (r) => {
+        const [m, c, x] = [r.int(2, 6), r.int(1, 9), r.int(2, 6)];
+        return { prompt: `$y = ${m}x - ${c}$. y when $x = ${x}$?`, answer: tn(m * x - c) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$y = 2x + 1$. Find x when $y = 9$.", answer: "4" },
-    { prompt: "Is (3, 10) on $y = 3x + 1$?", answer: "Yes" },
-    { prompt: "Which point is on $y = x + 5$: (2, 7) or (7, 2)?", answer: "(2, 7)" },
-    { prompt: "A line goes through (0, 1), (1, 3), (2, 5). Its rule?", answer: "$y = 2x + 1$" },
+    {
+      prompt: "$y = 2x + 1$. Find x when $y = 9$.",
+      answer: "4",
+      vary: (r) => {
+        const [m, c, x] = [r.int(2, 6), r.int(1, 9), r.int(2, 9)];
+        return { prompt: `$y = ${m}x + ${c}$. Find x when $y = ${m * x + c}$.`, answer: tn(x) };
+      },
+    },
+    {
+      prompt: "Is (3, 10) on $y = 3x + 1$?",
+      answer: "Yes",
+      vary: (r) => {
+        const [m, c, x] = [r.int(2, 6), r.int(1, 9), r.int(1, 6)];
+        const on = r.bool();
+        const y = m * x + c + (on ? 0 : r.pick([-1, 1, 2]));
+        return { prompt: `Is ${pt(x, y)} on $y = ${m}x + ${c}$?`, answer: on ? "Yes" : "No" };
+      },
+    },
+    {
+      prompt: "Which point is on $y = x + 5$: (2, 7) or (7, 2)?",
+      answer: "(2, 7)",
+      vary: (r) => {
+        const [c, a] = [r.int(2, 9), r.int(1, 9)];
+        const [p, q] = [pt(a, a + c), pt(a + c, a)];
+        const [first, second] = r.bool() ? [p, q] : [q, p];
+        return { prompt: `Which point is on $y = x + ${c}$: ${first} or ${second}?`, answer: p };
+      },
+    },
+    {
+      prompt: "A line goes through (0, 1), (1, 3), (2, 5). Its rule?",
+      answer: "$y = 2x + 1$",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 6), r.int(1, 9)];
+        return {
+          prompt: `A line goes through ${pt(0, c)}, ${pt(1, m + c)}, ${pt(2, 2 * m + c)}. Its rule?`,
+          answer: `$y = ${m}x + ${c}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -338,20 +475,100 @@ const sketch: TeachPlan = {
     answer: "Through (0, 6), (1, 3), (2, 0)",
   },
   change: [
-    { prompt: "The gradient and intercept of $y = 2x + 1$?", answer: "2 and 1" },
-    { prompt: "Of $y = 2x - 3$?", changed: "A negative intercept.", answer: "2 and −3" },
-    { prompt: "Of $y = -2x + 1$?", changed: "A negative gradient.", answer: "−2 and 1" },
-    { prompt: "Of $y = 5 - 2x$?", changed: "Written the other way round.", answer: "−2 and 5" },
-    { prompt: "Of $y = -2x$?", changed: "No number on its own.", answer: "−2 and 0" },
+    {
+      prompt: "The gradient and intercept of $y = 2x + 1$?",
+      answer: "2 and 1",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `The gradient and intercept of $y = ${m}x + ${c}$?`,
+          answer: `${m} and ${c}`,
+        };
+      },
+    },
+    {
+      prompt: "Of $y = 2x - 3$?",
+      changed: "A negative intercept.",
+      answer: "2 and −3",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `Of $y = ${m}x - ${c}$?`, answer: `${m} and ${tn(-c)}` };
+      },
+    },
+    {
+      prompt: "Of $y = -2x + 1$?",
+      changed: "A negative gradient.",
+      answer: "−2 and 1",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(1, 9)];
+        return { prompt: `Of $y = -${m}x + ${c}$?`, answer: `${tn(-m)} and ${c}` };
+      },
+    },
+    {
+      prompt: "Of $y = 5 - 2x$?",
+      changed: "Written the other way round.",
+      answer: "−2 and 5",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(1, 12)];
+        return { prompt: `Of $y = ${c} - ${m}x$?`, answer: `${tn(-m)} and ${c}` };
+      },
+    },
+    {
+      prompt: "Of $y = -2x$?",
+      changed: "No number on its own.",
+      answer: "−2 and 0",
+      vary: (r) => {
+        const m = r.int(2, 12);
+        return { prompt: `Of $y = -${m}x$?`, answer: `${tn(-m)} and 0` };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "A line crosses at (0, 4) and rises 3 for each 1 across. Its equation?",
       answer: "$y = 3x + 4$",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `A line crosses at ${pt(0, c)} and rises ${m} for each 1 across. Its equation?`,
+          answer: `$y = ${m}x + ${c}$`,
+        };
+      },
     },
-    { prompt: "A line goes through (0, −1) and (1, 1). Its equation?", answer: "$y = 2x - 1$" },
-    { prompt: "Which is steeper: $y = 3x$ or $y = 5x$?", answer: "$y = 5x$" },
-    { prompt: "A line is flat, through (0, 2). Its equation?", answer: "$y = 2$" },
+    {
+      prompt: "A line goes through (0, −1) and (1, 1). Its equation?",
+      answer: "$y = 2x - 1$",
+      vary: (r) => {
+        const [m, c] = [r.int(2, 6), r.int(-6, 6)];
+        return {
+          prompt: `A line goes through ${pt(0, c)} and ${pt(1, m + c)}. Its equation?`,
+          answer: `$y = ${poly([m, "x"], [c, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "Which is steeper: $y = 3x$ or $y = 5x$?",
+      answer: "$y = 5x$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 12), 2);
+        return {
+          prompt: `Which is steeper: $y = ${a}x$ or $y = ${b}x$?`,
+          answer: `$y = ${Math.max(a, b)}x$`,
+        };
+      },
+    },
+    {
+      prompt: "A line is flat, through (0, 2). Its equation?",
+      answer: "$y = 2$",
+      vary: (r) => {
+        const c = r.int(-9, 9);
+        if (c === 0) reject();
+        return {
+          prompt: `A line is flat, through ${pt(0, c)}. Its equation?`,
+          answer: `$y = ${ln(c)}$`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -466,24 +683,86 @@ const interpret: TeachPlan = {
     answer: "100% at first, down 5% an hour, empty after 20 hours",
   },
   change: [
-    { prompt: "$h = 12 - 2t$: the rate?", answer: "2 cm an hour, down" },
-    { prompt: "$h = 12 - 3t$: the rate?", changed: "Burns faster.", answer: "3 cm an hour, down" },
-    { prompt: "$h = 20 - 2t$: the start?", changed: "A taller candle.", answer: "20 cm" },
-    { prompt: "$h = 12$: the rate?", changed: "No t.", answer: "0: nothing changes" },
+    {
+      prompt: "$h = 12 - 2t$: the rate?",
+      answer: "2 cm an hour, down",
+      vary: (r) => {
+        const [s, k] = [r.int(10, 40), r.int(2, 5)];
+        return { prompt: `$h = ${s} - ${k}t$: the rate?`, answer: `${k} cm an hour, down` };
+      },
+    },
+    {
+      prompt: "$h = 12 - 3t$: the rate?",
+      changed: "Burns faster.",
+      answer: "3 cm an hour, down",
+      vary: (r) => {
+        const [s, k] = [r.int(10, 40), r.int(2, 5)];
+        return { prompt: `$h = ${s} - ${k}t$: the rate?`, answer: `${k} cm an hour, down` };
+      },
+    },
+    {
+      prompt: "$h = 20 - 2t$: the start?",
+      changed: "A taller candle.",
+      answer: "20 cm",
+      vary: (r) => {
+        const [s, k] = [r.int(10, 40), r.int(2, 5)];
+        return { prompt: `$h = ${s} - ${k}t$: the start?`, answer: `${s} cm` };
+      },
+    },
+    {
+      prompt: "$h = 12$: the rate?",
+      changed: "No t.",
+      answer: "0: nothing changes",
+      vary: (r) => {
+        const s = r.int(5, 40);
+        return { prompt: `$h = ${s}$: the rate?`, answer: "0: nothing changes" };
+      },
+    },
     {
       prompt: "$h = 2t + 12$: what's happening?",
       changed: "Plus, not minus.",
       answer: "Growing 2 cm an hour",
+      vary: (r) => {
+        const [s, k] = [r.int(5, 40), r.int(2, 6)];
+        return {
+          prompt: `$h = ${k}t + ${s}$: what's happening?`,
+          answer: `Growing ${k} cm an hour`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "A taxi starts at £4 and charges £3 a mile. Its formula?", answer: "$C = 3m + 4$" },
+    {
+      prompt: "A taxi starts at £4 and charges £3 a mile. Its formula?",
+      answer: "$C = 3m + 4$",
+      vary: (r) => {
+        const [s, k] = draw(r, range(2, 9), 2);
+        return {
+          prompt: `A taxi starts at £${s} and charges £${k} a mile. Its formula?`,
+          answer: `$C = ${k}m + ${s}$`,
+        };
+      },
+    },
     {
       prompt: "A candle is 15 cm and burns 3 cm an hour. When is it out?",
       answer: "After 5 hours",
+      vary: (r) => {
+        const [k, t] = [r.int(2, 5), r.int(3, 9)];
+        return {
+          prompt: `A candle is ${k * t} cm and burns ${k} cm an hour. When is it out?`,
+          answer: `After ${t} hours`,
+        };
+      },
     },
     { prompt: "A line has gradient 0. In a story, that means…", answer: "Nothing changes" },
-    { prompt: "$C = 5n + 2$ and C = 27. Find n.", answer: "5" },
+    {
+      prompt: "$C = 5n + 2$ and C = 27. Find n.",
+      answer: "5",
+      vary: (r) => {
+        const [k, c, n] = [r.int(2, 9), r.int(1, 9), r.int(2, 12)];
+        return { prompt: `$C = ${k}n + ${c}$ and C = ${k * n + c}. Find n.`, answer: `${n}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -594,19 +873,72 @@ const read: TeachPlan = {
     answer: "8 km",
   },
   change: [
-    { prompt: "On $y = 2x$, y when $x = 3$?", answer: "6" },
-    { prompt: "On $y = 2x$, x when $y = 6$?", changed: "Work backwards.", answer: "3" },
-    { prompt: "On $y = 2x$, y when $x = 4.5$?", changed: "Between grid lines.", answer: "9" },
-    { prompt: "On $y = 2x$, y when $x = 0$?", changed: "At the origin.", answer: "0" },
-    { prompt: "On $y = 2x$, x when $y = 7$?", changed: "Between grid lines.", answer: "3.5" },
+    {
+      prompt: "On $y = 2x$, y when $x = 3$?",
+      answer: "6",
+      vary: (r) => {
+        const [m, x] = [r.int(2, 5), r.int(2, 9)];
+        return { prompt: `On $y = ${m}x$, y when $x = ${x}$?`, answer: `${m * x}` };
+      },
+    },
+    {
+      prompt: "On $y = 2x$, x when $y = 6$?",
+      changed: "Work backwards.",
+      answer: "3",
+      vary: (r) => {
+        const [m, x] = [r.int(2, 5), r.int(2, 9)];
+        return { prompt: `On $y = ${m}x$, x when $y = ${m * x}$?`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "On $y = 2x$, y when $x = 4.5$?",
+      changed: "Between grid lines.",
+      answer: "9",
+      vary: (r) => {
+        const [m, x] = [r.pick([2, 4, 6]), r.int(1, 8) + 0.5];
+        return { prompt: `On $y = ${m}x$, y when $x = ${ln(x)}$?`, answer: tn(m * x) };
+      },
+    },
+    {
+      prompt: "On $y = 2x$, y when $x = 0$?",
+      changed: "At the origin.",
+      answer: "0",
+      vary: (r) => {
+        const m = r.int(3, 12);
+        return { prompt: `On $y = ${m}x$, y when $x = 0$?`, answer: "0" };
+      },
+    },
+    {
+      prompt: "On $y = 2x$, x when $y = 7$?",
+      changed: "Between grid lines.",
+      answer: "3.5",
+      vary: (r) => {
+        const [m, x] = [r.pick([2, 4]), r.int(1, 8) + 0.5];
+        return { prompt: `On $y = ${m}x$, x when $y = ${m * x}$?`, answer: tn(x) };
+      },
+    },
   ],
   unknown: [
     { prompt: "To find y for a given x, you go…", answer: "Up to the line, then across" },
     { prompt: "To find x for a given y, you go…", answer: "Across to the line, then down" },
-    { prompt: "If 5 miles is 8 km, what is 20 miles?", answer: "32 km" },
+    {
+      prompt: "If 5 miles is 8 km, what is 20 miles?",
+      answer: "32 km",
+      vary: (r) => {
+        const k = r.pick([2, 3, 4, 5, 6, 7, 8, 10, 12, 20]);
+        return { prompt: `If 5 miles is 8 km, what is ${5 * k} miles?`, answer: `${8 * k} km` };
+      },
+    },
     {
       prompt: "The graph stops at 10 miles. How could you change 50 miles?",
       answer: "Read 10, then times by 5: 80 km",
+      vary: (r) => {
+        const k = r.pick([2, 3, 4, 6, 7, 8, 10, 20]);
+        return {
+          prompt: `The graph stops at 10 miles. How could you change ${10 * k} miles?`,
+          answer: `Read 10, then times by ${k}: ${16 * k} km`,
+        };
+      },
     },
   ],
   contexts: [
@@ -717,32 +1049,111 @@ const simultaneous: TeachPlan = {
     answer: "$x = 3$, $y = 6$",
   },
   change: [
-    { prompt: "Solve $y = x + 3$ and $y = 2x$.", answer: "$x = 3$, $y = 6$" },
+    {
+      prompt: "Solve $y = x + 3$ and $y = 2x$.",
+      answer: "$x = 3$, $y = 6$",
+      vary: (r) => {
+        const [m, x] = [r.int(2, 4), r.int(1, 6)];
+        const c = (m - 1) * x;
+        return {
+          prompt: `Solve $y = x + ${c}$ and $y = ${m}x$.`,
+          answer: `$x = ${x}$, $y = ${m * x}$`,
+        };
+      },
+    },
     {
       prompt: "Solve $y = x + 3$ and $y = 3x - 1$.",
       changed: "A steeper second line.",
       answer: "$x = 2$, $y = 5$",
+      vary: (r) => {
+        const [x, y, m] = [r.int(1, 6), r.int(2, 12), r.int(2, 5)];
+        const [c, d] = [y - x, m * x - y];
+        if (c <= 0 || d <= 0) reject();
+        return {
+          prompt: `Solve $y = x + ${c}$ and $y = ${m}x - ${d}$.`,
+          answer: `$x = ${x}$, $y = ${y}$`,
+        };
+      },
     },
     {
       prompt: "Solve $y = x + 3$ and $y = 1 - x$.",
       changed: "A falling line.",
       answer: "$x = -1$, $y = 2$",
+      vary: (r) => {
+        const [x, y] = [r.int(-4, 4), r.int(1, 8)];
+        const [c, d] = [y - x, y + x];
+        if (c <= 0 || d <= 0 || x === 0) reject();
+        return {
+          prompt: `Solve $y = x + ${c}$ and $y = ${d} - x$.`,
+          answer: `$x = ${ln(x)}$, $y = ${y}$`,
+        };
+      },
     },
     {
       prompt: "Solve $y = x$ and $y = 6 - x$.",
       changed: "Through the origin.",
       answer: "$x = 3$, $y = 3$",
+      vary: (r) => {
+        const a = r.int(2, 12);
+        return {
+          prompt: `Solve $y = x$ and $y = ${2 * a} - x$.`,
+          answer: `$x = ${a}$, $y = ${a}$`,
+        };
+      },
     },
     {
       prompt: "Solve $y = x + 3$ and $y = x + 1$.",
       changed: "Parallel lines.",
       answer: "No solution: they never cross",
+      vary: (r) => {
+        const m = r.int(1, 5);
+        const [a, b] = draw(r, range(1, 9), 2);
+        return {
+          prompt: `Solve $y = ${poly([m, "x"], [a, ""])}$ and $y = ${poly([m, "x"], [b, ""])}$.`,
+          answer: "No solution: they never cross",
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "Does (2, 5) solve $y = 2x + 1$ and $y = x + 3$?", answer: "Yes" },
-    { prompt: "Two lines cross at (−1, 4). The solution?", answer: "$x = -1$, $y = 4$" },
-    { prompt: "$y = 2x + 1$ and $y = x + c$ cross at x = 3. Find c.", answer: "4" },
+    {
+      prompt: "Does (2, 5) solve $y = 2x + 1$ and $y = x + 3$?",
+      answer: "Yes",
+      vary: (r) => {
+        const [x, m] = [r.int(1, 5), r.int(2, 4)];
+        const c = r.int(1, 6);
+        const y = m * x + c;
+        const k = y - x;
+        const fits = r.bool();
+        const ty = fits ? y : y + r.pick([-1, 1]);
+        return {
+          prompt: `Does ${pt(x, ty)} solve $y = ${m}x + ${c}$ and $y = x + ${k}$?`,
+          answer: fits ? "Yes" : "No: it misses both lines",
+        };
+      },
+    },
+    {
+      prompt: "Two lines cross at (−1, 4). The solution?",
+      answer: "$x = -1$, $y = 4$",
+      vary: (r) => {
+        const [x, y] = [r.int(-6, 6), r.int(-6, 6)];
+        return {
+          prompt: `Two lines cross at ${pt(x, y)}. The solution?`,
+          answer: `$x = ${ln(x)}$, $y = ${ln(y)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y = 2x + 1$ and $y = x + c$ cross at x = 3. Find c.",
+      answer: "4",
+      vary: (r) => {
+        const [m, b, k] = [r.int(2, 5), r.int(1, 9), r.int(1, 6)];
+        return {
+          prompt: `$y = ${m}x + ${b}$ and $y = x + c$ cross at x = ${k}. Find c.`,
+          answer: `${m * k + b - k}`,
+        };
+      },
+    },
     { prompt: "How many solutions do two different straight lines have, at most?", answer: "One" },
   ],
   contexts: [
