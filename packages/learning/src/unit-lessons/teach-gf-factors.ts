@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Factors: primes, factors and multiples, products of primes,
 // HCF and LCM, and listing systematically. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, hcfOf, lcmOf, range, reject, draw, pf, factors, isPrime } from "./vary.ts";
 
 const primes: TeachPlan = {
   lesson: "gf-factors/primes",
@@ -82,16 +83,72 @@ const primes: TeachPlan = {
     answer: "19 and 31",
   },
   change: [
-    { prompt: "Factors of 20?", answer: "1, 2, 4, 5, 10, 20" },
-    { prompt: "Of 21?", changed: "Odd.", answer: "1, 3, 7, 21" },
-    { prompt: "Of 23?", changed: "Prime.", answer: "1, 23" },
-    { prompt: "Of 25?", changed: "Square.", answer: "1, 5, 25" },
+    {
+      prompt: "Factors of 20?",
+      answer: "1, 2, 4, 5, 10, 20",
+      vary: (r) => {
+        const n = r.int(6, 60);
+        if (isPrime(n)) reject();
+        return { prompt: `Factors of ${n}?`, answer: factors(n).join(", ") };
+      },
+    },
+    {
+      prompt: "Of 21?",
+      changed: "Odd.",
+      answer: "1, 3, 7, 21",
+      vary: (r) => {
+        const [p, q] = draw(r, [2, 3, 5, 7, 11, 13], 2, (a, b) => a < b);
+        return { prompt: `Factors of ${p * q}?`, answer: factors(p * q).join(", ") };
+      },
+    },
+    {
+      prompt: "Of 23?",
+      changed: "Prime.",
+      answer: "1, 23",
+      vary: (r) => {
+        const p = r.pick(range(11, 97).filter(isPrime));
+        return { prompt: `Factors of ${p}?`, answer: `1, ${p}` };
+      },
+    },
+    {
+      prompt: "Of 25?",
+      changed: "Square.",
+      answer: "1, 5, 25",
+      vary: (r) => {
+        const p = r.pick([2, 3, 5, 7, 11]);
+        return { prompt: `Factors of ${p * p}?`, answer: `1, ${p}, ${p * p}` };
+      },
+    },
     { prompt: "Of 1?", changed: "One.", answer: "1" },
   ],
   unknown: [
     { prompt: "The only even prime?", answer: "2" },
-    { prompt: "A factor of 45 between 10 and 20?", answer: "15" },
-    { prompt: "A multiple of 9 between 50 and 60?", answer: "54" },
+    {
+      prompt: "A factor of 45 between 10 and 20?",
+      answer: "15",
+      vary: (r) => {
+        const [n, a] = [r.int(24, 120), 10 * r.int(1, 4)];
+        const hits = factors(n).filter((f) => f > a && f < a + 10);
+        if (hits.length !== 1) reject();
+        return {
+          prompt: `A factor of ${n} between ${a} and ${a + 10}?`,
+          answer: `${hits[0] ?? ""}`,
+        };
+      },
+    },
+    {
+      prompt: "A multiple of 9 between 50 and 60?",
+      answer: "54",
+      vary: (r) => {
+        const [k, a] = [r.int(6, 12), 10 * r.int(2, 9)];
+        const hits = range(a + 1, a + 9).filter((m) => m % k === 0);
+        if (hits.length !== 1) reject();
+        return {
+          prompt: `A multiple of ${k} between ${a} and ${a + 10}?`,
+          answer: `${hits[0] ?? ""}`,
+        };
+      },
+    },
     { prompt: "Which numbers have an odd number of factors?", answer: "Square numbers" },
   ],
   contexts: [
@@ -205,17 +262,90 @@ const primeFactors: TeachPlan = {
     answer: "$2^2 \\times 3 \\times 7$",
   },
   change: [
-    { prompt: "90?", answer: "$2 \\times 3^2 \\times 5$" },
-    { prompt: "180?", changed: "Doubled.", answer: "$2^2 \\times 3^2 \\times 5$" },
-    { prompt: "900?", changed: "Times 5.", answer: "$2^2 \\times 3^2 \\times 5^2$" },
-    { prompt: "9?", changed: "Small.", answer: "$3^2$" },
-    { prompt: "7?", changed: "Prime.", answer: "7" },
+    {
+      prompt: "90?",
+      answer: "$2 \\times 3^2 \\times 5$",
+      vary: (r) => {
+        const n = r.int(12, 200);
+        const count = pf(n).split("\\times").length;
+        if (count < 3 || factors(n).some((f) => f > 23 && isPrime(f))) reject();
+        return { prompt: `${n} as primes?`, answer: `$${pf(n)}$` };
+      },
+    },
+    {
+      prompt: "180?",
+      changed: "Doubled.",
+      answer: "$2^2 \\times 3^2 \\times 5$",
+      vary: (r) => {
+        const n = r.int(100, 999);
+        const count = pf(n).split("\\times").length;
+        if (count < 3 || factors(n).some((f) => f > 23 && isPrime(f))) reject();
+        return { prompt: `${n} as primes?`, answer: `$${pf(n)}$` };
+      },
+    },
+    {
+      prompt: "900?",
+      changed: "Times 5.",
+      answer: "$2^2 \\times 3^2 \\times 5^2$",
+      vary: (r) => {
+        const m = r.pick([6, 10, 12, 14, 15, 18, 20, 21, 30]);
+        return { prompt: `${tn(m * m)} as primes?`, answer: `$${pf(m * m)}$` };
+      },
+    },
+    {
+      prompt: "9?",
+      changed: "Small.",
+      answer: "$3^2$",
+      vary: (r) => {
+        const n = r.pick([4, 8, 16, 27, 25, 32, 49, 64, 81, 121, 125]);
+        return { prompt: `${n} as primes?`, answer: `$${pf(n)}$` };
+      },
+    },
+    {
+      prompt: "7?",
+      changed: "Prime.",
+      answer: "7",
+      vary: (r) => {
+        const p = r.pick(range(2, 97).filter(isPrime));
+        return { prompt: `${p} as primes?`, answer: `${p}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$2^\\square \\times 3 = 24$. Find □.", answer: "3" },
-    { prompt: "$2 \\times 3 \\times \\square = 42$. Find □.", answer: "7" },
+    {
+      prompt: "$2^\\square \\times 3 = 24$. Find □.",
+      answer: "3",
+      vary: (r) => {
+        const [p, q] = draw(r, [2, 3, 5, 7], 2);
+        const k = r.int(2, p === 2 ? 6 : 3);
+        return {
+          prompt: `$${p}^\\square \\times ${q} = ${tn(p ** k * q)}$. Find □.`,
+          answer: `${k}`,
+        };
+      },
+    },
+    {
+      prompt: "$2 \\times 3 \\times \\square = 42$. Find □.",
+      answer: "7",
+      vary: (r) => {
+        const [p, q, s] = draw(r, [2, 3, 5, 7, 11, 13], 3, (a, b) => a < b);
+        return {
+          prompt: `$${p} \\times ${q} \\times \\square = ${p * q * s}$. Find □.`,
+          answer: `${s}`,
+        };
+      },
+    },
     { prompt: "Does it matter which pair you split into first?", answer: "No: same primes" },
-    { prompt: "100 as primes?", answer: "$2^2 \\times 5^2$" },
+    {
+      prompt: "100 as primes?",
+      answer: "$2^2 \\times 5^2$",
+      vary: (r) => {
+        const n = r.int(20, 400);
+        const count = pf(n).split("\\times").length;
+        if (count < 2 || factors(n).some((f) => f > 23 && isPrime(f))) reject();
+        return { prompt: `${n} as primes?`, answer: `$${pf(n)}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -322,17 +452,98 @@ const hcfLcm: TeachPlan = {
     answer: "24: 3 packs of hot dogs, 4 of buns",
   },
   change: [
-    { prompt: "LCM of 6 and 8?", answer: "24" },
-    { prompt: "LCM of 6 and 10?", changed: "10.", answer: "30" },
-    { prompt: "LCM of 6 and 7?", changed: "Nothing shared.", answer: "42" },
-    { prompt: "LCM of 6 and 12?", changed: "A multiple.", answer: "12" },
-    { prompt: "HCF of 6 and 12?", changed: "HCF.", answer: "6" },
+    {
+      prompt: "LCM of 6 and 8?",
+      answer: "24",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 15), 2, (x, y) => x < y && y % x !== 0 && hcfOf(x, y) > 1);
+        return { prompt: `LCM of ${a} and ${b}?`, answer: `${lcmOf(a, b)}` };
+      },
+    },
+    {
+      prompt: "LCM of 6 and 10?",
+      changed: "10.",
+      answer: "30",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 15), 2, (x, y) => x < y && y % x !== 0 && hcfOf(x, y) > 1);
+        return { prompt: `LCM of ${a} and ${b}?`, answer: `${lcmOf(a, b)}` };
+      },
+    },
+    {
+      prompt: "LCM of 6 and 7?",
+      changed: "Nothing shared.",
+      answer: "42",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 12), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return { prompt: `LCM of ${a} and ${b}?`, answer: `${a * b}` };
+      },
+    },
+    {
+      prompt: "LCM of 6 and 12?",
+      changed: "A multiple.",
+      answer: "12",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 12), r.int(2, 5)];
+        return { prompt: `LCM of ${a} and ${a * k}?`, answer: `${a * k}` };
+      },
+    },
+    {
+      prompt: "HCF of 6 and 12?",
+      changed: "HCF.",
+      answer: "6",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 12), r.int(2, 5)];
+        return { prompt: `HCF of ${a} and ${a * k}?`, answer: `${a}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Equal groups from 20 and 30: HCF or LCM?", answer: "HCF" },
-    { prompt: "When things next happen together: HCF or LCM?", answer: "LCM" },
-    { prompt: "The HCF of two primes?", answer: "1" },
-    { prompt: "HCF 4, LCM 24; one number is 8. The other?", answer: "12" },
+    {
+      prompt: "Equal groups from 20 and 30: HCF or LCM?",
+      answer: "HCF",
+      vary: (r) => {
+        const [a, b] = draw(
+          r,
+          range(2, 12).map((k) => 4 * k),
+          2,
+        );
+        return { prompt: `Equal groups from ${a} and ${b}: HCF or LCM?`, answer: "HCF" };
+      },
+    },
+    {
+      prompt: "When things next happen together: HCF or LCM?",
+      answer: "LCM",
+      vary: (r) => {
+        const [what, answer] = r.pick([
+          ["When things next happen together", "LCM"],
+          ["When two lights next flash together", "LCM"],
+          ["The biggest equal groups", "HCF"],
+          ["The longest equal lengths to cut", "HCF"],
+          ["The smallest number both go into", "LCM"],
+        ] as const);
+        return { prompt: `${what}: HCF or LCM?`, answer };
+      },
+    },
+    {
+      prompt: "The HCF of two primes?",
+      answer: "1",
+      vary: (r) => {
+        const [p, q] = draw(r, range(2, 31).filter(isPrime), 2);
+        return { prompt: `The HCF of ${p} and ${q}?`, answer: "1" };
+      },
+    },
+    {
+      prompt: "HCF 4, LCM 24; one number is 8. The other?",
+      answer: "12",
+      vary: (r) => {
+        const [m, n] = draw(r, range(1, 7), 2, (x, y) => hcfOf(x, y) === 1);
+        const h = r.int(2, 6);
+        return {
+          prompt: `HCF ${h}, LCM ${h * m * n}; one number is ${h * m}. The other?`,
+          answer: `${h * n}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -437,16 +648,91 @@ const listing: TeachPlan = {
     answer: "24",
   },
   change: [
-    { prompt: "2-digit, from 4 digits, repeats allowed?", answer: "16" },
-    { prompt: "No repeats?", changed: "No repeats.", answer: "12" },
-    { prompt: "3-digit, no repeats?", changed: "3 digits.", answer: "24" },
-    { prompt: "3-digit, repeats allowed?", changed: "Repeats.", answer: "64" },
-    { prompt: "4-digit, no repeats?", changed: "4 digits.", answer: "24" },
+    {
+      prompt: "2-digit, from 4 digits, repeats allowed?",
+      answer: "16",
+      vary: (r) => {
+        const [k, n] = [r.int(3, 6), r.int(2, 3)];
+        return { prompt: `${n}-digit, from ${k} digits, repeats allowed?`, answer: `${k ** n}` };
+      },
+    },
+    {
+      prompt: "No repeats?",
+      changed: "No repeats.",
+      answer: "12",
+      vary: (r) => {
+        const [k, n] = [r.int(3, 6), r.int(2, 3)];
+        return {
+          prompt: `${n}-digit, from ${k} digits, no repeats?`,
+          answer: `${range(k - n + 1, k).reduce((p, q) => p * q, 1)}`,
+        };
+      },
+    },
+    {
+      prompt: "3-digit, no repeats?",
+      changed: "3 digits.",
+      answer: "24",
+      vary: (r) => {
+        const [k, n] = [r.int(3, 7), r.int(2, 3)];
+        return {
+          prompt: `${n}-digit, from ${k} digits, no repeats?`,
+          answer: `${range(k - n + 1, k).reduce((p, q) => p * q, 1)}`,
+        };
+      },
+    },
+    {
+      prompt: "3-digit, repeats allowed?",
+      changed: "Repeats.",
+      answer: "64",
+      vary: (r) => {
+        const [k, n] = [r.int(3, 6), r.int(2, 4)];
+        return { prompt: `${n}-digit, from ${k} digits, repeats allowed?`, answer: tn(k ** n) };
+      },
+    },
+    {
+      prompt: "4-digit, no repeats?",
+      changed: "4 digits.",
+      answer: "24",
+      vary: (r) => {
+        const [k, n] = [r.int(4, 7), r.int(3, 4)];
+        return {
+          prompt: `${n}-digit, from ${k} digits, no repeats?`,
+          answer: tn(range(k - n + 1, k).reduce((p, q) => p * q, 1)),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "3-digit codes, digits 0–9, repeats allowed?", answer: "1000" },
-    { prompt: "Shirts × trousers = 15 outfits, 5 shirts. Trousers?", answer: "3" },
-    { prompt: "Ways to arrange 4 people in a line?", answer: "24" },
+    {
+      prompt: "3-digit codes, digits 0–9, repeats allowed?",
+      answer: "1000",
+      vary: (r) => {
+        const n = r.int(2, 6);
+        return { prompt: `${n}-digit codes, digits 0–9, repeats allowed?`, answer: tn(10 ** n) };
+      },
+    },
+    {
+      prompt: "Shirts × trousers = 15 outfits, 5 shirts. Trousers?",
+      answer: "3",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `Shirts × trousers = ${a * b} outfits, ${a} shirts. Trousers?`,
+          answer: `${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Ways to arrange 4 people in a line?",
+      answer: "24",
+      vary: (r) => {
+        const n = r.int(2, 7);
+        return {
+          prompt: `Ways to arrange ${n} people in a line?`,
+          answer: tn(range(1, n).reduce((p, q) => p * q, 1)),
+        };
+      },
+    },
     { prompt: "Why fix the first choice?", answer: "So none are missed or repeated" },
   ],
   contexts: [

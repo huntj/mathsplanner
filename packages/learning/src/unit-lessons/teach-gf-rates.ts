@@ -2,6 +2,7 @@
 // speed, pay and unit pricing, density, pressure and gradient as a rate. Each opens with the pupil
 // lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, round, fixed, hcfOf, range, reject, draw, gbp } from "./vary.ts";
 
 const units: TeachPlan = {
   lesson: "gf-rates/units",
@@ -76,17 +77,85 @@ const units: TeachPlan = {
     answer: "The horse",
   },
   change: [
-    { prompt: "20 m/s or 70 km/h?", answer: "20 m/s (72 km/h)" },
-    { prompt: "20 m/s or 75 km/h?", changed: "75.", answer: "75 km/h" },
-    { prompt: "20 m/s or 72 km/h?", changed: "72.", answer: "The same" },
-    { prompt: "15 m/s or 50 km/h?", changed: "15 m/s.", answer: "15 m/s (54 km/h)" },
-    { prompt: "25 m/s or 90 km/h?", changed: "25.", answer: "The same" },
+    {
+      prompt: "20 m/s or 70 km/h?",
+      answer: "20 m/s (72 km/h)",
+      vary: (r) => {
+        const v = r.int(5, 40);
+        const k = round(3.6 * v, 1);
+        const o = Math.round(k) + r.pick([-6, -4, -2, 2, 4, 6]);
+        return {
+          prompt: `${v} m/s or ${o} km/h?`,
+          answer: k > o ? `${v} m/s (${tn(k)} km/h)` : `${o} km/h`,
+        };
+      },
+    },
+    {
+      prompt: "20 m/s or 75 km/h?",
+      changed: "75.",
+      answer: "75 km/h",
+      vary: (r) => {
+        const v = r.int(5, 40);
+        const k = round(3.6 * v, 1);
+        const o = Math.round(k) + r.pick([-6, -4, -2, 2, 4, 6]);
+        return {
+          prompt: `${v} m/s or ${o} km/h?`,
+          answer: k > o ? `${v} m/s (${tn(k)} km/h)` : `${o} km/h`,
+        };
+      },
+    },
+    {
+      prompt: "20 m/s or 72 km/h?",
+      changed: "72.",
+      answer: "The same",
+      vary: (r) => {
+        const v = 5 * r.int(1, 8);
+        return { prompt: `${v} m/s or ${18 * (v / 5)} km/h?`, answer: "The same" };
+      },
+    },
+    {
+      prompt: "15 m/s or 50 km/h?",
+      changed: "15 m/s.",
+      answer: "15 m/s (54 km/h)",
+      vary: (r) => {
+        const v = r.int(5, 40);
+        const k = round(3.6 * v, 1);
+        const o = Math.round(k) + r.pick([-6, -4, -2, 2, 4, 6]);
+        return {
+          prompt: `${v} m/s or ${o} km/h?`,
+          answer: k > o ? `${v} m/s (${tn(k)} km/h)` : `${o} km/h`,
+        };
+      },
+    },
+    {
+      prompt: "25 m/s or 90 km/h?",
+      changed: "25.",
+      answer: "The same",
+      vary: (r) => {
+        const v = 5 * r.int(1, 8);
+        return { prompt: `${v} m/s or ${18 * (v / 5)} km/h?`, answer: "The same" };
+      },
+    },
   ],
   unknown: [
     { prompt: "m/s to km/h:", answer: "× 3.6" },
-    { prompt: "□ m/s = 72 km/h.", answer: "20" },
+    {
+      prompt: "□ m/s = 72 km/h.",
+      answer: "20",
+      vary: (r) => {
+        const v = 5 * r.int(1, 8);
+        return { prompt: `□ m/s = ${18 * (v / 5)} km/h.`, answer: `${v}` };
+      },
+    },
     { prompt: "Why 3.6?", answer: "3600 s in an hour ÷ 1000 m in a km" },
-    { prompt: "1 g/cm³ in kg/m³?", answer: "1000" },
+    {
+      prompt: "1 g/cm³ in kg/m³?",
+      answer: "1000",
+      vary: (r) => {
+        const d = r.pick([0.5, 0.8, 0.9, 1.5, 2, 2.7, 7.8, 11.3, 19.3]);
+        return { prompt: `${tn(d)} g/cm³ in kg/m³?`, answer: tn(d * 1000) };
+      },
+    },
   ],
   contexts: [
     {
@@ -191,17 +260,97 @@ const speed: TeachPlan = {
     answer: "80 km/h",
   },
   change: [
-    { prompt: "90 km at 60 km/h?", answer: "1 h 30 min" },
-    { prompt: "90 km at 40 km/h?", changed: "Slower.", answer: "2 h 15 min" },
-    { prompt: "90 km at 120 km/h?", changed: "Faster.", answer: "45 min" },
-    { prompt: "45 km at 60 km/h?", changed: "Shorter.", answer: "45 min" },
-    { prompt: "90 km at 45 km/h?", changed: "45.", answer: "2 h" },
+    {
+      prompt: "90 km at 60 km/h?",
+      answer: "1 h 30 min",
+      vary: (r) => {
+        const [s, m] = [10 * r.int(3, 12), 15 * r.int(2, 16)];
+        const d = (s * m) / 60;
+        if (!Number.isInteger(d)) reject();
+        const [h, rest] = [Math.floor(m / 60), m % 60];
+        return {
+          prompt: `${d} km at ${s} km/h?`,
+          answer: [h ? `${h} h` : "", rest ? `${rest} min` : ""].filter(Boolean).join(" "),
+        };
+      },
+    },
+    {
+      prompt: "90 km at 40 km/h?",
+      changed: "Slower.",
+      answer: "2 h 15 min",
+      vary: (r) => {
+        const [s, m] = [10 * r.int(3, 12), 15 * r.int(2, 16)];
+        const d = (s * m) / 60;
+        if (!Number.isInteger(d)) reject();
+        const [h, rest] = [Math.floor(m / 60), m % 60];
+        return {
+          prompt: `${d} km at ${s} km/h?`,
+          answer: [h ? `${h} h` : "", rest ? `${rest} min` : ""].filter(Boolean).join(" "),
+        };
+      },
+    },
+    {
+      prompt: "90 km at 120 km/h?",
+      changed: "Faster.",
+      answer: "45 min",
+      vary: (r) => {
+        const [s, m] = [10 * r.int(3, 12), 15 * r.int(1, 3)];
+        const d = (s * m) / 60;
+        if (!Number.isInteger(d)) reject();
+        return { prompt: `${d} km at ${s} km/h?`, answer: `${m} min` };
+      },
+    },
+    {
+      prompt: "45 km at 60 km/h?",
+      changed: "Shorter.",
+      answer: "45 min",
+      vary: (r) => {
+        const [s, m] = [10 * r.int(3, 12), 5 * r.int(2, 11)];
+        const d = (s * m) / 60;
+        if (!Number.isInteger(d)) reject();
+        return { prompt: `${d} km at ${s} km/h?`, answer: `${m} min` };
+      },
+    },
+    {
+      prompt: "90 km at 45 km/h?",
+      changed: "45.",
+      answer: "2 h",
+      vary: (r) => {
+        const [s, h] = [5 * r.int(6, 24), r.int(2, 5)];
+        return { prompt: `${s * h} km at ${s} km/h?`, answer: `${h} h` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Distance = …", answer: "Speed × time" },
-    { prompt: "20 minutes as a decimal of an hour?", answer: "0.333…" },
-    { prompt: "60 km/h for 20 min. Distance?", answer: "20 km" },
-    { prompt: "A 3-hour trip at 50 km/h. Distance?", answer: "150 km" },
+    {
+      prompt: "20 minutes as a decimal of an hour?",
+      answer: "0.333…",
+      vary: (r) => {
+        const m = 5 * r.int(1, 11);
+        const recurring = (60 / hcfOf(m, 60)) % 3 === 0;
+        return {
+          prompt: `${m} minutes as a decimal of an hour?`,
+          answer: recurring ? `${fixed(m / 60, 3)}…` : tn(m / 60),
+        };
+      },
+    },
+    {
+      prompt: "60 km/h for 20 min. Distance?",
+      answer: "20 km",
+      vary: (r) => {
+        const [s, m] = [6 * r.int(5, 20), 10 * r.int(1, 5)];
+        return { prompt: `${s} km/h for ${m} min. Distance?`, answer: `${tn((s * m) / 60)} km` };
+      },
+    },
+    {
+      prompt: "A 3-hour trip at 50 km/h. Distance?",
+      answer: "150 km",
+      vary: (r) => {
+        const [h, s] = [r.int(2, 6), 5 * r.int(6, 24)];
+        return { prompt: `A ${h}-hour trip at ${s} km/h. Distance?`, answer: `${h * s} km` };
+      },
+    },
   ],
   contexts: [
     {
@@ -298,17 +447,109 @@ const payPricing: TeachPlan = {
     answer: "2 litres for £2.30",
   },
   change: [
-    { prompt: "4 for £3, or 6 for £4.20?", answer: "6 for £4.20" },
-    { prompt: "4 for £3, or 6 for £4.80?", changed: "£4.80.", answer: "4 for £3" },
-    { prompt: "4 for £3, or 6 for £4.50?", changed: "£4.50.", answer: "The same" },
-    { prompt: "4 for £3, or 8 for £5.60?", changed: "8.", answer: "8 for £5.60" },
-    { prompt: "4 for £3, or 10 for £8?", changed: "10.", answer: "4 for £3" },
+    {
+      prompt: "4 for £3, or 6 for £4.20?",
+      answer: "6 for £4.20",
+      vary: (r) => {
+        const [n1, n2] = draw(r, range(2, 10), 2);
+        const [e1, e2] = draw(
+          r,
+          range(10, 30).map((k) => 5 * k),
+          2,
+        );
+        const [one, two] = [`${n1} for ${gbp(n1 * e1)}`, `${n2} for ${gbp(n2 * e2)}`];
+        return { prompt: `${one}, or ${two}?`, answer: e1 < e2 ? one : two };
+      },
+    },
+    {
+      prompt: "4 for £3, or 6 for £4.80?",
+      changed: "£4.80.",
+      answer: "4 for £3",
+      vary: (r) => {
+        const [n1, n2] = draw(r, range(2, 10), 2);
+        const [e1, e2] = draw(
+          r,
+          range(10, 30).map((k) => 5 * k),
+          2,
+        );
+        const [one, two] = [`${n1} for ${gbp(n1 * e1)}`, `${n2} for ${gbp(n2 * e2)}`];
+        return { prompt: `${one}, or ${two}?`, answer: e1 < e2 ? one : two };
+      },
+    },
+    {
+      prompt: "4 for £3, or 6 for £4.50?",
+      changed: "£4.50.",
+      answer: "The same",
+      vary: (r) => {
+        const [n1, n2] = draw(r, range(2, 10), 2);
+        const e = 5 * r.int(10, 30);
+        return {
+          prompt: `${n1} for ${gbp(n1 * e)}, or ${n2} for ${gbp(n2 * e)}?`,
+          answer: "The same",
+        };
+      },
+    },
+    {
+      prompt: "4 for £3, or 8 for £5.60?",
+      changed: "8.",
+      answer: "8 for £5.60",
+      vary: (r) => {
+        const [n1, n2] = draw(r, range(2, 10), 2);
+        const [e1, e2] = draw(
+          r,
+          range(10, 30).map((k) => 5 * k),
+          2,
+        );
+        const [one, two] = [`${n1} for ${gbp(n1 * e1)}`, `${n2} for ${gbp(n2 * e2)}`];
+        return { prompt: `${one}, or ${two}?`, answer: e1 < e2 ? one : two };
+      },
+    },
+    {
+      prompt: "4 for £3, or 10 for £8?",
+      changed: "10.",
+      answer: "4 for £3",
+      vary: (r) => {
+        const [n1, n2] = draw(r, range(2, 10), 2);
+        const [e1, e2] = draw(
+          r,
+          range(10, 30).map((k) => 5 * k),
+          2,
+        );
+        const [one, two] = [`${n1} for ${gbp(n1 * e1)}`, `${n2} for ${gbp(n2 * e2)}`];
+        return { prompt: `${one}, or ${two}?`, answer: e1 < e2 ? one : two };
+      },
+    },
   ],
   unknown: [
-    { prompt: "£9.50 an hour for □ hours is £152.", answer: "16" },
-    { prompt: "Time and a half on £12 an hour?", answer: "£18 an hour" },
+    {
+      prompt: "£9.50 an hour for □ hours is £152.",
+      answer: "16",
+      vary: (r) => {
+        const [p, h] = [50 * r.int(16, 30), r.int(4, 40)];
+        return { prompt: `${gbp(p)} an hour for □ hours is ${gbp(p * h)}.`, answer: `${h}` };
+      },
+    },
+    {
+      prompt: "Time and a half on £12 an hour?",
+      answer: "£18 an hour",
+      vary: (r) => {
+        const p = 50 * r.int(16, 30);
+        const double = r.bool();
+        return {
+          prompt: `${double ? "Double time" : "Time and a half"} on ${gbp(p)} an hour?`,
+          answer: `${gbp(double ? 2 * p : 1.5 * p)} an hour`,
+        };
+      },
+    },
     { prompt: "Which unit makes comparing easy?", answer: "The same unit: per item, per kg…" },
-    { prompt: "£2.40 for 500 g: price per kg?", answer: "£4.80" },
+    {
+      prompt: "£2.40 for 500 g: price per kg?",
+      answer: "£4.80",
+      vary: (r) => {
+        const [g, p] = [r.pick([100, 200, 250, 500]), 10 * r.int(5, 40)];
+        return { prompt: `${gbp(p, true)} for ${g} g: price per kg?`, answer: gbp((p * 1000) / g) };
+      },
+    },
   ],
   contexts: [
     {
@@ -416,17 +657,87 @@ const density: TeachPlan = {
     answer: "2.7 g/cm³; it sinks",
   },
   change: [
-    { prompt: "0.7 g/cm³, 40 cm³: mass?", answer: "28 g" },
-    { prompt: "80 cm³?", changed: "Double.", answer: "56 g" },
-    { prompt: "0.7, 35 g: volume?", changed: "Volume.", answer: "50 cm³" },
-    { prompt: "2, 35 g: volume?", changed: "Density 2.", answer: "17.5 cm³" },
-    { prompt: "35 g, 50 cm³: density?", changed: "Density.", answer: "0.7 g/cm³" },
+    {
+      prompt: "0.7 g/cm³, 40 cm³: mass?",
+      answer: "28 g",
+      vary: (r) => {
+        const [d, v] = [r.int(2, 99) / 10, 10 * r.int(1, 10)];
+        return { prompt: `${tn(d)} g/cm³, ${v} cm³: mass?`, answer: `${tn(d * v)} g` };
+      },
+    },
+    {
+      prompt: "80 cm³?",
+      changed: "Double.",
+      answer: "56 g",
+      vary: (r) => {
+        const [d, v] = [r.int(2, 99) / 10, 10 * r.int(1, 10)];
+        return { prompt: `${tn(d)} g/cm³, ${v} cm³: mass?`, answer: `${tn(d * v)} g` };
+      },
+    },
+    {
+      prompt: "0.7, 35 g: volume?",
+      changed: "Volume.",
+      answer: "50 cm³",
+      vary: (r) => {
+        const [d, v] = [r.int(2, 9) / 10, 10 * r.int(1, 10)];
+        return { prompt: `${tn(d)} g/cm³, ${tn(d * v)} g: volume?`, answer: `${v} cm³` };
+      },
+    },
+    {
+      prompt: "2, 35 g: volume?",
+      changed: "Density 2.",
+      answer: "17.5 cm³",
+      vary: (r) => {
+        const [d, m] = [r.int(2, 8), r.int(5, 60)];
+        if (m % d === 0) reject();
+        return { prompt: `${d} g/cm³, ${m} g: volume?`, answer: `${tn(round(m / d, 2))} cm³` };
+      },
+    },
+    {
+      prompt: "35 g, 50 cm³: density?",
+      changed: "Density.",
+      answer: "0.7 g/cm³",
+      vary: (r) => {
+        const [d, v] = [r.int(2, 99) / 10, 10 * r.int(1, 10)];
+        return { prompt: `${tn(d * v)} g, ${v} cm³: density?`, answer: `${tn(d)} g/cm³` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Two objects, same size: denser one is…", answer: "Heavier" },
-    { prompt: "Density 8, mass 400. Volume?", answer: "50 cm³" },
-    { prompt: "Which floats in water: 0.9 or 1.2 g/cm³?", answer: "0.9" },
-    { prompt: "1 kg of feathers or 1 kg of iron: heavier?", answer: "Neither" },
+    {
+      prompt: "Density 8, mass 400. Volume?",
+      answer: "50 cm³",
+      vary: (r) => {
+        const [d, v] = [r.int(2, 12), 10 * r.int(1, 20)];
+        return { prompt: `Density ${d}, mass ${d * v}. Volume?`, answer: `${v} cm³` };
+      },
+    },
+    {
+      prompt: "Which floats in water: 0.9 or 1.2 g/cm³?",
+      answer: "0.9",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9) / 10, r.int(11, 30) / 10];
+        const [one, two] = r.bool() ? [a, b] : [b, a];
+        return { prompt: `Which floats in water: ${tn(one)} or ${tn(two)} g/cm³?`, answer: tn(a) };
+      },
+    },
+    {
+      prompt: "1 kg of feathers or 1 kg of iron: heavier?",
+      answer: "Neither",
+      vary: (r) => {
+        const [n, unit] = [r.int(1, 20), r.pick(["kg", "g"])];
+        const [a, b] = r.pick([
+          ["feathers", "iron"],
+          ["cotton wool", "lead"],
+          ["popcorn", "bricks"],
+        ] as const);
+        return {
+          prompt: `${n} ${unit} of ${a} or ${n} ${unit} of ${b}: heavier?`,
+          answer: "Neither",
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -524,16 +835,74 @@ const pressure: TeachPlan = {
     answer: "200 000 N/m²",
   },
   change: [
-    { prompt: "300 N on 0.5 m²: pressure?", answer: "600 N/m²" },
-    { prompt: "600 N/m² on 2 m²: force?", changed: "Force.", answer: "1200 N" },
-    { prompt: "600 N/m² from 300 N: area?", changed: "Area.", answer: "0.5 m²" },
-    { prompt: "600 N/m² from 1500 N: area?", changed: "More force.", answer: "2.5 m²" },
-    { prompt: "300 N on 1 m²?", changed: "Bigger area.", answer: "300 N/m²" },
+    {
+      prompt: "300 N on 0.5 m²: pressure?",
+      answer: "600 N/m²",
+      vary: (r) => {
+        const [a, p] = [r.pick([0.25, 0.5, 2, 4, 5]), 50 * r.int(1, 20)];
+        return { prompt: `${tn(a * p)} N on ${tn(a)} m²: pressure?`, answer: `${tn(p)} N/m²` };
+      },
+    },
+    {
+      prompt: "600 N/m² on 2 m²: force?",
+      changed: "Force.",
+      answer: "1200 N",
+      vary: (r) => {
+        const [a, p] = [r.pick([0.5, 1.5, 2, 3, 4]), 50 * r.int(1, 20)];
+        return { prompt: `${tn(p)} N/m² on ${tn(a)} m²: force?`, answer: `${tn(a * p)} N` };
+      },
+    },
+    {
+      prompt: "600 N/m² from 300 N: area?",
+      changed: "Area.",
+      answer: "0.5 m²",
+      vary: (r) => {
+        const [a, p] = [r.pick([0.25, 0.5, 2, 4, 5]), 50 * r.int(1, 20)];
+        return { prompt: `${tn(p)} N/m² from ${tn(a * p)} N: area?`, answer: `${tn(a)} m²` };
+      },
+    },
+    {
+      prompt: "600 N/m² from 1500 N: area?",
+      changed: "More force.",
+      answer: "2.5 m²",
+      vary: (r) => {
+        const [a, p] = [r.pick([1.5, 2.5, 3.5, 0.75]), 100 * r.int(1, 10)];
+        return { prompt: `${tn(p)} N/m² from ${tn(a * p)} N: area?`, answer: `${tn(a)} m²` };
+      },
+    },
+    {
+      prompt: "300 N on 1 m²?",
+      changed: "Bigger area.",
+      answer: "300 N/m²",
+      vary: (r) => {
+        const f = 50 * r.int(1, 30);
+        return { prompt: `${tn(f)} N on 1 m²?`, answer: `${tn(f)} N/m²` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Bigger area, same force: pressure…", answer: "Smaller" },
+    {
+      prompt: "Bigger area, same force: pressure…",
+      answer: "Smaller",
+      vary: (r) => {
+        const [what, answer] = r.pick([
+          ["Bigger area, same force", "Smaller"],
+          ["Smaller area, same force", "Bigger"],
+          ["Bigger force, same area", "Bigger"],
+          ["Smaller force, same area", "Smaller"],
+        ] as const);
+        return { prompt: `${what}: pressure…`, answer };
+      },
+    },
     { prompt: "Why do knives cut better when sharp?", answer: "Small area, big pressure" },
-    { prompt: "Pressure 50, force 400. Area?", answer: "8 m²" },
+    {
+      prompt: "Pressure 50, force 400. Area?",
+      answer: "8 m²",
+      vary: (r) => {
+        const [p, a] = [10 * r.int(1, 10), r.int(2, 12)];
+        return { prompt: `Pressure ${p}, force ${p * a}. Area?`, answer: `${a} m²` };
+      },
+    },
     { prompt: "Units of pressure?", answer: "N/m²" },
   ],
   contexts: [
@@ -640,16 +1009,74 @@ const rateOfChange: TeachPlan = {
     answer: "1.5% per minute",
   },
   change: [
-    { prompt: "30 litres in 6 minutes?", answer: "5 l/min" },
-    { prompt: "30 litres in 3 minutes?", changed: "Faster.", answer: "10 l/min" },
-    { prompt: "45 km in 3 hours?", changed: "Distance.", answer: "15 km/h" },
-    { prompt: "£12 for 8 kg?", changed: "Cost.", answer: "£1.50 per kg" },
-    { prompt: "From 50 litres to 20 in 6 min?", changed: "Draining.", answer: "−5 l/min" },
+    {
+      prompt: "30 litres in 6 minutes?",
+      answer: "5 l/min",
+      vary: (r) => {
+        const [t, k] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `${t * k} litres in ${t} minutes?`, answer: `${k} l/min` };
+      },
+    },
+    {
+      prompt: "30 litres in 3 minutes?",
+      changed: "Faster.",
+      answer: "10 l/min",
+      vary: (r) => {
+        const [t, k] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `${t * k} litres in ${t} minutes?`, answer: `${k} l/min` };
+      },
+    },
+    {
+      prompt: "45 km in 3 hours?",
+      changed: "Distance.",
+      answer: "15 km/h",
+      vary: (r) => {
+        const [t, k] = [r.int(2, 6), 5 * r.int(2, 16)];
+        return { prompt: `${t * k} km in ${t} hours?`, answer: `${k} km/h` };
+      },
+    },
+    {
+      prompt: "£12 for 8 kg?",
+      changed: "Cost.",
+      answer: "£1.50 per kg",
+      vary: (r) => {
+        const [kg, p] = [r.int(2, 10), 10 * r.int(5, 40)];
+        return { prompt: `${gbp(kg * p)} for ${kg} kg?`, answer: `${gbp(p, true)} per kg` };
+      },
+    },
+    {
+      prompt: "From 50 litres to 20 in 6 min?",
+      changed: "Draining.",
+      answer: "−5 l/min",
+      vary: (r) => {
+        const [t, k, end] = [r.int(2, 10), r.int(2, 9), r.int(0, 30)];
+        return {
+          prompt: `From ${end + t * k} litres to ${end} in ${t} min?`,
+          answer: `−${k} l/min`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Flat section on distance–time:", answer: "Stationary" },
     { prompt: "Steeper line on distance–time:", answer: "Faster" },
-    { prompt: "Gradient 60 on km against hours:", answer: "60 km/h" },
+    {
+      prompt: "Gradient 60 on km against hours:",
+      answer: "60 km/h",
+      vary: (r) => {
+        const [up, along, unit] = r.pick([
+          ["km", "hours", "km/h"],
+          ["litres", "minutes", "l/min"],
+          ["m", "seconds", "m/s"],
+          ["£", "hours", "£ per hour"],
+        ] as const);
+        const k = r.int(2, 80);
+        return {
+          prompt: `Gradient ${k} on ${up} against ${along}:`,
+          answer: unit === "£ per hour" ? `£${k} per hour` : `${k} ${unit}`,
+        };
+      },
+    },
     { prompt: "A negative rate means…", answer: "It's going down" },
   ],
   contexts: [

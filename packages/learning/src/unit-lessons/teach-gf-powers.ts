@@ -2,6 +2,7 @@
 // calculating with roots, zero and negative indices, and exact answers. Each opens with the pupil
 // lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, fr, hcfOf, range, reject, draw, VARS } from "./vary.ts";
 
 const powers: TeachPlan = {
   lesson: "gf-powers/powers",
@@ -74,17 +75,101 @@ const powers: TeachPlan = {
     answer: "64",
   },
   change: [
-    { prompt: "Bigger: $2^6$ or $6^2$?", answer: "$2^6$" },
-    { prompt: "$2^4$ or $4^2$?", changed: "4.", answer: "Equal" },
-    { prompt: "$2^3$ or $3^2$?", changed: "3.", answer: "$3^2$" },
-    { prompt: "$10^2$ or $2^{10}$?", changed: "10.", answer: "$2^{10}$" },
-    { prompt: "$(-2)^3$ or $2^3$?", changed: "Negative.", answer: "$2^3$" },
+    {
+      prompt: "Bigger: $2^6$ or $6^2$?",
+      answer: "$2^6$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 7), 2, (x, y) => x ** y !== y ** x);
+        const [one, two] = [`$${a}^{${b}}$`, `$${b}^{${a}}$`];
+        return { prompt: `Bigger: ${one} or ${two}?`, answer: a ** b > b ** a ? one : two };
+      },
+    },
+    {
+      prompt: "$2^4$ or $4^2$?",
+      changed: "4.",
+      answer: "Equal",
+      vary: (r) => {
+        const [p, q, s, t] = r.pick([
+          [2, 6, 4, 3],
+          [2, 6, 8, 2],
+          [4, 3, 8, 2],
+          [3, 4, 9, 2],
+          [2, 8, 4, 4],
+          [2, 8, 16, 2],
+          [2, 9, 8, 3],
+          [5, 2, 25, 1],
+        ] as const);
+        const [a, b, c, d] = r.bool() ? [p, q, s, t] : [s, t, p, q];
+        return { prompt: `Bigger: $${a}^{${b}}$ or $${c}^{${d}}$?`, answer: "Equal" };
+      },
+    },
+    {
+      prompt: "$2^3$ or $3^2$?",
+      changed: "3.",
+      answer: "$3^2$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 7), 2, (x, y) => x ** y !== y ** x);
+        const [one, two] = [`$${a}^{${b}}$`, `$${b}^{${a}}$`];
+        return { prompt: `Bigger: ${one} or ${two}?`, answer: a ** b > b ** a ? one : two };
+      },
+    },
+    {
+      prompt: "$10^2$ or $2^{10}$?",
+      changed: "10.",
+      answer: "$2^{10}$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 3), r.int(8, 12)];
+        const [one, two] = r.shuffle([`$${a}^{${b}}$`, `$${b}^{${a}}$`]);
+        return { prompt: `Bigger: ${one} or ${two}?`, answer: `$${a}^{${b}}$` };
+      },
+    },
+    {
+      prompt: "$(-2)^3$ or $2^3$?",
+      changed: "Negative.",
+      answer: "$2^3$",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 5), r.int(2, 5)];
+        return {
+          prompt: `Bigger: $(-${a})^{${b}}$ or $${a}^{${b}}$?`,
+          answer: b % 2 === 0 ? "Equal" : `$${a}^{${b}}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\square^3 = 64$. Find □.", answer: "4" },
-    { prompt: "$2^\\square = 32$. Find □.", answer: "5" },
-    { prompt: "$(-1)^{100}$?", answer: "1" },
-    { prompt: "$10^6$ in figures?", answer: "1 000 000" },
+    {
+      prompt: "$\\square^3 = 64$. Find □.",
+      answer: "4",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `$\\square^3 = ${ln(k ** 3)}$. Find □.`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$2^\\square = 32$. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const b = r.int(2, 5);
+        const k = r.pick(range(2, 10).filter((n) => b ** n <= 1024));
+        return { prompt: `$${b}^\\square = ${ln(b ** k)}$. Find □.`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$(-1)^{100}$?",
+      answer: "1",
+      vary: (r) => {
+        const n = r.int(10, 200);
+        return { prompt: `$(-1)^{${n}}$?`, answer: n % 2 === 0 ? "1" : "−1" };
+      },
+    },
+    {
+      prompt: "$10^6$ in figures?",
+      answer: "1 000 000",
+      vary: (r) => {
+        const k = r.int(2, 9);
+        return { prompt: `$10^{${k}}$ in figures?`, answer: tn(10 ** k) };
+      },
+    },
   ],
   contexts: [
     {
@@ -187,17 +272,94 @@ const roots: TeachPlan = {
     answer: "5 m",
   },
   change: [
-    { prompt: "$\\sqrt{70}$ is between…", answer: "8 and 9" },
-    { prompt: "$\\sqrt{20}$?", changed: "Smaller.", answer: "4 and 5" },
-    { prompt: "$\\sqrt{110}$?", changed: "Bigger.", answer: "10 and 11" },
-    { prompt: "$\\sqrt[3]{20}$?", changed: "Cube root.", answer: "2 and 3" },
-    { prompt: "$\\sqrt[3]{100}$?", changed: "Bigger.", answer: "4 and 5" },
+    {
+      prompt: "$\\sqrt{70}$ is between…",
+      answer: "8 and 9",
+      vary: (r) => {
+        const n = r.int(2, 150);
+        const k = Math.floor(Math.sqrt(n));
+        if (k * k === n) reject();
+        return { prompt: `$\\sqrt{${n}}$ is between…`, answer: `${k} and ${k + 1}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{20}$?",
+      changed: "Smaller.",
+      answer: "4 and 5",
+      vary: (r) => {
+        const n = r.int(2, 150);
+        const k = Math.floor(Math.sqrt(n));
+        if (k * k === n) reject();
+        return { prompt: `$\\sqrt{${n}}$ is between…`, answer: `${k} and ${k + 1}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{110}$?",
+      changed: "Bigger.",
+      answer: "10 and 11",
+      vary: (r) => {
+        const n = r.int(101, 400);
+        const k = Math.floor(Math.sqrt(n));
+        if (k * k === n) reject();
+        return { prompt: `$\\sqrt{${n}}$ is between…`, answer: `${k} and ${k + 1}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt[3]{20}$?",
+      changed: "Cube root.",
+      answer: "2 and 3",
+      vary: (r) => {
+        const n = r.int(2, 200);
+        const k = range(1, 6).filter((x) => x ** 3 <= n).length;
+        if (k ** 3 === n) reject();
+        return { prompt: `$\\sqrt[3]{${n}}$ is between…`, answer: `${k} and ${k + 1}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt[3]{100}$?",
+      changed: "Bigger.",
+      answer: "4 and 5",
+      vary: (r) => {
+        const n = r.int(2, 999);
+        const k = range(1, 10).filter((x) => x ** 3 <= n).length;
+        if (k ** 3 === n) reject();
+        return { prompt: `$\\sqrt[3]{${n}}$ is between…`, answer: `${k} and ${k + 1}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\sqrt{\\square} = 12$. Find □.", answer: "144" },
-    { prompt: "$\\sqrt[3]{\\square} = 4$. Find □.", answer: "64" },
-    { prompt: "$\\sqrt[3]{-27}$?", answer: "−3" },
-    { prompt: "Two square roots of 49?", answer: "7 and −7" },
+    {
+      prompt: "$\\sqrt{\\square} = 12$. Find □.",
+      answer: "144",
+      vary: (r) => {
+        const k = r.int(2, 15);
+        return { prompt: `$\\sqrt{\\square} = ${k}$. Find □.`, answer: `${k * k}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt[3]{\\square} = 4$. Find □.",
+      answer: "64",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `$\\sqrt[3]{\\square} = ${k}$. Find □.`, answer: tn(k ** 3) };
+      },
+    },
+    {
+      prompt: "$\\sqrt[3]{-27}$?",
+      answer: "−3",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `$\\sqrt[3]{-${ln(k ** 3)}}$?`, answer: tn(-k) };
+      },
+    },
+    {
+      prompt: "Two square roots of 49?",
+      answer: "7 and −7",
+      vary: (r) => {
+        const k = r.int(2, 15);
+        return { prompt: `Two square roots of ${k * k}?`, answer: `${k} and −${k}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -295,17 +457,97 @@ const recognise: TeachPlan = {
     answer: "5 folds",
   },
   change: [
-    { prompt: "$81 = 3^n$", answer: "4" },
-    { prompt: "$81 = 9^n$", changed: "Base 9.", answer: "2" },
-    { prompt: "$27 = 3^n$", changed: "27.", answer: "3" },
-    { prompt: "$243 = 3^n$", changed: "243.", answer: "5" },
-    { prompt: "$1 = 3^n$", changed: "One.", answer: "0" },
+    {
+      prompt: "$81 = 3^n$",
+      answer: "4",
+      vary: (r) => {
+        const b = r.int(2, 6);
+        const k = r.pick(range(2, 10).filter((n) => b ** n <= 1024));
+        return { prompt: `$${ln(b ** k)} = ${b}^n$`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$81 = 9^n$",
+      changed: "Base 9.",
+      answer: "2",
+      vary: (r) => {
+        const b = r.pick([4, 8, 9, 10, 11, 12]);
+        const k = r.pick(range(2, 5).filter((n) => b ** n <= 10000));
+        return { prompt: `$${ln(b ** k)} = ${b}^n$`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$27 = 3^n$",
+      changed: "27.",
+      answer: "3",
+      vary: (r) => {
+        const b = r.int(2, 6);
+        const k = r.pick(range(2, 10).filter((n) => b ** n <= 1024));
+        return { prompt: `$${ln(b ** k)} = ${b}^n$`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$243 = 3^n$",
+      changed: "243.",
+      answer: "5",
+      vary: (r) => {
+        const b = r.int(2, 6);
+        const k = r.pick(range(3, 10).filter((n) => b ** n <= 1024));
+        return { prompt: `$${ln(b ** k)} = ${b}^n$`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$1 = 3^n$",
+      changed: "One.",
+      answer: "0",
+      vary: (r) => {
+        const b = r.int(2, 20);
+        return { prompt: `$1 = ${b}^n$`, answer: "0" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Which is a power of 3: 27 or 36?", answer: "27" },
-    { prompt: "$1000 = 10^n$", answer: "3" },
-    { prompt: "$125 = 5^n$", answer: "3" },
-    { prompt: "Which is a power of 2 and a square: 32 or 64?", answer: "64" },
+    {
+      prompt: "Which is a power of 3: 27 or 36?",
+      answer: "27",
+      vary: (r) => {
+        const b = r.int(2, 5);
+        const k = r.pick(range(2, 6).filter((n) => b ** n <= 700));
+        const p = b ** k;
+        const other = p + r.pick([-3, -2, 2, 3, 4, 6, 9]);
+        const [one, two] = r.shuffle([p, other]);
+        return { prompt: `Which is a power of ${b}: ${one} or ${two}?`, answer: `${p}` };
+      },
+    },
+    {
+      prompt: "$1000 = 10^n$",
+      answer: "3",
+      vary: (r) => {
+        const k = r.int(2, 7);
+        return { prompt: `$${ln(10 ** k)} = 10^n$`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$125 = 5^n$",
+      answer: "3",
+      vary: (r) => {
+        const b = r.int(2, 6);
+        const k = r.pick(range(2, 10).filter((n) => b ** n <= 1024));
+        return { prompt: `$${ln(b ** k)} = ${b}^n$`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "Which is a power of 2 and a square: 32 or 64?",
+      answer: "64",
+      vary: (r) => {
+        const [e, o] = [r.pick([2, 4, 6, 8, 10]), r.pick([3, 5, 7, 9])];
+        const [one, two] = r.bool() ? [2 ** e, 2 ** o] : [2 ** o, 2 ** e];
+        return {
+          prompt: `Which is a power of 2 and a square: ${tn(one)} or ${tn(two)}?`,
+          answer: tn(2 ** e),
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -398,17 +640,79 @@ const withRoots: TeachPlan = {
     answer: "13 m",
   },
   change: [
-    { prompt: "$\\sqrt{49} + \\sqrt{1}$", answer: "8" },
-    { prompt: "$\\sqrt{49 + 51}$", changed: "One root.", answer: "10" },
-    { prompt: "$\\sqrt{49} - \\sqrt{9}$", changed: "Minus.", answer: "4" },
-    { prompt: "$\\sqrt{49} \\times 2^2$", changed: "A power.", answer: "28" },
-    { prompt: "$\\sqrt{49 \\times 4}$", changed: "Under one root.", answer: "14" },
+    {
+      prompt: "$\\sqrt{49} + \\sqrt{1}$",
+      answer: "8",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 12), r.int(1, 12)];
+        return { prompt: `$\\sqrt{${a * a}} + \\sqrt{${b * b}}$`, answer: `${a + b}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{49 + 51}$",
+      changed: "One root.",
+      answer: "10",
+      vary: (r) => {
+        const c = r.int(3, 15);
+        const a = r.int(1, c * c - 1);
+        return { prompt: `$\\sqrt{${a} + ${c * c - a}}$`, answer: `${c}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{49} - \\sqrt{9}$",
+      changed: "Minus.",
+      answer: "4",
+      vary: (r) => {
+        const [b, a] = draw(r, range(1, 12), 2, (x, y) => x < y);
+        return { prompt: `$\\sqrt{${a * a}} - \\sqrt{${b * b}}$`, answer: `${a - b}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{49} \\times 2^2$",
+      changed: "A power.",
+      answer: "28",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 12), r.int(2, 5)];
+        return { prompt: `$\\sqrt{${a * a}} \\times ${b}^2$`, answer: `${a * b * b}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{49 \\times 4}$",
+      changed: "Under one root.",
+      answer: "14",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 10), r.int(2, 10)];
+        return { prompt: `$\\sqrt{${a * a} \\times ${b * b}}$`, answer: `${a * b}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\sqrt{50 - 1}$", answer: "7" },
-    { prompt: "$\\sqrt{\\square + 9} = 5$. Find □.", answer: "16" },
+    {
+      prompt: "$\\sqrt{50 - 1}$",
+      answer: "7",
+      vary: (r) => {
+        const [c, d] = [r.int(2, 12), r.int(1, 20)];
+        return { prompt: `$\\sqrt{${c * c + d} - ${d}}$`, answer: `${c}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{\\square + 9} = 5$. Find □.",
+      answer: "16",
+      vary: (r) => {
+        const c = r.int(3, 12);
+        const b = r.int(1, c * c - 1);
+        return { prompt: `$\\sqrt{\\square + ${b}} = ${c}$. Find □.`, answer: `${c * c - b}` };
+      },
+    },
     { prompt: "Is $\\sqrt{a + b} = \\sqrt a + \\sqrt b$?", answer: "No" },
-    { prompt: "$(\\sqrt{7})^2$", answer: "7" },
+    {
+      prompt: "$(\\sqrt{7})^2$",
+      answer: "7",
+      vary: (r) => {
+        const n = r.int(2, 50);
+        return { prompt: `$(\\sqrt{${n}})^2$`, answer: `${n}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -510,17 +814,87 @@ const indices: TeachPlan = {
     answer: "$\\frac{1}{25}$",
   },
   change: [
-    { prompt: "$6^0 \\times 6^2$", answer: "36" },
-    { prompt: "$6^0 + 6^2$", changed: "Add.", answer: "37" },
-    { prompt: "$6^{-1} \\times 6^2$", changed: "Negative.", answer: "6" },
-    { prompt: "$6^{-2} \\times 6^2$", changed: "Cancel.", answer: "1" },
-    { prompt: "$6^{-2}$", changed: "Alone.", answer: "$\\frac{1}{36}$" },
+    {
+      prompt: "$6^0 \\times 6^2$",
+      answer: "36",
+      vary: (r) => {
+        const [b, k] = [r.int(2, 10), r.int(2, 3)];
+        return { prompt: `$${b}^0 \\times ${b}^${k}$`, answer: tn(b ** k) };
+      },
+    },
+    {
+      prompt: "$6^0 + 6^2$",
+      changed: "Add.",
+      answer: "37",
+      vary: (r) => {
+        const [b, k] = [r.int(2, 10), r.int(2, 3)];
+        return { prompt: `$${b}^0 + ${b}^${k}$`, answer: tn(1 + b ** k) };
+      },
+    },
+    {
+      prompt: "$6^{-1} \\times 6^2$",
+      changed: "Negative.",
+      answer: "6",
+      vary: (r) => {
+        const [b, m] = [r.int(2, 10), r.int(1, 4)];
+        const n = m + r.int(1, 2);
+        return { prompt: `$${b}^{-${m}} \\times ${b}^{${n}}$`, answer: tn(b ** (n - m)) };
+      },
+    },
+    {
+      prompt: "$6^{-2} \\times 6^2$",
+      changed: "Cancel.",
+      answer: "1",
+      vary: (r) => {
+        const [b, k] = [r.int(2, 12), r.int(1, 6)];
+        return { prompt: `$${b}^{-${k}} \\times ${b}^{${k}}$`, answer: "1" };
+      },
+    },
+    {
+      prompt: "$6^{-2}$",
+      changed: "Alone.",
+      answer: "$\\frac{1}{36}$",
+      vary: (r) => {
+        const b = r.int(2, 10);
+        const k = r.pick(range(1, 3).filter((n) => b ** n <= 1000));
+        return { prompt: `$${b}^{-${k}}$`, answer: `$\\frac{1}{${ln(b ** k)}}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$10^{-2}$ as a decimal?", answer: "0.01" },
-    { prompt: "$2^\\square = \\frac14$. Find □.", answer: "−2" },
-    { prompt: "$1000^0$?", answer: "1" },
-    { prompt: "$x^5 \\div x^5$?", answer: "$x^0 = 1$" },
+    {
+      prompt: "$10^{-2}$ as a decimal?",
+      answer: "0.01",
+      vary: (r) => {
+        const k = r.int(1, 6);
+        return { prompt: `$10^{-${k}}$ as a decimal?`, answer: tn(10 ** -k) };
+      },
+    },
+    {
+      prompt: "$2^\\square = \\frac14$. Find □.",
+      answer: "−2",
+      vary: (r) => {
+        const b = r.int(2, 5);
+        const k = r.pick(range(1, 5).filter((n) => b ** n <= 625));
+        return { prompt: `$${b}^\\square = \\frac{1}{${b ** k}}$. Find □.`, answer: tn(-k) };
+      },
+    },
+    {
+      prompt: "$1000^0$?",
+      answer: "1",
+      vary: (r) => {
+        const n = r.pick([2, 7, 15, 99, 250, 1000, 5000, 1000000]);
+        return { prompt: `$${ln(n)}^0$?`, answer: "1" };
+      },
+    },
+    {
+      prompt: "$x^5 \\div x^5$?",
+      answer: "$x^0 = 1$",
+      vary: (r) => {
+        const [v, n] = [r.pick(VARS), r.int(2, 12)];
+        return { prompt: `$${v}^{${n}} \\div ${v}^{${n}}$?`, answer: `$${v}^0 = 1$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -627,17 +1001,108 @@ const exactFractions: TeachPlan = {
     answer: "$\\frac{16}{21}$",
   },
   change: [
-    { prompt: "$\\frac12 + \\frac17$", answer: "$\\frac{9}{14}$" },
-    { prompt: "$\\frac12 - \\frac17$", changed: "Minus.", answer: "$\\frac{5}{14}$" },
-    { prompt: "$\\frac12 \\times \\frac17$", changed: "Times.", answer: "$\\frac{1}{14}$" },
-    { prompt: "$\\frac12 \\div \\frac17$", changed: "Divide.", answer: "$\\frac72$" },
-    { prompt: "$\\frac12 + \\frac12$", changed: "Same.", answer: "1" },
+    {
+      prompt: "$\\frac12 + \\frac17$",
+      answer: "$\\frac{9}{14}$",
+      vary: (r) => {
+        const [b, d] = draw(r, range(2, 9), 2);
+        const [a, c] = [r.int(1, b - 1), r.int(1, d - 1)];
+        if (hcfOf(a, b) !== 1 || hcfOf(c, d) !== 1) reject();
+        return { prompt: `$${fr(a, b)} + ${fr(c, d)}$`, answer: `$${fr(a * d + c * b, b * d)}$` };
+      },
+    },
+    {
+      prompt: "$\\frac12 - \\frac17$",
+      changed: "Minus.",
+      answer: "$\\frac{5}{14}$",
+      vary: (r) => {
+        const [b, d] = draw(r, range(2, 9), 2);
+        const [a, c] = [r.int(1, b - 1), r.int(1, d - 1)];
+        if (hcfOf(a, b) !== 1 || hcfOf(c, d) !== 1 || a * d <= c * b) reject();
+        return { prompt: `$${fr(a, b)} - ${fr(c, d)}$`, answer: `$${fr(a * d - c * b, b * d)}$` };
+      },
+    },
+    {
+      prompt: "$\\frac12 \\times \\frac17$",
+      changed: "Times.",
+      answer: "$\\frac{1}{14}$",
+      vary: (r) => {
+        const [b, d] = draw(r, range(2, 9), 2);
+        const [a, c] = [r.int(1, b - 1), r.int(1, d - 1)];
+        if (hcfOf(a, b) !== 1 || hcfOf(c, d) !== 1) reject();
+        return { prompt: `$${fr(a, b)} \\times ${fr(c, d)}$`, answer: `$${fr(a * c, b * d)}$` };
+      },
+    },
+    {
+      prompt: "$\\frac12 \\div \\frac17$",
+      changed: "Divide.",
+      answer: "$\\frac72$",
+      vary: (r) => {
+        const [b, d] = draw(r, range(2, 9), 2);
+        const [a, c] = [r.int(1, b - 1), r.int(1, d - 1)];
+        if (hcfOf(a, b) !== 1 || hcfOf(c, d) !== 1) reject();
+        return { prompt: `$${fr(a, b)} \\div ${fr(c, d)}$`, answer: `$${fr(a * d, b * c)}$` };
+      },
+    },
+    {
+      prompt: "$\\frac12 + \\frac12$",
+      changed: "Same.",
+      answer: "1",
+      vary: (r) => {
+        const b = r.int(2, 12);
+        const a = r.int(1, b - 1);
+        return { prompt: `$${fr(a, b)} + ${fr(b - a, b)}$`, answer: "1" };
+      },
+    },
   ],
   unknown: [
     { prompt: "An exact answer is…", answer: "Not rounded" },
-    { prompt: "$\\frac13 + \\square = \\frac12$. Find □.", answer: "$\\frac16$" },
-    { prompt: "$\\frac{2}{3} \\times \\square = \\frac{8}{15}$. Find □.", answer: "$\\frac45$" },
-    { prompt: "Is 0.333 exactly $\\frac13$?", answer: "No" },
+    {
+      prompt: "$\\frac13 + \\square = \\frac12$. Find □.",
+      answer: "$\\frac16$",
+      vary: (r) => {
+        const [b, d] = draw(r, range(2, 9), 2);
+        const [a, c] = [r.int(1, b - 1), r.int(1, d - 1)];
+        if (hcfOf(a, b) !== 1 || hcfOf(c, d) !== 1 || a * d >= c * b) reject();
+        return {
+          prompt: `$${fr(a, b)} + \\square = ${fr(c, d)}$. Find □.`,
+          answer: `$${fr(c * b - a * d, b * d)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{2}{3} \\times \\square = \\frac{8}{15}$. Find □.",
+      answer: "$\\frac45$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const [c, d] = draw(r, range(1, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return {
+          prompt: `$${fr(a, b)} \\times \\square = ${fr(a * c, b * d)}$. Find □.`,
+          answer: `$${fr(c, d)}$`,
+        };
+      },
+    },
+    {
+      prompt: "Is 0.333 exactly $\\frac13$?",
+      answer: "No",
+      vary: (r) => {
+        const [n, d, show] = r.pick([
+          [1, 3, "0.333"],
+          [2, 3, "0.667"],
+          [1, 6, "0.167"],
+          [1, 7, "0.143"],
+          [1, 9, "0.111"],
+          [1, 4, "0.25"],
+          [3, 8, "0.375"],
+          [2, 5, "0.4"],
+          [1, 8, "0.125"],
+        ] as const);
+        return {
+          prompt: `Is ${show} exactly $${fr(n, d)}$?`,
+          answer: Math.abs(Number(show) - n / d) < 1e-9 ? "Yes" : "No",
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -744,17 +1209,82 @@ const exactPi: TeachPlan = {
     answer: "$9\\pi$ m²",
   },
   change: [
-    { prompt: "Area, diameter 6?", answer: "$9\\pi$" },
-    { prompt: "Area, diameter 14?", changed: "Bigger.", answer: "$49\\pi$" },
-    { prompt: "Circumference, diameter 14?", changed: "Round the edge.", answer: "$14\\pi$" },
-    { prompt: "Semicircle area, diameter 14?", changed: "Half.", answer: "$24.5\\pi$" },
-    { prompt: "$5\\pi + 3\\pi - 2\\pi$", changed: "Collect.", answer: "$6\\pi$" },
+    {
+      prompt: "Area, diameter 6?",
+      answer: "$9\\pi$",
+      vary: (r) => {
+        const d = 2 * r.int(1, 10);
+        return { prompt: `Area, diameter ${d}?`, answer: `$${(d / 2) ** 2}\\pi$` };
+      },
+    },
+    {
+      prompt: "Area, diameter 14?",
+      changed: "Bigger.",
+      answer: "$49\\pi$",
+      vary: (r) => {
+        const d = 2 * r.int(1, 10);
+        return { prompt: `Area, diameter ${d}?`, answer: `$${(d / 2) ** 2}\\pi$` };
+      },
+    },
+    {
+      prompt: "Circumference, diameter 14?",
+      changed: "Round the edge.",
+      answer: "$14\\pi$",
+      vary: (r) => {
+        const d = r.int(2, 30);
+        return { prompt: `Circumference, diameter ${d}?`, answer: `$${d}\\pi$` };
+      },
+    },
+    {
+      prompt: "Semicircle area, diameter 14?",
+      changed: "Half.",
+      answer: "$24.5\\pi$",
+      vary: (r) => {
+        const d = 2 * r.int(1, 10);
+        return {
+          prompt: `Semicircle area, diameter ${d}?`,
+          answer: `$${ln((d / 2) ** 2 / 2)}\\pi$`,
+        };
+      },
+    },
+    {
+      prompt: "$5\\pi + 3\\pi - 2\\pi$",
+      changed: "Collect.",
+      answer: "$6\\pi$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 12), r.int(2, 12), r.int(1, 9)];
+        const k = a + b - c;
+        if (k <= 1) reject();
+        return { prompt: `$${a}\\pi + ${b}\\pi - ${c === 1 ? "" : c}\\pi$`, answer: `$${k}\\pi$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Area $36\\pi$. Radius?", answer: "6" },
-    { prompt: "Circumference $20\\pi$. Diameter?", answer: "20" },
+    {
+      prompt: "Area $36\\pi$. Radius?",
+      answer: "6",
+      vary: (r) => {
+        const a = r.int(2, 15);
+        return { prompt: `Area $${a * a}\\pi$. Radius?`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "Circumference $20\\pi$. Diameter?",
+      answer: "20",
+      vary: (r) => {
+        const d = r.int(2, 30);
+        return { prompt: `Circumference $${d}\\pi$. Diameter?`, answer: `${d}` };
+      },
+    },
     { prompt: "Is $25\\pi$ exact?", answer: "Yes" },
-    { prompt: "$\\pi r^2 = 49\\pi$. r?", answer: "7" },
+    {
+      prompt: "$\\pi r^2 = 49\\pi$. r?",
+      answer: "7",
+      vary: (r) => {
+        const a = r.int(2, 15);
+        return { prompt: `$\\pi r^2 = ${a * a}\\pi$. r?`, answer: `${a}` };
+      },
+    },
   ],
   contexts: [
     {

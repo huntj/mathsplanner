@@ -2,6 +2,7 @@
 // decimals, fractions, very big and small numbers, inverse operations and the order of operations.
 // Each opens with the pupil lesson's real-world problem. See teach-plan.ts for the stages.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, fr, mix, round, hcfOf, range, reject, draw } from "./vary.ts";
 
 const order: TeachPlan = {
   lesson: "gf-calculation/order",
@@ -88,17 +89,159 @@ const order: TeachPlan = {
     answer: "$\\frac13$, 0.35, $\\frac38$, 0.4",
   },
   change: [
-    { prompt: "Bigger: 0.4 or 0.35?", answer: "0.4" },
-    { prompt: "Bigger: 0.4 or 0.345?", changed: "More digits.", answer: "0.4" },
-    { prompt: "Bigger: 0.04 or 0.35?", changed: "A zero after the point.", answer: "0.35" },
-    { prompt: "Bigger: −0.4 or −0.35?", changed: "Below zero.", answer: "−0.35" },
-    { prompt: "Bigger: $\\frac25$ or 0.35?", changed: "A fraction.", answer: "$\\frac25$" },
+    {
+      prompt: "Bigger: 0.4 or 0.35?",
+      answer: "0.4",
+      vary: (r) => {
+        const [d, k] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `Bigger: ${tn(d / 10)} or ${tn((10 * d - k) / 100)}?`,
+          answer: tn(d / 10),
+        };
+      },
+    },
+    {
+      prompt: "Bigger: 0.4 or 0.345?",
+      changed: "More digits.",
+      answer: "0.4",
+      vary: (r) => {
+        const [d, k] = [r.int(2, 9), r.int(11, 99)];
+        if (k % 10 === 0) reject();
+        return {
+          prompt: `Bigger: ${tn(d / 10)} or ${tn((100 * d - k) / 1000)}?`,
+          answer: tn(d / 10),
+        };
+      },
+    },
+    {
+      prompt: "Bigger: 0.04 or 0.35?",
+      changed: "A zero after the point.",
+      answer: "0.35",
+      vary: (r) => {
+        const [d, b] = [r.int(1, 9), r.int(11, 99)];
+        if (b % 10 === 0) reject();
+        return { prompt: `Bigger: ${tn(d / 100)} or ${tn(b / 100)}?`, answer: tn(b / 100) };
+      },
+    },
+    {
+      prompt: "Bigger: −0.4 or −0.35?",
+      changed: "Below zero.",
+      answer: "−0.35",
+      vary: (r) => {
+        const [d, k] = [r.int(2, 9), r.int(1, 9)];
+        return {
+          prompt: `Bigger: ${tn(-d / 10)} or ${tn(-(10 * d - k) / 100)}?`,
+          answer: tn(-(10 * d - k) / 100),
+        };
+      },
+    },
+    {
+      prompt: "Bigger: $\\frac25$ or 0.35?",
+      changed: "A fraction.",
+      answer: "$\\frac25$",
+      vary: (r) => {
+        const [n, d] = r.pick([
+          [1, 4],
+          [3, 4],
+          [2, 5],
+          [3, 5],
+          [4, 5],
+          [3, 8],
+          [5, 8],
+          [7, 10],
+          [3, 20],
+        ] as const);
+        const x = round(n / d + r.pick([-0.05, -0.03, -0.01, 0.01, 0.03, 0.05]), 2);
+        return {
+          prompt: `Bigger: $${fr(n, d)}$ or ${tn(x)}?`,
+          answer: x > n / d ? tn(x) : `$${fr(n, d)}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Give a decimal between $\\frac13$ and $\\frac25$.", answer: "Such as 0.35" },
-    { prompt: "Which is largest: $\\frac35$, 0.58, $\\frac{4}{7}$?", answer: "$\\frac35$" },
-    { prompt: "$\\frac38$ as a decimal is…", answer: "0.375" },
-    { prompt: "Which is smallest: −6.2, −6.02, −6.25?", answer: "−6.25" },
+    {
+      prompt: "Give a decimal between $\\frac13$ and $\\frac25$.",
+      answer: "Such as 0.35",
+      vary: (r) => {
+        const fs = [
+          [1, 5],
+          [1, 4],
+          [1, 3],
+          [2, 5],
+          [1, 2],
+          [3, 5],
+          [2, 3],
+          [3, 4],
+          [4, 5],
+        ] as const;
+        const i = r.int(0, fs.length - 2);
+        const [[a, b], [c, d]] = [fs[i] ?? [1, 5], fs[i + 1] ?? [1, 4]];
+        return {
+          prompt: `Give a decimal between $${fr(a, b)}$ and $${fr(c, d)}$.`,
+          answer: `Such as ${tn(round((a / b + c / d) / 2, 3))}`,
+        };
+      },
+    },
+    {
+      prompt: "Which is largest: $\\frac35$, 0.58, $\\frac{4}{7}$?",
+      answer: "$\\frac35$",
+      vary: (r) => {
+        const pool = [
+          [1, 3],
+          [2, 5],
+          [3, 7],
+          [4, 9],
+          [1, 2],
+          [5, 9],
+          [4, 7],
+          [3, 5],
+          [5, 8],
+          [2, 3],
+          [7, 10],
+          [5, 7],
+          [3, 4],
+        ] as const;
+        const [[a, b], [c, d]] = draw(
+          r,
+          pool,
+          2,
+          (p, q) => Math.abs(p[0] / p[1] - q[0] / q[1]) > 0.02,
+        );
+        const x = round(a / b + r.pick([-0.02, 0.02]), 2);
+        const items = [
+          { show: `$${fr(a, b)}$`, v: a / b },
+          { show: tn(x), v: x },
+          { show: `$${fr(c, d)}$`, v: c / d },
+        ];
+        const best = items.reduce((p, q) => (q.v > p.v ? q : p));
+        return {
+          prompt: `Which is largest: ${items.map((t) => t.show).join(", ")}?`,
+          answer: best.show,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac38$ as a decimal is…",
+      answer: "0.375",
+      vary: (r) => {
+        const d = r.pick([4, 5, 8, 20, 25]);
+        const n = r.pick(range(1, d - 1).filter((x) => hcfOf(x, d) === 1));
+        return { prompt: `$${fr(n, d)}$ as a decimal is…`, answer: tn(n / d) };
+      },
+    },
+    {
+      prompt: "Which is smallest: −6.2, −6.02, −6.25?",
+      answer: "−6.25",
+      vary: (r) => {
+        const [w, d, e] = [r.int(1, 9), r.int(1, 9), r.int(1, 9)];
+        const xs = r.shuffle([-(w + d / 10), -(w + d / 100), -(w + d / 10 + e / 100)]);
+        return {
+          prompt: `Which is smallest: ${xs.map(tn).join(", ")}?`,
+          answer: tn(-(w + d / 10 + e / 100)),
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -208,20 +351,136 @@ const symbols: TeachPlan = {
     answer: "$h > 1.2$; no",
   },
   change: [
-    { prompt: "Whole numbers with $3 \\le n \\le 6$?", answer: "3, 4, 5, 6" },
-    { prompt: "With $3 \\le n < 6$?", changed: "6 left out.", answer: "3, 4, 5" },
-    { prompt: "With $3 < n < 6$?", changed: "3 left out too.", answer: "4, 5" },
-    { prompt: "With $3 < n \\le 6$?", changed: "6 back in.", answer: "4, 5, 6" },
-    { prompt: "With $-2 < n \\le 1$?", changed: "Below zero.", answer: "−1, 0, 1" },
+    {
+      prompt: "Whole numbers with $3 \\le n \\le 6$?",
+      answer: "3, 4, 5, 6",
+      vary: (r) => {
+        const a = r.int(-3, 8);
+        const b = r.int(a + 2, a + 5);
+        return {
+          prompt: `Whole numbers with $${ln(a)} \\le n \\le ${ln(b)}$?`,
+          answer: range(a, b).map(tn).join(", "),
+        };
+      },
+    },
+    {
+      prompt: "With $3 \\le n < 6$?",
+      changed: "6 left out.",
+      answer: "3, 4, 5",
+      vary: (r) => {
+        const a = r.int(-3, 8);
+        const b = r.int(a + 2, a + 5);
+        return {
+          prompt: `Whole numbers with $${ln(a)} \\le n < ${ln(b)}$?`,
+          answer: range(a, b - 1)
+            .map(tn)
+            .join(", "),
+        };
+      },
+    },
+    {
+      prompt: "With $3 < n < 6$?",
+      changed: "3 left out too.",
+      answer: "4, 5",
+      vary: (r) => {
+        const a = r.int(-3, 8);
+        const b = r.int(a + 3, a + 6);
+        return {
+          prompt: `Whole numbers with $${ln(a)} < n < ${ln(b)}$?`,
+          answer: range(a + 1, b - 1)
+            .map(tn)
+            .join(", "),
+        };
+      },
+    },
+    {
+      prompt: "With $3 < n \\le 6$?",
+      changed: "6 back in.",
+      answer: "4, 5, 6",
+      vary: (r) => {
+        const a = r.int(-3, 8);
+        const b = r.int(a + 2, a + 5);
+        return {
+          prompt: `Whole numbers with $${ln(a)} < n \\le ${ln(b)}$?`,
+          answer: range(a + 1, b)
+            .map(tn)
+            .join(", "),
+        };
+      },
+    },
+    {
+      prompt: "With $-2 < n \\le 1$?",
+      changed: "Below zero.",
+      answer: "−1, 0, 1",
+      vary: (r) => {
+        const a = r.int(-8, -2);
+        const b = r.int(a + 2, 3);
+        return {
+          prompt: `Whole numbers with $${ln(a)} < n \\le ${ln(b)}$?`,
+          answer: range(a + 1, b)
+            .map(tn)
+            .join(", "),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "“More than 4” is…", answer: "$n > 4$" },
+    {
+      prompt: "“More than 4” is…",
+      answer: "$n > 4$",
+      vary: (r) => {
+        const [words, sign] = r.pick([
+          ["More than", ">"],
+          ["Less than", "<"],
+          ["At least", "\\ge"],
+          ["At most", "\\le"],
+        ] as const);
+        const n = r.int(-5, 20);
+        return { prompt: `“${words} ${tn(n)}” is…`, answer: `$n ${sign} ${ln(n)}$` };
+      },
+    },
     {
       prompt: "Write an inequality whose whole numbers are 2, 3, 4.",
       answer: "Such as $2 \\le n \\le 4$",
+      vary: (r) => {
+        const a = r.int(-4, 9);
+        const b = r.int(a + 1, a + 4);
+        return {
+          prompt: `Write an inequality whose whole numbers are ${range(a, b).map(tn).join(", ")}.`,
+          answer: `Such as $${ln(a)} \\le n \\le ${ln(b)}$`,
+        };
+      },
     },
-    { prompt: "$x \\ge 5$: is 5 a solution?", answer: "Yes" },
-    { prompt: "Which is true: $-3 < -5$ or $-3 > -5$?", answer: "$-3 > -5$" },
+    {
+      prompt: "$x \\ge 5$: is 5 a solution?",
+      answer: "Yes",
+      vary: (r) => {
+        const [sign, test] = r.pick([
+          ["\\ge", (p: number, q: number) => p >= q],
+          ["\\le", (p: number, q: number) => p <= q],
+          [">", (p: number, q: number) => p > q],
+          ["<", (p: number, q: number) => p < q],
+        ] as const);
+        const n = r.int(-5, 12);
+        const k = n + r.int(-1, 1);
+        return {
+          prompt: `$x ${sign} ${ln(n)}$: is ${tn(k)} a solution?`,
+          answer: test(k, n) ? "Yes" : "No",
+        };
+      },
+    },
+    {
+      prompt: "Which is true: $-3 < -5$ or $-3 > -5$?",
+      answer: "$-3 > -5$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(-9, 3), 2);
+        const right = `$${ln(a)} ${a > b ? ">" : "<"} ${ln(b)}$`;
+        return {
+          prompt: `Which is true: $${ln(a)} < ${ln(b)}$ or $${ln(a)} > ${ln(b)}$?`,
+          answer: right,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -327,17 +586,100 @@ const negatives: TeachPlan = {
     answer: "−6 °C",
   },
   change: [
-    { prompt: "$-2 \\times -3$", answer: "6" },
-    { prompt: "$-2 \\times -3 \\times -1$", changed: "A third negative.", answer: "−6" },
-    { prompt: "$-2 \\times -3 \\times -1 \\times -1$", changed: "A fourth.", answer: "6" },
-    { prompt: "$(-1)^5$", changed: "A power.", answer: "−1" },
-    { prompt: "$(-2)^2$", changed: "Squared.", answer: "4" },
+    {
+      prompt: "$-2 \\times -3$",
+      answer: "6",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `$-${a} \\times -${b}$`, answer: `${a * b}` };
+      },
+    },
+    {
+      prompt: "$-2 \\times -3 \\times -1$",
+      changed: "A third negative.",
+      answer: "−6",
+      vary: (r) => {
+        const [a, b, c] = [r.int(2, 6), r.int(2, 6), r.int(1, 4)];
+        return { prompt: `$-${a} \\times -${b} \\times -${c}$`, answer: tn(-a * b * c) };
+      },
+    },
+    {
+      prompt: "$-2 \\times -3 \\times -1 \\times -1$",
+      changed: "A fourth.",
+      answer: "6",
+      vary: (r) => {
+        const [a, b, c, d] = [r.int(2, 5), r.int(2, 5), r.int(1, 3), r.int(1, 3)];
+        return {
+          prompt: `$-${a} \\times -${b} \\times -${c} \\times -${d}$`,
+          answer: `${a * b * c * d}`,
+        };
+      },
+    },
+    {
+      prompt: "$(-1)^5$",
+      changed: "A power.",
+      answer: "−1",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `$(-1)^{${n}}$`, answer: n % 2 === 0 ? "1" : "−1" };
+      },
+    },
+    {
+      prompt: "$(-2)^2$",
+      changed: "Squared.",
+      answer: "4",
+      vary: (r) => {
+        const n = r.pick([2, 3]);
+        const b = r.int(2, n === 2 ? 12 : 5);
+        return { prompt: `$(-${b})^${n}$`, answer: tn((-b) ** n) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$-4 \\times \\square = 20$. Find □.", answer: "−5" },
-    { prompt: "$\\square - 7 = -2$. Find □.", answer: "5" },
-    { prompt: "$\\square \\div -3 = 6$. Find □.", answer: "−18" },
-    { prompt: "Two numbers multiply to −12 and add to 1. Find them.", answer: "4 and −3" },
+    {
+      prompt: "$-4 \\times \\square = 20$. Find □.",
+      answer: "−5",
+      vary: (r) => {
+        const [a, b, pos] = [r.int(2, 9), r.int(2, 9), r.bool()];
+        return {
+          prompt: `$-${a} \\times \\square = ${ln(pos ? a * b : -a * b)}$. Find □.`,
+          answer: tn(pos ? -b : b),
+        };
+      },
+    },
+    {
+      prompt: "$\\square - 7 = -2$. Find □.",
+      answer: "5",
+      vary: (r) => {
+        const [b, c] = [r.int(2, 12), r.int(-9, -1)];
+        return { prompt: `$\\square - ${b} = ${c}$. Find □.`, answer: tn(c + b) };
+      },
+    },
+    {
+      prompt: "$\\square \\div -3 = 6$. Find □.",
+      answer: "−18",
+      vary: (r) => {
+        const [b, c] = [r.int(2, 9), r.int(2, 9)];
+        const neg = r.bool();
+        return {
+          prompt: `$\\square \\div -${b} = ${neg ? -c : c}$. Find □.`,
+          answer: tn(neg ? b * c : -b * c),
+        };
+      },
+    },
+    {
+      prompt: "Two numbers multiply to −12 and add to 1. Find them.",
+      answer: "4 and −3",
+      vary: (r) => {
+        const [q, p] = draw(r, range(1, 9), 2, (a, b) => a < b);
+        const flip = r.bool();
+        const [x, y] = flip ? [-p, q] : [p, -q];
+        return {
+          prompt: `Two numbers multiply to ${tn(x * y)} and add to ${tn(x + y)}. Find them.`,
+          answer: `${tn(x)} and ${tn(y)}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -443,16 +785,88 @@ const decimals: TeachPlan = {
     answer: "£1.68",
   },
   change: [
-    { prompt: "$8.4 \\div 2$", answer: "4.2" },
-    { prompt: "$8.4 \\div 0.2$", changed: "Divide by a decimal.", answer: "42" },
-    { prompt: "$8.4 \\div 0.02$", changed: "Smaller still.", answer: "420" },
-    { prompt: "$0.84 \\div 0.2$", changed: "A smaller number.", answer: "4.2" },
-    { prompt: "$8.4 \\times 0.2$", changed: "Multiply.", answer: "1.68" },
+    {
+      prompt: "$8.4 \\div 2$",
+      answer: "4.2",
+      vary: (r) => {
+        const [b, k] = [r.int(2, 9), r.int(2, 20)];
+        if (k % 10 === 0) reject();
+        return { prompt: `$${ln((b * k) / 10)} \\div ${b}$`, answer: tn(k / 10) };
+      },
+    },
+    {
+      prompt: "$8.4 \\div 0.2$",
+      changed: "Divide by a decimal.",
+      answer: "42",
+      vary: (r) => {
+        const [b, k] = [r.int(2, 9), r.int(2, 20)];
+        return { prompt: `$${ln((b * k) / 10)} \\div ${ln(b / 10)}$`, answer: tn(k) };
+      },
+    },
+    {
+      prompt: "$8.4 \\div 0.02$",
+      changed: "Smaller still.",
+      answer: "420",
+      vary: (r) => {
+        const [b, k] = [r.int(2, 9), r.int(2, 20)];
+        return { prompt: `$${ln((b * k) / 10)} \\div ${ln(b / 100)}$`, answer: tn(10 * k) };
+      },
+    },
+    {
+      prompt: "$0.84 \\div 0.2$",
+      changed: "A smaller number.",
+      answer: "4.2",
+      vary: (r) => {
+        const [b, k] = [r.int(2, 9), r.int(2, 20)];
+        if (k % 10 === 0) reject();
+        return { prompt: `$${ln((b * k) / 100)} \\div ${ln(b / 10)}$`, answer: tn(k / 10) };
+      },
+    },
+    {
+      prompt: "$8.4 \\times 0.2$",
+      changed: "Multiply.",
+      answer: "1.68",
+      vary: (r) => {
+        const [a, b] = [r.int(11, 99), r.int(2, 9)];
+        if (a % 10 === 0) reject();
+        return { prompt: `$${ln(a / 10)} \\times ${ln(b / 10)}$`, answer: tn((a * b) / 100) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$0.4 \\times \\square = 0.12$. Find □.", answer: "0.3" },
-    { prompt: "$\\square \\div 0.5 = 18$. Find □.", answer: "9" },
-    { prompt: "$0.3 \\times 0.2$: how many decimal places?", answer: "2: 0.06" },
+    {
+      prompt: "$0.4 \\times \\square = 0.12$. Find □.",
+      answer: "0.3",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        return {
+          prompt: `$${ln(a / 10)} \\times \\square = ${ln((a * b) / 100)}$. Find □.`,
+          answer: tn(b / 10),
+        };
+      },
+    },
+    {
+      prompt: "$\\square \\div 0.5 = 18$. Find □.",
+      answer: "9",
+      vary: (r) => {
+        const d = r.pick([0.5, 0.25, 0.2, 0.1]);
+        const n = r.pick(range(2, 40).filter((x) => Number.isInteger(x * d)));
+        return { prompt: `$\\square \\div ${ln(d)} = ${n}$. Find □.`, answer: tn(n * d) };
+      },
+    },
+    {
+      prompt: "$0.3 \\times 0.2$: how many decimal places?",
+      answer: "2: 0.06",
+      vary: (r) => {
+        const [x, y] = [r.int(2, 9), r.int(2, 9)];
+        if ((x * y) % 10 === 0) reject();
+        const [p, q] = [r.int(1, 2), r.int(1, 2)];
+        return {
+          prompt: `$${ln(x / 10 ** p)} \\times ${ln(y / 10 ** q)}$: how many decimal places?`,
+          answer: `${p + q}: ${tn((x * y) / 10 ** (p + q))}`,
+        };
+      },
+    },
     {
       prompt: "Does dividing by 0.5 make a number bigger or smaller?",
       answer: "Bigger: it doubles",
@@ -565,16 +979,103 @@ const fractions: TeachPlan = {
     answer: "$2\\frac45$",
   },
   change: [
-    { prompt: "$2\\frac12 + 1\\frac12$", answer: "4" },
-    { prompt: "$2\\frac12 - 1\\frac12$", changed: "Take away.", answer: "1" },
-    { prompt: "$2\\frac12 \\times 1\\frac12$", changed: "Multiply.", answer: "$3\\frac34$" },
-    { prompt: "$2\\frac12 \\div 1\\frac12$", changed: "Divide.", answer: "$1\\frac23$" },
-    { prompt: "$2\\frac12 \\div \\frac12$", changed: "Divide by a half.", answer: "5" },
+    {
+      prompt: "$2\\frac12 + 1\\frac12$",
+      answer: "4",
+      vary: (r) => {
+        const q = r.int(2, 8);
+        const [a, b] = [r.int(1, 4), r.int(1, 4)];
+        const [p, s] = [r.int(1, q - 1), r.int(1, q - 1)];
+        return {
+          prompt: `$${mix(a * q + p, q)} + ${mix(b * q + s, q)}$`,
+          answer: `$${mix(a * q + p + b * q + s, q)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$2\\frac12 - 1\\frac12$",
+      changed: "Take away.",
+      answer: "1",
+      vary: (r) => {
+        const q = r.int(2, 8);
+        const [b, k] = [r.int(1, 4), r.int(1, 3)];
+        const [p, s] = [r.int(1, q - 1), r.int(1, q - 1)];
+        return {
+          prompt: `$${mix((b + k) * q + p, q)} - ${mix(b * q + s, q)}$`,
+          answer: `$${mix(k * q + p - s, q)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$2\\frac12 \\times 1\\frac12$",
+      changed: "Multiply.",
+      answer: "$3\\frac34$",
+      vary: (r) => {
+        const [q, t] = [r.int(2, 5), r.int(2, 5)];
+        const [a, b] = [r.int(1, 3), r.int(1, 3)];
+        const [p, s] = [r.int(1, q - 1), r.int(1, t - 1)];
+        const [m, n] = [a * q + p, b * t + s];
+        return { prompt: `$${mix(m, q)} \\times ${mix(n, t)}$`, answer: `$${mix(m * n, q * t)}$` };
+      },
+    },
+    {
+      prompt: "$2\\frac12 \\div 1\\frac12$",
+      changed: "Divide.",
+      answer: "$1\\frac23$",
+      vary: (r) => {
+        const [q, t] = [r.int(2, 5), r.int(2, 5)];
+        const [a, b] = [r.int(1, 3), r.int(1, 3)];
+        const [p, s] = [r.int(1, q - 1), r.int(1, t - 1)];
+        const [m, n] = [a * q + p, b * t + s];
+        return { prompt: `$${mix(m, q)} \\div ${mix(n, t)}$`, answer: `$${mix(m * t, q * n)}$` };
+      },
+    },
+    {
+      prompt: "$2\\frac12 \\div \\frac12$",
+      changed: "Divide by a half.",
+      answer: "5",
+      vary: (r) => {
+        const q = r.int(2, 6);
+        const [a, p] = [r.int(1, 5), r.int(1, q - 1)];
+        if (hcfOf(p, q) !== 1) reject();
+        return { prompt: `$${mix(a * q + p, q)} \\div ${fr(1, q)}$`, answer: `${a * q + p}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\frac34 \\times \\square = \\frac{3}{10}$. Find □.", answer: "$\\frac25$" },
-    { prompt: "$\\square - \\frac13 = \\frac12$. Find □.", answer: "$\\frac56$" },
-    { prompt: "How many $\\frac14$s in 3?", answer: "12" },
+    {
+      prompt: "$\\frac34 \\times \\square = \\frac{3}{10}$. Find □.",
+      answer: "$\\frac25$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const [c, d] = draw(r, range(1, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        return {
+          prompt: `$${fr(a, b)} \\times \\square = ${fr(a * c, b * d)}$. Find □.`,
+          answer: `$${fr(c, d)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\square - \\frac13 = \\frac12$. Find □.",
+      answer: "$\\frac56$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 6), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const [c, d] = draw(r, range(1, 6), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        if (b === d) reject();
+        return {
+          prompt: `$\\square - ${fr(a, b)} = ${fr(c, d)}$. Find □.`,
+          answer: `$${mix(a * d + c * b, b * d)}$`,
+        };
+      },
+    },
+    {
+      prompt: "How many $\\frac14$s in 3?",
+      answer: "12",
+      vary: (r) => {
+        const [q, n] = [r.int(2, 10), r.int(2, 9)];
+        return { prompt: `How many $${fr(1, q)}$s in ${n}?`, answer: `${n * q}` };
+      },
+    },
     { prompt: "Does dividing by $\\frac12$ halve or double?", answer: "Double" },
   ],
   contexts: [
@@ -682,17 +1183,77 @@ const bigAndSmall: TeachPlan = {
     answer: "$\\frac{12}{100\\,000}$ mm",
   },
   change: [
-    { prompt: "3.5 as a fraction?", answer: "$\\frac{35}{10}$" },
-    { prompt: "0.35?", changed: "Ten times smaller.", answer: "$\\frac{35}{100}$" },
-    { prompt: "0.035?", changed: "Smaller again.", answer: "$\\frac{35}{1000}$" },
-    { prompt: "0.0035?", changed: "Smaller again.", answer: "$\\frac{35}{10\\,000}$" },
-    { prompt: "3.5 million?", changed: "Big, not small.", answer: "3 500 000" },
+    {
+      prompt: "3.5 as a fraction?",
+      answer: "$\\frac{35}{10}$",
+      vary: (r) => {
+        const n = r.int(11, 99);
+        if (n % 10 === 0) reject();
+        return { prompt: `${tn(n / 10)} as a fraction?`, answer: `$\\frac{${n}}{10}$` };
+      },
+    },
+    {
+      prompt: "0.35?",
+      changed: "Ten times smaller.",
+      answer: "$\\frac{35}{100}$",
+      vary: (r) => {
+        const n = r.int(11, 99);
+        if (n % 10 === 0) reject();
+        return { prompt: `${tn(n / 100)} as a fraction?`, answer: `$\\frac{${n}}{100}$` };
+      },
+    },
+    {
+      prompt: "0.035?",
+      changed: "Smaller again.",
+      answer: "$\\frac{35}{1000}$",
+      vary: (r) => {
+        const n = r.int(11, 99);
+        if (n % 10 === 0) reject();
+        return { prompt: `${tn(n / 1000)} as a fraction?`, answer: `$\\frac{${n}}{1000}$` };
+      },
+    },
+    {
+      prompt: "0.0035?",
+      changed: "Smaller again.",
+      answer: "$\\frac{35}{10\\,000}$",
+      vary: (r) => {
+        const n = r.int(11, 99);
+        if (n % 10 === 0) reject();
+        return { prompt: `${tn(n / 10000)} as a fraction?`, answer: `$\\frac{${n}}{10\\,000}$` };
+      },
+    },
+    {
+      prompt: "3.5 million?",
+      changed: "Big, not small.",
+      answer: "3 500 000",
+      vary: (r) => {
+        const n = r.int(11, 99);
+        if (n % 10 === 0) reject();
+        return { prompt: `${tn(n / 10)} million?`, answer: tn(n * 100000) };
+      },
+    },
   ],
   unknown: [
     { prompt: "One billion is…", answer: "1 000 000 000" },
     { prompt: "How many millions in a billion?", answer: "1000" },
-    { prompt: "Which is largest: 0.05, 0.005, 0.0499?", answer: "0.05" },
-    { prompt: "2 500 000 in millions?", answer: "2.5 million" },
+    {
+      prompt: "Which is largest: 0.05, 0.005, 0.0499?",
+      answer: "0.05",
+      vary: (r) => {
+        const d = r.int(2, 9);
+        const xs = r.shuffle([d / 100, d / 1000, (100 * d - 1) / 10000]);
+        return { prompt: `Which is largest: ${xs.map(tn).join(", ")}?`, answer: tn(d / 100) };
+      },
+    },
+    {
+      prompt: "2 500 000 in millions?",
+      answer: "2.5 million",
+      vary: (r) => {
+        const n = r.int(11, 99);
+        if (n % 10 === 0) reject();
+        return { prompt: `${tn(n * 100000)} in millions?`, answer: `${tn(n / 10)} million` };
+      },
+    },
   ],
   contexts: [
     {
@@ -791,19 +1352,103 @@ const inverse: TeachPlan = {
     answer: "5",
   },
   change: [
-    { prompt: "× 4, then + 2, gives 30.", answer: "7" },
-    { prompt: "+ 2, then × 4, gives 30.", changed: "Order swapped.", answer: "5.5" },
-    { prompt: "× 4, then − 2, gives 30.", changed: "Minus.", answer: "8" },
-    { prompt: "÷ 4, then + 2, gives 30.", changed: "Divide.", answer: "112" },
-    { prompt: "× 4, then + 2, gives −6.", changed: "A negative result.", answer: "−2" },
+    {
+      prompt: "× 4, then + 2, gives 30.",
+      answer: "7",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 12)];
+        return { prompt: `× ${a}, then + ${b}, gives ${a * x + b}.`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "+ 2, then × 4, gives 30.",
+      changed: "Order swapped.",
+      answer: "5.5",
+      vary: (r) => {
+        const [a, b] = [r.pick([2, 4]), r.int(1, 9)];
+        const x = r.int(1, 12) + 0.5;
+        return { prompt: `+ ${b}, then × ${a}, gives ${(x + b) * a}.`, answer: tn(x) };
+      },
+    },
+    {
+      prompt: "× 4, then − 2, gives 30.",
+      changed: "Minus.",
+      answer: "8",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(1, 12)];
+        return { prompt: `× ${a}, then − ${b}, gives ${a * x - b}.`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "÷ 4, then + 2, gives 30.",
+      changed: "Divide.",
+      answer: "112",
+      vary: (r) => {
+        const [a, b, k] = [r.int(2, 9), r.int(1, 9), r.int(2, 15)];
+        return { prompt: `÷ ${a}, then + ${b}, gives ${k + b}.`, answer: `${a * k}` };
+      },
+    },
+    {
+      prompt: "× 4, then + 2, gives −6.",
+      changed: "A negative result.",
+      answer: "−2",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(-9, -1)];
+        return { prompt: `× ${a}, then + ${b}, gives ${tn(a * x + b)}.`, answer: tn(x) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "The inverse of × 7?", answer: "÷ 7" },
-    { prompt: "The inverse of squaring?", answer: "Square root" },
-    { prompt: "Check $23.4 \\div 6 = 3.9$ without dividing.", answer: "$3.9 \\times 6 = 23.4$ ✓" },
+    {
+      prompt: "The inverse of × 7?",
+      answer: "÷ 7",
+      vary: (r) => {
+        const [op, inv] = r.pick([
+          ["×", "÷"],
+          ["÷", "×"],
+          ["+", "−"],
+          ["−", "+"],
+        ] as const);
+        const n = r.int(2, 12);
+        return { prompt: `The inverse of ${op} ${n}?`, answer: `${inv} ${n}` };
+      },
+    },
+    {
+      prompt: "The inverse of squaring?",
+      answer: "Square root",
+      vary: (r) => {
+        const [op, answer] = r.pick([
+          ["squaring", "Square root"],
+          ["cubing", "Cube root"],
+          ["square rooting", "Squaring"],
+          ["halving", "Doubling"],
+          ["doubling", "Halving"],
+        ] as const);
+        return { prompt: `The inverse of ${op}?`, answer };
+      },
+    },
+    {
+      prompt: "Check $23.4 \\div 6 = 3.9$ without dividing.",
+      answer: "$3.9 \\times 6 = 23.4$ ✓",
+      vary: (r) => {
+        const [q, d] = [r.int(11, 99) / 10, r.int(2, 9)];
+        return {
+          prompt: `Check $${ln(q * d)} \\div ${d} = ${ln(q)}$ without dividing.`,
+          answer: `$${ln(q)} \\times ${d} = ${ln(q * d)}$ ✓`,
+        };
+      },
+    },
     {
       prompt: "A number × 5, then − 4, gives 31. Write it as an equation.",
       answer: "$5n - 4 = 31$",
+      vary: (r) => {
+        const [a, b, x] = [r.int(2, 9), r.int(1, 9), r.int(2, 12)];
+        const minus = r.bool();
+        return {
+          prompt: `A number × ${a}, then ${minus ? "−" : "+"} ${b}, gives ${minus ? a * x - b : a * x + b}. Write it as an equation.`,
+          answer: `$${a}n ${minus ? "-" : "+"} ${b} = ${minus ? a * x - b : a * x + b}$`,
+        };
+      },
     },
   ],
   contexts: [
@@ -910,17 +1555,87 @@ const priority: TeachPlan = {
     answer: "2",
   },
   change: [
-    { prompt: "$2 \\times 3^2$", answer: "18" },
-    { prompt: "$(2 \\times 3)^2$", changed: "Brackets.", answer: "36" },
-    { prompt: "$2^2 \\times 3$", changed: "Power moves.", answer: "12" },
-    { prompt: "$2 + 3^2$", changed: "Add.", answer: "11" },
-    { prompt: "$(2 + 3)^2$", changed: "Brackets again.", answer: "25" },
+    {
+      prompt: "$2 \\times 3^2$",
+      answer: "18",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `$${a} \\times ${b}^2$`, answer: `${a * b * b}` };
+      },
+    },
+    {
+      prompt: "$(2 \\times 3)^2$",
+      changed: "Brackets.",
+      answer: "36",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 5), r.int(2, 5)];
+        return { prompt: `$(${a} \\times ${b})^2$`, answer: `${(a * b) ** 2}` };
+      },
+    },
+    {
+      prompt: "$2^2 \\times 3$",
+      changed: "Power moves.",
+      answer: "12",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `$${a}^2 \\times ${b}$`, answer: `${a * a * b}` };
+      },
+    },
+    {
+      prompt: "$2 + 3^2$",
+      changed: "Add.",
+      answer: "11",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 12), r.int(2, 9)];
+        return { prompt: `$${a} + ${b}^2$`, answer: `${a + b * b}` };
+      },
+    },
+    {
+      prompt: "$(2 + 3)^2$",
+      changed: "Brackets again.",
+      answer: "25",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 7), r.int(1, 7)];
+        return { prompt: `$(${a} + ${b})^2$`, answer: `${(a + b) ** 2}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Put brackets in $2 + 3 \\times 4$ to make 20.", answer: "$(2 + 3) \\times 4$" },
-    { prompt: "The reciprocal of 5?", answer: "$\\frac15$" },
-    { prompt: "The reciprocal of 0.25?", answer: "4" },
-    { prompt: "$12 - \\square \\times 2 = 4$. Find □.", answer: "4" },
+    {
+      prompt: "Put brackets in $2 + 3 \\times 4$ to make 20.",
+      answer: "$(2 + 3) \\times 4$",
+      vary: (r) => {
+        const [a, b, c] = [r.int(1, 9), r.int(1, 9), r.int(2, 9)];
+        return {
+          prompt: `Put brackets in $${a} + ${b} \\times ${c}$ to make ${(a + b) * c}.`,
+          answer: `$(${a} + ${b}) \\times ${c}$`,
+        };
+      },
+    },
+    {
+      prompt: "The reciprocal of 5?",
+      answer: "$\\frac15$",
+      vary: (r) => {
+        const n = r.int(2, 12);
+        return { prompt: `The reciprocal of ${n}?`, answer: `$${fr(1, n)}$` };
+      },
+    },
+    {
+      prompt: "The reciprocal of 0.25?",
+      answer: "4",
+      vary: (r) => {
+        const d = r.pick([0.5, 0.25, 0.2, 0.125, 0.1, 0.05, 0.04]);
+        return { prompt: `The reciprocal of ${tn(d)}?`, answer: tn(1 / d) };
+      },
+    },
+    {
+      prompt: "$12 - \\square \\times 2 = 4$. Find □.",
+      answer: "4",
+      vary: (r) => {
+        const [x, b, c] = [r.int(1, 9), r.int(2, 9), r.int(0, 20)];
+        return { prompt: `$${c + x * b} - \\square \\times ${b} = ${c}$. Find □.`, answer: `${x}` };
+      },
+    },
   ],
   contexts: [
     {

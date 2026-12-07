@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Growth, decay and interest: repeated percentage growth and
 // decay, and compound interest. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, gbp } from "./vary.ts";
 
 const growth: TeachPlan = {
   lesson: "gf-growth-decay/growth",
@@ -78,17 +79,109 @@ const growth: TeachPlan = {
     answer: "5624",
   },
   change: [
-    { prompt: "£500 at 10%: after 1 year?", answer: "£550" },
-    { prompt: "After 2 years?", changed: "Two.", answer: "£605" },
-    { prompt: "After 3 years?", changed: "Three.", answer: "£665.50" },
-    { prompt: "At 20%, after 2 years?", changed: "20%.", answer: "£720" },
-    { prompt: "At 0%, after 3 years?", changed: "No growth.", answer: "£500" },
+    {
+      prompt: "£500 at 10%: after 1 year?",
+      answer: "£550",
+      vary: (r) => {
+        const [p, k] = [100 * r.int(1, 20), r.pick([2, 5, 10, 20])];
+        return { prompt: `£${tn(p)} at ${k}%: after 1 year?`, answer: gbp(p * (100 + k)) };
+      },
+    },
+    {
+      prompt: "After 2 years?",
+      changed: "Two.",
+      answer: "£605",
+      vary: (r) => {
+        const [p, k] = [100 * r.int(1, 20), r.pick([5, 10, 20])];
+        return {
+          prompt: `£${tn(p)} at ${k}%: after 2 years?`,
+          answer: gbp(p * 100 * (1 + k / 100) ** 2),
+        };
+      },
+    },
+    {
+      prompt: "After 3 years?",
+      changed: "Three.",
+      answer: "£665.50",
+      vary: (r) => {
+        const [p, k] = [100 * r.int(1, 20), r.pick([5, 10, 20])];
+        return {
+          prompt: `£${tn(p)} at ${k}%: after 3 years?`,
+          answer: gbp(p * 100 * (1 + k / 100) ** 3),
+        };
+      },
+    },
+    {
+      prompt: "At 20%, after 2 years?",
+      changed: "20%.",
+      answer: "£720",
+      vary: (r) => {
+        const [p, k] = [100 * r.int(1, 20), r.pick([20, 25, 30, 50])];
+        return {
+          prompt: `£${tn(p)} at ${k}%: after 2 years?`,
+          answer: gbp(p * 100 * (1 + k / 100) ** 2),
+        };
+      },
+    },
+    {
+      prompt: "At 0%, after 3 years?",
+      changed: "No growth.",
+      answer: "£500",
+      vary: (r) => {
+        const [p, n] = [100 * r.int(1, 20), r.int(2, 10)];
+        return { prompt: `£${tn(p)} at 0%: after ${n} years?`, answer: `£${tn(p)}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Doubles each year: the multiplier?", answer: "2" },
-    { prompt: "$250 \\times 1.5^\\square$ after 4 years. Find □.", answer: "4" },
-    { prompt: "Which grows more: 10% for 2 years, or 20% once?", answer: "10% twice (21%)" },
-    { prompt: "Multiplier 1.07 means a yearly…", answer: "7% increase" },
+    {
+      prompt: "Doubles each year: the multiplier?",
+      answer: "2",
+      vary: (r) => {
+        const [what, m] = r.pick([
+          ["Doubles", "2"],
+          ["Trebles", "3"],
+          ["Grows by 10%", "1.1"],
+          ["Grows by 50%", "1.5"],
+          ["Grows by 4%", "1.04"],
+          ["Grows by a quarter", "1.25"],
+        ] as const);
+        return { prompt: `${what} each year: the multiplier?`, answer: m };
+      },
+    },
+    {
+      prompt: "$250 \\times 1.5^\\square$ after 4 years. Find □.",
+      answer: "4",
+      vary: (r) => {
+        const [p, m, n] = [50 * r.int(2, 20), r.pick([1.02, 1.05, 1.1, 1.5, 2]), r.int(2, 12)];
+        return {
+          prompt: `$${p} \\times ${ln(m)}^\\square$ after ${n} years. Find □.`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "Which grows more: 10% for 2 years, or 20% once?",
+      answer: "10% twice (21%)",
+      vary: (r) => {
+        const p = r.pick([5, 10, 20, 30, 50]);
+        return {
+          prompt: `Which grows more: ${p}% for 2 years, or ${2 * p}% once?`,
+          answer: `${p}% twice (${tn(2 * p + (p * p) / 100)}%)`,
+        };
+      },
+    },
+    {
+      prompt: "Multiplier 1.07 means a yearly…",
+      answer: "7% increase",
+      vary: (r) => {
+        const k = r.int(1, 30);
+        return {
+          prompt: `Multiplier ${tn(1 + k / 100)} means a yearly…`,
+          answer: `${k}% increase`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -193,17 +286,98 @@ const decay: TeachPlan = {
     answer: "£7680",
   },
   change: [
-    { prompt: "£1000 at 10% decay: 1 year?", answer: "£900" },
-    { prompt: "2 years?", changed: "Two.", answer: "£810" },
-    { prompt: "3 years?", changed: "Three.", answer: "£729" },
-    { prompt: "At 20%, 2 years?", changed: "20%.", answer: "£640" },
-    { prompt: "At 50%, 2 years?", changed: "Halving.", answer: "£250" },
+    {
+      prompt: "£1000 at 10% decay: 1 year?",
+      answer: "£900",
+      vary: (r) => {
+        const [p, k] = [1000 * r.int(1, 9), r.pick([5, 10, 20, 25, 50])];
+        return { prompt: `£${tn(p)} at ${k}% decay: 1 year?`, answer: gbp(p * (100 - k)) };
+      },
+    },
+    {
+      prompt: "2 years?",
+      changed: "Two.",
+      answer: "£810",
+      vary: (r) => {
+        const [p, k] = [1000 * r.int(1, 9), r.pick([5, 10, 20, 25])];
+        return {
+          prompt: `£${tn(p)} at ${k}% decay: 2 years?`,
+          answer: gbp(p * 100 * (1 - k / 100) ** 2),
+        };
+      },
+    },
+    {
+      prompt: "3 years?",
+      changed: "Three.",
+      answer: "£729",
+      vary: (r) => {
+        const [p, k] = [1000 * r.int(1, 9), r.pick([10, 20, 50])];
+        return {
+          prompt: `£${tn(p)} at ${k}% decay: 3 years?`,
+          answer: gbp(p * 100 * (1 - k / 100) ** 3),
+        };
+      },
+    },
+    {
+      prompt: "At 20%, 2 years?",
+      changed: "20%.",
+      answer: "£640",
+      vary: (r) => {
+        const [p, k] = [1000 * r.int(1, 9), r.pick([20, 30, 40])];
+        return {
+          prompt: `£${tn(p)} at ${k}% decay: 2 years?`,
+          answer: gbp(p * 100 * (1 - k / 100) ** 2),
+        };
+      },
+    },
+    {
+      prompt: "At 50%, 2 years?",
+      changed: "Halving.",
+      answer: "£250",
+      vary: (r) => {
+        const [p, n] = [1000 * r.int(1, 9), r.int(2, 4)];
+        return { prompt: `£${tn(p)} at 50% decay: ${n} years?`, answer: gbp(p * 100 * 0.5 ** n) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Halves each year: the multiplier?", answer: "0.5" },
+    {
+      prompt: "Halves each year: the multiplier?",
+      answer: "0.5",
+      vary: (r) => {
+        const [what, m] = r.pick([
+          ["Halves", "0.5"],
+          ["Loses 10%", "0.9"],
+          ["Loses a quarter", "0.75"],
+          ["Loses 30%", "0.7"],
+          ["Loses 2%", "0.98"],
+        ] as const);
+        return { prompt: `${what} each year: the multiplier?`, answer: m };
+      },
+    },
     { prompt: "Will it ever reach 0?", answer: "No: it keeps shrinking" },
-    { prompt: "Multiplier 0.75 means a yearly…", answer: "25% decrease" },
-    { prompt: "£800 × 0.9³?", answer: "£583.20" },
+    {
+      prompt: "Multiplier 0.75 means a yearly…",
+      answer: "25% decrease",
+      vary: (r) => {
+        const k = r.int(1, 50);
+        return {
+          prompt: `Multiplier ${tn(1 - k / 100)} means a yearly…`,
+          answer: `${k}% decrease`,
+        };
+      },
+    },
+    {
+      prompt: "£800 × 0.9³?",
+      answer: "£583.20",
+      vary: (r) => {
+        const [p, m, n] = [100 * r.int(2, 20), r.pick([0.9, 0.8, 0.5, 0.95]), r.int(2, 3)];
+        return {
+          prompt: `£${tn(p)} × ${tn(m)}${n === 2 ? "²" : "³"}?`,
+          answer: gbp(p * 100 * m ** n),
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -306,17 +480,75 @@ const compoundInterest: TeachPlan = {
     answer: "£624.32",
   },
   change: [
-    { prompt: "£2000 at 4% compound, 2 years: interest?", answer: "£163.20" },
-    { prompt: "Simple?", changed: "Simple.", answer: "£160" },
-    { prompt: "£4000 compound?", changed: "Double.", answer: "£326.40" },
-    { prompt: "£2000 at 8% compound?", changed: "8%.", answer: "£332.80" },
-    { prompt: "£2000 at 4% compound, 1 year?", changed: "One year.", answer: "£80" },
+    {
+      prompt: "£2000 at 4% compound, 2 years: interest?",
+      answer: "£163.20",
+      vary: (r) => {
+        const [p, k, n] = [1000 * r.int(1, 9), r.pick([2, 3, 4, 5, 10]), r.int(2, 3)];
+        return {
+          prompt: `£${tn(p)} at ${k}% compound, ${n} years: interest?`,
+          answer: gbp(p * 100 * ((1 + k / 100) ** n - 1)),
+        };
+      },
+    },
+    {
+      prompt: "Simple?",
+      changed: "Simple.",
+      answer: "£160",
+      vary: (r) => {
+        const [p, k, n] = [1000 * r.int(1, 9), r.pick([2, 3, 4, 5, 10]), r.int(2, 3)];
+        return {
+          prompt: `£${tn(p)} at ${k}% simple, ${n} years: interest?`,
+          answer: gbp(p * k * n),
+        };
+      },
+    },
+    {
+      prompt: "£4000 compound?",
+      changed: "Double.",
+      answer: "£326.40",
+      vary: (r) => {
+        const [p, k, n] = [1000 * r.int(1, 9), r.pick([2, 3, 4, 5, 10]), r.int(2, 3)];
+        return {
+          prompt: `£${tn(p)} at ${k}% compound, ${n} years: interest?`,
+          answer: gbp(p * 100 * ((1 + k / 100) ** n - 1)),
+        };
+      },
+    },
+    {
+      prompt: "£2000 at 8% compound?",
+      changed: "8%.",
+      answer: "£332.80",
+      vary: (r) => {
+        const [p, k] = [1000 * r.int(1, 9), r.pick([6, 8, 12, 15])];
+        return {
+          prompt: `£${tn(p)} at ${k}% compound, 2 years: interest?`,
+          answer: gbp(p * 100 * ((1 + k / 100) ** 2 - 1)),
+        };
+      },
+    },
+    {
+      prompt: "£2000 at 4% compound, 1 year?",
+      changed: "One year.",
+      answer: "£80",
+      vary: (r) => {
+        const [p, k] = [1000 * r.int(1, 9), r.int(1, 10)];
+        return { prompt: `£${tn(p)} at ${k}% compound, 1 year: interest?`, answer: gbp(p * k) };
+      },
+    },
   ],
   unknown: [
     { prompt: "Compound interest is paid on…", answer: "The original and earlier interest" },
     { prompt: "After 1 year, simple and compound are…", answer: "The same" },
     { prompt: "Which grows faster over many years?", answer: "Compound" },
-    { prompt: "£1000 × 1.05ⁿ: the rate?", answer: "5%" },
+    {
+      prompt: "£1000 × 1.05ⁿ: the rate?",
+      answer: "5%",
+      vary: (r) => {
+        const [p, k] = [1000 * r.int(1, 9), r.int(1, 15)];
+        return { prompt: `£${tn(p)} × ${tn(1 + k / 100)}ⁿ: the rate?`, answer: `${k}%` };
+      },
+    },
   ],
   contexts: [
     {
