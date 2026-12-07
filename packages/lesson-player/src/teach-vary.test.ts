@@ -41,6 +41,17 @@ describe("more like this", () => {
     ["y7-", 0.95],
     ["y8-", 0.8],
     ["y9-", 0.85],
+    ["gf-calculation/", 0.8],
+    ["gf-rounding/", 0.8],
+    ["gf-powers/", 0.8],
+    ["gf-factors/", 0.8],
+    ["gf-fdp/", 0.8],
+    ["gf-percentages/", 0.8],
+    ["gf-growth-decay/", 0.8],
+    ["gf-ratio-", 0.8],
+    ["gf-proportion/", 0.8],
+    ["gf-rates/", 0.8],
+    ["gf-measures/", 0.8],
   ] as const)("covers the variation questions in %s lessons", (year, share) => {
     const inYear = ITEMS.filter(({ lesson }) => lesson.startsWith(year));
     const varied = inYear.filter(({ item }) => item.vary);

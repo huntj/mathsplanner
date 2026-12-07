@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Fractions, decimals and percentages: converting, fractions of
 // amounts and percentages as multipliers. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, fr, round, hcfOf, range, reject, draw, an } from "./vary.ts";
 
 const decimalsFractions: TeachPlan = {
   lesson: "gf-fdp/decimals-fractions",
@@ -82,17 +83,104 @@ const decimalsFractions: TeachPlan = {
     answer: "$\\frac58$ m",
   },
   change: [
-    { prompt: "0.25?", answer: "$\\frac14$" },
-    { prompt: "0.125?", changed: "Half of it.", answer: "$\\frac18$" },
-    { prompt: "0.625?", changed: "Five of those.", answer: "$\\frac58$" },
-    { prompt: "0.2?", changed: "Tenths.", answer: "$\\frac15$" },
-    { prompt: "0.02?", changed: "Hundredths.", answer: "$\\frac{1}{50}$" },
+    {
+      prompt: "0.25?",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const d = r.pick([2, 4, 5, 10]);
+        const n = r.pick(range(1, d - 1).filter((x) => hcfOf(x, d) === 1));
+        return { prompt: `${tn(n / d)} as a fraction?`, answer: `$${fr(n, d)}$` };
+      },
+    },
+    {
+      prompt: "0.125?",
+      changed: "Half of it.",
+      answer: "$\\frac18$",
+      vary: (r) => {
+        const n = r.pick([1, 3, 5, 7]);
+        return { prompt: `${tn(n / 8)} as a fraction?`, answer: `$${fr(n, 8)}$` };
+      },
+    },
+    {
+      prompt: "0.625?",
+      changed: "Five of those.",
+      answer: "$\\frac58$",
+      vary: (r) => {
+        const d = r.pick([8, 20, 25, 40]);
+        const n = r.pick(range(2, d - 1).filter((x) => hcfOf(x, d) === 1));
+        return { prompt: `${tn(n / d)} as a fraction?`, answer: `$${fr(n, d)}$` };
+      },
+    },
+    {
+      prompt: "0.2?",
+      changed: "Tenths.",
+      answer: "$\\frac15$",
+      vary: (r) => {
+        const d = r.pick([5, 10]);
+        const n = r.pick(range(1, d - 1).filter((x) => hcfOf(x, d) === 1));
+        return { prompt: `${tn(n / d)} as a fraction?`, answer: `$${fr(n, d)}$` };
+      },
+    },
+    {
+      prompt: "0.02?",
+      changed: "Hundredths.",
+      answer: "$\\frac{1}{50}$",
+      vary: (r) => {
+        const d = r.pick([50, 25, 20, 100]);
+        const n = r.pick(range(1, 9).filter((x) => hcfOf(x, d) === 1));
+        return { prompt: `${tn(n / d)} as a fraction?`, answer: `$${fr(n, d)}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\frac{3}{20}$ as a decimal?", answer: "0.15" },
-    { prompt: "$\\frac{\\square}{8} = 0.75$. Find □.", answer: "6" },
-    { prompt: "Which is bigger: $\\frac38$ or 0.4?", answer: "0.4" },
-    { prompt: "$\\frac{7}{50}$ as a decimal?", answer: "0.14" },
+    {
+      prompt: "$\\frac{3}{20}$ as a decimal?",
+      answer: "0.15",
+      vary: (r) => {
+        const d = r.pick([20, 25, 50]);
+        const n = r.pick(range(1, d - 1).filter((x) => hcfOf(x, d) === 1));
+        return { prompt: `$${fr(n, d)}$ as a decimal?`, answer: tn(n / d) };
+      },
+    },
+    {
+      prompt: "$\\frac{\\square}{8} = 0.75$. Find □.",
+      answer: "6",
+      vary: (r) => {
+        const d = r.pick([4, 5, 8, 10, 20, 25]);
+        const n = r.int(1, d - 1);
+        return { prompt: `$\\frac{\\square}{${d}} = ${ln(n / d)}$. Find □.`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "Which is bigger: $\\frac38$ or 0.4?",
+      answer: "0.4",
+      vary: (r) => {
+        const [n, d] = r.pick([
+          [1, 4],
+          [3, 4],
+          [2, 5],
+          [3, 5],
+          [3, 8],
+          [5, 8],
+          [7, 10],
+          [3, 20],
+        ] as const);
+        const x = round(n / d + r.pick([-0.05, -0.03, -0.01, 0.01, 0.03, 0.05]), 2);
+        return {
+          prompt: `Which is bigger: $${fr(n, d)}$ or ${tn(x)}?`,
+          answer: x > n / d ? tn(x) : `$${fr(n, d)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{7}{50}$ as a decimal?",
+      answer: "0.14",
+      vary: (r) => {
+        const d = r.pick([20, 25, 50]);
+        const n = r.pick(range(1, d - 1).filter((x) => hcfOf(x, d) === 1));
+        return { prompt: `$${fr(n, d)}$ as a decimal?`, answer: tn(n / d) };
+      },
+    },
   ],
   contexts: [
     {
@@ -194,20 +282,117 @@ const fractionOf: TeachPlan = {
     answer: "30",
   },
   change: [
-    { prompt: "$\\frac34$ of 120", answer: "90" },
-    { prompt: "$\\frac34$ of a number is 120. Number?", changed: "Backwards.", answer: "160" },
-    { prompt: "$\\frac14$ of a number is 120?", changed: "A quarter.", answer: "480" },
-    { prompt: "$\\frac34$ of 12", changed: "Small.", answer: "9" },
-    { prompt: "$\\frac54$ of 12", changed: "Top-heavy.", answer: "15" },
+    {
+      prompt: "$\\frac34$ of 120",
+      answer: "90",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const n = b * r.int(2, 30);
+        return { prompt: `$${fr(a, b)}$ of ${n}`, answer: `${(a * n) / b}` };
+      },
+    },
+    {
+      prompt: "$\\frac34$ of a number is 120. Number?",
+      changed: "Backwards.",
+      answer: "160",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const x = b * r.int(2, 30);
+        return { prompt: `$${fr(a, b)}$ of a number is ${(a * x) / b}. Number?`, answer: `${x}` };
+      },
+    },
+    {
+      prompt: "$\\frac14$ of a number is 120?",
+      changed: "A quarter.",
+      answer: "480",
+      vary: (r) => {
+        const [b, n] = [r.int(2, 10), r.int(5, 150)];
+        return { prompt: `$${fr(1, b)}$ of a number is ${n}. Number?`, answer: tn(b * n) };
+      },
+    },
+    {
+      prompt: "$\\frac34$ of 12",
+      changed: "Small.",
+      answer: "9",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const n = b * r.int(1, 5);
+        return { prompt: `$${fr(a, b)}$ of ${n}`, answer: `${(a * n) / b}` };
+      },
+    },
+    {
+      prompt: "$\\frac54$ of 12",
+      changed: "Top-heavy.",
+      answer: "15",
+      vary: (r) => {
+        const [b, a] = draw(r, range(2, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const n = b * r.int(1, 6);
+        return { prompt: `$${fr(a, b)}$ of ${n}`, answer: `${(a * n) / b}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\frac{\\square}{5}$ of 40 is 24. Find □.", answer: "3" },
-    { prompt: "$\\frac23$ of □ is 18. Find □.", answer: "27" },
+    {
+      prompt: "$\\frac{\\square}{5}$ of 40 is 24. Find □.",
+      answer: "3",
+      vary: (r) => {
+        const b = r.int(3, 10);
+        const a = r.int(2, b - 1);
+        const n = b * r.int(2, 10);
+        return {
+          prompt: `$\\frac{\\square}{${b}}$ of ${n} is ${(a * n) / b}. Find □.`,
+          answer: `${a}`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac23$ of □ is 18. Find □.",
+      answer: "27",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 9), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const x = b * r.int(2, 12);
+        return { prompt: `$${fr(a, b)}$ of □ is ${(a * x) / b}. Find □.`, answer: `${x}` };
+      },
+    },
     {
       prompt: "Which is more: $\\frac23$ of 60 or $\\frac34$ of 52?",
       answer: "$\\frac23$ of 60 (40 vs 39)",
+      vary: (r) => {
+        const [[a, b], [c, d]] = draw(
+          r,
+          [
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [2, 5],
+            [3, 5],
+            [4, 5],
+            [5, 6],
+          ] as const,
+          2,
+        );
+        const [n, m] = [b * r.int(4, 15), d * r.int(4, 15)];
+        const [x, y] = [(a * n) / b, (c * m) / d];
+        if (x === y || Math.abs(x - y) > 6) reject();
+        const [one, two] = [`$${fr(a, b)}$ of ${n}`, `$${fr(c, d)}$ of ${m}`];
+        return {
+          prompt: `Which is more: ${one} or ${two}?`,
+          answer: x > y ? `${one} (${x} vs ${y})` : `${two} (${y} vs ${x})`,
+        };
+      },
     },
-    { prompt: "$\\frac25$ off £85: the sale price?", answer: "£51" },
+    {
+      prompt: "$\\frac25$ off £85: the sale price?",
+      answer: "£51",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 5), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const n = b * r.int(4, 30);
+        return {
+          prompt: `$${fr(a, b)}$ off £${n}: the sale price?`,
+          answer: `£${n - (a * n) / b}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -305,17 +490,84 @@ const percentOf: TeachPlan = {
     answer: "£47.60",
   },
   change: [
-    { prompt: "45% of 80?", answer: "36" },
-    { prompt: "55% of 80?", changed: "55%.", answer: "44" },
-    { prompt: "95% of 80?", changed: "95%.", answer: "76" },
-    { prompt: "Increase 80 by 45%?", changed: "Increase.", answer: "116" },
-    { prompt: "Decrease 80 by 45%?", changed: "Decrease.", answer: "44" },
+    {
+      prompt: "45% of 80?",
+      answer: "36",
+      vary: (r) => {
+        const [p, n] = [5 * r.int(1, 19), 20 * r.int(1, 10)];
+        return { prompt: `${p}% of ${n}?`, answer: tn((p * n) / 100) };
+      },
+    },
+    {
+      prompt: "55% of 80?",
+      changed: "55%.",
+      answer: "44",
+      vary: (r) => {
+        const [p, n] = [5 * r.int(1, 19), 20 * r.int(1, 10)];
+        return { prompt: `${p}% of ${n}?`, answer: tn((p * n) / 100) };
+      },
+    },
+    {
+      prompt: "95% of 80?",
+      changed: "95%.",
+      answer: "76",
+      vary: (r) => {
+        const [p, n] = [r.pick([90, 95, 99, 98]), 20 * r.int(1, 10)];
+        return { prompt: `${p}% of ${n}?`, answer: tn((p * n) / 100) };
+      },
+    },
+    {
+      prompt: "Increase 80 by 45%?",
+      changed: "Increase.",
+      answer: "116",
+      vary: (r) => {
+        const [p, n] = [5 * r.int(1, 19), 20 * r.int(1, 10)];
+        return { prompt: `Increase ${n} by ${p}%?`, answer: tn(n + (p * n) / 100) };
+      },
+    },
+    {
+      prompt: "Decrease 80 by 45%?",
+      changed: "Decrease.",
+      answer: "44",
+      vary: (r) => {
+        const [p, n] = [5 * r.int(1, 19), 20 * r.int(1, 10)];
+        return { prompt: `Decrease ${n} by ${p}%?`, answer: tn(n - (p * n) / 100) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Multiplier for a 15% increase?", answer: "1.15" },
-    { prompt: "Increase 200 by 15%?", answer: "230" },
-    { prompt: "× 0.7 is a decrease of…", answer: "30%" },
-    { prompt: "× 1.025 is an increase of…", answer: "2.5%" },
+    {
+      prompt: "Multiplier for a 15% increase?",
+      answer: "1.15",
+      vary: (r) => {
+        const k = r.int(1, 60);
+        return { prompt: `Multiplier for ${an(k)} ${k}% increase?`, answer: tn(1 + k / 100) };
+      },
+    },
+    {
+      prompt: "Increase 200 by 15%?",
+      answer: "230",
+      vary: (r) => {
+        const [p, n] = [r.int(1, 30), 100 * r.int(1, 9)];
+        return { prompt: `Increase ${n} by ${p}%?`, answer: tn(n + (p * n) / 100) };
+      },
+    },
+    {
+      prompt: "× 0.7 is a decrease of…",
+      answer: "30%",
+      vary: (r) => {
+        const k = r.int(1, 19) * 5;
+        return { prompt: `× ${tn(1 - k / 100)} is a decrease of…`, answer: `${k}%` };
+      },
+    },
+    {
+      prompt: "× 1.025 is an increase of…",
+      answer: "2.5%",
+      vary: (r) => {
+        const k = r.pick([0.5, 1.5, 2.5, 3.5, 4.5, 12.5, 17.5]);
+        return { prompt: `× ${tn(1 + k / 100)} is an increase of…`, answer: `${tn(k)}%` };
+      },
+    },
   ],
   contexts: [
     {

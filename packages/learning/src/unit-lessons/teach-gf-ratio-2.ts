@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Ratio 2: using ratio, ratio as a multiplier, equal ratios and
 // ratio as a straight-line graph. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, fr, round, fixed, hcfOf, range, reject, draw, pt, gbp } from "./vary.ts";
 
 const applying: TeachPlan = {
   lesson: "gf-ratio-2/applying",
@@ -81,16 +82,100 @@ const applying: TeachPlan = {
     answer: "£52",
   },
   change: [
-    { prompt: "£1 = €1.15. €230 in pounds?", answer: "£200" },
-    { prompt: "£230 in euros?", changed: "Other way.", answer: "€264.50" },
-    { prompt: "€115 in pounds?", changed: "Half.", answer: "£100" },
-    { prompt: "€11.50 in pounds?", changed: "Tenth.", answer: "£10" },
-    { prompt: "£1 = €1.20. €230 in pounds?", changed: "New rate.", answer: "£191.67" },
+    {
+      prompt: "£1 = €1.15. €230 in pounds?",
+      answer: "£200",
+      vary: (r) => {
+        const [e, x] = [r.pick([1.1, 1.15, 1.2, 1.25]), 20 * r.int(1, 25)];
+        return {
+          prompt: `£1 = €${fixed(e, 2)}. ${gbp(x * e * 100).replace("£", "€")} in pounds?`,
+          answer: `£${x}`,
+        };
+      },
+    },
+    {
+      prompt: "£230 in euros?",
+      changed: "Other way.",
+      answer: "€264.50",
+      vary: (r) => {
+        const [e, x] = [r.pick([1.1, 1.15, 1.2, 1.25]), r.int(10, 400)];
+        return {
+          prompt: `£1 = €${fixed(e, 2)}. £${x} in euros?`,
+          answer: gbp(x * e * 100).replace("£", "€"),
+        };
+      },
+    },
+    {
+      prompt: "€115 in pounds?",
+      changed: "Half.",
+      answer: "£100",
+      vary: (r) => {
+        const [e, x] = [r.pick([1.1, 1.15, 1.2, 1.25]), 20 * r.int(1, 25)];
+        return {
+          prompt: `£1 = €${fixed(e, 2)}. ${gbp(x * e * 100).replace("£", "€")} in pounds?`,
+          answer: `£${x}`,
+        };
+      },
+    },
+    {
+      prompt: "€11.50 in pounds?",
+      changed: "Tenth.",
+      answer: "£10",
+      vary: (r) => {
+        const [e, x] = [r.pick([1.1, 1.15, 1.2, 1.25]), r.int(2, 20)];
+        return {
+          prompt: `£1 = €${fixed(e, 2)}. ${gbp(x * e * 100).replace("£", "€")} in pounds?`,
+          answer: `£${x}`,
+        };
+      },
+    },
+    {
+      prompt: "£1 = €1.20. €230 in pounds?",
+      changed: "New rate.",
+      answer: "£191.67",
+      vary: (r) => {
+        const [e, x] = [r.pick([1.15, 1.2, 1.3, 1.35]), 10 * r.int(5, 50)];
+        if (Number.isInteger(((x / e) * 100) / 100)) reject();
+        return { prompt: `£1 = €${fixed(e, 2)}. €${x} in pounds?`, answer: gbp((x / e) * 100) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "3 eggs for 12 cakes. Eggs for 20 cakes?", answer: "5" },
-    { prompt: "£50 = €60. The rate?", answer: "£1 = €1.20" },
-    { prompt: "Black : white = 1 : 4, 7.5 litres. White?", answer: "6 litres" },
+    {
+      prompt: "3 eggs for 12 cakes. Eggs for 20 cakes?",
+      answer: "5",
+      vary: (r) => {
+        const [e, c, m] = [r.int(1, 5), r.int(2, 6), r.int(2, 6)];
+        if (m === e) reject();
+        return {
+          prompt: `${e} egg${e === 1 ? "" : "s"} for ${e * c} cakes. Eggs for ${m * c} cakes?`,
+          answer: `${m}`,
+        };
+      },
+    },
+    {
+      prompt: "£50 = €60. The rate?",
+      answer: "£1 = €1.20",
+      vary: (r) => {
+        const [x, e] = [10 * r.int(1, 20), r.pick([1.1, 1.15, 1.2, 1.25, 1.3])];
+        return {
+          prompt: `£${x} = ${gbp(x * e * 100).replace("£", "€")}. The rate?`,
+          answer: `£1 = €${fixed(e, 2)}`,
+        };
+      },
+    },
+    {
+      prompt: "Black : white = 1 : 4, 7.5 litres. White?",
+      answer: "6 litres",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 5), 2, (x, y) => x < y && hcfOf(x, y) === 1);
+        const l = round((a + b) * r.pick([0.5, 1, 1.5, 2, 2.5]), 1);
+        return {
+          prompt: `Black\u00a0:\u00a0white = ${a}\u00a0:\u00a0${b}, ${tn(l)} litres. White?`,
+          answer: `${tn((l * b) / (a + b))} litres`,
+        };
+      },
+    },
     { prompt: "When do you divide by the rate?", answer: "Going back to pounds" },
   ],
   contexts: [
@@ -194,17 +279,115 @@ const multiplicative: TeachPlan = {
     answer: "3 : 8; $\\frac83$",
   },
   change: [
-    { prompt: "A : B = 2 : 3. A as a fraction of B?", answer: "$\\frac23$" },
-    { prompt: "A as a fraction of the total?", changed: "Total.", answer: "$\\frac25$" },
-    { prompt: "B as a fraction of A?", changed: "Flipped.", answer: "$\\frac32$" },
-    { prompt: "B as a fraction of the total?", changed: "B of total.", answer: "$\\frac35$" },
-    { prompt: "How many times A is B?", changed: "Times.", answer: "1.5" },
+    {
+      prompt: "A : B = 2 : 3. A as a fraction of B?",
+      answer: "$\\frac23$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        return {
+          prompt: `A\u00a0:\u00a0B = ${a}\u00a0:\u00a0${b}. A as a fraction of B?`,
+          answer: `$${fr(a, b)}$`,
+        };
+      },
+    },
+    {
+      prompt: "A as a fraction of the total?",
+      changed: "Total.",
+      answer: "$\\frac25$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        return {
+          prompt: `A\u00a0:\u00a0B = ${a}\u00a0:\u00a0${b}. A as a fraction of the total?`,
+          answer: `$${fr(a, a + b)}$`,
+        };
+      },
+    },
+    {
+      prompt: "B as a fraction of A?",
+      changed: "Flipped.",
+      answer: "$\\frac32$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        return {
+          prompt: `A\u00a0:\u00a0B = ${a}\u00a0:\u00a0${b}. B as a fraction of A?`,
+          answer: `$${fr(b, a)}$`,
+        };
+      },
+    },
+    {
+      prompt: "B as a fraction of the total?",
+      changed: "B of total.",
+      answer: "$\\frac35$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        return {
+          prompt: `A\u00a0:\u00a0B = ${a}\u00a0:\u00a0${b}. B as a fraction of the total?`,
+          answer: `$${fr(b, a + b)}$`,
+        };
+      },
+    },
+    {
+      prompt: "How many times A is B?",
+      changed: "Times.",
+      answer: "1.5",
+      vary: (r) => {
+        const a = r.pick([1, 2, 4, 5]);
+        const b = r.pick(range(1, 12).filter((x) => x !== a && hcfOf(x, a) === 1));
+        return {
+          prompt: `A\u00a0:\u00a0B = ${a}\u00a0:\u00a0${b}. How many times A is B?`,
+          answer: tn(b / a),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "A is 2.5 times B. A : B in whole numbers?", answer: "5 : 2" },
-    { prompt: "A : B = 1 : 4. B is □ times A.", answer: "4" },
-    { prompt: "A is $\\frac57$ of B. B : A?", answer: "7 : 5" },
-    { prompt: "$b = 3a$. Write $a : b$.", answer: "1 : 3" },
+    {
+      prompt: "A is 2.5 times B. A : B in whole numbers?",
+      answer: "5 : 2",
+      vary: (r) => {
+        const [p, q] = r.pick([
+          [3, 2],
+          [5, 2],
+          [5, 4],
+          [1, 2],
+          [7, 2],
+          [3, 4],
+          [9, 4],
+          [6, 5],
+        ] as const);
+        return {
+          prompt: `A is ${tn(p / q)} times B. A\u00a0:\u00a0B in whole numbers?`,
+          answer: `${p}\u00a0:\u00a0${q}`,
+        };
+      },
+    },
+    {
+      prompt: "A : B = 1 : 4. B is □ times A.",
+      answer: "4",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `A\u00a0:\u00a0B = 1\u00a0:\u00a0${k}. B is □ times A.`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "A is $\\frac57$ of B. B : A?",
+      answer: "7 : 5",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 12), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        return {
+          prompt: `A is $${fr(a, b)}$ of B. B\u00a0:\u00a0A?`,
+          answer: `${b}\u00a0:\u00a0${a}`,
+        };
+      },
+    },
+    {
+      prompt: "$b = 3a$. Write $a : b$.",
+      answer: "1 : 3",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `$b = ${k}a$. Write $a : b$.`, answer: `1\u00a0:\u00a0${k}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -305,17 +488,109 @@ const equalRatios: TeachPlan = {
     answer: "Yes",
   },
   change: [
-    { prompt: "6 : 9 = x : 15", answer: "10" },
-    { prompt: "6 : 9 = x : 18", changed: "18.", answer: "12" },
-    { prompt: "6 : 9 = 10 : x", changed: "x second.", answer: "15" },
-    { prompt: "6 : 9 = x : 4.5", changed: "Smaller.", answer: "3" },
-    { prompt: "6 : 9 = x : 1", changed: "To 1.", answer: "$\\frac23$" },
+    {
+      prompt: "6 : 9 = x : 15",
+      answer: "10",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 7), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        const [g, m] = draw(r, range(2, 6), 2);
+        return {
+          prompt: `${g * p}\u00a0:\u00a0${g * q} = x\u00a0:\u00a0${q * m}`,
+          answer: `${p * m}`,
+        };
+      },
+    },
+    {
+      prompt: "6 : 9 = x : 18",
+      changed: "18.",
+      answer: "12",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 7), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        const [g, m] = draw(r, range(2, 6), 2);
+        return {
+          prompt: `${g * p}\u00a0:\u00a0${g * q} = x\u00a0:\u00a0${q * m}`,
+          answer: `${p * m}`,
+        };
+      },
+    },
+    {
+      prompt: "6 : 9 = 10 : x",
+      changed: "x second.",
+      answer: "15",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 7), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        const [g, m] = draw(r, range(2, 6), 2);
+        return {
+          prompt: `${g * p}\u00a0:\u00a0${g * q} = ${p * m}\u00a0:\u00a0x`,
+          answer: `${q * m}`,
+        };
+      },
+    },
+    {
+      prompt: "6 : 9 = x : 4.5",
+      changed: "Smaller.",
+      answer: "3",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 7), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        const g = r.int(2, 6);
+        const m = r.int(1, 4) + 0.5;
+        return {
+          prompt: `${g * p}\u00a0:\u00a0${g * q} = x\u00a0:\u00a0${tn(q * m)}`,
+          answer: tn(p * m),
+        };
+      },
+    },
+    {
+      prompt: "6 : 9 = x : 1",
+      changed: "To 1.",
+      answer: "$\\frac23$",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        const g = r.int(2, 6);
+        return {
+          prompt: `${g * p}\u00a0:\u00a0${g * q} = x\u00a0:\u00a01`,
+          answer: q === 1 ? `${p}` : `$${fr(p, q)}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Equal ratios have…", answer: "The same multiplier for both parts" },
-    { prompt: "4 : 5 = 10 : x", answer: "12.5" },
-    { prompt: "Are 1.5 : 2 and 6 : 8 equal?", answer: "Yes" },
-    { prompt: "Write 3 : 5 with a first part of 12.", answer: "12 : 20" },
+    {
+      prompt: "4 : 5 = 10 : x",
+      answer: "12.5",
+      vary: (r) => {
+        const p = r.pick([2, 4, 5, 8]);
+        const q = r.pick(range(1, 9).filter((x) => x !== p && hcfOf(x, p) === 1));
+        const t = r.pick(range(p + 1, 4 * p).filter((x) => x % p !== 0));
+        return { prompt: `${p}\u00a0:\u00a0${q} = ${t}\u00a0:\u00a0x`, answer: tn((q * t) / p) };
+      },
+    },
+    {
+      prompt: "Are 1.5 : 2 and 6 : 8 equal?",
+      answer: "Yes",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 7), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        const m = r.int(2, 5);
+        const same = r.bool();
+        return {
+          prompt: `Are ${tn(p / 2)}\u00a0:\u00a0${tn(q / 2)} and ${p * m}\u00a0:\u00a0${q * m + (same ? 0 : 1)} equal?`,
+          answer: same ? "Yes" : "No",
+        };
+      },
+    },
+    {
+      prompt: "Write 3 : 5 with a first part of 12.",
+      answer: "12 : 20",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 9), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        const m = r.int(2, 8);
+        return {
+          prompt: `Write ${p}\u00a0:\u00a0${q} with a first part of ${p * m}.`,
+          answer: `${p * m}\u00a0:\u00a0${q * m}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -419,17 +694,99 @@ const linearFunctions: TeachPlan = {
     answer: "$s = 0.5f$; a line through the origin",
   },
   change: [
-    { prompt: "Juice : water 1 : 4. Equation?", answer: "$w = 4j$" },
-    { prompt: "4 : 1?", changed: "Swapped.", answer: "$j = 4w$" },
-    { prompt: "2 : 5?", changed: "Not 1.", answer: "$w = 2.5j$" },
-    { prompt: "1 : 4. Is (5, 20) on its line?", changed: "A point.", answer: "Yes" },
-    { prompt: "1 : 4. Is (5, 24) on its line?", changed: "Another.", answer: "No" },
+    {
+      prompt: "Juice : water 1 : 4. Equation?",
+      answer: "$w = 4j$",
+      vary: (r) => {
+        const k = r.int(2, 9);
+        return {
+          prompt: `Juice\u00a0:\u00a0water 1\u00a0:\u00a0${k}. Equation?`,
+          answer: `$w = ${k}j$`,
+        };
+      },
+    },
+    {
+      prompt: "4 : 1?",
+      changed: "Swapped.",
+      answer: "$j = 4w$",
+      vary: (r) => {
+        const k = r.int(2, 9);
+        return {
+          prompt: `Juice\u00a0:\u00a0water ${k}\u00a0:\u00a01. Equation?`,
+          answer: `$j = ${k}w$`,
+        };
+      },
+    },
+    {
+      prompt: "2 : 5?",
+      changed: "Not 1.",
+      answer: "$w = 2.5j$",
+      vary: (r) => {
+        const a = r.pick([2, 4, 5]);
+        const b = r.pick(range(a + 1, 3 * a).filter((x) => hcfOf(x, a) === 1));
+        return {
+          prompt: `Juice\u00a0:\u00a0water ${a}\u00a0:\u00a0${b}. Equation?`,
+          answer: `$w = ${ln(b / a)}j$`,
+        };
+      },
+    },
+    {
+      prompt: "1 : 4. Is (5, 20) on its line?",
+      changed: "A point.",
+      answer: "Yes",
+      vary: (r) => {
+        const [k, x] = [r.int(2, 9), r.int(2, 12)];
+        return {
+          prompt: `Juice\u00a0:\u00a0water 1\u00a0:\u00a0${k}. Is ${pt(x, k * x)} on its line?`,
+          answer: "Yes",
+        };
+      },
+    },
+    {
+      prompt: "1 : 4. Is (5, 24) on its line?",
+      changed: "Another.",
+      answer: "No",
+      vary: (r) => {
+        const [k, x, d] = [r.int(2, 9), r.int(2, 12), r.pick([-3, -2, -1, 1, 2, 4])];
+        return {
+          prompt: `Juice\u00a0:\u00a0water 1\u00a0:\u00a0${k}. Is ${pt(x, k * x + d)} on its line?`,
+          answer: "No",
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "A fixed-ratio graph passes through…", answer: "(0, 0)" },
-    { prompt: "The gradient of $w = 3r$?", answer: "3" },
-    { prompt: "A line through (0, 0) and (2, 7). The ratio?", answer: "2 : 7" },
-    { prompt: "Is $y = 2x + 1$ a fixed ratio?", answer: "No" },
+    {
+      prompt: "The gradient of $w = 3r$?",
+      answer: "3",
+      vary: (r) => {
+        const k = r.pick([2, 3, 4, 5, 6, 1.5, 2.5, 0.5]);
+        return { prompt: `The gradient of $w = ${ln(k)}r$?`, answer: tn(k) };
+      },
+    },
+    {
+      prompt: "A line through (0, 0) and (2, 7). The ratio?",
+      answer: "2 : 7",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => x !== y && hcfOf(x, y) === 1);
+        return {
+          prompt: `A line through (0, 0) and ${pt(a, b)}. The ratio?`,
+          answer: `${a}\u00a0:\u00a0${b}`,
+        };
+      },
+    },
+    {
+      prompt: "Is $y = 2x + 1$ a fixed ratio?",
+      answer: "No",
+      vary: (r) => {
+        const [k, c, fixedRatio] = [r.int(2, 9), r.int(1, 9), r.bool()];
+        return {
+          prompt: `Is $y = ${k}x${fixedRatio ? "" : ` + ${c}`}$ a fixed ratio?`,
+          answer: fixedRatio ? "Yes" : "No",
+        };
+      },
+    },
   ],
   contexts: [
     {

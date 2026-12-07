@@ -2,6 +2,7 @@
 // equations, and reading proportion statements. Each opens with the pupil lesson's real-world
 // problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, range, reject, draw, factors, pt, gbp } from "./vary.ts";
 
 const direct: TeachPlan = {
   lesson: "gf-proportion/direct",
@@ -74,17 +75,105 @@ const direct: TeachPlan = {
     answer: "30 litres",
   },
   change: [
-    { prompt: "3 workers, 90 bricks. 5 workers?", answer: "150" },
-    { prompt: "6 workers?", changed: "Double.", answer: "180" },
-    { prompt: "1 worker?", changed: "One.", answer: "30" },
-    { prompt: "3 workers, 75 bricks. 5 workers?", changed: "75.", answer: "125" },
-    { prompt: "3 workers, 90 bricks. 2 hours?", changed: "Time.", answer: "180" },
+    {
+      prompt: "3 workers, 90 bricks. 5 workers?",
+      answer: "150",
+      vary: (r) => {
+        const [w, m] = draw(r, range(2, 9), 2);
+        const per = 5 * r.int(2, 12);
+        return { prompt: `${w} workers, ${w * per} bricks. ${m} workers?`, answer: `${m * per}` };
+      },
+    },
+    {
+      prompt: "6 workers?",
+      changed: "Double.",
+      answer: "180",
+      vary: (r) => {
+        const [w, m] = draw(r, range(2, 9), 2);
+        const per = 5 * r.int(2, 12);
+        return { prompt: `${w} workers, ${w * per} bricks. ${m} workers?`, answer: `${m * per}` };
+      },
+    },
+    {
+      prompt: "1 worker?",
+      changed: "One.",
+      answer: "30",
+      vary: (r) => {
+        const w = r.int(2, 9);
+        const per = 5 * r.int(2, 12);
+        return { prompt: `${w} workers, ${w * per} bricks. 1 worker?`, answer: `${per}` };
+      },
+    },
+    {
+      prompt: "3 workers, 75 bricks. 5 workers?",
+      changed: "75.",
+      answer: "125",
+      vary: (r) => {
+        const [w, m] = draw(r, range(2, 9), 2);
+        const per = r.int(11, 40);
+        return { prompt: `${w} workers, ${w * per} bricks. ${m} workers?`, answer: `${m * per}` };
+      },
+    },
+    {
+      prompt: "3 workers, 90 bricks. 2 hours?",
+      changed: "Time.",
+      answer: "180",
+      vary: (r) => {
+        const [w, b, h] = [r.int(2, 9), 10 * r.int(3, 15), r.int(2, 5)];
+        return { prompt: `${w} workers, ${b} bricks. ${h} hours?`, answer: `${b * h}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "5 tickets cost £□; 8 cost £40. Find □.", answer: "25" },
-    { prompt: "A recipe for 4 uses 300 g. For 6?", answer: "450 g" },
-    { prompt: "Better value: 500 g for £2 or 750 g for £2.85?", answer: "750 g for £2.85" },
-    { prompt: "Direct: double one, the other…", answer: "Doubles" },
+    {
+      prompt: "5 tickets cost £□; 8 cost £40. Find □.",
+      answer: "25",
+      vary: (r) => {
+        const [n, m] = draw(r, range(2, 12), 2);
+        const p = r.int(2, 15);
+        return { prompt: `${n} tickets cost £□; ${m} cost £${m * p}. Find □.`, answer: `${n * p}` };
+      },
+    },
+    {
+      prompt: "A recipe for 4 uses 300 g. For 6?",
+      answer: "450 g",
+      vary: (r) => {
+        const [n, m] = draw(r, range(2, 12), 2);
+        const each = r.pick([25, 30, 40, 50, 60, 75]);
+        return {
+          prompt: `A recipe for ${n} uses ${each * n} g. For ${m}?`,
+          answer: `${each * m} g`,
+        };
+      },
+    },
+    {
+      prompt: "Better value: 500 g for £2 or 750 g for £2.85?",
+      answer: "750 g for £2.85",
+      vary: (r) => {
+        const [g1, g2] = draw(r, [250, 500, 750, 1000], 2);
+        const [p1, p2] = draw(
+          r,
+          range(6, 18).map((k) => 5 * k),
+          2,
+        );
+        const [c1, c2] = [(g1 / 100) * p1, (g2 / 100) * p2];
+        const [one, two] = [`${g1} g for ${gbp(c1)}`, `${g2} g for ${gbp(c2)}`];
+        return { prompt: `Better value: ${one} or ${two}?`, answer: p1 < p2 ? one : two };
+      },
+    },
+    {
+      prompt: "Direct: double one, the other…",
+      answer: "Doubles",
+      vary: (r) => {
+        const [does, answer] = r.pick([
+          ["double", "Doubles"],
+          ["treble", "Trebles"],
+          ["halve", "Halves"],
+          ["times by 10", "Is times by 10"],
+        ] as const);
+        return { prompt: `Direct: ${does} one, the other…`, answer };
+      },
+    },
   ],
   contexts: [
     {
@@ -182,17 +271,105 @@ const inverse: TeachPlan = {
     answer: "10 hours",
   },
   change: [
-    { prompt: "6 taps, 10 min. 4 taps?", answer: "15 min" },
-    { prompt: "12 taps?", changed: "Double.", answer: "5 min" },
-    { prompt: "5 taps?", changed: "5.", answer: "12 min" },
-    { prompt: "6 taps, 20 min. 4 taps?", changed: "Slower tank.", answer: "30 min" },
-    { prompt: "6 taps, 10 min. 1 tap?", changed: "One.", answer: "60 min" },
+    {
+      prompt: "6 taps, 10 min. 4 taps?",
+      answer: "15 min",
+      vary: (r) => {
+        const [t, m] = [r.int(2, 8), r.int(2, 12)];
+        const ns = range(2, 12).filter((x) => x !== t && (t * m) % x === 0);
+        if (ns.length === 0) reject();
+        const n = r.pick(ns);
+        return { prompt: `${t} taps, ${m} min. ${n} taps?`, answer: `${(t * m) / n} min` };
+      },
+    },
+    {
+      prompt: "12 taps?",
+      changed: "Double.",
+      answer: "5 min",
+      vary: (r) => {
+        const [t, m] = [r.int(2, 8), r.int(2, 12)];
+        const ns = range(2, 12).filter((x) => x !== t && (t * m) % x === 0);
+        if (ns.length === 0) reject();
+        const n = r.pick(ns);
+        return { prompt: `${t} taps, ${m} min. ${n} taps?`, answer: `${(t * m) / n} min` };
+      },
+    },
+    {
+      prompt: "5 taps?",
+      changed: "5.",
+      answer: "12 min",
+      vary: (r) => {
+        const [t, m] = [r.int(2, 8), r.int(2, 12)];
+        const ns = range(2, 12).filter((x) => x !== t && (t * m) % x === 0);
+        if (ns.length === 0) reject();
+        const n = r.pick(ns);
+        return { prompt: `${t} taps, ${m} min. ${n} taps?`, answer: `${(t * m) / n} min` };
+      },
+    },
+    {
+      prompt: "6 taps, 20 min. 4 taps?",
+      changed: "Slower tank.",
+      answer: "30 min",
+      vary: (r) => {
+        const [t, m] = [r.int(2, 8), 5 * r.int(2, 8)];
+        const ns = range(2, 12).filter((x) => x !== t && (t * m) % x === 0);
+        if (ns.length === 0) reject();
+        const n = r.pick(ns);
+        return { prompt: `${t} taps, ${m} min. ${n} taps?`, answer: `${(t * m) / n} min` };
+      },
+    },
+    {
+      prompt: "6 taps, 10 min. 1 tap?",
+      changed: "One.",
+      answer: "60 min",
+      vary: (r) => {
+        const [t, m] = [r.int(2, 8), r.int(2, 15)];
+        return { prompt: `${t} taps, ${m} min. 1 tap?`, answer: `${t * m} min` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Inverse proportion keeps…", answer: "The product the same" },
-    { prompt: "□ people take 6 days; 4 people take 9 days. Find □.", answer: "6" },
-    { prompt: "Halve the speed: the time…", answer: "Doubles" },
-    { prompt: "Inverse: double one, the other…", answer: "Halves" },
+    {
+      prompt: "□ people take 6 days; 4 people take 9 days. Find □.",
+      answer: "6",
+      vary: (r) => {
+        const [p, d] = [r.int(2, 9), r.int(2, 12)];
+        const ns = range(2, 12).filter((x) => x !== p && (p * d) % x === 0);
+        if (ns.length === 0) reject();
+        const n = r.pick(ns);
+        return {
+          prompt: `□ people take ${(p * d) / n} days; ${p} people take ${d} days. Find □.`,
+          answer: `${n}`,
+        };
+      },
+    },
+    {
+      prompt: "Halve the speed: the time…",
+      answer: "Doubles",
+      vary: (r) => {
+        const [does, answer] = r.pick([
+          ["Halve", "Doubles"],
+          ["Double", "Halves"],
+          ["Treble", "Is divided by 3"],
+          ["Quarter", "Is times by 4"],
+        ] as const);
+        return { prompt: `${does} the speed: the time…`, answer };
+      },
+    },
+    {
+      prompt: "Inverse: double one, the other…",
+      answer: "Halves",
+      vary: (r) => {
+        const [does, answer] = r.pick([
+          ["double", "Halves"],
+          ["treble", "Is divided by 3"],
+          ["halve", "Doubles"],
+          ["times by 10", "Is divided by 10"],
+        ] as const);
+        return { prompt: `Inverse: ${does} one, the other…`, answer };
+      },
+    },
   ],
   contexts: [
     {
@@ -296,21 +473,99 @@ const graphs: TeachPlan = {
     answer: "£37.50",
   },
   change: [
-    { prompt: "$y \\propto x$, $y = 8$ at $x = 2$. At $x = 5$?", answer: "20" },
-    { prompt: "At $x = 10$?", changed: "Double.", answer: "40" },
+    {
+      prompt: "$y \\propto x$, $y = 8$ at $x = 2$. At $x = 5$?",
+      answer: "20",
+      vary: (r) => {
+        const [k, x0, x1] = [r.int(2, 9), r.int(1, 6), r.int(2, 12)];
+        if (x0 === x1) reject();
+        return {
+          prompt: `$y \\propto x$, $y = ${k * x0}$ at $x = ${x0}$. At $x = ${x1}$?`,
+          answer: `${k * x1}`,
+        };
+      },
+    },
+    {
+      prompt: "At $x = 10$?",
+      changed: "Double.",
+      answer: "40",
+      vary: (r) => {
+        const [k, x0, x1] = [r.int(2, 9), r.int(1, 6), r.int(2, 12)];
+        if (x0 === x1) reject();
+        return {
+          prompt: `$y \\propto x$, $y = ${k * x0}$ at $x = ${x0}$. At $x = ${x1}$?`,
+          answer: `${k * x1}`,
+        };
+      },
+    },
     {
       prompt: "$y \\propto \\frac1x$, $y = 8$ at $x = 2$. At $x = 4$?",
       changed: "Inverse.",
       answer: "4",
+      vary: (r) => {
+        const k = r.pick([12, 24, 36, 48, 60]);
+        const [x0, x1] = draw(
+          r,
+          factors(k).filter((f) => f > 1 && f < k),
+          2,
+        );
+        return {
+          prompt: `$y \\propto \\frac1x$, $y = ${k / x0}$ at $x = ${x0}$. At $x = ${x1}$?`,
+          answer: `${k / x1}`,
+        };
+      },
     },
-    { prompt: "At $x = 8$?", changed: "Double again.", answer: "2" },
-    { prompt: "At $x = 1$?", changed: "Halved.", answer: "16" },
+    {
+      prompt: "At $x = 8$?",
+      changed: "Double again.",
+      answer: "2",
+      vary: (r) => {
+        const k = r.pick([12, 24, 36, 48, 60]);
+        const [x0, x1] = draw(
+          r,
+          factors(k).filter((f) => f > 1 && f < k),
+          2,
+        );
+        return {
+          prompt: `$y \\propto \\frac1x$, $y = ${k / x0}$ at $x = ${x0}$. At $x = ${x1}$?`,
+          answer: `${k / x1}`,
+        };
+      },
+    },
+    {
+      prompt: "At $x = 1$?",
+      changed: "Halved.",
+      answer: "16",
+      vary: (r) => {
+        const k = r.pick([12, 18, 24, 30, 36, 48, 60]);
+        const x0 = r.pick(factors(k).filter((f) => f > 1 && f < k));
+        return {
+          prompt: `$y \\propto \\frac1x$, $y = ${k / x0}$ at $x = ${x0}$. At $x = 1$?`,
+          answer: `${k}`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "The graph of $y = kx$:", answer: "A straight line through 0" },
     { prompt: "The graph of $y = \\frac{k}{x}$:", answer: "A curve that never meets the axes" },
-    { prompt: "$y = kx$ through (4, 10). Find k.", answer: "2.5" },
-    { prompt: "$y = \\frac{k}{x}$ through (5, 6). Find k.", answer: "30" },
+    {
+      prompt: "$y = kx$ through (4, 10). Find k.",
+      answer: "2.5",
+      vary: (r) => {
+        const x = r.pick([2, 4, 5, 8]);
+        const y = r.pick(range(1, 30).filter((v) => v % x !== 0));
+        return { prompt: `$y = kx$ through ${pt(x, y)}. Find k.`, answer: tn(y / x) };
+      },
+    },
+    {
+      prompt: "$y = \\frac{k}{x}$ through (5, 6). Find k.",
+      answer: "30",
+      vary: (r) => {
+        const [x, y] = [r.int(2, 12), r.int(2, 12)];
+        return { prompt: `$y = \\frac{k}{x}$ through ${pt(x, y)}. Find k.`, answer: `${x * y}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -416,16 +671,104 @@ const interpret: TeachPlan = {
     answer: "÷ 3",
   },
   change: [
-    { prompt: "$y \\propto \\frac1x$, x × 2: y?", answer: "÷ 2" },
-    { prompt: "x × 4?", changed: "4.", answer: "÷ 4" },
-    { prompt: "x ÷ 3?", changed: "Divide.", answer: "× 3" },
-    { prompt: "x halved?", changed: "Halved.", answer: "× 2" },
-    { prompt: "$y \\propto x$, x halved?", changed: "Direct.", answer: "÷ 2" },
+    {
+      prompt: "$y \\propto \\frac1x$, x × 2: y?",
+      answer: "÷ 2",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `$y \\propto \\frac1x$, x × ${k}: y?`, answer: `÷ ${k}` };
+      },
+    },
+    {
+      prompt: "x × 4?",
+      changed: "4.",
+      answer: "÷ 4",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `$y \\propto \\frac1x$, x × ${k}: y?`, answer: `÷ ${k}` };
+      },
+    },
+    {
+      prompt: "x ÷ 3?",
+      changed: "Divide.",
+      answer: "× 3",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `$y \\propto \\frac1x$, x ÷ ${k}: y?`, answer: `× ${k}` };
+      },
+    },
+    {
+      prompt: "x halved?",
+      changed: "Halved.",
+      answer: "× 2",
+      vary: (r) => {
+        const [what, answer] = r.pick([
+          ["halved", "× 2"],
+          ["doubled", "÷ 2"],
+          ["trebled", "÷ 3"],
+          ["divided by 10", "× 10"],
+        ] as const);
+        return { prompt: `$y \\propto \\frac1x$, x ${what}: y?`, answer };
+      },
+    },
+    {
+      prompt: "$y \\propto x$, x halved?",
+      changed: "Direct.",
+      answer: "÷ 2",
+      vary: (r) => {
+        const [what, answer] = r.pick([
+          ["halved", "÷ 2"],
+          ["doubled", "× 2"],
+          ["trebled", "× 3"],
+          ["divided by 10", "÷ 10"],
+        ] as const);
+        return { prompt: `$y \\propto x$, x ${what}: y?`, answer };
+      },
+    },
   ],
   unknown: [
-    { prompt: "y is × 5 when x is × 5. Direct or inverse?", answer: "Direct" },
-    { prompt: "y halves when x doubles. Direct or inverse?", answer: "Inverse" },
-    { prompt: "“p is inversely proportional to q” as an equation?", answer: "$p = \\frac{k}{q}$" },
+    {
+      prompt: "y is × 5 when x is × 5. Direct or inverse?",
+      answer: "Direct",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        const direct = r.bool();
+        return {
+          prompt: `y is ${direct ? "×" : "÷"} ${k} when x is × ${k}. Direct or inverse?`,
+          answer: direct ? "Direct" : "Inverse",
+        };
+      },
+    },
+    {
+      prompt: "y halves when x doubles. Direct or inverse?",
+      answer: "Inverse",
+      vary: (r) => {
+        const [y, x, answer] = r.pick([
+          ["halves", "doubles", "Inverse"],
+          ["doubles", "doubles", "Direct"],
+          ["trebles", "is divided by 3", "Inverse"],
+          ["halves", "halves", "Direct"],
+        ] as const);
+        return { prompt: `y ${y} when x ${x}. Direct or inverse?`, answer };
+      },
+    },
+    {
+      prompt: "“p is inversely proportional to q” as an equation?",
+      answer: "$p = \\frac{k}{q}$",
+      vary: (r) => {
+        const [u, v] = r.pick([
+          ["p", "q"],
+          ["y", "x"],
+          ["t", "s"],
+          ["P", "V"],
+        ] as const);
+        const inverse = r.bool();
+        return {
+          prompt: `“${u} is ${inverse ? "inversely" : "directly"} proportional to ${v}” as an equation?`,
+          answer: inverse ? `$${u} = \\frac{k}{${v}}$` : `$${u} = k${v}$`,
+        };
+      },
+    },
     { prompt: "$y \\propto x$: y = 0 when x = …", answer: "0" },
   ],
   contexts: [

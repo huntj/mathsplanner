@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Measures: standard units, compound measures, and area and
 // volume units. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, reject } from "./vary.ts";
 
 const units: TeachPlan = {
   lesson: "gf-measures/units",
@@ -77,17 +78,89 @@ const units: TeachPlan = {
     answer: "1950 g",
   },
   change: [
-    { prompt: "1 h 45 min in hours?", answer: "1.75" },
-    { prompt: "1 h 15 min?", changed: "15 min.", answer: "1.25" },
-    { prompt: "1 h 6 min?", changed: "6 min.", answer: "1.1" },
-    { prompt: "1.6 h in minutes?", changed: "Back.", answer: "96" },
-    { prompt: "0.5 h in minutes?", changed: "Half.", answer: "30" },
+    {
+      prompt: "1 h 45 min in hours?",
+      answer: "1.75",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 5), r.pick([6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54])];
+        return { prompt: `${h} h ${m} min in hours?`, answer: tn(h + m / 60) };
+      },
+    },
+    {
+      prompt: "1 h 15 min?",
+      changed: "15 min.",
+      answer: "1.25",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 5), r.pick([15, 30, 45])];
+        return { prompt: `${h} h ${m} min in hours?`, answer: tn(h + m / 60) };
+      },
+    },
+    {
+      prompt: "1 h 6 min?",
+      changed: "6 min.",
+      answer: "1.1",
+      vary: (r) => {
+        const [h, m] = [r.int(1, 5), r.pick([6, 12, 18, 24, 36, 42, 48, 54])];
+        return { prompt: `${h} h ${m} min in hours?`, answer: tn(h + m / 60) };
+      },
+    },
+    {
+      prompt: "1.6 h in minutes?",
+      changed: "Back.",
+      answer: "96",
+      vary: (r) => {
+        const x = r.int(11, 59) / 10;
+        if (Number.isInteger(x)) reject();
+        return { prompt: `${tn(x)} h in minutes?`, answer: tn(x * 60) };
+      },
+    },
+    {
+      prompt: "0.5 h in minutes?",
+      changed: "Half.",
+      answer: "30",
+      vary: (r) => {
+        const x = r.pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9]);
+        return { prompt: `${tn(x)} h in minutes?`, answer: tn(x * 60) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "□ ml = 2.5 litres.", answer: "2500" },
-    { prompt: "3.2 hours is 3 h □ min.", answer: "12" },
-    { prompt: "Which is longer: 0.8 km or 750 m?", answer: "0.8 km" },
-    { prompt: "6500 g in kg?", answer: "6.5" },
+    {
+      prompt: "□ ml = 2.5 litres.",
+      answer: "2500",
+      vary: (r) => {
+        const x = r.int(2, 99) / 10;
+        return { prompt: `□ ml = ${tn(x)} litres.`, answer: tn(x * 1000) };
+      },
+    },
+    {
+      prompt: "3.2 hours is 3 h □ min.",
+      answer: "12",
+      vary: (r) => {
+        const [h, d] = [r.int(1, 9), r.int(1, 9)];
+        return { prompt: `${tn(h + d / 10)} hours is ${h} h □ min.`, answer: `${d * 6}` };
+      },
+    },
+    {
+      prompt: "Which is longer: 0.8 km or 750 m?",
+      answer: "0.8 km",
+      vary: (r) => {
+        const a = r.int(2, 19) / 10;
+        const b = Math.round(a * 1000) + r.pick([-150, -50, -20, 30, 80, 200]);
+        return {
+          prompt: `Which is longer: ${tn(a)} km or ${tn(b)} m?`,
+          answer: a * 1000 > b ? `${tn(a)} km` : `${tn(b)} m`,
+        };
+      },
+    },
+    {
+      prompt: "6500 g in kg?",
+      answer: "6.5",
+      vary: (r) => {
+        const g = 100 * r.int(11, 99);
+        return { prompt: `${tn(g)} g in kg?`, answer: tn(g / 1000) };
+      },
+    },
   ],
   contexts: [
     {
@@ -193,16 +266,76 @@ const compound: TeachPlan = {
     answer: "11 minutes",
   },
   change: [
-    { prompt: "90 km at 60 km/h: time?", answer: "1.5 h" },
-    { prompt: "90 km at 45 km/h?", changed: "Slower.", answer: "2 h" },
-    { prompt: "90 km at 120 km/h?", changed: "Faster.", answer: "45 min" },
-    { prompt: "45 km at 60 km/h?", changed: "Shorter.", answer: "45 min" },
-    { prompt: "60 km/h for 2.5 h: distance?", changed: "Distance.", answer: "150 km" },
+    {
+      prompt: "90 km at 60 km/h: time?",
+      answer: "1.5 h",
+      vary: (r) => {
+        const [s, t] = [10 * r.int(3, 12), r.pick([0.5, 1.5, 2.5, 3.5, 1.25, 2.25])];
+        return { prompt: `${tn(s * t)} km at ${s} km/h: time?`, answer: `${tn(t)} h` };
+      },
+    },
+    {
+      prompt: "90 km at 45 km/h?",
+      changed: "Slower.",
+      answer: "2 h",
+      vary: (r) => {
+        const [s, t] = [5 * r.int(6, 24), r.int(2, 5)];
+        return { prompt: `${s * t} km at ${s} km/h?`, answer: `${t} h` };
+      },
+    },
+    {
+      prompt: "90 km at 120 km/h?",
+      changed: "Faster.",
+      answer: "45 min",
+      vary: (r) => {
+        const [s, m] = [20 * r.int(2, 6), r.pick([15, 30, 45])];
+        return { prompt: `${(s * m) / 60} km at ${s} km/h?`, answer: `${m} min` };
+      },
+    },
+    {
+      prompt: "45 km at 60 km/h?",
+      changed: "Shorter.",
+      answer: "45 min",
+      vary: (r) => {
+        const [s, m] = [20 * r.int(2, 6), r.pick([15, 30, 45])];
+        return { prompt: `${(s * m) / 60} km at ${s} km/h?`, answer: `${m} min` };
+      },
+    },
+    {
+      prompt: "60 km/h for 2.5 h: distance?",
+      changed: "Distance.",
+      answer: "150 km",
+      vary: (r) => {
+        const [s, t] = [10 * r.int(3, 12), r.pick([0.5, 1.5, 2.5, 3.5, 4])];
+        return { prompt: `${s} km/h for ${tn(t)} h: distance?`, answer: `${tn(s * t)} km` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Time for 45 km at 30 km/h?", answer: "1.5 h" },
-    { prompt: "Density 2 g/cm³, volume 30 cm³. Mass?", answer: "60 g" },
-    { prompt: "10 m/s in km/h?", answer: "36 km/h" },
+    {
+      prompt: "Time for 45 km at 30 km/h?",
+      answer: "1.5 h",
+      vary: (r) => {
+        const [s, t] = [10 * r.int(2, 12), r.pick([0.5, 1.5, 2.5, 3.5])];
+        return { prompt: `Time for ${tn(s * t)} km at ${s} km/h?`, answer: `${tn(t)} h` };
+      },
+    },
+    {
+      prompt: "Density 2 g/cm³, volume 30 cm³. Mass?",
+      answer: "60 g",
+      vary: (r) => {
+        const [d, v] = [r.int(2, 12), 10 * r.int(1, 10)];
+        return { prompt: `Density ${d} g/cm³, volume ${v} cm³. Mass?`, answer: `${d * v} g` };
+      },
+    },
+    {
+      prompt: "10 m/s in km/h?",
+      answer: "36 km/h",
+      vary: (r) => {
+        const v = 5 * r.int(1, 8);
+        return { prompt: `${v} m/s in km/h?`, answer: `${18 * (v / 5)} km/h` };
+      },
+    },
     { prompt: "Pressure = force ÷ …", answer: "Area" },
   ],
   contexts: [
@@ -301,16 +434,76 @@ const areaVolumeUnits: TeachPlan = {
     answer: "240 litres",
   },
   change: [
-    { prompt: "4 m in cm?", answer: "400" },
-    { prompt: "4 m² in cm²?", changed: "Area.", answer: "40 000" },
-    { prompt: "4 m³ in cm³?", changed: "Volume.", answer: "4 000 000" },
-    { prompt: "4 cm³ in mm³?", changed: "cm to mm.", answer: "4000" },
-    { prompt: "4 cm² in mm²?", changed: "Area in mm.", answer: "400" },
+    {
+      prompt: "4 m in cm?",
+      answer: "400",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `${n} m in cm?`, answer: tn(100 * n) };
+      },
+    },
+    {
+      prompt: "4 m² in cm²?",
+      changed: "Area.",
+      answer: "40 000",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `${n} m² in cm²?`, answer: tn(10000 * n) };
+      },
+    },
+    {
+      prompt: "4 m³ in cm³?",
+      changed: "Volume.",
+      answer: "4 000 000",
+      vary: (r) => {
+        const n = r.int(2, 9);
+        return { prompt: `${n} m³ in cm³?`, answer: tn(1000000 * n) };
+      },
+    },
+    {
+      prompt: "4 cm³ in mm³?",
+      changed: "cm to mm.",
+      answer: "4000",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `${n} cm³ in mm³?`, answer: tn(1000 * n) };
+      },
+    },
+    {
+      prompt: "4 cm² in mm²?",
+      changed: "Area in mm.",
+      answer: "400",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `${n} cm² in mm²?`, answer: tn(100 * n) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "50 000 cm² in m²?", answer: "5" },
-    { prompt: "3500 cm³ in litres?", answer: "3.5" },
-    { prompt: "1 km² in m²?", answer: "1 000 000" },
+    {
+      prompt: "50 000 cm² in m²?",
+      answer: "5",
+      vary: (r) => {
+        const n = r.int(2, 15);
+        return { prompt: `${tn(10000 * n)} cm² in m²?`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "3500 cm³ in litres?",
+      answer: "3.5",
+      vary: (r) => {
+        const x = r.int(11, 99) / 10;
+        return { prompt: `${tn(x * 1000)} cm³ in litres?`, answer: tn(x) };
+      },
+    },
+    {
+      prompt: "1 km² in m²?",
+      answer: "1 000 000",
+      vary: (r) => {
+        const n = r.int(2, 9);
+        return { prompt: `${n} km² in m²?`, answer: tn(1000000 * n) };
+      },
+    },
     { prompt: "Why × 10 000, not × 100, for m² to cm²?", answer: "Both lengths change" },
   ],
   contexts: [
