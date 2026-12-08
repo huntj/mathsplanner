@@ -2,6 +2,7 @@
 // grouped tables, frequency polygons, histograms with equal classes and sampling. Each opens with
 // the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, reject, pt } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 const GOALS: Picture = {
@@ -89,20 +90,88 @@ const categorical: TeachPlan = {
     answer: "216°",
   },
   change: [
-    { prompt: "30 people; 5 chose red. Angle?", answer: "60°" },
-    { prompt: "10 chose red?", changed: "More red.", answer: "120°" },
-    { prompt: "60 people; 10 red?", changed: "More people.", answer: "60°" },
-    { prompt: "30 people; red 120°. How many?", changed: "Backwards.", answer: "10" },
-    { prompt: "30 people; red 90°. How many?", changed: "90°.", answer: "7.5: not possible" },
+    {
+      prompt: "30 people; 5 chose red. Angle?",
+      answer: "60°",
+      vary: (r) => {
+        const n = r.pick([18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120]);
+        const k = r.int(1, n - 1);
+        if ((360 * k) % n) reject();
+        return { prompt: `${n} people; ${k} chose red. Angle?`, answer: `${(360 * k) / n}°` };
+      },
+    },
+    {
+      prompt: "10 chose red?",
+      changed: "More red.",
+      answer: "120°",
+      vary: (r) => {
+        const n = r.pick([18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120]);
+        const k = r.int(1, n - 1);
+        if ((360 * k) % n) reject();
+        return { prompt: `${n} people; ${k} chose red. Angle?`, answer: `${(360 * k) / n}°` };
+      },
+    },
+    {
+      prompt: "60 people; 10 red?",
+      changed: "More people.",
+      answer: "60°",
+      vary: (r) => {
+        const n = r.pick([18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120]);
+        const k = r.int(1, n - 1);
+        if ((360 * k) % n) reject();
+        return { prompt: `${n} people; ${k} chose red. Angle?`, answer: `${(360 * k) / n}°` };
+      },
+    },
+    {
+      prompt: "30 people; red 120°. How many?",
+      changed: "Backwards.",
+      answer: "10",
+      vary: (r) => {
+        const n = r.pick([18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120]);
+        const k = r.int(1, n - 1);
+        if ((360 * k) % n) reject();
+        return { prompt: `${n} people; red ${(360 * k) / n}°. How many?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "30 people; red 90°. How many?",
+      changed: "90°.",
+      answer: "7.5: not possible",
+      vary: (r) => {
+        const [n, t] = [r.pick([18, 20, 30, 36, 40, 45, 60]), r.pick([30, 45, 60, 90, 120, 150])];
+        if (Number.isInteger((t * n) / 360)) reject();
+        return {
+          prompt: `${n} people; red ${t}°. How many?`,
+          answer: `${tn((t * n) / 360)}: not possible`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "Categorical data is…", answer: "Names or types" },
-    { prompt: "A slice is 90°. What fraction of the people?", answer: "$\\frac14$" },
+    {
+      prompt: "A slice is 90°. What fraction of the people?",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const t = r.pick([30, 36, 40, 45, 60, 72, 90, 120, 135, 150, 180, 240, 270]);
+        return {
+          prompt: `A slice is ${t}°. What fraction of the people?`,
+          answer: `$${fr(t, 360)}$`,
+        };
+      },
+    },
     {
       prompt: "Two pie charts, same angle: same number of people?",
       answer: "Not unless the totals match",
     },
-    { prompt: "Angle per person 8°. How many people?", answer: "45" },
+    {
+      prompt: "Angle per person 8°. How many people?",
+      answer: "45",
+      vary: (r) => {
+        const a = r.pick([2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30]);
+        return { prompt: `Angle per person ${a}°. How many people?`, answer: `${360 / a}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -221,7 +290,15 @@ const discrete: TeachPlan = {
   unknown: [
     { prompt: "Discrete: shoe size or height?", answer: "Shoe size" },
     { prompt: "A bar for 2 goals has height 5. It means…", answer: "5 matches with 2 goals" },
-    { prompt: "Total 30 goals in 20 matches. The mean?", answer: "1.5" },
+    {
+      prompt: "Total 30 goals in 20 matches. The mean?",
+      answer: "1.5",
+      vary: (r) => {
+        const [m, g] = [r.pick([10, 16, 20, 25, 40, 50]), r.int(10, 80)];
+        if (!Number.isInteger((g / m) * 100)) reject();
+        return { prompt: `Total ${g} goals in ${m} matches. The mean?`, answer: tn(g / m) };
+      },
+    },
     { prompt: "Why multiply value × frequency?", answer: "To count every goal" },
   ],
   contexts: [
@@ -560,11 +637,50 @@ const frequencyPolygons: TeachPlan = {
     answer: "(5, 3), (15, 8), (25, 6)",
   },
   change: [
-    { prompt: "$20 \\le t < 30$, frequency 7?", answer: "(25, 7)" },
-    { prompt: "$30 \\le t < 40$, frequency 7?", changed: "Next class.", answer: "(35, 7)" },
-    { prompt: "$30 \\le t < 40$, frequency 2?", changed: "Frequency.", answer: "(35, 2)" },
-    { prompt: "$30 \\le t < 50$, frequency 2?", changed: "Wider class.", answer: "(40, 2)" },
-    { prompt: "$0 \\le t < 5$, frequency 9?", changed: "Narrow.", answer: "(2.5, 9)" },
+    {
+      prompt: "$20 \\le t < 30$, frequency 7?",
+      answer: "(25, 7)",
+      vary: (r) => {
+        const [a, f] = [10 * r.int(0, 8), r.int(1, 15)];
+        return { prompt: `$${a} \\le t < ${a + 10}$, frequency ${f}?`, answer: pt(a + 5, f) };
+      },
+    },
+    {
+      prompt: "$30 \\le t < 40$, frequency 7?",
+      changed: "Next class.",
+      answer: "(35, 7)",
+      vary: (r) => {
+        const [a, f] = [10 * r.int(0, 8), r.int(1, 15)];
+        return { prompt: `$${a} \\le t < ${a + 10}$, frequency ${f}?`, answer: pt(a + 5, f) };
+      },
+    },
+    {
+      prompt: "$30 \\le t < 40$, frequency 2?",
+      changed: "Frequency.",
+      answer: "(35, 2)",
+      vary: (r) => {
+        const [a, f] = [10 * r.int(0, 8), r.int(1, 15)];
+        return { prompt: `$${a} \\le t < ${a + 10}$, frequency ${f}?`, answer: pt(a + 5, f) };
+      },
+    },
+    {
+      prompt: "$30 \\le t < 50$, frequency 2?",
+      changed: "Wider class.",
+      answer: "(40, 2)",
+      vary: (r) => {
+        const [a, f] = [10 * r.int(0, 8), r.int(1, 15)];
+        return { prompt: `$${a} \\le t < ${a + 20}$, frequency ${f}?`, answer: pt(a + 10, f) };
+      },
+    },
+    {
+      prompt: "$0 \\le t < 5$, frequency 9?",
+      changed: "Narrow.",
+      answer: "(2.5, 9)",
+      vary: (r) => {
+        const [a, f] = [5 * r.int(0, 8), r.int(1, 15)];
+        return { prompt: `$${a} \\le t < ${a + 5}$, frequency ${f}?`, answer: pt(a + 2.5, f) };
+      },
+    },
   ],
   unknown: [
     { prompt: "Points are joined with…", answer: "Straight lines" },
@@ -798,16 +914,74 @@ const sampling: TeachPlan = {
     answer: "300",
   },
   change: [
-    { prompt: "15 of 60 own a dog; 900 pupils?", answer: "225" },
-    { prompt: "1200 pupils?", changed: "Bigger school.", answer: "300" },
-    { prompt: "30 of 60; 900 pupils?", changed: "More dogs.", answer: "450" },
-    { prompt: "15 of 50; 900 pupils?", changed: "Smaller sample.", answer: "270" },
-    { prompt: "0 of 60; 900 pupils?", changed: "None.", answer: "0" },
+    {
+      prompt: "15 of 60 own a dog; 900 pupils?",
+      answer: "225",
+      vary: (r) => {
+        const [n, k, N] = [r.pick([20, 25, 40, 50, 60, 80, 100]), r.int(1, 30), 100 * r.int(3, 15)];
+        if (k >= n || (k * N) % n) reject();
+        return { prompt: `${k} of ${n} own a dog; ${tn(N)} pupils?`, answer: tn((k * N) / n) };
+      },
+    },
+    {
+      prompt: "1200 pupils?",
+      changed: "Bigger school.",
+      answer: "300",
+      vary: (r) => {
+        const [n, k, N] = [r.pick([20, 25, 40, 50, 60, 80, 100]), r.int(1, 30), 100 * r.int(3, 15)];
+        if (k >= n || (k * N) % n) reject();
+        return { prompt: `${k} of ${n} own a dog; ${tn(N)} pupils?`, answer: tn((k * N) / n) };
+      },
+    },
+    {
+      prompt: "30 of 60; 900 pupils?",
+      changed: "More dogs.",
+      answer: "450",
+      vary: (r) => {
+        const [n, k, N] = [r.pick([20, 25, 40, 50, 60, 80, 100]), r.int(1, 30), 100 * r.int(3, 15)];
+        if (k >= n || (k * N) % n) reject();
+        return { prompt: `${k} of ${n} own a dog; ${tn(N)} pupils?`, answer: tn((k * N) / n) };
+      },
+    },
+    {
+      prompt: "15 of 50; 900 pupils?",
+      changed: "Smaller sample.",
+      answer: "270",
+      vary: (r) => {
+        const [n, k, N] = [r.pick([20, 25, 40, 50, 60, 80, 100]), r.int(1, 30), 100 * r.int(3, 15)];
+        if (k >= n || (k * N) % n) reject();
+        return { prompt: `${k} of ${n} own a dog; ${tn(N)} pupils?`, answer: tn((k * N) / n) };
+      },
+    },
+    {
+      prompt: "0 of 60; 900 pupils?",
+      changed: "None.",
+      answer: "0",
+      vary: (r) => {
+        const [n, N] = [r.pick([20, 25, 40, 50, 60, 80, 100]), 100 * r.int(3, 15)];
+        return { prompt: `0 of ${n} own a dog; ${tn(N)} pupils?`, answer: "0" };
+      },
+    },
   ],
   unknown: [
     { prompt: "A random sample means…", answer: "Everyone has an equal chance" },
     { prompt: "Bigger samples are…", answer: "More reliable" },
-    { prompt: "□ of 40 say yes; estimate 300 of 1000. Find □.", answer: "12" },
+    {
+      prompt: "□ of 40 say yes; estimate 300 of 1000. Find □.",
+      answer: "12",
+      vary: (r) => {
+        const [n, k, N] = [
+          r.pick([20, 25, 40, 50, 60, 80, 100]),
+          r.int(1, 30),
+          r.pick([500, 1000, 1200, 2000]),
+        ];
+        if (k >= n || (k * N) % n) reject();
+        return {
+          prompt: `□ of ${n} say yes; estimate ${tn((k * N) / n)} of ${tn(N)}. Find □.`,
+          answer: `${k}`,
+        };
+      },
+    },
     { prompt: "How to pick 50 pupils at random?", answer: "Numbered names, random numbers" },
   ],
   contexts: [

@@ -2,6 +2,7 @@
 // grouped data, range and comparing, populations, correlation and lines of best fit. Each opens
 // with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, round, range, reject, draw } from "./vary.ts";
 import type { Picture, Point } from "./types.ts";
 
 /** A scatter graph from 0 to 9 across and 0 to 10 up, with an optional line. */
@@ -111,16 +112,79 @@ const averages: TeachPlan = {
     answer: "The median, £165k",
   },
   change: [
-    { prompt: "Mean of 4, 6, 8, 10?", answer: "7" },
-    { prompt: "4, 6, 8, 10, 12?", changed: "One more.", answer: "8" },
-    { prompt: "4, 6, 8, 10, 32?", changed: "An outlier.", answer: "12" },
-    { prompt: "−4, 6, 8, 10?", changed: "A negative.", answer: "5" },
-    { prompt: "Median of 4, 6, 8, 10, 32?", changed: "Median.", answer: "8" },
+    {
+      prompt: "Mean of 4, 6, 8, 10?",
+      answer: "7",
+      vary: (r) => {
+        const xs = r.sample(range(1, 20), 4).sort((a, b) => a - b);
+        const s = xs.reduce((a, b) => a + b, 0);
+        if (s % 4) reject();
+        return { prompt: `Mean of ${xs.join(", ")}?`, answer: `${s / 4}` };
+      },
+    },
+    {
+      prompt: "4, 6, 8, 10, 12?",
+      changed: "One more.",
+      answer: "8",
+      vary: (r) => {
+        const xs = r.sample(range(1, 20), 5).sort((a, b) => a - b);
+        const s = xs.reduce((a, b) => a + b, 0);
+        if (s % 5) reject();
+        return { prompt: `Mean of ${xs.join(", ")}?`, answer: `${s / 5}` };
+      },
+    },
+    {
+      prompt: "4, 6, 8, 10, 32?",
+      changed: "An outlier.",
+      answer: "12",
+      vary: (r) => {
+        const xs = [...r.sample(range(1, 12), 4).sort((a, b) => a - b), r.int(30, 60)];
+        const s = xs.reduce((a, b) => a + b, 0);
+        if (s % 5) reject();
+        return { prompt: `Mean of ${xs.join(", ")}?`, answer: `${s / 5}` };
+      },
+    },
+    {
+      prompt: "−4, 6, 8, 10?",
+      changed: "A negative.",
+      answer: "5",
+      vary: (r) => {
+        const xs = [-r.int(1, 9), ...r.sample(range(2, 15), 3).sort((a, b) => a - b)];
+        const s = xs.reduce((a, b) => a + b, 0);
+        if (s % 4) reject();
+        return { prompt: `Mean of ${xs.map(tn).join(", ")}?`, answer: tn(s / 4) };
+      },
+    },
+    {
+      prompt: "Median of 4, 6, 8, 10, 32?",
+      changed: "Median.",
+      answer: "8",
+      vary: (r) => {
+        const xs = [...r.sample(range(1, 15), 4).sort((a, b) => a - b), r.int(30, 60)];
+        return { prompt: `Median of ${xs.join(", ")}?`, answer: `${xs[2] ?? 0}` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Best average with an outlier?", answer: "Median" },
-    { prompt: "Mean of 4 numbers is 6. Their total?", answer: "24" },
-    { prompt: "3, 5, □: mean 5. Find □.", answer: "7" },
+    {
+      prompt: "Mean of 4 numbers is 6. Their total?",
+      answer: "24",
+      vary: (r) => {
+        const [n, m] = [r.int(3, 12), r.int(2, 15)];
+        return { prompt: `Mean of ${n} numbers is ${m}. Their total?`, answer: `${n * m}` };
+      },
+    },
+    {
+      prompt: "3, 5, □: mean 5. Find □.",
+      answer: "7",
+      vary: (r) => {
+        const [a, b, m] = [r.int(1, 12), r.int(1, 12), r.int(3, 12)];
+        const c = 3 * m - a - b;
+        if (c <= 0) reject();
+        return { prompt: `${a}, ${b}, □: mean ${m}. Find □.`, answer: `${c}` };
+      },
+    },
     { prompt: "Best average for shoe sizes a shop stocks?", answer: "Mode" },
   ],
   contexts: [
@@ -228,16 +292,87 @@ const grouped: TeachPlan = {
     answer: "About 28 minutes",
   },
   change: [
-    { prompt: "Midpoints 5, 15; frequencies 1, 1?", answer: "10" },
-    { prompt: "Frequencies 1, 3?", changed: "More at 15.", answer: "12.5" },
-    { prompt: "Frequencies 3, 1?", changed: "More at 5.", answer: "7.5" },
-    { prompt: "Midpoints 15, 25; frequencies 1, 1?", changed: "Higher classes.", answer: "20" },
-    { prompt: "Midpoints 5, 15; frequencies 2, 2?", changed: "Doubled.", answer: "10" },
+    {
+      prompt: "Midpoints 5, 15; frequencies 1, 1?",
+      answer: "10",
+      vary: (r) => {
+        const [a, f, g] = [r.pick([5, 15, 25, 35]), r.int(1, 9), r.int(1, 9)];
+        const mean = a + (10 * g) / (f + g);
+        if (!Number.isInteger(mean * 100)) reject();
+        return { prompt: `Midpoints ${a}, ${a + 10}; frequencies ${f}, ${g}?`, answer: tn(mean) };
+      },
+    },
+    {
+      prompt: "Frequencies 1, 3?",
+      changed: "More at 15.",
+      answer: "12.5",
+      vary: (r) => {
+        const [a, f, g] = [r.pick([5, 15, 25, 35]), r.int(1, 9), r.int(1, 9)];
+        const mean = a + (10 * g) / (f + g);
+        if (f >= g || !Number.isInteger(mean * 100)) reject();
+        return { prompt: `Midpoints ${a}, ${a + 10}; frequencies ${f}, ${g}?`, answer: tn(mean) };
+      },
+    },
+    {
+      prompt: "Frequencies 3, 1?",
+      changed: "More at 5.",
+      answer: "7.5",
+      vary: (r) => {
+        const [a, f, g] = [r.pick([5, 15, 25, 35]), r.int(1, 9), r.int(1, 9)];
+        const mean = a + (10 * g) / (f + g);
+        if (f <= g || !Number.isInteger(mean * 100)) reject();
+        return { prompt: `Midpoints ${a}, ${a + 10}; frequencies ${f}, ${g}?`, answer: tn(mean) };
+      },
+    },
+    {
+      prompt: "Midpoints 15, 25; frequencies 1, 1?",
+      changed: "Higher classes.",
+      answer: "20",
+      vary: (r) => {
+        const [a, f] = [r.pick([5, 15, 25, 35, 45]), r.int(1, 9)];
+        return { prompt: `Midpoints ${a}, ${a + 10}; frequencies ${f}, ${f}?`, answer: `${a + 5}` };
+      },
+    },
+    {
+      prompt: "Midpoints 5, 15; frequencies 2, 2?",
+      changed: "Doubled.",
+      answer: "10",
+      vary: (r) => {
+        const [a, f] = [r.pick([5, 15, 25, 35, 45]), r.int(1, 9)];
+        return { prompt: `Midpoints ${a}, ${a + 10}; frequencies ${f}, ${f}?`, answer: `${a + 5}` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Grouped means are estimates because…", answer: "We use midpoints" },
-    { prompt: "The modal class of 4, 10, 6?", answer: "$10 \\le t < 20$" },
-    { prompt: "Which class holds the median of 20 values: 4, 10, 6?", answer: "$10 \\le t < 20$" },
+    {
+      prompt: "The modal class of 4, 10, 6?",
+      answer: "$10 \\le t < 20$",
+      vary: (r) => {
+        const fs = r.sample(range(1, 15), 3);
+        const i = fs.indexOf(Math.max(...fs));
+        return {
+          prompt: `The modal class of ${fs.join(", ")}?`,
+          answer: `$${10 * i} \\le t < ${10 * i + 10}$`,
+        };
+      },
+    },
+    {
+      prompt: "Which class holds the median of 20 values: 4, 10, 6?",
+      answer: "$10 \\le t < 20$",
+      vary: (r) => {
+        const fs = [r.int(1, 12), r.int(1, 12), r.int(1, 12)];
+        const n = fs.reduce((a, b) => a + b, 0);
+        const at = (p: number) =>
+          p <= (fs[0] ?? 0) ? 0 : p <= (fs[0] ?? 0) + (fs[1] ?? 0) ? 1 : 2;
+        const i = at(Math.ceil(n / 2));
+        if (i !== at(Math.floor(n / 2) + 1)) reject();
+        return {
+          prompt: `Which class holds the median of ${n} values: ${fs.join(", ")}?`,
+          answer: `$${10 * i} \\le t < ${10 * i + 10}$`,
+        };
+      },
+    },
     { prompt: "Can the estimated mean be outside every class?", answer: "No" },
   ],
   contexts: [
@@ -344,27 +479,78 @@ const rangeOutliers: TeachPlan = {
     answer: "A quicker on average; B more consistent",
   },
   change: [
-    { prompt: "Times: A median 12.1, B 12.4. Faster?", answer: "A: lower median" },
+    {
+      prompt: "Times: A median 12.1, B 12.4. Faster?",
+      answer: "A: lower median",
+      vary: (r) => {
+        const [a, b] = draw(r, range(110, 135), 2);
+        return {
+          prompt: `Times: A median ${tn(a / 10)}, B ${tn(b / 10)}. Faster?`,
+          answer: `${a < b ? "A" : "B"}: lower median`,
+        };
+      },
+    },
     {
       prompt: "Range A 0.3, B 1.0. More consistent?",
       changed: "Range.",
       answer: "A: smaller range",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 15), 2);
+        return {
+          prompt: `Range A ${tn(a / 10)}, B ${tn(b / 10)}. More consistent?`,
+          answer: `${a < b ? "A" : "B"}: smaller range`,
+        };
+      },
     },
     {
       prompt: "Scores: A median 50, B 60. More on average?",
       changed: "Scores.",
       answer: "B: higher median",
+      vary: (r) => {
+        const [a, b] = draw(r, range(30, 90), 2);
+        return {
+          prompt: `Scores: A median ${a}, B ${b}. More on average?`,
+          answer: `${a > b ? "A" : "B"}: higher median`,
+        };
+      },
     },
-    { prompt: "Range A 5, B 20. More consistent?", changed: "Range.", answer: "A: smaller range" },
+    {
+      prompt: "Range A 5, B 20. More consistent?",
+      changed: "Range.",
+      answer: "A: smaller range",
+      vary: (r) => {
+        const [a, b] = draw(r, range(2, 30), 2);
+        return {
+          prompt: `Range A ${a}, B ${b}. More consistent?`,
+          answer: `${a < b ? "A" : "B"}: smaller range`,
+        };
+      },
+    },
     {
       prompt: "Remove the outlier 30 from 4, 5, 5, 6, 30: range?",
       changed: "No outlier.",
       answer: "2",
+      vary: (r) => {
+        const lo = r.int(2, 9);
+        const xs = [lo, lo + r.int(0, 2), lo + r.int(1, 3), lo + r.int(2, 4)].sort((a, b) => a - b);
+        const out = r.int(25, 60);
+        return {
+          prompt: `Remove the outlier ${out} from ${[...xs, out].join(", ")}: range?`,
+          answer: `${(xs[3] ?? 0) - lo}`,
+        };
+      },
     },
   ],
   unknown: [
     { prompt: "Smaller range means…", answer: "More consistent" },
-    { prompt: "Range 10, lowest 4. Highest?", answer: "14" },
+    {
+      prompt: "Range 10, lowest 4. Highest?",
+      answer: "14",
+      vary: (r) => {
+        const [g, lo] = [r.int(3, 40), r.int(1, 30)];
+        return { prompt: `Range ${g}, lowest ${lo}. Highest?`, answer: `${g + lo}` };
+      },
+    },
     { prompt: "Does an outlier affect the range a lot?", answer: "Yes" },
     { prompt: "Why use the median with outliers?", answer: "It isn't pulled by them" },
   ],
@@ -475,17 +661,63 @@ const populations: TeachPlan = {
     answer: "About 24 000 km",
   },
   change: [
-    { prompt: "Mean 3 books; 200 pupils?", answer: "About 600" },
-    { prompt: "400 pupils?", changed: "Double.", answer: "About 1200" },
-    { prompt: "Mean 1.5; 400 pupils?", changed: "Half mean.", answer: "About 600" },
-    { prompt: "Mean 0.5; 400 pupils?", changed: "Smaller mean.", answer: "About 200" },
-    { prompt: "Mean 0; 400 pupils?", changed: "None.", answer: "About 0" },
+    {
+      prompt: "Mean 3 books; 200 pupils?",
+      answer: "About 600",
+      vary: (r) => {
+        const [m, n] = [r.int(2, 6), 100 * r.int(1, 9)];
+        return { prompt: `Mean ${m} books; ${n} pupils?`, answer: `About ${tn(m * n)}` };
+      },
+    },
+    {
+      prompt: "400 pupils?",
+      changed: "Double.",
+      answer: "About 1200",
+      vary: (r) => {
+        const [m, n] = [r.int(2, 6), 100 * r.int(1, 9)];
+        return { prompt: `Mean ${m} books; ${n} pupils?`, answer: `About ${tn(m * n)}` };
+      },
+    },
+    {
+      prompt: "Mean 1.5; 400 pupils?",
+      changed: "Half mean.",
+      answer: "About 600",
+      vary: (r) => {
+        const [m, n] = [r.pick([1.5, 2.5, 3.5, 1.2, 0.8]), 100 * r.int(1, 9)];
+        return { prompt: `Mean ${tn(m)} books; ${n} pupils?`, answer: `About ${tn(round(m * n))}` };
+      },
+    },
+    {
+      prompt: "Mean 0.5; 400 pupils?",
+      changed: "Smaller mean.",
+      answer: "About 200",
+      vary: (r) => {
+        const [m, n] = [r.pick([0.5, 0.2, 0.25, 0.1, 0.4]), 100 * r.int(1, 9)];
+        return { prompt: `Mean ${tn(m)} books; ${n} pupils?`, answer: `About ${tn(round(m * n))}` };
+      },
+    },
+    {
+      prompt: "Mean 0; 400 pupils?",
+      changed: "None.",
+      answer: "About 0",
+      vary: (r) => {
+        const n = 100 * r.int(1, 9);
+        return { prompt: `Mean 0 books; ${n} pupils?`, answer: "About 0" };
+      },
+    },
   ],
   unknown: [
     { prompt: "Sample results give…", answer: "Estimates" },
     { prompt: "An average describes…", answer: "A typical value" },
     { prompt: "How to make an estimate more reliable?", answer: "A bigger random sample" },
-    { prompt: "A total of 900 from 300 people. The mean?", answer: "3" },
+    {
+      prompt: "A total of 900 from 300 people. The mean?",
+      answer: "3",
+      vary: (r) => {
+        const [m, n] = [r.int(2, 9), 100 * r.int(1, 9)];
+        return { prompt: `A total of ${tn(m * n)} from ${n} people. The mean?`, answer: `${m}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -596,11 +828,80 @@ const correlation: TeachPlan = {
     answer: "Negative",
   },
   change: [
-    { prompt: "Temperature and ice creams sold?", answer: "Positive" },
-    { prompt: "Temperature and coats sold?", changed: "Coats.", answer: "Negative" },
-    { prompt: "Temperature and shoe size?", changed: "Unrelated.", answer: "None" },
-    { prompt: "Speed and journey time?", changed: "Travel.", answer: "Negative" },
-    { prompt: "Height and arm span?", changed: "Body.", answer: "Positive" },
+    {
+      prompt: "Temperature and ice creams sold?",
+      answer: "Positive",
+      vary: (r) => {
+        const [a, b] = r.pick([
+          ["Temperature", "ice creams sold"],
+          ["Height", "arm span"],
+          ["Revision time", "test score"],
+          ["Hours worked", "pay"],
+          ["Age of a tree", "its height"],
+        ] as const);
+        return { prompt: `${a} and ${b}?`, answer: "Positive" };
+      },
+    },
+    {
+      prompt: "Temperature and coats sold?",
+      changed: "Coats.",
+      answer: "Negative",
+      vary: (r) => {
+        const [a, b] = r.pick([
+          ["Temperature", "coats sold"],
+          ["Speed", "journey time"],
+          ["Age of a car", "its value"],
+          ["Hours of TV", "revision time"],
+          ["Temperature", "heating bills"],
+        ] as const);
+        return { prompt: `${a} and ${b}?`, answer: "Negative" };
+      },
+    },
+    {
+      prompt: "Temperature and shoe size?",
+      changed: "Unrelated.",
+      answer: "None",
+      vary: (r) => {
+        const [a, b] = r.pick([
+          ["Temperature", "shoe size"],
+          ["House number", "height"],
+          ["Shoe size", "test score"],
+          ["Birthday month", "height"],
+          ["Phone number", "age"],
+        ] as const);
+        return { prompt: `${a} and ${b}?`, answer: "None" };
+      },
+    },
+    {
+      prompt: "Speed and journey time?",
+      changed: "Travel.",
+      answer: "Negative",
+      vary: (r) => {
+        const [a, b] = r.pick([
+          ["Temperature", "coats sold"],
+          ["Speed", "journey time"],
+          ["Age of a car", "its value"],
+          ["Hours of TV", "revision time"],
+          ["Temperature", "heating bills"],
+        ] as const);
+        return { prompt: `${a} and ${b}?`, answer: "Negative" };
+      },
+    },
+    {
+      prompt: "Height and arm span?",
+      changed: "Body.",
+      answer: "Positive",
+      vary: (r) => {
+        const [a, b] = r.pick([
+          ["Temperature", "ice creams sold"],
+          ["Height", "arm span"],
+          ["Revision time", "test score"],
+          ["Hours worked", "pay"],
+          ["Age of a tree", "its height"],
+        ] as const);
+        return { prompt: `${a} and ${b}?`, answer: "Positive" };
+      },
+    },
   ],
   unknown: [
     { prompt: "Correlation proves cause:", answer: "False" },

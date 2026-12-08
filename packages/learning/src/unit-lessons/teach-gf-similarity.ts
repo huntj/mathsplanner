@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Foundation, Congruence and similarity: scaling lengths, areas and volumes,
 // congruent triangles and similar shapes. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, range, draw } from "./vary.ts";
 
 const ratio: TeachPlan = {
   lesson: "gf-similarity/ratio",
@@ -84,17 +85,84 @@ const ratio: TeachPlan = {
     answer: "50 m²",
   },
   change: [
-    { prompt: "Lengths × 3. Areas ×?", answer: "9" },
-    { prompt: "Lengths × 7. Areas ×?", changed: "7.", answer: "49" },
-    { prompt: "Lengths × 10. Areas ×?", changed: "10.", answer: "100" },
-    { prompt: "Lengths × 10. Volumes ×?", changed: "Volume.", answer: "1000" },
-    { prompt: "Lengths × ½. Volumes ×?", changed: "Smaller.", answer: "$\\frac18$" },
+    {
+      prompt: "Lengths × 3. Areas ×?",
+      answer: "9",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `Lengths × ${k}. Areas ×?`, answer: `${k * k}` };
+      },
+    },
+    {
+      prompt: "Lengths × 7. Areas ×?",
+      changed: "7.",
+      answer: "49",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `Lengths × ${k}. Areas ×?`, answer: `${k * k}` };
+      },
+    },
+    {
+      prompt: "Lengths × 10. Areas ×?",
+      changed: "10.",
+      answer: "100",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `Lengths × ${k}. Areas ×?`, answer: `${k * k}` };
+      },
+    },
+    {
+      prompt: "Lengths × 10. Volumes ×?",
+      changed: "Volume.",
+      answer: "1000",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `Lengths × ${k}. Volumes ×?`, answer: tn(k ** 3) };
+      },
+    },
+    {
+      prompt: "Lengths × ½. Volumes ×?",
+      changed: "Smaller.",
+      answer: "$\\frac18$",
+      vary: (r) => {
+        const k = r.int(2, 5);
+        return { prompt: `Lengths × $${fr(1, k)}$. Volumes ×?`, answer: `$${fr(1, k ** 3)}$` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Lengths $1 : 2$. Areas?", answer: "$1 : 4$" },
-    { prompt: "Areas × 25. Lengths ×?", answer: "5" },
-    { prompt: "Volumes × 8. Lengths ×?", answer: "2" },
-    { prompt: "Volumes × 64. Areas ×?", answer: "16" },
+    {
+      prompt: "Lengths $1 : 2$. Areas?",
+      answer: "$1 : 4$",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `Lengths $1 : ${k}$. Areas?`, answer: `$1 : ${k * k}$` };
+      },
+    },
+    {
+      prompt: "Areas × 25. Lengths ×?",
+      answer: "5",
+      vary: (r) => {
+        const k = r.int(2, 12);
+        return { prompt: `Areas × ${k * k}. Lengths ×?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "Volumes × 8. Lengths ×?",
+      answer: "2",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `Volumes × ${tn(k ** 3)}. Lengths ×?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "Volumes × 64. Areas ×?",
+      answer: "16",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `Volumes × ${tn(k ** 3)}. Areas ×?`, answer: `${k * k}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -316,17 +384,67 @@ const similar: TeachPlan = {
     answer: "15 cm",
   },
   change: [
-    { prompt: "3 ↔ 6; 2 ↔ x. x?", answer: "4" },
-    { prompt: "3 ↔ 9; 2 ↔ x?", changed: "Factor 3.", answer: "6" },
-    { prompt: "6 ↔ 3; 6 ↔ x?", changed: "Smaller.", answer: "3" },
-    { prompt: "6 ↔ 3; 2 ↔ x?", changed: "Smaller again.", answer: "1" },
-    { prompt: "4 ↔ 6; 6 ↔ x?", changed: "Factor 1.5.", answer: "9" },
+    {
+      prompt: "3 ↔ 6; 2 ↔ x. x?",
+      answer: "4",
+      vary: (r) => {
+        const [[a, b], k] = [draw(r, range(2, 9), 2), r.int(2, 4)];
+        return { prompt: `${a} ↔ ${k * a}; ${b} ↔ x. x?`, answer: `${k * b}` };
+      },
+    },
+    {
+      prompt: "3 ↔ 9; 2 ↔ x?",
+      changed: "Factor 3.",
+      answer: "6",
+      vary: (r) => {
+        const [[a, b], k] = [draw(r, range(2, 9), 2), r.int(2, 4)];
+        return { prompt: `${a} ↔ ${k * a}; ${b} ↔ x. x?`, answer: `${k * b}` };
+      },
+    },
+    {
+      prompt: "6 ↔ 3; 6 ↔ x?",
+      changed: "Smaller.",
+      answer: "3",
+      vary: (r) => {
+        const [p, k] = [r.int(1, 9), r.int(2, 4)];
+        return { prompt: `${k * p} ↔ ${p}; ${k * p} ↔ x. x?`, answer: `${p}` };
+      },
+    },
+    {
+      prompt: "6 ↔ 3; 2 ↔ x?",
+      changed: "Smaller again.",
+      answer: "1",
+      vary: (r) => {
+        const [[p, q], k] = [draw(r, range(1, 9), 2), r.int(2, 4)];
+        return { prompt: `${k * p} ↔ ${p}; ${k * q} ↔ x. x?`, answer: `${q}` };
+      },
+    },
+    {
+      prompt: "4 ↔ 6; 6 ↔ x?",
+      changed: "Factor 1.5.",
+      answer: "9",
+      vary: (r) => {
+        const [n, [p, q]] = [r.int(2, 3), draw(r, range(1, 5), 2)];
+        const m = n + 1;
+        return { prompt: `${n * p} ↔ ${m * p}; ${n * q} ↔ x. x?`, answer: `${m * q}` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Similar shapes have equal…", answer: "Angles" },
     { prompt: "Are all squares similar?", answer: "Yes" },
     { prompt: "Are all rectangles similar?", answer: "No" },
-    { prompt: "Scale factor 4; a big side is 20 cm. The small side?", answer: "5 cm" },
+    {
+      prompt: "Scale factor 4; a big side is 20 cm. The small side?",
+      answer: "5 cm",
+      vary: (r) => {
+        const [k, s] = [r.int(2, 6), r.int(2, 12)];
+        return {
+          prompt: `Scale factor ${k}; a big side is ${k * s} cm. The small side?`,
+          answer: `${s} cm`,
+        };
+      },
+    },
   ],
   contexts: [
     {
