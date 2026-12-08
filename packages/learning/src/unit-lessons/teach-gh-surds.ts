@@ -2,6 +2,7 @@
 // fractional indices, simplifying surds, exact calculation and rationalising. Each opens with the
 // pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, fr, fixed, hcfOf, range, reject, draw, WORDS } from "./vary.ts";
 
 const productRule: TeachPlan = {
   lesson: "gh-surds/product-rule",
@@ -78,16 +79,113 @@ const productRule: TeachPlan = {
     answer: "1320",
   },
   change: [
-    { prompt: "A, B, C, D: all four in order?", answer: "24" },
-    { prompt: "Any three of them?", changed: "Three.", answer: "24" },
-    { prompt: "A–E: all five?", changed: "Five.", answer: "120" },
-    { prompt: "A–E: any two?", changed: "Two.", answer: "20" },
-    { prompt: "A–E: any two, repeats allowed?", changed: "Repeats.", answer: "25" },
+    {
+      prompt: "A, B, C, D: all four in order?",
+      answer: "24",
+      vary: (r) => {
+        const n = r.int(3, 8);
+        let p = 1;
+        for (let i = 2; i <= n; i++) p *= i;
+        return {
+          prompt: `${"ABCDEFGH".slice(0, n).split("").join(", ")}: all ${(WORDS[n] ?? "").toLowerCase()} in order?`,
+          answer: `${p}`,
+        };
+      },
+    },
+    {
+      prompt: "Any three of them?",
+      changed: "Three.",
+      answer: "24",
+      vary: (r) => {
+        const n = r.int(5, 8);
+        const k = r.int(2, 4);
+        let p = 1;
+        for (let i = 0; i < k; i++) p *= n - i;
+        return {
+          prompt: `A–${"ABCDEFGH".slice(n - 1, n)}: any ${(WORDS[k] ?? "").toLowerCase()}?`,
+          answer: `${p}`,
+        };
+      },
+    },
+    {
+      prompt: "A–E: all five?",
+      changed: "Five.",
+      answer: "120",
+      vary: (r) => {
+        const n = r.int(5, 10);
+        let p = 1;
+        for (let i = 2; i <= n; i++) p *= i;
+        return {
+          prompt: `A–${"ABCDEFGHIJ".slice(n - 1, n)}: all ${(WORDS[n] ?? "").toLowerCase()}?`,
+          answer: tn(p),
+        };
+      },
+    },
+    {
+      prompt: "A–E: any two?",
+      changed: "Two.",
+      answer: "20",
+      vary: (r) => {
+        const n = r.int(4, 12);
+        return {
+          prompt: `A–${"ABCDEFGHIJKL".slice(n - 1, n)}: any two?`,
+          answer: `${n * (n - 1)}`,
+        };
+      },
+    },
+    {
+      prompt: "A–E: any two, repeats allowed?",
+      changed: "Repeats.",
+      answer: "25",
+      vary: (r) => {
+        const [n, k] = [r.int(4, 9), r.int(2, 3)];
+        return {
+          prompt: `A–${"ABCDEFGHI".slice(n - 1, n)}: any ${(WORDS[k] ?? "").toLowerCase()}, repeats allowed?`,
+          answer: `${n ** k}`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "5 starters, □ mains: 35 meals.", answer: "7" },
-    { prompt: "How many 3-digit numbers (100–999)?", answer: "900" },
-    { prompt: "Arrangements of the letters of MATHS?", answer: "120" },
+    {
+      prompt: "5 starters, □ mains: 35 meals.",
+      answer: "7",
+      vary: (r) => {
+        const [a, b] = draw(r, range(3, 9), 2);
+        return { prompt: `${a} starters, □ mains: ${a * b} meals.`, answer: `${b}` };
+      },
+    },
+    {
+      prompt: "How many 3-digit numbers (100–999)?",
+      answer: "900",
+      vary: (r) => {
+        const k = r.int(2, 7);
+        return {
+          prompt: `How many ${k}-digit numbers (${tn(10 ** (k - 1))}–${tn(10 ** k - 1)})?`,
+          answer: tn(9 * 10 ** (k - 1)),
+        };
+      },
+    },
+    {
+      prompt: "Arrangements of the letters of MATHS?",
+      answer: "120",
+      vary: (r) => {
+        const w = r.pick([
+          "CAT",
+          "CUBE",
+          "MATHS",
+          "ANGLE",
+          "PRISM",
+          "GRAPH",
+          "SQUARE",
+          "PLANET",
+          "NUMBER",
+        ]);
+        let p = 1;
+        for (let i = 2; i <= w.length; i++) p *= i;
+        return { prompt: `Arrangements of the letters of ${w}?`, answer: tn(p) };
+      },
+    },
     { prompt: "Why × not +?", answer: "Each choice pairs with every other" },
   ],
   contexts: [
@@ -182,17 +280,94 @@ const estimate: TeachPlan = {
     answer: "About 5.8 cm",
   },
   change: [
-    { prompt: "$\\sqrt{60}$", answer: "≈ 7.7" },
-    { prompt: "$\\sqrt{51}$", changed: "Near 49.", answer: "≈ 7.1" },
-    { prompt: "$\\sqrt{63}$", changed: "Near 64.", answer: "≈ 7.9" },
-    { prompt: "$\\sqrt{99}$", changed: "Near 100.", answer: "≈ 9.9" },
-    { prompt: "$\\sqrt{110}$", changed: "Just over 100.", answer: "≈ 10.5" },
+    {
+      prompt: "$\\sqrt{60}$",
+      answer: "≈ 7.7",
+      vary: (r) => {
+        const n = r.int(40, 99);
+        if (Number.isInteger(Math.sqrt(n))) reject();
+        return { prompt: `$\\sqrt{${n}}$`, answer: `≈ ${fixed(Math.sqrt(n), 1)}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{51}$",
+      changed: "Near 49.",
+      answer: "≈ 7.1",
+      vary: (r) => {
+        const [s, k] = [r.int(4, 9), r.int(1, 3)];
+        const n = s * s + k;
+        return { prompt: `$\\sqrt{${n}}$`, answer: `≈ ${fixed(Math.sqrt(n), 1)}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{63}$",
+      changed: "Near 64.",
+      answer: "≈ 7.9",
+      vary: (r) => {
+        const [s, k] = [r.int(4, 9), r.int(1, 2)];
+        const n = s * s - k;
+        return { prompt: `$\\sqrt{${n}}$`, answer: `≈ ${fixed(Math.sqrt(n), 1)}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{99}$",
+      changed: "Near 100.",
+      answer: "≈ 9.9",
+      vary: (r) => {
+        const [s, k] = [r.int(10, 14), r.int(1, 2)];
+        const n = s * s - k;
+        return { prompt: `$\\sqrt{${n}}$`, answer: `≈ ${fixed(Math.sqrt(n), 1)}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{110}$",
+      changed: "Just over 100.",
+      answer: "≈ 10.5",
+      vary: (r) => {
+        const n = r.int(101, 200);
+        if (Number.isInteger(Math.sqrt(n))) reject();
+        return { prompt: `$\\sqrt{${n}}$`, answer: `≈ ${fixed(Math.sqrt(n), 1)}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Best estimate of $\\sqrt{99}$?", answer: "9.9" },
-    { prompt: "$\\sqrt{\\square}$ is between 9 and 10.", answer: "Any of 82 to 99" },
-    { prompt: "Is $\\sqrt{50} > 7$?", answer: "Yes" },
-    { prompt: "$\\sqrt[3]{1000}$?", answer: "10" },
+    {
+      prompt: "Best estimate of $\\sqrt{99}$?",
+      answer: "9.9",
+      vary: (r) => {
+        const n = r.int(20, 200);
+        if (Number.isInteger(Math.sqrt(n))) reject();
+        return { prompt: `Best estimate of $\\sqrt{${n}}$?`, answer: fixed(Math.sqrt(n), 1) };
+      },
+    },
+    {
+      prompt: "$\\sqrt{\\square}$ is between 9 and 10.",
+      answer: "Any of 82 to 99",
+      vary: (r) => {
+        const s = r.int(3, 14);
+        return {
+          prompt: `$\\sqrt{\\square}$ is between ${s} and ${s + 1}.`,
+          answer: `Any of ${s * s + 1} to ${(s + 1) ** 2 - 1}`,
+        };
+      },
+    },
+    {
+      prompt: "Is $\\sqrt{50} > 7$?",
+      answer: "Yes",
+      vary: (r) => {
+        const [s, k] = [r.int(3, 12), r.pick([-3, -2, -1, 1, 2, 3])];
+        const n = s * s + k;
+        return { prompt: `Is $\\sqrt{${n}} > ${s}$?`, answer: k > 0 ? "Yes" : "No" };
+      },
+    },
+    {
+      prompt: "$\\sqrt[3]{1000}$?",
+      answer: "10",
+      vary: (r) => {
+        const c = r.int(2, 10);
+        return { prompt: `$\\sqrt[3]{${ln(c ** 3)}}$?`, answer: `${c}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -292,17 +467,155 @@ const fractionalIndices: TeachPlan = {
     answer: "8",
   },
   change: [
-    { prompt: "$8^{2/3}$", answer: "4" },
-    { prompt: "$8^{-1/3}$", changed: "Negative.", answer: "$\\frac12$" },
-    { prompt: "$8^{-2/3}$", changed: "Squared too.", answer: "$\\frac14$" },
-    { prompt: "$8^{4/3}$", changed: "Power 4.", answer: "16" },
-    { prompt: "$8^0$", changed: "Zero.", answer: "1" },
+    {
+      prompt: "$8^{2/3}$",
+      answer: "4",
+      vary: (r) => {
+        const [q, c] = r.pick([
+          [2, 4],
+          [2, 5],
+          [2, 6],
+          [2, 7],
+          [2, 9],
+          [2, 10],
+          [3, 2],
+          [3, 3],
+          [3, 4],
+          [3, 5],
+        ] as const);
+        const p = q === 2 ? 3 : 2;
+        return { prompt: `$${c ** q}^{${p}/${q}}$`, answer: `${c ** p}` };
+      },
+    },
+    {
+      prompt: "$8^{-1/3}$",
+      changed: "Negative.",
+      answer: "$\\frac12$",
+      vary: (r) => {
+        const [q, c] = r.pick([
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [2, 6],
+          [2, 7],
+          [2, 9],
+          [3, 2],
+          [3, 3],
+          [3, 4],
+          [3, 5],
+        ] as const);
+        return { prompt: `$${c ** q}^{-1/${q}}$`, answer: `$${fr(1, c)}$` };
+      },
+    },
+    {
+      prompt: "$8^{-2/3}$",
+      changed: "Squared too.",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const [q, c] = r.pick([
+          [2, 4],
+          [2, 5],
+          [2, 6],
+          [2, 9],
+          [3, 2],
+          [3, 3],
+          [3, 4],
+          [3, 5],
+        ] as const);
+        const p = q === 2 ? 3 : 2;
+        return { prompt: `$${c ** q}^{-${p}/${q}}$`, answer: `$${fr(1, c ** p)}$` };
+      },
+    },
+    {
+      prompt: "$8^{4/3}$",
+      changed: "Power 4.",
+      answer: "16",
+      vary: (r) => {
+        const [q, c] = r.pick([
+          [3, 2],
+          [3, 3],
+          [2, 2],
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [4, 2],
+          [4, 3],
+        ] as const);
+        return { prompt: `$${c ** q}^{${q + 1}/${q}}$`, answer: tn(c ** (q + 1)) };
+      },
+    },
+    {
+      prompt: "$8^0$",
+      changed: "Zero.",
+      answer: "1",
+      vary: (r) => {
+        const b = r.int(2, 200);
+        return { prompt: `$${b}^0$`, answer: "1" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$27^{\\square} = 3$", answer: "$\\frac13$" },
-    { prompt: "$\\square^{1/2} = 7$", answer: "49" },
-    { prompt: "$(\\frac{4}{9})^{1/2}$", answer: "$\\frac23$" },
-    { prompt: "$(\\frac{1}{8})^{-1/3}$", answer: "2" },
+    {
+      prompt: "$27^{\\square} = 3$",
+      answer: "$\\frac13$",
+      vary: (r) => {
+        const [q, c] = r.pick([
+          [2, 3],
+          [2, 5],
+          [2, 9],
+          [3, 2],
+          [3, 3],
+          [3, 4],
+          [3, 5],
+          [4, 2],
+          [4, 3],
+        ] as const);
+        return { prompt: `$${c ** q}^{\\square} = ${c}$`, answer: `$${fr(1, q)}$` };
+      },
+    },
+    {
+      prompt: "$\\square^{1/2} = 7$",
+      answer: "49",
+      vary: (r) => {
+        const [q, c] = r.pick([
+          [2, 3],
+          [2, 6],
+          [2, 8],
+          [2, 9],
+          [2, 11],
+          [3, 2],
+          [3, 3],
+          [3, 4],
+          [3, 5],
+        ] as const);
+        return { prompt: `$\\square^{1/${q}} = ${c}$`, answer: `${c ** q}` };
+      },
+    },
+    {
+      prompt: "$(\\frac{4}{9})^{1/2}$",
+      answer: "$\\frac23$",
+      vary: (r) => {
+        const [a, b] = draw(r, range(1, 9), 2, (x, y) => hcfOf(x, y) === 1);
+        return { prompt: `$(\\frac{${a * a}}{${b * b}})^{1/2}$`, answer: `$${fr(a, b)}$` };
+      },
+    },
+    {
+      prompt: "$(\\frac{1}{8})^{-1/3}$",
+      answer: "2",
+      vary: (r) => {
+        const [q, c] = r.pick([
+          [2, 3],
+          [2, 4],
+          [2, 5],
+          [2, 7],
+          [3, 2],
+          [3, 3],
+          [3, 4],
+          [3, 5],
+        ] as const);
+        return { prompt: `$(\\frac{1}{${c ** q}})^{-1/${q}}$`, answer: `${c}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -403,16 +716,69 @@ const simplifySurds: TeachPlan = {
     answer: "$6\\sqrt2$ cm",
   },
   change: [
-    { prompt: "$\\sqrt{80}$", answer: "$4\\sqrt5$" },
-    { prompt: "$\\sqrt{20}$", changed: "Smaller.", answer: "$2\\sqrt5$" },
-    { prompt: "$\\sqrt{180}$", changed: "Bigger.", answer: "$6\\sqrt5$" },
-    { prompt: "$\\sqrt{45}$", changed: "45.", answer: "$3\\sqrt5$" },
-    { prompt: "$\\sqrt{5} \\times \\sqrt{20}$", changed: "Multiply.", answer: "10" },
+    {
+      prompt: "$\\sqrt{80}$",
+      answer: "$4\\sqrt5$",
+      vary: (r) => {
+        const b = r.pick([2, 3, 5, 6, 7, 10, 11, 13, 14, 15]);
+        return { prompt: `$\\sqrt{${16 * b}}$`, answer: `$4\\sqrt{${b}}$` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{20}$",
+      changed: "Smaller.",
+      answer: "$2\\sqrt5$",
+      vary: (r) => {
+        const b = r.pick([2, 3, 5, 6, 7, 10, 11, 13, 14, 15]);
+        return { prompt: `$\\sqrt{${4 * b}}$`, answer: `$2\\sqrt{${b}}$` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{180}$",
+      changed: "Bigger.",
+      answer: "$6\\sqrt5$",
+      vary: (r) => {
+        const [a, b] = [r.int(5, 10), r.pick([2, 3, 5])];
+        return { prompt: `$\\sqrt{${a * a * b}}$`, answer: `$${a}\\sqrt{${b}}$` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{45}$",
+      changed: "45.",
+      answer: "$3\\sqrt5$",
+      vary: (r) => {
+        const b = r.pick([2, 3, 5, 6, 7, 10, 11, 13, 14, 15]);
+        return { prompt: `$\\sqrt{${9 * b}}$`, answer: `$3\\sqrt{${b}}$` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{5} \\times \\sqrt{20}$",
+      changed: "Multiply.",
+      answer: "10",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 5), r.pick([2, 3, 5, 6, 7])];
+        return { prompt: `$\\sqrt{${b}} \\times \\sqrt{${a * a * b}}$`, answer: `${a * b}` };
+      },
+    },
   ],
   unknown: [
     { prompt: "$\\sqrt{a} \\times \\sqrt{b} =$", answer: "$\\sqrt{ab}$" },
-    { prompt: "$\\sqrt{\\square} = 3\\sqrt5$", answer: "45" },
-    { prompt: "$\\sqrt{12} \\times \\sqrt3$", answer: "6" },
+    {
+      prompt: "$\\sqrt{\\square} = 3\\sqrt5$",
+      answer: "45",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 6), r.pick([2, 3, 5, 6, 7])];
+        return { prompt: `$\\sqrt{\\square} = ${a}\\sqrt{${b}}$`, answer: `${a * a * b}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{12} \\times \\sqrt3$",
+      answer: "6",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 5), r.pick([2, 3, 5, 6, 7])];
+        return { prompt: `$\\sqrt{${a * a * b}} \\times \\sqrt{${b}}$`, answer: `${a * b}` };
+      },
+    },
     { prompt: "Is $\\sqrt{a + b} = \\sqrt a + \\sqrt b$?", answer: "No" },
   ],
   contexts: [
@@ -515,16 +881,95 @@ const exactSurds: TeachPlan = {
     answer: "22 m²",
   },
   change: [
-    { prompt: "$2\\sqrt3 \\times 4\\sqrt3$", answer: "24" },
-    { prompt: "$(1 + \\sqrt3)^2$", changed: "Squared.", answer: "$4 + 2\\sqrt3$" },
-    { prompt: "$(1 + \\sqrt3)(1 - \\sqrt3)$", changed: "Conjugates.", answer: "−2" },
-    { prompt: "$\\sqrt3(1 + \\sqrt3)$", changed: "One bracket.", answer: "$\\sqrt3 + 3$" },
-    { prompt: "$(2 + \\sqrt3)(2 - \\sqrt3)$", changed: "2.", answer: "1" },
+    {
+      prompt: "$2\\sqrt3 \\times 4\\sqrt3$",
+      answer: "24",
+      vary: (r) => {
+        const [[a, b], n] = [draw(r, range(2, 6), 2), r.pick([2, 3, 5, 7])];
+        return { prompt: `$${a}\\sqrt{${n}} \\times ${b}\\sqrt{${n}}$`, answer: `${a * b * n}` };
+      },
+    },
+    {
+      prompt: "$(1 + \\sqrt3)^2$",
+      changed: "Squared.",
+      answer: "$4 + 2\\sqrt3$",
+      vary: (r) => {
+        const [a, n] = [r.int(1, 5), r.pick([2, 3, 5, 6, 7])];
+        return {
+          prompt: `$(${a} + \\sqrt{${n}})^2$`,
+          answer: `$${a * a + n} + ${2 * a}\\sqrt{${n}}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(1 + \\sqrt3)(1 - \\sqrt3)$",
+      changed: "Conjugates.",
+      answer: "−2",
+      vary: (r) => {
+        const [a, n] = [r.int(1, 3), r.pick([5, 6, 7, 10, 11, 13])];
+        return { prompt: `$(${a} + \\sqrt{${n}})(${a} - \\sqrt{${n}})$`, answer: tn(a * a - n) };
+      },
+    },
+    {
+      prompt: "$\\sqrt3(1 + \\sqrt3)$",
+      changed: "One bracket.",
+      answer: "$\\sqrt3 + 3$",
+      vary: (r) => {
+        const [a, n] = [r.int(1, 6), r.pick([2, 3, 5, 6, 7])];
+        return {
+          prompt: `$\\sqrt{${n}}(${a} + \\sqrt{${n}})$`,
+          answer: `$${a === 1 ? "" : a}\\sqrt{${n}} + ${n}$`,
+        };
+      },
+    },
+    {
+      prompt: "$(2 + \\sqrt3)(2 - \\sqrt3)$",
+      changed: "2.",
+      answer: "1",
+      vary: (r) => {
+        const [a, n] = r.pick([
+          [2, 3],
+          [4, 15],
+          [6, 35],
+          [3, 7],
+          [4, 14],
+          [5, 23],
+          [3, 5],
+          [4, 13],
+        ] as const);
+        return { prompt: `$(${a} + \\sqrt{${n}})(${a} - \\sqrt{${n}})$`, answer: `${a * a - n}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "$\\sqrt5 \\times \\sqrt5$", answer: "5" },
-    { prompt: "$(4 + \\sqrt3)(4 - \\sqrt3)$", answer: "13" },
-    { prompt: "$\\sqrt{12} + \\sqrt{27}$", answer: "$5\\sqrt3$" },
+    {
+      prompt: "$\\sqrt5 \\times \\sqrt5$",
+      answer: "5",
+      vary: (r) => {
+        const n = r.int(2, 20);
+        if (Number.isInteger(Math.sqrt(n))) reject();
+        return { prompt: `$\\sqrt{${n}} \\times \\sqrt{${n}}$`, answer: `${n}` };
+      },
+    },
+    {
+      prompt: "$(4 + \\sqrt3)(4 - \\sqrt3)$",
+      answer: "13",
+      vary: (r) => {
+        const [a, n] = [r.int(3, 9), r.pick([2, 3, 5, 6, 7])];
+        return { prompt: `$(${a} + \\sqrt{${n}})(${a} - \\sqrt{${n}})$`, answer: `${a * a - n}` };
+      },
+    },
+    {
+      prompt: "$\\sqrt{12} + \\sqrt{27}$",
+      answer: "$5\\sqrt3$",
+      vary: (r) => {
+        const [[a, b], n] = [draw(r, range(2, 5), 2), r.pick([2, 3, 5])];
+        return {
+          prompt: `$\\sqrt{${a * a * n}} + \\sqrt{${b * b * n}}$`,
+          answer: `$${a + b}\\sqrt{${n}}$`,
+        };
+      },
+    },
     {
       prompt: "Why do the surds cancel in $(a + \\sqrt b)(a - \\sqrt b)$?",
       answer: "The middle terms are opposites",
@@ -638,24 +1083,118 @@ const rationalise: TeachPlan = {
     answer: "$5\\sqrt5 - 10$",
   },
   change: [
-    { prompt: "$\\frac{1}{2 + \\sqrt3}$", answer: "$2 - \\sqrt3$" },
-    { prompt: "$\\frac{1}{2 - \\sqrt3}$", changed: "Minus.", answer: "$2 + \\sqrt3$" },
+    {
+      prompt: "$\\frac{1}{2 + \\sqrt3}$",
+      answer: "$2 - \\sqrt3$",
+      vary: (r) => {
+        const [a, n] = r.pick([
+          [2, 3],
+          [4, 15],
+          [6, 35],
+          [1, 2],
+          [2, 5],
+          [3, 10],
+          [4, 17],
+          [5, 26],
+          [6, 37],
+        ] as const);
+        return {
+          prompt: `$\\frac{1}{${a} + \\sqrt{${n}}}$`,
+          answer: a * a > n ? `$${a} - \\sqrt{${n}}$` : `$\\sqrt{${n}} - ${a}$`,
+        };
+      },
+    },
+    {
+      prompt: "$\\frac{1}{2 - \\sqrt3}$",
+      changed: "Minus.",
+      answer: "$2 + \\sqrt3$",
+      vary: (r) => {
+        const [a, n] = r.pick([
+          [2, 3],
+          [4, 15],
+          [6, 35],
+          [1, 2],
+          [2, 5],
+          [3, 10],
+          [4, 17],
+          [5, 26],
+          [6, 37],
+        ] as const);
+        return {
+          prompt: `$\\frac{1}{${a} - \\sqrt{${n}}}$`,
+          answer: a * a > n ? `$${a} + \\sqrt{${n}}$` : `$-${a} - \\sqrt{${n}}$`,
+        };
+      },
+    },
     {
       prompt: "$\\frac{1}{3 + \\sqrt2}$",
       changed: "New numbers.",
       answer: "$\\frac{3 - \\sqrt2}{7}$",
+      vary: (r) => {
+        const [a, n] = [r.int(2, 6), r.pick([2, 3, 5, 6, 7])];
+        const d = a * a - n;
+        if (d < 2) reject();
+        return {
+          prompt: `$\\frac{1}{${a} + \\sqrt{${n}}}$`,
+          answer: `$\\frac{${a} - \\sqrt{${n}}}{${d}}$`,
+        };
+      },
     },
-    { prompt: "$\\frac{7}{3 + \\sqrt2}$", changed: "Top 7.", answer: "$3 - \\sqrt2$" },
-    { prompt: "$\\frac{1}{\\sqrt2}$", changed: "Single surd.", answer: "$\\frac{\\sqrt2}{2}$" },
+    {
+      prompt: "$\\frac{7}{3 + \\sqrt2}$",
+      changed: "Top 7.",
+      answer: "$3 - \\sqrt2$",
+      vary: (r) => {
+        const [a, n] = [r.int(2, 6), r.pick([2, 3, 5, 6, 7])];
+        const d = a * a - n;
+        if (d < 2) reject();
+        return { prompt: `$\\frac{${d}}{${a} + \\sqrt{${n}}}$`, answer: `$${a} - \\sqrt{${n}}$` };
+      },
+    },
+    {
+      prompt: "$\\frac{1}{\\sqrt2}$",
+      changed: "Single surd.",
+      answer: "$\\frac{\\sqrt2}{2}$",
+      vary: (r) => {
+        const n = r.pick([2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 17, 19]);
+        return { prompt: `$\\frac{1}{\\sqrt{${n}}}$`, answer: `$\\frac{\\sqrt{${n}}}{${n}}$` };
+      },
+    },
   ],
   unknown: [
     {
       prompt: "Multiply $\\frac{1}{4 - \\sqrt3}$ by…",
       answer: "$\\frac{4 + \\sqrt3}{4 + \\sqrt3}$",
+      vary: (r) => {
+        const [a, n] = [r.int(2, 9), r.pick([2, 3, 5, 6, 7])];
+        const s = r.bool();
+        const [p, q] = s ? ["-", "+"] : ["+", "-"];
+        return {
+          prompt: `Multiply $\\frac{1}{${a} ${p} \\sqrt{${n}}}$ by…`,
+          answer: `$\\frac{${a} ${q} \\sqrt{${n}}}{${a} ${q} \\sqrt{${n}}}$`,
+        };
+      },
     },
-    { prompt: "$\\frac{\\square}{\\sqrt5} = 2\\sqrt5$", answer: "10" },
+    {
+      prompt: "$\\frac{\\square}{\\sqrt5} = 2\\sqrt5$",
+      answer: "10",
+      vary: (r) => {
+        const [k, n] = [r.int(2, 6), r.pick([2, 3, 5, 6, 7])];
+        return {
+          prompt: `$\\frac{\\square}{\\sqrt{${n}}} = ${k}\\sqrt{${n}}$`,
+          answer: `${k * n}`,
+        };
+      },
+    },
     { prompt: "Why multiply top and bottom?", answer: "To keep the value the same" },
-    { prompt: "$\\frac{6}{\\sqrt2}$", answer: "$3\\sqrt2$" },
+    {
+      prompt: "$\\frac{6}{\\sqrt2}$",
+      answer: "$3\\sqrt2$",
+      vary: (r) => {
+        const [k, n] = [r.int(2, 9), r.pick([2, 3, 5, 7])];
+        return { prompt: `$\\frac{${k * n}}{\\sqrt{${n}}}$`, answer: `$${k}\\sqrt{${n}}$` };
+      },
+    },
   ],
   contexts: [
     {

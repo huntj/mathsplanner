@@ -2,6 +2,7 @@
 // quadratic sequence and iterative processes. Each opens with the pupil lesson's real-world
 // problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, range, reject, poly, ordinal, gbp } from "./vary.ts";
 
 const geometric: TeachPlan = {
   lesson: "gh-sequences/geometric",
@@ -82,16 +83,76 @@ const geometric: TeachPlan = {
     answer: "0.648 m; $3 \\times 0.6^{n-1}$",
   },
   change: [
-    { prompt: "2, 6, 18, … next?", answer: "54" },
-    { prompt: "2, −6, 18, …?", changed: "Negative r.", answer: "−54" },
-    { prompt: "18, 6, 2, …?", changed: "Shrinking.", answer: "$\\frac23$" },
-    { prompt: "2, $2\\sqrt2$, 4, …?", changed: "√2.", answer: "$4\\sqrt2$" },
-    { prompt: "2, 2, 2, …?", changed: "r = 1.", answer: "2" },
+    {
+      prompt: "2, 6, 18, … next?",
+      answer: "54",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 5), r.int(2, 5)];
+        return { prompt: `${a}, ${a * k}, ${a * k * k}, … next?`, answer: tn(a * k ** 3) };
+      },
+    },
+    {
+      prompt: "2, −6, 18, …?",
+      changed: "Negative r.",
+      answer: "−54",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 5), r.int(2, 5)];
+        return { prompt: `${a}, ${tn(-a * k)}, ${a * k * k}, … next?`, answer: tn(-a * k ** 3) };
+      },
+    },
+    {
+      prompt: "18, 6, 2, …?",
+      changed: "Shrinking.",
+      answer: "$\\frac23$",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 5), r.int(2, 4)];
+        if (a % k === 0) reject();
+        return { prompt: `${a * k * k}, ${a * k}, ${a}, … next?`, answer: `$${fr(a, k)}$` };
+      },
+    },
+    {
+      prompt: "2, $2\\sqrt2$, 4, …?",
+      changed: "√2.",
+      answer: "$4\\sqrt2$",
+      vary: (r) => {
+        const [a, n] = [r.int(1, 5), r.pick([2, 3, 5])];
+        return {
+          prompt: `${a}, $${a === 1 ? "" : a}\\sqrt{${n}}$, ${a * n}, … next?`,
+          answer: `$${a * n}\\sqrt{${n}}$`,
+        };
+      },
+    },
+    {
+      prompt: "2, 2, 2, …?",
+      changed: "r = 1.",
+      answer: "2",
+      vary: (r) => {
+        const a = r.int(3, 12);
+        return { prompt: `${a}, ${a}, ${a}, … next?`, answer: `${a}` };
+      },
+    },
   ],
   unknown: [
     { prompt: "nth term of a geometric sequence:", answer: "$ar^{n-1}$" },
-    { prompt: "Next in 2, 3, 5, 8, 13:", answer: "21" },
-    { prompt: "3, □, 12 geometric (positive). □?", answer: "6" },
+    {
+      prompt: "Next in 2, 3, 5, 8, 13:",
+      answer: "21",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9), r.int(1, 9)];
+        return {
+          prompt: `Next in ${[a, b, a + b, a + 2 * b, 2 * a + 3 * b].join(", ")}:`,
+          answer: `${3 * a + 5 * b}`,
+        };
+      },
+    },
+    {
+      prompt: "3, □, 12 geometric (positive). □?",
+      answer: "6",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 6), r.int(2, 5)];
+        return { prompt: `${a}, □, ${a * k * k} geometric (positive). □?`, answer: `${a * k}` };
+      },
+    },
     { prompt: "r between 0 and 1 means…", answer: "The terms shrink" },
   ],
   contexts: [
@@ -194,17 +255,105 @@ const quadraticNth: TeachPlan = {
     answer: "$2n^2 + n + 2$",
   },
   change: [
-    { prompt: "3, 9, 19, 33", answer: "$2n^2 + 1$" },
-    { prompt: "2, 5, 10, 17", changed: "Diff 2.", answer: "$n^2 + 1$" },
-    { prompt: "3, 6, 11, 18", changed: "Plus 2.", answer: "$n^2 + 2$" },
-    { prompt: "2, 6, 12, 20", changed: "Plus n.", answer: "$n^2 + n$" },
-    { prompt: "0, 3, 8, 15", changed: "Minus 1.", answer: "$n^2 - 1$" },
+    {
+      prompt: "3, 9, 19, 33",
+      answer: "$2n^2 + 1$",
+      vary: (r) => {
+        const [a, c] = [r.int(2, 4), r.int(-5, 5)];
+        return {
+          prompt: range(1, 4)
+            .map((n) => tn(a * n * n + c))
+            .join(", "),
+          answer: `$${poly([a, "n^2"], [c, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "2, 5, 10, 17",
+      changed: "Diff 2.",
+      answer: "$n^2 + 1$",
+      vary: (r) => {
+        const c = r.int(1, 9);
+        return {
+          prompt: range(1, 4)
+            .map((n) => tn(n * n + c))
+            .join(", "),
+          answer: `$n^2 + ${c}$`,
+        };
+      },
+    },
+    {
+      prompt: "3, 6, 11, 18",
+      changed: "Plus 2.",
+      answer: "$n^2 + 2$",
+      vary: (r) => {
+        const [b, c] = [r.pick([-3, -2, -1, 1, 2, 3]), r.pick([-4, -3, -2, -1, 1, 2, 3, 4])];
+        return {
+          prompt: range(1, 4)
+            .map((n) => tn(n * n + b * n + c))
+            .join(", "),
+          answer: `$${poly([1, "n^2"], [b, "n"], [c, ""])}$`,
+        };
+      },
+    },
+    {
+      prompt: "2, 6, 12, 20",
+      changed: "Plus n.",
+      answer: "$n^2 + n$",
+      vary: (r) => {
+        const b = r.pick([-3, -2, -1, 2, 3, 4, 5]);
+        return {
+          prompt: range(1, 4)
+            .map((n) => tn(n * n + b * n))
+            .join(", "),
+          answer: `$${poly([1, "n^2"], [b, "n"])}$`,
+        };
+      },
+    },
+    {
+      prompt: "0, 3, 8, 15",
+      changed: "Minus 1.",
+      answer: "$n^2 - 1$",
+      vary: (r) => {
+        const c = r.int(2, 9);
+        return {
+          prompt: range(1, 4)
+            .map((n) => tn(n * n - c))
+            .join(", "),
+          answer: `$n^2 - ${c}$`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "A sequence is quadratic if…", answer: "Second differences are constant" },
-    { prompt: "$n^2 + 3n$: the 10th term?", answer: "130" },
-    { prompt: "Is 50 a term of $n^2 + 1$?", answer: "Yes: n = 7" },
-    { prompt: "$an^2$: second difference 10. a?", answer: "5" },
+    {
+      prompt: "$n^2 + 3n$: the 10th term?",
+      answer: "130",
+      vary: (r) => {
+        const [b, k] = [r.int(1, 9), r.int(5, 20)];
+        return {
+          prompt: `$${poly([1, "n^2"], [b, "n"])}$: the ${ordinal(k)} term?`,
+          answer: `${k * k + b * k}`,
+        };
+      },
+    },
+    {
+      prompt: "Is 50 a term of $n^2 + 1$?",
+      answer: "Yes: n = 7",
+      vary: (r) => {
+        const [c, k] = [r.int(1, 9), r.int(4, 12)];
+        return { prompt: `Is ${k * k + c} a term of $n^2 + ${c}$?`, answer: `Yes: n = ${k}` };
+      },
+    },
+    {
+      prompt: "$an^2$: second difference 10. a?",
+      answer: "5",
+      vary: (r) => {
+        const a = r.int(2, 9);
+        return { prompt: `$an^2$: second difference ${2 * a}. a?`, answer: `${a}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -307,17 +456,57 @@ const iterativeProcesses: TeachPlan = {
     answer: "521",
   },
   change: [
-    { prompt: "From $u_1 = 1960$, $u_2$?", answer: "£1918.80" },
-    { prompt: "From $u_0 = 3000$, $u_1$?", changed: "£3000.", answer: "£2990" },
+    {
+      prompt: "From $u_1 = 1960$, $u_2$?",
+      answer: "£1918.80",
+      vary: (r) => {
+        const u = 10 * r.int(100, 500);
+        return { prompt: `From $u_1 = ${u}$, $u_2$?`, answer: gbp(103 * u - 10000) };
+      },
+    },
+    {
+      prompt: "From $u_0 = 3000$, $u_1$?",
+      changed: "£3000.",
+      answer: "£2990",
+      vary: (r) => {
+        const u = 100 * r.int(10, 50);
+        return { prompt: `From $u_0 = ${u}$, $u_1$?`, answer: gbp(103 * u - 10000) };
+      },
+    },
     { prompt: "From $u_0 = 4000$, $u_1$?", changed: "£4000.", answer: "£4020" },
     { prompt: "Balance that stays level?", changed: "Steady.", answer: "About £3333" },
     { prompt: "From $u_0 = 1000$, $u_1$?", changed: "£1000.", answer: "£930" },
   ],
   unknown: [
     { prompt: "In an iterative process each value comes from…", answer: "The one before" },
-    { prompt: "$u_{n+1} = 2u_n - 1$, $u_2 = 9$. $u_1$?", answer: "5" },
-    { prompt: "$u_{n+1} = u_n + 4$ is…", answer: "Arithmetic" },
-    { prompt: "$u_{n+1} = 1.5u_n$ is…", answer: "Geometric" },
+    {
+      prompt: "$u_{n+1} = 2u_n - 1$, $u_2 = 9$. $u_1$?",
+      answer: "5",
+      vary: (r) => {
+        const [a, b, u] = [r.int(2, 5), r.int(-9, 9), r.int(1, 9)];
+        if (b === 0) reject();
+        return {
+          prompt: `$u_{n+1} = ${poly([a, "u_n"], [b, ""])}$, $u_2 = ${a * u + b}$. $u_1$?`,
+          answer: `${u}`,
+        };
+      },
+    },
+    {
+      prompt: "$u_{n+1} = u_n + 4$ is…",
+      answer: "Arithmetic",
+      vary: (r) => {
+        const d = r.pick([-5, -3, -2, 2, 3, 5, 6, 7, 10]);
+        return { prompt: `$u_{n+1} = ${poly([1, "u_n"], [d, ""])}$ is…`, answer: "Arithmetic" };
+      },
+    },
+    {
+      prompt: "$u_{n+1} = 1.5u_n$ is…",
+      answer: "Geometric",
+      vary: (r) => {
+        const k = r.pick([0.5, 0.8, 1.1, 1.2, 1.5, 2, 3, 1.05]);
+        return { prompt: `$u_{n+1} = ${k}u_n$ is…`, answer: "Geometric" };
+      },
+    },
   ],
   contexts: [
     {

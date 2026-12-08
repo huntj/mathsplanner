@@ -2,6 +2,7 @@
 // proportion, changing units in algebra, and rates of change on curves. Each opens with the pupil
 // lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, ln, fr, round, range, draw, pt, pow } from "./vary.ts";
 
 const equations: TeachPlan = {
   lesson: "gh-proportion/equations",
@@ -76,21 +77,116 @@ const equations: TeachPlan = {
     answer: "16",
   },
   change: [
-    { prompt: "$y = 20$ at $x = 2$; $x = 6$, $y \\propto x^2$?", answer: "180" },
-    { prompt: "$y \\propto x$?", changed: "Direct.", answer: "60" },
-    { prompt: "$y \\propto \\frac1x$?", changed: "Inverse.", answer: "$\\frac{20}{3}$" },
-    { prompt: "$y \\propto x^3$?", changed: "Cube.", answer: "540" },
+    {
+      prompt: "$y = 20$ at $x = 2$; $x = 6$, $y \\propto x^2$?",
+      answer: "180",
+      vary: (r) => {
+        const [[x0, x1], k] = [draw(r, range(2, 8), 2), r.int(2, 6)];
+        return {
+          prompt: `$y = ${k * x0 * x0}$ at $x = ${x0}$; $x = ${x1}$, $y \\propto x^2$?`,
+          answer: `${k * x1 * x1}`,
+        };
+      },
+    },
+    {
+      prompt: "$y \\propto x$?",
+      changed: "Direct.",
+      answer: "60",
+      vary: (r) => {
+        const [[x0, x1], k] = [draw(r, range(2, 9), 2), r.int(2, 12)];
+        return {
+          prompt: `$y = ${k * x0}$ at $x = ${x0}$; $x = ${x1}$, $y \\propto x$?`,
+          answer: `${k * x1}`,
+        };
+      },
+    },
+    {
+      prompt: "$y \\propto \\frac1x$?",
+      changed: "Inverse.",
+      answer: "$\\frac{20}{3}$",
+      vary: (r) => {
+        const [[x0, x1], y0] = [draw(r, range(2, 9), 2), r.int(2, 30)];
+        return {
+          prompt: `$y = ${y0}$ at $x = ${x0}$; $x = ${x1}$, $y \\propto \\frac1x$?`,
+          answer: `$${fr(y0 * x0, x1)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y \\propto x^3$?",
+      changed: "Cube.",
+      answer: "540",
+      vary: (r) => {
+        const [[x0, x1], k] = [draw(r, range(2, 5), 2), r.int(2, 5)];
+        return {
+          prompt: `$y = ${k * x0 ** 3}$ at $x = ${x0}$; $x = ${x1}$, $y \\propto x^3$?`,
+          answer: `${k * x1 ** 3}`,
+        };
+      },
+    },
     {
       prompt: "$y \\propto \\sqrt{x}$, $y = 20$ at $x = 4$; $x = 9$?",
       changed: "Root.",
       answer: "30",
+      vary: (r) => {
+        const [[a, b], k] = [draw(r, range(2, 10), 2), r.int(2, 9)];
+        return {
+          prompt: `$y \\propto \\sqrt{x}$, $y = ${k * a}$ at $x = ${a * a}$; $x = ${b * b}$?`,
+          answer: `${k * b}`,
+        };
+      },
     },
   ],
   unknown: [
-    { prompt: "$y \\propto x^2$: x triples, y ×", answer: "9" },
-    { prompt: "$y \\propto \\frac{1}{x^2}$: x doubles, y ×", answer: "$\\frac14$" },
-    { prompt: "$y = kx^2$, $y = 50$ at $x = 5$. k?", answer: "2" },
-    { prompt: "$y \\propto x^3$: y × 8 means x ×", answer: "2" },
+    {
+      prompt: "$y \\propto x^2$: x triples, y ×",
+      answer: "9",
+      vary: (r) => {
+        const [[w, m], n] = [
+          r.pick([
+            ["doubles", 2],
+            ["triples", 3],
+            ["quadruples", 4],
+          ] as const),
+          r.int(2, 3),
+        ];
+        return { prompt: `$y \\propto x^${n}$: x ${w}, y ×`, answer: `${m ** n}` };
+      },
+    },
+    {
+      prompt: "$y \\propto \\frac{1}{x^2}$: x doubles, y ×",
+      answer: "$\\frac14$",
+      vary: (r) => {
+        const [[w, m], n] = [
+          r.pick([
+            ["doubles", 2],
+            ["triples", 3],
+            ["quadruples", 4],
+          ] as const),
+          r.int(1, 2),
+        ];
+        return {
+          prompt: `$y \\propto \\frac{1}{${pow("x", n)}}$: x ${w}, y ×`,
+          answer: `$${fr(1, m ** n)}$`,
+        };
+      },
+    },
+    {
+      prompt: "$y = kx^2$, $y = 50$ at $x = 5$. k?",
+      answer: "2",
+      vary: (r) => {
+        const [k, x] = [r.int(2, 9), r.int(2, 9)];
+        return { prompt: `$y = kx^2$, $y = ${k * x * x}$ at $x = ${x}$. k?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "$y \\propto x^3$: y × 8 means x ×",
+      answer: "2",
+      vary: (r) => {
+        const [m, n] = [r.int(2, 5), r.int(2, 3)];
+        return { prompt: `$y \\propto x^${n}$: y × ${m ** n} means x ×`, answer: `${m}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -205,7 +301,20 @@ const graphs: TeachPlan = {
   ],
   unknown: [
     { prompt: "x doubles, y halves:", answer: "Inverse" },
-    { prompt: "x doubles, y × 4:", answer: "$y \\propto x^2$" },
+    {
+      prompt: "x doubles, y × 4:",
+      answer: "$y \\propto x^2$",
+      vary: (r) => {
+        const [[w, m], n] = [
+          r.pick([
+            ["doubles", 2],
+            ["triples", 3],
+          ] as const),
+          r.int(1, 3),
+        ];
+        return { prompt: `x ${w}, y × ${m ** n}:`, answer: `$y \\propto ${pow("x", n)}$` };
+      },
+    },
     { prompt: "$\\frac{y}{x}$ constant:", answer: "Direct" },
     { prompt: "Which proportion is a straight line?", answer: "Direct" },
   ],
@@ -304,17 +413,133 @@ const units: TeachPlan = {
     answer: "$3\\,000\\,000x^3$ cm³",
   },
   change: [
-    { prompt: "Cube side a cm, in mm³?", answer: "$1000a^3$ mm³" },
-    { prompt: "Square side a cm, in mm²?", changed: "Area.", answer: "$100a^2$ mm²" },
-    { prompt: "x m by 3x m, in cm²?", changed: "Rectangle.", answer: "$30\\,000x^2$ cm²" },
-    { prompt: "v m/s in km/h?", changed: "Speed.", answer: "$3.6v$ km/h" },
-    { prompt: "a cm in m?", changed: "Length.", answer: "$\\frac{a}{100}$ m" },
+    {
+      prompt: "Cube side a cm, in mm³?",
+      answer: "$1000a^3$ mm³",
+      vary: (r) => {
+        const [from, to, f] = r.pick([
+          ["cm", "mm", 10],
+          ["m", "cm", 100],
+          ["m", "mm", 1000],
+          ["km", "m", 1000],
+        ] as const);
+        return { prompt: `Cube side a ${from}, in ${to}³?`, answer: `$${ln(f ** 3)}a^3$ ${to}³` };
+      },
+    },
+    {
+      prompt: "Square side a cm, in mm²?",
+      changed: "Area.",
+      answer: "$100a^2$ mm²",
+      vary: (r) => {
+        const [from, to, f] = r.pick([
+          ["cm", "mm", 10],
+          ["m", "cm", 100],
+          ["m", "mm", 1000],
+          ["km", "m", 1000],
+        ] as const);
+        return { prompt: `Square side a ${from}, in ${to}²?`, answer: `$${ln(f ** 2)}a^2$ ${to}²` };
+      },
+    },
+    {
+      prompt: "x m by 3x m, in cm²?",
+      changed: "Rectangle.",
+      answer: "$30\\,000x^2$ cm²",
+      vary: (r) => {
+        const [[from, to, f], k] = [
+          r.pick([
+            ["m", "cm", 100],
+            ["cm", "mm", 10],
+          ] as const),
+          r.int(2, 9),
+        ];
+        return {
+          prompt: `x ${from} by ${k}x ${from}, in ${to}²?`,
+          answer: `$${ln(k * f * f)}x^2$ ${to}²`,
+        };
+      },
+    },
+    {
+      prompt: "v m/s in km/h?",
+      changed: "Speed.",
+      answer: "$3.6v$ km/h",
+      vary: (r) => {
+        const [from, to, k] = r.pick([
+          ["m/s", "km/h", "3.6"],
+          ["m/min", "km/h", "0.06"],
+          ["cm/s", "m/min", "0.6"],
+          ["m/s", "m/min", "60"],
+          ["m/s", "m/h", "3600"],
+          ["km/h", "m/h", "1000"],
+        ] as const);
+        return { prompt: `v ${from} in ${to}?`, answer: `$${k}v$ ${to}` };
+      },
+    },
+    {
+      prompt: "a cm in m?",
+      changed: "Length.",
+      answer: "$\\frac{a}{100}$ m",
+      vary: (r) => {
+        const [from, to, f] = r.pick([
+          ["cm", "m", 100],
+          ["mm", "cm", 10],
+          ["m", "km", 1000],
+          ["mm", "m", 1000],
+          ["g", "kg", 1000],
+          ["ml", "litres", 1000],
+        ] as const);
+        return { prompt: `a ${from} in ${to}?`, answer: `$\\frac{a}{${f}}$ ${to}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "10 m/s in km/h?", answer: "36" },
-    { prompt: "$A$ m² in cm²?", answer: "$10\\,000A$" },
-    { prompt: "$V$ cm³ in litres?", answer: "$\\frac{V}{1000}$" },
-    { prompt: "Density $\\rho$ g/cm³ in kg/m³?", answer: "$1000\\rho$" },
+    {
+      prompt: "10 m/s in km/h?",
+      answer: "36",
+      vary: (r) => {
+        const v = r.int(2, 40);
+        return { prompt: `${v} m/s in km/h?`, answer: tn(round(3.6 * v, 1)) };
+      },
+    },
+    {
+      prompt: "$A$ m² in cm²?",
+      answer: "$10\\,000A$",
+      vary: (r) => {
+        const [from, to, f] = r.pick([
+          ["m²", "cm²", 10000],
+          ["cm²", "mm²", 100],
+          ["m²", "mm²", 1000000],
+          ["km²", "m²", 1000000],
+        ] as const);
+        return { prompt: `$A$ ${from} in ${to}?`, answer: `$${ln(f)}A$` };
+      },
+    },
+    {
+      prompt: "$V$ cm³ in litres?",
+      answer: "$\\frac{V}{1000}$",
+      vary: (r) => {
+        const [from, to, a] = r.pick([
+          ["cm³", "litres", "\\frac{V}{1000}"],
+          ["ml", "litres", "\\frac{V}{1000}"],
+          ["mm³", "cm³", "\\frac{V}{1000}"],
+          ["m³", "litres", "1000V"],
+          ["m³", "cm³", "1\\,000\\,000V"],
+        ] as const);
+        return { prompt: `$V$ ${from} in ${to}?`, answer: `$${a}$` };
+      },
+    },
+    {
+      prompt: "Density $\\rho$ g/cm³ in kg/m³?",
+      answer: "$1000\\rho$",
+      vary: (r) => {
+        const [from, to, a] = r.pick([
+          ["g/cm³", "kg/m³", "1000\\rho"],
+          ["kg/m³", "g/cm³", "\\frac{\\rho}{1000}"],
+          ["g/cm³", "g/m³", "1\\,000\\,000\\rho"],
+          ["kg/m³", "g/m³", "1000\\rho"],
+        ] as const);
+        return { prompt: `Density $\\rho$ ${from} in ${to}?`, answer: `$${a}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -421,11 +646,50 @@ const rates: TeachPlan = {
     answer: "Both 10 litres/s",
   },
   change: [
-    { prompt: "From (1, 0.5) to (3, 4.5)?", answer: "2" },
-    { prompt: "From (3, 4.5) to (5, 12.5)?", changed: "Later.", answer: "4" },
-    { prompt: "From (0, 10) to (5, 0)?", changed: "Falling.", answer: "−2" },
-    { prompt: "From (2, 7) to (2.5, 9)?", changed: "Short.", answer: "4" },
-    { prompt: "From (0, 5) to (4, 5)?", changed: "Flat.", answer: "0" },
+    {
+      prompt: "From (1, 0.5) to (3, 4.5)?",
+      answer: "2",
+      vary: (r) => {
+        const [x1, d, m, y1] = [r.int(0, 4), r.int(1, 4), r.int(1, 5), r.int(0, 20) / 2];
+        return { prompt: `From ${pt(x1, y1)} to ${pt(x1 + d, y1 + m * d)}?`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "From (3, 4.5) to (5, 12.5)?",
+      changed: "Later.",
+      answer: "4",
+      vary: (r) => {
+        const [x1, d, m, y1] = [r.int(2, 6), 2, r.int(3, 7), r.int(1, 20) / 2];
+        return { prompt: `From ${pt(x1, y1)} to ${pt(x1 + d, y1 + m * d)}?`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "From (0, 10) to (5, 0)?",
+      changed: "Falling.",
+      answer: "−2",
+      vary: (r) => {
+        const [x, m] = [r.int(2, 8), r.int(1, 5)];
+        return { prompt: `From ${pt(0, m * x)} to ${pt(x, 0)}?`, answer: tn(-m) };
+      },
+    },
+    {
+      prompt: "From (2, 7) to (2.5, 9)?",
+      changed: "Short.",
+      answer: "4",
+      vary: (r) => {
+        const [x, y, m] = [r.int(1, 6), r.int(1, 12), 2 * r.int(1, 5)];
+        return { prompt: `From ${pt(x, y)} to ${pt(x + 0.5, y + m / 2)}?`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "From (0, 5) to (4, 5)?",
+      changed: "Flat.",
+      answer: "0",
+      vary: (r) => {
+        const [x, d, y] = [r.int(0, 5), r.int(1, 6), r.int(1, 12)];
+        return { prompt: `From ${pt(x, y)} to ${pt(x + d, y)}?`, answer: "0" };
+      },
+    },
   ],
   unknown: [
     { prompt: "Distance–time: gradient means…", answer: "Speed" },

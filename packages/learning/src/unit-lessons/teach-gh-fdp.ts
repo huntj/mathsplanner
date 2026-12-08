@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Higher, Recurring decimals and bounds: recurring decimals to fractions
 // and back, and calculating with bounds. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, round, hcfOf, reject, WORDS, recurring } from "./vary.ts";
 
 const recurringToFraction: TeachPlan = {
   lesson: "gh-fdp/recurring-to-fraction",
@@ -81,16 +82,81 @@ const recurringToFraction: TeachPlan = {
     answer: "$\\frac{41}{333}$",
   },
   change: [
-    { prompt: "$0.\\dot{3}\\dot{6}$", answer: "$\\frac{4}{11}$" },
-    { prompt: "$0.\\dot{6}$", changed: "One digit.", answer: "$\\frac23$" },
-    { prompt: "$0.\\dot{0}\\dot{6}$", changed: "06 repeats.", answer: "$\\frac{2}{33}$" },
-    { prompt: "$0.\\dot{1}2\\dot{3}$", changed: "Three digits.", answer: "$\\frac{41}{333}$" },
-    { prompt: "$0.\\dot{9}$", changed: "Nines.", answer: "1" },
+    {
+      prompt: "$0.\\dot{3}\\dot{6}$",
+      answer: "$\\frac{4}{11}$",
+      vary: (r) => {
+        const n = r.int(10, 98);
+        if (n % 11 === 0) reject();
+        return { prompt: `$${recurring(n, 99)}$`, answer: `$${fr(n, 99)}$` };
+      },
+    },
+    {
+      prompt: "$0.\\dot{6}$",
+      changed: "One digit.",
+      answer: "$\\frac23$",
+      vary: (r) => {
+        const d = r.int(1, 8);
+        return { prompt: `$0.\\dot{${d}}$`, answer: `$${fr(d, 9)}$` };
+      },
+    },
+    {
+      prompt: "$0.\\dot{0}\\dot{6}$",
+      changed: "06 repeats.",
+      answer: "$\\frac{2}{33}$",
+      vary: (r) => {
+        const d = r.int(1, 8);
+        return { prompt: `$0.\\dot{0}\\dot{${d}}$`, answer: `$${fr(d, 99)}$` };
+      },
+    },
+    {
+      prompt: "$0.\\dot{1}2\\dot{3}$",
+      changed: "Three digits.",
+      answer: "$\\frac{41}{333}$",
+      vary: (r) => {
+        const n = r.int(101, 998);
+        if (n % 111 === 0) reject();
+        return { prompt: `$${recurring(n, 999)}$`, answer: `$${fr(n, 999)}$` };
+      },
+    },
+    {
+      prompt: "$0.\\dot{9}$",
+      changed: "Nines.",
+      answer: "1",
+      vary: (r) => {
+        const k = r.int(1, 9);
+        return { prompt: `$${k}.\\dot{9}$`, answer: `${k + 1}` };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Two repeating digits: multiply by…", answer: "100" },
-    { prompt: "$0.\\dot{\\square} = \\frac79$", answer: "7" },
-    { prompt: "$1.\\dot{3}$ as a fraction?", answer: "$\\frac43$" },
+    {
+      prompt: "Two repeating digits: multiply by…",
+      answer: "100",
+      vary: (r) => {
+        const k = r.int(1, 4);
+        return {
+          prompt: `${WORDS[k]} repeating digit${k === 1 ? "" : "s"}: multiply by…`,
+          answer: tn(10 ** k),
+        };
+      },
+    },
+    {
+      prompt: "$0.\\dot{\\square} = \\frac79$",
+      answer: "7",
+      vary: (r) => {
+        const d = r.int(1, 8);
+        return { prompt: `$0.\\dot{\\square} = ${fr(d, 9)}$`, answer: `${d}` };
+      },
+    },
+    {
+      prompt: "$1.\\dot{3}$ as a fraction?",
+      answer: "$\\frac43$",
+      vary: (r) => {
+        const [k, d] = [r.int(1, 5), r.int(1, 8)];
+        return { prompt: `$${k}.\\dot{${d}}$ as a fraction?`, answer: `$${fr(9 * k + d, 9)}$` };
+      },
+    },
     { prompt: "Why subtract x?", answer: "The repeating tails cancel" },
   ],
   contexts: [
@@ -189,17 +255,109 @@ const fractionToRecurring: TeachPlan = {
     answer: "$0.\\dot{2}8571\\dot{4}$",
   },
   change: [
-    { prompt: "$\\frac17$", answer: "$0.\\dot{1}4285\\dot{7}$" },
-    { prompt: "$\\frac19$", changed: "Ninths.", answer: "$0.\\dot{1}$" },
-    { prompt: "$\\frac{1}{11}$", changed: "Elevenths.", answer: "$0.\\dot{0}\\dot{9}$" },
-    { prompt: "$\\frac16$", changed: "Sixths.", answer: "$0.1\\dot{6}$" },
-    { prompt: "$\\frac18$", changed: "Eighths.", answer: "0.125" },
+    {
+      prompt: "$\\frac17$",
+      answer: "$0.\\dot{1}4285\\dot{7}$",
+      vary: (r) => {
+        const k = r.int(1, 6);
+        return { prompt: `$${fr(k, 7)}$`, answer: `$${recurring(k, 7)}$` };
+      },
+    },
+    {
+      prompt: "$\\frac19$",
+      changed: "Ninths.",
+      answer: "$0.\\dot{1}$",
+      vary: (r) => {
+        const k = r.int(1, 8);
+        return { prompt: `$${fr(k, 9)}$`, answer: `$${recurring(k, 9)}$` };
+      },
+    },
+    {
+      prompt: "$\\frac{1}{11}$",
+      changed: "Elevenths.",
+      answer: "$0.\\dot{0}\\dot{9}$",
+      vary: (r) => {
+        const k = r.int(1, 10);
+        return { prompt: `$${fr(k, 11)}$`, answer: `$${recurring(k, 11)}$` };
+      },
+    },
+    {
+      prompt: "$\\frac16$",
+      changed: "Sixths.",
+      answer: "$0.1\\dot{6}$",
+      vary: (r) => {
+        const [p, q] = r.pick([
+          [1, 6],
+          [5, 6],
+          [1, 12],
+          [5, 12],
+          [7, 12],
+          [11, 12],
+          [1, 15],
+          [2, 15],
+          [4, 15],
+          [7, 15],
+          [1, 18],
+          [5, 18],
+        ] as const);
+        return { prompt: `$${fr(p, q)}$`, answer: `$${recurring(p, q)}$` };
+      },
+    },
+    {
+      prompt: "$\\frac18$",
+      changed: "Eighths.",
+      answer: "0.125",
+      vary: (r) => {
+        const q = r.pick([4, 8, 16, 20, 25, 40]);
+        const p = r.int(1, q - 1);
+        if (hcfOf(p, q) !== 1) reject();
+        return { prompt: `$${fr(p, q)}$`, answer: tn(p / q) };
+      },
+    },
   ],
   unknown: [
     { prompt: "When does a fraction terminate?", answer: "Bottom only 2s and 5s" },
-    { prompt: "$\\frac{\\square}{9} = 0.\\dot{4}$", answer: "4" },
-    { prompt: "Does $\\frac{3}{12}$ terminate?", answer: "Yes: it's $\\frac14$" },
-    { prompt: "Most digits that $\\frac{1}{13}$ can repeat?", answer: "12" },
+    {
+      prompt: "$\\frac{\\square}{9} = 0.\\dot{4}$",
+      answer: "4",
+      vary: (r) => {
+        const d = r.int(1, 8);
+        return { prompt: `$\\frac{\\square}{9} = 0.\\dot{${d}}$`, answer: `${d}` };
+      },
+    },
+    {
+      prompt: "Does $\\frac{3}{12}$ terminate?",
+      answer: "Yes: it's $\\frac14$",
+      vary: (r) => {
+        const [[a, b], m] = [
+          r.pick([
+            [1, 2],
+            [1, 4],
+            [3, 4],
+            [1, 5],
+            [2, 5],
+            [3, 5],
+            [1, 8],
+            [3, 8],
+            [3, 10],
+            [7, 20],
+          ] as const),
+          r.pick([3, 7, 9]),
+        ];
+        return {
+          prompt: `Does $\\frac{${a * m}}{${b * m}}$ terminate?`,
+          answer: `Yes: it's $${fr(a, b)}$`,
+        };
+      },
+    },
+    {
+      prompt: "Most digits that $\\frac{1}{13}$ can repeat?",
+      answer: "12",
+      vary: (r) => {
+        const p = r.pick([7, 11, 13, 17, 19, 23, 29, 31]);
+        return { prompt: `Most digits that $\\frac{1}{${p}}$ can repeat?`, answer: `${p - 1}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -306,16 +464,121 @@ const bounds: TeachPlan = {
     answer: "7.02 km/min",
   },
   change: [
-    { prompt: "x = 9.2, y = 3.6: lower x − y?", answer: "5.5" },
-    { prompt: "Upper x − y?", changed: "Upper.", answer: "5.7" },
-    { prompt: "Upper x + y?", changed: "Add.", answer: "12.9" },
-    { prompt: "Lower x + y?", changed: "Lower add.", answer: "12.7" },
-    { prompt: "Upper x × y?", changed: "Multiply.", answer: "33.7625" },
+    {
+      prompt: "x = 9.2, y = 3.6: lower x − y?",
+      answer: "5.5",
+      vary: (r) => {
+        const [x, y] = [r.int(50, 99) / 10, r.int(11, 49) / 10];
+        return {
+          prompt: `x = ${tn(x)}, y = ${tn(y)}: lower x − y?`,
+          answer: tn(round(x - y - 0.1, 2)),
+        };
+      },
+    },
+    {
+      prompt: "Upper x − y?",
+      changed: "Upper.",
+      answer: "5.7",
+      vary: (r) => {
+        const [x, y] = [r.int(50, 99) / 10, r.int(11, 49) / 10];
+        return {
+          prompt: `x = ${tn(x)}, y = ${tn(y)}: upper x − y?`,
+          answer: tn(round(x - y + 0.1, 2)),
+        };
+      },
+    },
+    {
+      prompt: "Upper x + y?",
+      changed: "Add.",
+      answer: "12.9",
+      vary: (r) => {
+        const [x, y] = [r.int(50, 99) / 10, r.int(11, 49) / 10];
+        return {
+          prompt: `x = ${tn(x)}, y = ${tn(y)}: upper x + y?`,
+          answer: tn(round(x + y + 0.1, 2)),
+        };
+      },
+    },
+    {
+      prompt: "Lower x + y?",
+      changed: "Lower add.",
+      answer: "12.7",
+      vary: (r) => {
+        const [x, y] = [r.int(50, 99) / 10, r.int(11, 49) / 10];
+        return {
+          prompt: `x = ${tn(x)}, y = ${tn(y)}: lower x + y?`,
+          answer: tn(round(x + y - 0.1, 2)),
+        };
+      },
+    },
+    {
+      prompt: "Upper x × y?",
+      changed: "Multiply.",
+      answer: "33.7625",
+      vary: (r) => {
+        const [x, y] = [r.int(50, 99) / 10, r.int(11, 49) / 10];
+        return {
+          prompt: `x = ${tn(x)}, y = ${tn(y)}: upper x × y?`,
+          answer: tn(round((x + 0.05) * (y + 0.05), 4)),
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Biggest a − b uses…", answer: "Upper a, lower b" },
-    { prompt: "Smallest a ÷ b uses…", answer: "Lower a, upper b" },
-    { prompt: "Lower bound of 3.40 (2 d.p.)?", answer: "3.395" },
+    {
+      prompt: "Biggest a − b uses…",
+      answer: "Upper a, lower b",
+      vary: (r) => {
+        const [big, [op, a, b]] = [
+          r.bool(),
+          r.pick([
+            ["+", 1, 1],
+            ["−", 1, -1],
+            ["×", 1, 1],
+            ["÷", 1, -1],
+          ] as const),
+        ];
+        const side = (s: number) => (s > 0 === big ? "upper" : "lower");
+        const ans = `${side(a)} a, ${side(b)} b`;
+        return {
+          prompt: `${big ? "Biggest" : "Smallest"} a ${op} b uses…`,
+          answer: ans.charAt(0).toUpperCase() + ans.slice(1),
+        };
+      },
+    },
+    {
+      prompt: "Smallest a ÷ b uses…",
+      answer: "Lower a, upper b",
+      vary: (r) => {
+        const [big, [op, a, b]] = [
+          r.bool(),
+          r.pick([
+            ["+", 1, 1],
+            ["−", 1, -1],
+            ["×", 1, 1],
+            ["÷", 1, -1],
+          ] as const),
+        ];
+        const side = (s: number) => (s > 0 === big ? "upper" : "lower");
+        const ans = `${side(a)} a, ${side(b)} b`;
+        return {
+          prompt: `${big ? "Biggest" : "Smallest"} a ${op} b uses…`,
+          answer: ans.charAt(0).toUpperCase() + ans.slice(1),
+        };
+      },
+    },
+    {
+      prompt: "Lower bound of 3.40 (2 d.p.)?",
+      answer: "3.395",
+      vary: (r) => {
+        const p = r.int(1, 2);
+        const v = r.int(11, 999) / 10 ** p;
+        return {
+          prompt: `Lower bound of ${v.toFixed(p)} (${p} d.p.)?`,
+          answer: tn(round(v - 0.5 / 10 ** p, p + 1)),
+        };
+      },
+    },
     { prompt: "Why give an answer to fewer s.f.?", answer: "Bounds limit its accuracy" },
   ],
   contexts: [
