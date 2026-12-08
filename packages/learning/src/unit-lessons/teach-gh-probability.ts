@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Higher, Probability: conditional probability from two-way tables, trees
 // and Venn diagrams. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, round, reject } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 const TRAVEL: Picture = {
@@ -239,7 +240,17 @@ const trees: TeachPlan = {
   unknown: [
     { prompt: "Second branches on a tree are…", answer: "Conditional" },
     { prompt: "P(A | B) = …", answer: "P(A and B) ÷ P(B)" },
-    { prompt: "P(A and B) = 0.12, P(A | B) = 0.4. P(B)?", answer: "0.3" },
+    {
+      prompt: "P(A and B) = 0.12, P(A | B) = 0.4. P(B)?",
+      answer: "0.3",
+      vary: (r) => {
+        const [a, b] = [r.int(1, 9) / 10, r.int(1, 9) / 10];
+        return {
+          prompt: `P(A and B) = ${tn(round(a * b, 2))}, P(A | B) = ${tn(a)}. P(B)?`,
+          answer: tn(b),
+        };
+      },
+    },
     { prompt: "Do the branches from one point add to 1?", answer: "Yes" },
   ],
   contexts: [
@@ -362,7 +373,19 @@ const venn: TeachPlan = {
   unknown: [
     { prompt: "P(A | B) uses the total…", answer: "n(B)" },
     { prompt: "P(A | B) = P(B | A)?", answer: "Not always" },
-    { prompt: "n(B) = 20, P(A | B) = 0.25. n(A ∩ B)?", answer: "5" },
+    {
+      prompt: "n(B) = 20, P(A | B) = 0.25. n(A ∩ B)?",
+      answer: "5",
+      vary: (r) => {
+        const [n, p] = [
+          r.pick([10, 20, 40, 50, 60, 80, 100]),
+          r.pick([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75]),
+        ];
+        const k = n * p;
+        if (!Number.isInteger(round(k, 6))) reject();
+        return { prompt: `n(B) = ${n}, P(A | B) = ${tn(p)}. n(A ∩ B)?`, answer: tn(round(k, 6)) };
+      },
+    },
     { prompt: "When are they equal?", answer: "When n(A) = n(B)" },
   ],
   contexts: [
