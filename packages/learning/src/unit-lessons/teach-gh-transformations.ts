@@ -2,6 +2,7 @@
 // transformations, and area and volume scale factors. Each opens with the pupil lesson's
 // real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, pt } from "./vary.ts";
 
 const negativeEnlargement: TeachPlan = {
   lesson: "gh-transformations/negative-enlargement",
@@ -79,17 +80,82 @@ const negativeEnlargement: TeachPlan = {
     answer: "(−2, −2), (−6, −2), (−2, −4)",
   },
   change: [
-    { prompt: "Upside down, twice the size: SF?", answer: "−2" },
-    { prompt: "Same way up, twice: SF?", changed: "Not flipped.", answer: "2" },
+    {
+      prompt: "Upside down, twice the size: SF?",
+      answer: "−2",
+      vary: (r) => {
+        const [w, k] = r.pick([
+          ["twice", 2],
+          ["three times", 3],
+          ["four times", 4],
+          ["five times", 5],
+        ] as const);
+        return { prompt: `Upside down, ${w} the size: SF?`, answer: tn(-k) };
+      },
+    },
+    {
+      prompt: "Same way up, twice: SF?",
+      changed: "Not flipped.",
+      answer: "2",
+      vary: (r) => {
+        const [w, k] = r.pick([
+          ["three times", 3],
+          ["four times", 4],
+          ["five times", 5],
+          ["ten times", 10],
+        ] as const);
+        return { prompt: `Same way up, ${w} the size: SF?`, answer: `${k}` };
+      },
+    },
     { prompt: "Upside down, same size: SF?", changed: "Same size.", answer: "−1" },
-    { prompt: "Upside down, half size: SF?", changed: "Smaller.", answer: "$-\\frac12$" },
-    { prompt: "Same way up, half size: SF?", changed: "Not flipped.", answer: "$\\frac12$" },
+    {
+      prompt: "Upside down, half size: SF?",
+      changed: "Smaller.",
+      answer: "$-\\frac12$",
+      vary: (r) => {
+        const [w, k] = r.pick([
+          ["half", 2],
+          ["a third of the", 3],
+          ["a quarter of the", 4],
+          ["a fifth of the", 5],
+        ] as const);
+        return { prompt: `Upside down, ${w} size: SF?`, answer: `$-${fr(1, k)}$` };
+      },
+    },
+    {
+      prompt: "Same way up, half size: SF?",
+      changed: "Not flipped.",
+      answer: "$\\frac12$",
+      vary: (r) => {
+        const [w, k] = r.pick([
+          ["half", 2],
+          ["a third of the", 3],
+          ["a quarter of the", 4],
+          ["a fifth of the", 5],
+        ] as const);
+        return { prompt: `Same way up, ${w} size: SF?`, answer: `$${fr(1, k)}$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "SF −1, centre (0, 0) is the same as…", answer: "Rotation 180° about (0, 0)" },
     { prompt: "SF −½ makes the image…", answer: "Half size, on the other side" },
-    { prompt: "(2, 3) → (−6, −9), centre (0, 0). SF?", answer: "−3" },
-    { prompt: "A to B is SF −2. B to A?", answer: "$-\\frac12$" },
+    {
+      prompt: "(2, 3) → (−6, −9), centre (0, 0). SF?",
+      answer: "−3",
+      vary: (r) => {
+        const [x, y, k] = [r.int(1, 6), r.int(1, 6), r.int(-5, -2)];
+        return { prompt: `${pt(x, y)} → ${pt(k * x, k * y)}, centre (0, 0). SF?`, answer: tn(k) };
+      },
+    },
+    {
+      prompt: "A to B is SF −2. B to A?",
+      answer: "$-\\frac12$",
+      vary: (r) => {
+        const k = r.pick([-5, -4, -3, -2, 2, 3, 4, 5, 10]);
+        return { prompt: `A to B is SF ${tn(k)}. B to A?`, answer: `$${fr(1, k)}$` };
+      },
+    },
   ],
   contexts: [
     {
@@ -196,14 +262,53 @@ const combined: TeachPlan = {
     answer: "(−1, −3); reflection in $y = -x$",
   },
   change: [
-    { prompt: "Invariant points: reflection in $y = x$?", answer: "Every point on $y = x$" },
-    { prompt: "Rotation 90° about (0, 0)?", changed: "Rotation.", answer: "Only (0, 0)" },
+    {
+      prompt: "Invariant points: reflection in $y = x$?",
+      answer: "Every point on $y = x$",
+      vary: (r) => {
+        const line = r.pick(["y = -x", "x = 2", "x = -3", "y = 4", "y = -1", "x = 5", "y = 2"]);
+        return {
+          prompt: `Invariant points: reflection in $${line}$?`,
+          answer: `Every point on $${line}$`,
+        };
+      },
+    },
+    {
+      prompt: "Rotation 90° about (0, 0)?",
+      changed: "Rotation.",
+      answer: "Only (0, 0)",
+      vary: (r) => {
+        const [t, a, b] = [r.pick([90, 180, 270]), r.int(-4, 4), r.int(-4, 4)];
+        return {
+          prompt: `Invariant points: rotation ${t}° about ${pt(a, b)}?`,
+          answer: `Only ${pt(a, b)}`,
+        };
+      },
+    },
     { prompt: "A translation?", changed: "Slide.", answer: "None" },
-    { prompt: "Enlargement SF 3, centre (1, 1)?", changed: "Enlargement.", answer: "Only (1, 1)" },
+    {
+      prompt: "Enlargement SF 3, centre (1, 1)?",
+      changed: "Enlargement.",
+      answer: "Only (1, 1)",
+      vary: (r) => {
+        const [k, a, b] = [r.pick([-2, 2, 3, 4, 0.5]), r.int(-4, 5), r.int(-4, 5)];
+        return {
+          prompt: `Invariant points: enlargement SF ${tn(k)}, centre ${pt(a, b)}?`,
+          answer: `Only ${pt(a, b)}`,
+        };
+      },
+    },
     {
       prompt: "Reflection in the x-axis?",
       changed: "x-axis.",
       answer: "Every point on the x-axis",
+      vary: (r) => {
+        const line = r.pick(["x = 1", "x = -2", "y = 3", "y = -4", "x = 4", "y = 1"]);
+        return {
+          prompt: `Invariant points: reflection in $${line}$?`,
+          answer: `Every point on $${line}$`,
+        };
+      },
     },
   ],
   unknown: [
@@ -313,17 +418,90 @@ const areaVolumeSf: TeachPlan = {
     answer: "450 g",
   },
   change: [
-    { prompt: "Volumes 16 and 128: length factor?", answer: "2" },
-    { prompt: "Areas 16 and 144?", changed: "Areas.", answer: "3" },
-    { prompt: "Volumes 2 and 54?", changed: "54.", answer: "3" },
-    { prompt: "Areas 50 and 2?", changed: "Smaller.", answer: "$\\frac15$" },
-    { prompt: "Volumes 1000 and 1?", changed: "Much smaller.", answer: "$\\frac{1}{10}$" },
+    {
+      prompt: "Volumes 16 and 128: length factor?",
+      answer: "2",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 6), r.int(2, 4)];
+        return { prompt: `Volumes ${a} and ${a * k ** 3}: length factor?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "Areas 16 and 144?",
+      changed: "Areas.",
+      answer: "3",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 9), r.int(2, 5)];
+        return { prompt: `Areas ${a} and ${a * k * k}: length factor?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "Volumes 2 and 54?",
+      changed: "54.",
+      answer: "3",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 9), r.int(2, 5)];
+        return { prompt: `Volumes ${a} and ${a * k ** 3}: length factor?`, answer: `${k}` };
+      },
+    },
+    {
+      prompt: "Areas 50 and 2?",
+      changed: "Smaller.",
+      answer: "$\\frac15$",
+      vary: (r) => {
+        const [a, k] = [r.int(2, 9), r.int(2, 5)];
+        return { prompt: `Areas ${a * k * k} and ${a}: length factor?`, answer: `$${fr(1, k)}$` };
+      },
+    },
+    {
+      prompt: "Volumes 1000 and 1?",
+      changed: "Much smaller.",
+      answer: "$\\frac{1}{10}$",
+      vary: (r) => {
+        const [a, k] = [r.int(1, 5), r.int(2, 10)];
+        return {
+          prompt: `Volumes ${tn(a * k ** 3)} and ${a}: length factor?`,
+          answer: `$${fr(1, k)}$`,
+        };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Small: 3 cm³. Lengths × 2. Large?", answer: "24 cm³" },
-    { prompt: "Area factor 25: volume factor?", answer: "125" },
-    { prompt: "Volume factor 64: area factor?", answer: "16" },
-    { prompt: "Surface area 20, lengths × 3: new area?", answer: "180" },
+    {
+      prompt: "Small: 3 cm³. Lengths × 2. Large?",
+      answer: "24 cm³",
+      vary: (r) => {
+        const [v, k] = [r.int(2, 9), r.int(2, 5)];
+        return {
+          prompt: `Small: ${v} cm³. Lengths × ${k}. Large?`,
+          answer: `${tn(v * k ** 3)} cm³`,
+        };
+      },
+    },
+    {
+      prompt: "Area factor 25: volume factor?",
+      answer: "125",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `Area factor ${k * k}: volume factor?`, answer: tn(k ** 3) };
+      },
+    },
+    {
+      prompt: "Volume factor 64: area factor?",
+      answer: "16",
+      vary: (r) => {
+        const k = r.int(2, 10);
+        return { prompt: `Volume factor ${tn(k ** 3)}: area factor?`, answer: `${k * k}` };
+      },
+    },
+    {
+      prompt: "Surface area 20, lengths × 3: new area?",
+      answer: "180",
+      vary: (r) => {
+        const [a, k] = [r.int(5, 40), r.int(2, 5)];
+        return { prompt: `Surface area ${a}, lengths × ${k}: new area?`, answer: `${a * k * k}` };
+      },
+    },
   ],
   contexts: [
     {

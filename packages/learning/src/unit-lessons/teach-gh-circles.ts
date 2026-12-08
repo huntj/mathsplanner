@@ -11,6 +11,7 @@ import {
   semicircle,
 } from "./redraft-gh-circle-theorems.ts";
 import type { TeachPlan } from "./teach-plan.ts";
+import { fr, range, reject, draw, poly, pt } from "./vary.ts";
 
 const A = "$\\mathbf{a}$";
 const B = "$\\mathbf{b}$";
@@ -84,17 +85,133 @@ const circleEquation: TeachPlan = {
     answer: "Rose: on the edge; tulip: inside",
   },
   change: [
-    { prompt: "(3, 4) on $x^2 + y^2 = 25$?", answer: "Yes" },
-    { prompt: "(4, 3)?", changed: "Swapped.", answer: "Yes" },
-    { prompt: "(−3, 4)?", changed: "Negative.", answer: "Yes" },
-    { prompt: "(2, 4)?", changed: "2.", answer: "No: 20" },
-    { prompt: "(5, 0)?", changed: "On an axis.", answer: "Yes" },
+    {
+      prompt: "(3, 4) on $x^2 + y^2 = 25$?",
+      answer: "Yes",
+      vary: (r) => {
+        const [[a, b, c], k] = [
+          r.pick([
+            [3, 4, 5],
+            [6, 8, 10],
+            [9, 12, 15],
+            [5, 12, 13],
+            [8, 15, 17],
+            [12, 16, 20],
+            [7, 24, 25],
+            [10, 24, 26],
+          ] as const),
+          1,
+        ];
+        return { prompt: `${pt(k * a, k * b)} on $x^2 + y^2 = ${(k * c) ** 2}$?`, answer: "Yes" };
+      },
+    },
+    {
+      prompt: "(4, 3)?",
+      changed: "Swapped.",
+      answer: "Yes",
+      vary: (r) => {
+        const [[a, b, c], k] = [
+          r.pick([
+            [3, 4, 5],
+            [6, 8, 10],
+            [9, 12, 15],
+            [5, 12, 13],
+            [8, 15, 17],
+            [12, 16, 20],
+            [7, 24, 25],
+            [10, 24, 26],
+          ] as const),
+          1,
+        ];
+        return { prompt: `${pt(k * b, k * a)} on $x^2 + y^2 = ${(k * c) ** 2}$?`, answer: "Yes" };
+      },
+    },
+    {
+      prompt: "(−3, 4)?",
+      changed: "Negative.",
+      answer: "Yes",
+      vary: (r) => {
+        const [[a, b, c], k, s] = [
+          r.pick([
+            [3, 4, 5],
+            [6, 8, 10],
+            [9, 12, 15],
+            [5, 12, 13],
+            [8, 15, 17],
+            [12, 16, 20],
+            [7, 24, 25],
+            [10, 24, 26],
+          ] as const),
+          1,
+          r.int(0, 2),
+        ];
+        const [x, y] = [s === 1 ? k * a : -k * a, s === 0 ? k * b : -k * b];
+        return { prompt: `${pt(x, y)} on $x^2 + y^2 = ${(k * c) ** 2}$?`, answer: "Yes" };
+      },
+    },
+    {
+      prompt: "(2, 4)?",
+      changed: "2.",
+      answer: "No: 20",
+      vary: (r) => {
+        const [x, y, r0] = [r.int(1, 9), r.int(1, 9), r.int(3, 12)];
+        const n = x * x + y * y;
+        if (n === r0 * r0) reject();
+        return { prompt: `${pt(x, y)} on $x^2 + y^2 = ${r0 * r0}$?`, answer: `No: ${n}` };
+      },
+    },
+    {
+      prompt: "(5, 0)?",
+      changed: "On an axis.",
+      answer: "Yes",
+      vary: (r) => {
+        const [k, s] = [r.int(2, 12), r.int(0, 3)];
+        const p = [pt(k, 0), pt(0, k), pt(-k, 0), pt(0, -k)][s] ?? pt(k, 0);
+        return { prompt: `${p} on $x^2 + y^2 = ${k * k}$?`, answer: "Yes" };
+      },
+    },
   ],
   unknown: [
-    { prompt: "Is (0, −6) on $x^2 + y^2 = 36$?", answer: "Yes" },
-    { prompt: "$x^2 + y^2 = \\square$ passes through (5, 12).", answer: "169" },
-    { prompt: "Inside, on or outside: (1, 1) and $x^2 + y^2 = 4$?", answer: "Inside: 2 < 4" },
-    { prompt: "The diameter of $x^2 + y^2 = 49$?", answer: "14" },
+    {
+      prompt: "Is (0, −6) on $x^2 + y^2 = 36$?",
+      answer: "Yes",
+      vary: (r) => {
+        const [k, s] = [r.int(2, 12), r.int(0, 3)];
+        const p = [pt(k, 0), pt(0, k), pt(-k, 0), pt(0, -k)][s] ?? pt(k, 0);
+        return { prompt: `Is ${p} on $x^2 + y^2 = ${k * k}$?`, answer: "Yes" };
+      },
+    },
+    {
+      prompt: "$x^2 + y^2 = \\square$ passes through (5, 12).",
+      answer: "169",
+      vary: (r) => {
+        const [x, y] = [r.int(-9, 12), r.int(-9, 12)];
+        if (x === 0 || y === 0) reject();
+        return {
+          prompt: `$x^2 + y^2 = \\square$ passes through ${pt(x, y)}.`,
+          answer: `${x * x + y * y}`,
+        };
+      },
+    },
+    {
+      prompt: "Inside, on or outside: (1, 1) and $x^2 + y^2 = 4$?",
+      answer: "Inside: 2 < 4",
+      vary: (r) => {
+        const [x, y, k] = [r.int(-6, 6), r.int(-6, 6), r.int(2, 8)];
+        const [n, m] = [x * x + y * y, k * k];
+        const answer =
+          n < m ? `Inside: ${n} < ${m}` : n > m ? `Outside: ${n} > ${m}` : `On: ${n} = ${m}`;
+        return { prompt: `Inside, on or outside: ${pt(x, y)} and $x^2 + y^2 = ${m}$?`, answer };
+      },
+    },
+    {
+      prompt: "The diameter of $x^2 + y^2 = 49$?",
+      answer: "14",
+      vary: (r) => {
+        const k = r.int(2, 15);
+        return { prompt: `The diameter of $x^2 + y^2 = ${k * k}$?`, answer: `${2 * k}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -201,16 +318,100 @@ const tangent: TeachPlan = {
     answer: "$x + 3y = 10$",
   },
   change: [
-    { prompt: "Tangent gradient at (3, 4)?", answer: "$-\\frac34$" },
-    { prompt: "At (4, 3)?", changed: "Swapped.", answer: "$-\\frac43$" },
-    { prompt: "At (4, −3)?", changed: "Below.", answer: "$\\frac43$" },
-    { prompt: "At (0, 5)?", changed: "Top.", answer: "0: flat" },
-    { prompt: "At (−3, 4)?", changed: "Left.", answer: "$\\frac34$" },
+    {
+      prompt: "Tangent gradient at (3, 4)?",
+      answer: "$-\\frac34$",
+      vary: (r) => {
+        const [[a, b], k] = [
+          r.pick([
+            [3, 4],
+            [5, 12],
+            [8, 15],
+            [6, 8],
+          ] as const),
+          r.int(1, 2),
+        ];
+        return { prompt: `Tangent gradient at ${pt(k * a, k * b)}?`, answer: `$${fr(-a, b)}$` };
+      },
+    },
+    {
+      prompt: "At (4, 3)?",
+      changed: "Swapped.",
+      answer: "$-\\frac43$",
+      vary: (r) => {
+        const [[a, b], k] = [
+          r.pick([
+            [3, 4],
+            [5, 12],
+            [8, 15],
+            [6, 8],
+          ] as const),
+          r.int(1, 2),
+        ];
+        return { prompt: `Tangent gradient at ${pt(k * b, k * a)}?`, answer: `$${fr(-b, a)}$` };
+      },
+    },
+    {
+      prompt: "At (4, −3)?",
+      changed: "Below.",
+      answer: "$\\frac43$",
+      vary: (r) => {
+        const [[a, b], k] = [
+          r.pick([
+            [3, 4],
+            [5, 12],
+            [8, 15],
+            [6, 8],
+          ] as const),
+          r.int(1, 2),
+        ];
+        return { prompt: `Tangent gradient at ${pt(k * b, -k * a)}?`, answer: `$${fr(b, a)}$` };
+      },
+    },
+    {
+      prompt: "At (0, 5)?",
+      changed: "Top.",
+      answer: "0: flat",
+      vary: (r) => {
+        const [k, s] = [r.int(2, 12), r.bool()];
+        return { prompt: `Tangent gradient at ${pt(0, s ? k : -k)}?`, answer: "0: flat" };
+      },
+    },
+    {
+      prompt: "At (−3, 4)?",
+      changed: "Left.",
+      answer: "$\\frac34$",
+      vary: (r) => {
+        const [[a, b], k] = [
+          r.pick([
+            [3, 4],
+            [5, 12],
+            [8, 15],
+            [6, 8],
+          ] as const),
+          r.int(1, 2),
+        ];
+        return { prompt: `Tangent gradient at ${pt(-k * a, k * b)}?`, answer: `$${fr(a, b)}$` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Tangent meets radius at…", answer: "90°" },
     { prompt: "Tangent at (a, b) to $x^2 + y^2 = r^2$?", answer: "$ax + by = r^2$" },
-    { prompt: "Tangent at (0, −5) to $x^2 + y^2 = 25$?", answer: "$y = -5$" },
+    {
+      prompt: "Tangent at (0, −5) to $x^2 + y^2 = 25$?",
+      answer: "$y = -5$",
+      vary: (r) => {
+        const [k, s] = [r.int(2, 12), r.int(0, 3)];
+        const [p, line] = [
+          [pt(k, 0), `x = ${k}`],
+          [pt(0, k), `y = ${k}`],
+          [pt(-k, 0), `x = -${k}`],
+          [pt(0, -k), `y = -${k}`],
+        ][s] ?? [pt(k, 0), `x = ${k}`];
+        return { prompt: `Tangent at ${p} to $x^2 + y^2 = ${k * k}$?`, answer: `$${line}$` };
+      },
+    },
     { prompt: "Why the negative reciprocal?", answer: "Perpendicular gradients multiply to −1" },
   ],
   contexts: [
@@ -317,15 +518,55 @@ const centreAngle: TeachPlan = {
     answer: "60°",
   },
   change: [
-    { prompt: "AOB = 100°: ACB (C opposite)?", answer: "50°" },
-    { prompt: "AOB = 160°?", changed: "Wider.", answer: "80°" },
-    { prompt: "C on the minor arc, AOB = 100°?", changed: "C moves.", answer: "130°" },
+    {
+      prompt: "AOB = 100°: ACB (C opposite)?",
+      answer: "50°",
+      vary: (r) => {
+        const a = 10 * r.int(4, 14);
+        return { prompt: `AOB = ${a}°: ACB (C opposite)?`, answer: `${a / 2}°` };
+      },
+    },
+    {
+      prompt: "AOB = 160°?",
+      changed: "Wider.",
+      answer: "80°",
+      vary: (r) => {
+        const a = 2 * r.int(20, 85);
+        return { prompt: `AOB = ${a}°: ACB (C opposite)?`, answer: `${a / 2}°` };
+      },
+    },
+    {
+      prompt: "C on the minor arc, AOB = 100°?",
+      changed: "C moves.",
+      answer: "130°",
+      vary: (r) => {
+        const a = 10 * r.int(4, 16);
+        return { prompt: `C on the minor arc, AOB = ${a}°: ACB?`, answer: `${180 - a / 2}°` };
+      },
+    },
     { prompt: "AB a diameter?", changed: "180°.", answer: "90°" },
-    { prompt: "ACB = 25°: AOB?", changed: "Backwards.", answer: "50°" },
+    {
+      prompt: "ACB = 25°: AOB?",
+      changed: "Backwards.",
+      answer: "50°",
+      vary: (r) => {
+        const c = r.int(15, 85);
+        return { prompt: `ACB = ${c}°: AOB?`, answer: `${2 * c}°` };
+      },
+    },
   ],
   unknown: [
     { prompt: "The angle at the centre is…", answer: "Twice the angle at the circumference" },
-    { prompt: "AOB = 2y + 10, ACB = 30°. y?", answer: "25" },
+    {
+      prompt: "AOB = 2y + 10, ACB = 30°. y?",
+      answer: "25",
+      vary: (r) => {
+        const [p, y, q] = [r.int(2, 4), r.int(5, 30), 2 * r.int(1, 10)];
+        const aob = p * y + q;
+        if (aob % 2 !== 0 || aob >= 180) reject();
+        return { prompt: `AOB = ${p}y + ${q}, ACB = ${aob / 2}°. y?`, answer: `${y}` };
+      },
+    },
     { prompt: "Why must both stand on the same arc?", answer: "Otherwise the rule doesn't apply" },
     { prompt: "Triangle AOB is…", answer: "Isosceles: OA = OB" },
   ],
@@ -438,16 +679,70 @@ const semicircleAngle: TeachPlan = {
     answer: "55°",
   },
   change: [
-    { prompt: "CAB = 34°: ABC?", answer: "56°" },
-    { prompt: "CAB = 60°?", changed: "60.", answer: "30°" },
+    {
+      prompt: "CAB = 34°: ABC?",
+      answer: "56°",
+      vary: (r) => {
+        const a = r.int(10, 80);
+        if (a === 45) reject();
+        return { prompt: `CAB = ${a}°: ABC?`, answer: `${90 - a}°` };
+      },
+    },
+    {
+      prompt: "CAB = 60°?",
+      changed: "60.",
+      answer: "30°",
+      vary: (r) => {
+        const a = 5 * r.int(2, 16);
+        return { prompt: `CAB = ${a}°: ABC?`, answer: `${90 - a}°` };
+      },
+    },
     { prompt: "CAB = 45°?", changed: "Isosceles.", answer: "45°" },
-    { prompt: "CAB = x, ABC = 2x?", changed: "Algebra.", answer: "x = 30" },
+    {
+      prompt: "CAB = x, ABC = 2x?",
+      changed: "Algebra.",
+      answer: "x = 30",
+      vary: (r) => {
+        const [p, q] = r.pick([
+          [1, 2],
+          [1, 4],
+          [2, 3],
+          [1, 5],
+          [1, 8],
+          [4, 5],
+          [2, 7],
+          [3, 7],
+          [1, 9],
+          [1, 1],
+        ] as const);
+        return {
+          prompt: `CAB = ${p === 1 ? "" : p}x, ABC = ${q === 1 ? "" : q}x?`,
+          answer: `x = ${90 / (p + q)}`,
+        };
+      },
+    },
     { prompt: "ACB?", changed: "At C.", answer: "90°" },
   ],
   unknown: [
     { prompt: "The angle in a semicircle is…", answer: "90°" },
     { prompt: "If ACB = 90°, AB is…", answer: "A diameter" },
-    { prompt: "CAB = 3x, ABC = 2x. x?", answer: "18" },
+    {
+      prompt: "CAB = 3x, ABC = 2x. x?",
+      answer: "18",
+      vary: (r) => {
+        const [p, q] = r.pick([
+          [3, 2],
+          [4, 1],
+          [5, 4],
+          [7, 2],
+          [7, 3],
+          [8, 1],
+          [5, 1],
+          [2, 1],
+        ] as const);
+        return { prompt: `CAB = ${p}x, ABC = ${q === 1 ? "" : q}x. x?`, answer: `${90 / (p + q)}` };
+      },
+    },
     { prompt: "Name the reason to write.", answer: "The angle in a semicircle is 90°" },
   ],
   contexts: [
@@ -559,21 +854,68 @@ const sameSegment: TeachPlan = {
     answer: "42°",
   },
   change: [
-    { prompt: "ACB = 35°: ADB?", answer: "35°" },
-    { prompt: "ACB = 50°?", changed: "50.", answer: "50°" },
-    { prompt: "ACB = x + 10, ADB = 28°?", changed: "Algebra.", answer: "x = 18" },
+    {
+      prompt: "ACB = 35°: ADB?",
+      answer: "35°",
+      vary: (r) => {
+        const c = r.int(15, 85);
+        return { prompt: `ACB = ${c}°: ADB?`, answer: `${c}°` };
+      },
+    },
+    {
+      prompt: "ACB = 50°?",
+      changed: "50.",
+      answer: "50°",
+      vary: (r) => {
+        const c = 5 * r.int(3, 17);
+        return { prompt: `ACB = ${c}°: ADB?`, answer: `${c}°` };
+      },
+    },
+    {
+      prompt: "ACB = x + 10, ADB = 28°?",
+      changed: "Algebra.",
+      answer: "x = 18",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 30), r.int(35, 80)];
+        return { prompt: `ACB = x + ${a}, ADB = ${b}°?`, answer: `x = ${b - a}` };
+      },
+    },
     {
       prompt: "D opposite C across AB?",
       changed: "Other side.",
       answer: "Not equal: 180° − 35° = 145°",
+      vary: (r) => {
+        const c = r.int(15, 85);
+        return {
+          prompt: `ACB = ${c}°, D opposite C across AB: ADB?`,
+          answer: `Not equal: 180° − ${c}° = ${180 - c}°`,
+        };
+      },
     },
-    { prompt: "AOB at the centre?", changed: "Centre.", answer: "70°" },
+    {
+      prompt: "AOB at the centre?",
+      changed: "Centre.",
+      answer: "70°",
+      vary: (r) => {
+        const c = r.int(15, 85);
+        return { prompt: `ACB = ${c}°: AOB at the centre?`, answer: `${2 * c}°` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Is ADB equal to ACB if D is across the chord?", answer: "No" },
     { prompt: "The reason to write?", answer: "Angles in the same segment are equal" },
     { prompt: "Why are they equal?", answer: "Both are half the same centre angle" },
-    { prompt: "ACB = 5x − 10, ADB = 3x + 20. x?", answer: "15" },
+    {
+      prompt: "ACB = 5x − 10, ADB = 3x + 20. x?",
+      answer: "15",
+      vary: (r) => {
+        const [p, s, x, t] = [r.int(4, 7), r.int(2, 3), r.int(5, 20), r.int(5, 30)];
+        const q = (p - s) * x - t;
+        if (q <= 0 || s * x + t >= 90) reject();
+        return { prompt: `ACB = ${p}x − ${q}, ADB = ${s}x + ${t}. x?`, answer: `${x}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -686,10 +1028,47 @@ const cyclicQuad: TeachPlan = {
     answer: "75°",
   },
   change: [
-    { prompt: "DAB = 70°: BCD?", answer: "110°" },
-    { prompt: "DAB = 120°?", changed: "Obtuse.", answer: "60°" },
-    { prompt: "DAB = x, BCD = 3x?", changed: "Algebra.", answer: "x = 45" },
-    { prompt: "DAB = 2x + 10, BCD = 4x + 20?", changed: "Harder.", answer: "x = 25" },
+    {
+      prompt: "DAB = 70°: BCD?",
+      answer: "110°",
+      vary: (r) => {
+        const a = r.int(40, 140);
+        if (a === 90) reject();
+        return { prompt: `DAB = ${a}°: BCD?`, answer: `${180 - a}°` };
+      },
+    },
+    {
+      prompt: "DAB = 120°?",
+      changed: "Obtuse.",
+      answer: "60°",
+      vary: (r) => {
+        const a = 5 * r.int(19, 30);
+        return { prompt: `DAB = ${a}°: BCD?`, answer: `${180 - a}°` };
+      },
+    },
+    {
+      prompt: "DAB = x, BCD = 3x?",
+      changed: "Algebra.",
+      answer: "x = 45",
+      vary: (r) => {
+        const k = r.pick([2, 3, 4, 5, 8, 9, 11]);
+        return { prompt: `DAB = x, BCD = ${k}x?`, answer: `x = ${180 / (1 + k)}` };
+      },
+    },
+    {
+      prompt: "DAB = 2x + 10, BCD = 4x + 20?",
+      changed: "Harder.",
+      answer: "x = 25",
+      vary: (r) => {
+        const [a, c, x, b] = [r.int(1, 4), r.int(2, 5), 5 * r.int(2, 8), 5 * r.int(1, 6)];
+        const d = 180 - (a + c) * x - b;
+        if (d <= 0 || a === c) reject();
+        return {
+          prompt: `DAB = ${a === 1 ? "" : a}x + ${b}, BCD = ${c}x + ${d}?`,
+          answer: `x = ${x}`,
+        };
+      },
+    },
     { prompt: "OBCD, O the centre?", changed: "Not cyclic.", answer: "Rule doesn't apply" },
   ],
   unknown: [
@@ -814,15 +1193,77 @@ const tangents: TeachPlan = {
     answer: "110°",
   },
   change: [
-    { prompt: "APB = 50°: AOB?", answer: "130°" },
-    { prompt: "APB = 80°?", changed: "Wider.", answer: "100°" },
-    { prompt: "AOB = 120°: APB?", changed: "Backwards.", answer: "60°" },
-    { prompt: "APB = 50°: angle PAB?", changed: "Triangle.", answer: "65°" },
-    { prompt: "APB = 50°: angle AOP?", changed: "Half.", answer: "65°" },
+    {
+      prompt: "APB = 50°: AOB?",
+      answer: "130°",
+      vary: (r) => {
+        const p = r.int(20, 120);
+        return { prompt: `APB = ${p}°: AOB?`, answer: `${180 - p}°` };
+      },
+    },
+    {
+      prompt: "APB = 80°?",
+      changed: "Wider.",
+      answer: "100°",
+      vary: (r) => {
+        const p = 10 * r.int(2, 14);
+        return { prompt: `APB = ${p}°: AOB?`, answer: `${180 - p}°` };
+      },
+    },
+    {
+      prompt: "AOB = 120°: APB?",
+      changed: "Backwards.",
+      answer: "60°",
+      vary: (r) => {
+        const a = r.int(60, 160);
+        return { prompt: `AOB = ${a}°: APB?`, answer: `${180 - a}°` };
+      },
+    },
+    {
+      prompt: "APB = 50°: angle PAB?",
+      changed: "Triangle.",
+      answer: "65°",
+      vary: (r) => {
+        const p = 2 * r.int(10, 60);
+        return { prompt: `APB = ${p}°: angle PAB?`, answer: `${(180 - p) / 2}°` };
+      },
+    },
+    {
+      prompt: "APB = 50°: angle AOP?",
+      changed: "Half.",
+      answer: "65°",
+      vary: (r) => {
+        const p = 2 * r.int(10, 60);
+        return { prompt: `APB = ${p}°: angle AOP?`, answer: `${(180 - p) / 2}°` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Tangents from one point are…", answer: "Equal in length" },
-    { prompt: "OA = 5, PA = 12. OP?", answer: "13" },
+    {
+      prompt: "OA = 5, PA = 12. OP?",
+      answer: "13",
+      vary: (r) => {
+        const [[a, b, c], k] = [
+          r.pick([
+            ...[
+              [3, 4, 5],
+              [6, 8, 10],
+              [9, 12, 15],
+              [5, 12, 13],
+              [8, 15, 17],
+              [12, 16, 20],
+              [7, 24, 25],
+              [10, 24, 26],
+            ],
+            [4, 3, 5],
+            [12, 5, 13],
+          ] as const),
+          1,
+        ];
+        return { prompt: `OA = ${k * a}, PA = ${k * b}. OP?`, answer: `${k * c}` };
+      },
+    },
     { prompt: "APB + AOB =", answer: "180°" },
     { prompt: "Name the reason for 90°.", answer: "Tangent ⊥ radius" },
   ],
@@ -940,10 +1381,43 @@ const alternateSegment: TeachPlan = {
     answer: "58°",
   },
   change: [
-    { prompt: "STA = 50°: TBA?", answer: "50°" },
-    { prompt: "STA = 65°?", changed: "65.", answer: "65°" },
-    { prompt: "STA = 2x + 4, TBA = 40°?", changed: "Algebra.", answer: "x = 18" },
-    { prompt: "STA = 50°: angle RTA (other side)?", changed: "Other side.", answer: "130°" },
+    {
+      prompt: "STA = 50°: TBA?",
+      answer: "50°",
+      vary: (r) => {
+        const s = r.int(20, 85);
+        return { prompt: `STA = ${s}°: TBA?`, answer: `${s}°` };
+      },
+    },
+    {
+      prompt: "STA = 65°?",
+      changed: "65.",
+      answer: "65°",
+      vary: (r) => {
+        const s = 5 * r.int(4, 17);
+        return { prompt: `STA = ${s}°: TBA?`, answer: `${s}°` };
+      },
+    },
+    {
+      prompt: "STA = 2x + 4, TBA = 40°?",
+      changed: "Algebra.",
+      answer: "x = 18",
+      vary: (r) => {
+        const [p, x, q] = [r.int(2, 5), r.int(5, 20), r.int(1, 20)];
+        const c = p * x + q;
+        if (c >= 90) reject();
+        return { prompt: `STA = ${p}x + ${q}, TBA = ${c}°?`, answer: `x = ${x}` };
+      },
+    },
+    {
+      prompt: "STA = 50°: angle RTA (other side)?",
+      changed: "Other side.",
+      answer: "130°",
+      vary: (r) => {
+        const s = r.int(20, 85);
+        return { prompt: `STA = ${s}°: angle RTA (other side)?`, answer: `${180 - s}°` };
+      },
+    },
     { prompt: "TA a diameter: STA?", changed: "Diameter.", answer: "90°" },
   ],
   unknown: [
@@ -955,7 +1429,16 @@ const alternateSegment: TeachPlan = {
       prompt: "Is angle TCA always equal to STA?",
       answer: "No: only if C is in the alternate segment",
     },
-    { prompt: "STA = x, TBA = 2x − 30. x?", answer: "30" },
+    {
+      prompt: "STA = x, TBA = 2x − 30. x?",
+      answer: "30",
+      vary: (r) => {
+        const [k, x] = [r.int(2, 4), 5 * r.int(4, 16)];
+        const q = (k - 1) * x;
+        if (x >= 90) reject();
+        return { prompt: `STA = x, TBA = ${k}x − ${q}. x?`, answer: `${x}` };
+      },
+    },
     { prompt: "Name the reason.", answer: "The alternate segment theorem" },
   ],
   contexts: [
@@ -1069,16 +1552,73 @@ const vectorProof: TeachPlan = {
     answer: `⅔${A} + ⅓${B}`,
   },
   change: [
-    { prompt: "PQ = a + b, QR = 2a + 2b?", answer: "Collinear" },
-    { prompt: "PQ = a + b, RS = 2a + 2b?", changed: "No shared point.", answer: "Parallel only" },
-    { prompt: "PQ = a + b, QR = 2a + b?", changed: "Not a multiple.", answer: "Not parallel" },
-    { prompt: "PQ = a − b, QR = 3b − 3a?", changed: "Negative multiple.", answer: "Collinear" },
-    { prompt: "PQ = 2a, QR = 3a?", changed: "Along a.", answer: "Collinear" },
+    {
+      prompt: "PQ = a + b, QR = 2a + 2b?",
+      answer: "Collinear",
+      vary: (r) => {
+        const [p, q, k] = [r.int(1, 3), r.int(1, 3), r.int(2, 4)];
+        const v = (x: number, y: number) => poly([x, "a"], [y, "b"]).replace(/ - /g, " − ");
+        return { prompt: `PQ = ${v(p, q)}, QR = ${v(k * p, k * q)}?`, answer: "Collinear" };
+      },
+    },
+    {
+      prompt: "PQ = a + b, RS = 2a + 2b?",
+      changed: "No shared point.",
+      answer: "Parallel only",
+      vary: (r) => {
+        const [p, q, k] = [r.int(1, 3), r.int(1, 3), r.int(2, 4)];
+        const v = (x: number, y: number) => poly([x, "a"], [y, "b"]).replace(/ - /g, " − ");
+        return { prompt: `PQ = ${v(p, q)}, RS = ${v(k * p, k * q)}?`, answer: "Parallel only" };
+      },
+    },
+    {
+      prompt: "PQ = a + b, QR = 2a + b?",
+      changed: "Not a multiple.",
+      answer: "Not parallel",
+      vary: (r) => {
+        const [p, q, s, t] = [r.int(1, 3), r.int(1, 3), r.int(1, 4), r.int(1, 4)];
+        if (p * t === q * s) reject();
+        const v = (x: number, y: number) => poly([x, "a"], [y, "b"]).replace(/ - /g, " − ");
+        return { prompt: `PQ = ${v(p, q)}, QR = ${v(s, t)}?`, answer: "Not parallel" };
+      },
+    },
+    {
+      prompt: "PQ = a − b, QR = 3b − 3a?",
+      changed: "Negative multiple.",
+      answer: "Collinear",
+      vary: (r) => {
+        const [p, q, k] = [r.int(1, 3), r.int(1, 3), r.int(2, 4)];
+        const v = (x: number, y: number) => poly([x, "a"], [y, "b"]).replace(/ - /g, " − ");
+        const w = poly([k * q, "b"], [-k * p, "a"]).replace(/ - /g, " − ");
+        return { prompt: `PQ = ${v(p, -q)}, QR = ${w}?`, answer: "Collinear" };
+      },
+    },
+    {
+      prompt: "PQ = 2a, QR = 3a?",
+      changed: "Along a.",
+      answer: "Collinear",
+      vary: (r) => {
+        const [p, q] = draw(r, range(1, 6), 2);
+        const [u, s] = [r.pick(["a", "b"]), r.pick([1, -1])];
+        return {
+          prompt: `PQ = ${p === 1 ? "" : p}${u}, QR = ${s < 0 ? "−" : ""}${q === 1 ? "" : q}${u}?`,
+          answer: "Collinear",
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "AB = b − a; midpoint M of AB from A?", answer: `½(${B} − ${A})` },
     { prompt: "OM to that midpoint?", answer: `½(${A} + ${B})` },
-    { prompt: "k(a + 2b) = 3a + 6b. k?", answer: "3" },
+    {
+      prompt: "k(a + 2b) = 3a + 6b. k?",
+      answer: "3",
+      vary: (r) => {
+        const [p, q, k] = [r.int(1, 3), r.int(1, 4), r.int(2, 6)];
+        const v = (x: number, y: number) => poly([x, "a"], [y, "b"]).replace(/ - /g, " − ");
+        return { prompt: `k(${v(p, q)}) = ${v(k * p, k * q)}. k?`, answer: `${k}` };
+      },
+    },
     { prompt: "What does a vector proof end with?", answer: "A sentence: so they're parallel" },
   ],
   contexts: [

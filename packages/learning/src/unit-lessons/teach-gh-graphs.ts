@@ -2,6 +2,7 @@
 // transforming graphs, exponential models, gradients of curves, areas under graphs and
 // velocity–time graphs. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fr, round, range, reject, draw, poly, pt } from "./vary.ts";
 
 const v = (a: number | string, b: number | string) =>
   `$\\begin{pmatrix} ${a} \\\\ ${b} \\end{pmatrix}$`;
@@ -73,17 +74,70 @@ const exponential: TeachPlan = {
     answer: "(0, 1)",
   },
   change: [
-    { prompt: "Rising, through (0, 1), doubling?", answer: "$y = 2^x$" },
-    { prompt: "Falling, halving?", changed: "Falling.", answer: "$y = (\\frac12)^x$" },
-    { prompt: "Rising, tripling?", changed: "Faster.", answer: "$y = 3^x$" },
+    {
+      prompt: "Rising, through (0, 1), doubling?",
+      answer: "$y = 2^x$",
+      vary: (r) => {
+        const [w, k] = r.pick([
+          ["doubling", 2],
+          ["tripling", 3],
+          ["quadrupling", 4],
+        ] as const);
+        return { prompt: `Rising, through (0, 1), ${w}?`, answer: `$y = ${k}^x$` };
+      },
+    },
+    {
+      prompt: "Falling, halving?",
+      changed: "Falling.",
+      answer: "$y = (\\frac12)^x$",
+      vary: (r) => {
+        const [w, k] = r.pick([
+          ["halving", 2],
+          ["÷ 3 each step", 3],
+          ["÷ 4 each step", 4],
+          ["÷ 5 each step", 5],
+          ["÷ 10 each step", 10],
+        ] as const);
+        return { prompt: `Falling, through (0, 1), ${w}?`, answer: `$y = (${fr(1, k)})^x$` };
+      },
+    },
+    {
+      prompt: "Rising, tripling?",
+      changed: "Faster.",
+      answer: "$y = 3^x$",
+      vary: (r) => {
+        const [w, k] = r.pick([
+          ["× 5 each step", 5],
+          ["× 6 each step", 6],
+          ["× 10 each step", 10],
+          ["× 1.5 each step", 1.5],
+        ] as const);
+        return { prompt: `Rising, through (0, 1), ${w}?`, answer: `$y = ${k}^x$` };
+      },
+    },
     { prompt: "∪ through (0, 0)?", changed: "Parabola.", answer: "$y = x^2$" },
     { prompt: "Flat at y = 1?", changed: "Base 1.", answer: "$y = 1^x$" },
   ],
   unknown: [
     { prompt: "Every $y = k^x$ (k > 0) passes through…", answer: "(0, 1)" },
-    { prompt: "$y = k^x$ through (2, 25). k?", answer: "5" },
+    {
+      prompt: "$y = k^x$ through (2, 25). k?",
+      answer: "5",
+      vary: (r) => {
+        const [k, n] = [r.int(2, 9), r.int(2, 3)];
+        return { prompt: `$y = k^x$ through ${pt(n, k ** n)}. k?`, answer: `${k}` };
+      },
+    },
     { prompt: "Does $y = 2^x$ touch the x-axis?", answer: "No" },
-    { prompt: "$2^x = 64$. x?", answer: "6" },
+    {
+      prompt: "$2^x = 64$. x?",
+      answer: "6",
+      vary: (r) => {
+        const [b, n] = [r.int(2, 5), r.int(2, 6)];
+        if (b ** n > 1000) reject();
+        return { prompt: `$${b}^x = ${b ** n}$. x?`, answer: `${n}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -177,17 +231,101 @@ const trigGraphs: TeachPlan = {
     answer: "66.4° and 293.6°",
   },
   change: [
-    { prompt: "$\\sin x = 0.5$; one is 30°?", answer: "150°" },
-    { prompt: "$\\sin x = 0.8$; one is 53.1°?", changed: "0.8.", answer: "126.9°" },
-    { prompt: "$\\cos x = 0.5$; one is 60°?", changed: "Cos.", answer: "300°" },
-    { prompt: "$\\tan x = 1$; one is 45°?", changed: "Tan.", answer: "225°" },
-    { prompt: "$\\tan x = 2$; one is 63.4°?", changed: "Tan 2.", answer: "243.4°" },
+    {
+      prompt: "$\\sin x = 0.5$; one is 30°?",
+      answer: "150°",
+      vary: (r) => {
+        const v = r.int(1, 5) / 10;
+        const t = round((Math.asin(v) * 180) / Math.PI, 1);
+        return {
+          prompt: `$\\sin x = ${v}$; one is ${tn(t)}°?`,
+          answer: `${tn(round(180 - t, 1))}°`,
+        };
+      },
+    },
+    {
+      prompt: "$\\sin x = 0.8$; one is 53.1°?",
+      changed: "0.8.",
+      answer: "126.9°",
+      vary: (r) => {
+        const v = r.int(6, 9) / 10;
+        const t = round((Math.asin(v) * 180) / Math.PI, 1);
+        return {
+          prompt: `$\\sin x = ${v}$; one is ${tn(t)}°?`,
+          answer: `${tn(round(180 - t, 1))}°`,
+        };
+      },
+    },
+    {
+      prompt: "$\\cos x = 0.5$; one is 60°?",
+      changed: "Cos.",
+      answer: "300°",
+      vary: (r) => {
+        const v = r.int(1, 9) / 10;
+        const t = round((Math.acos(v) * 180) / Math.PI, 1);
+        return {
+          prompt: `$\\cos x = ${v}$; one is ${tn(t)}°?`,
+          answer: `${tn(round(360 - t, 1))}°`,
+        };
+      },
+    },
+    {
+      prompt: "$\\tan x = 1$; one is 45°?",
+      changed: "Tan.",
+      answer: "225°",
+      vary: (r) => {
+        const v = r.pick([0.2, 0.4, 0.5, 0.8, 1, 1.5]);
+        const t = round((Math.atan(v) * 180) / Math.PI, 1);
+        return {
+          prompt: `$\\tan x = ${v}$; one is ${tn(t)}°?`,
+          answer: `${tn(round(180 + t, 1))}°`,
+        };
+      },
+    },
+    {
+      prompt: "$\\tan x = 2$; one is 63.4°?",
+      changed: "Tan 2.",
+      answer: "243.4°",
+      vary: (r) => {
+        const v = r.pick([2, 2.5, 3, 4, 5, 6]);
+        const t = round((Math.atan(v) * 180) / Math.PI, 1);
+        return {
+          prompt: `$\\tan x = ${v}$; one is ${tn(t)}°?`,
+          answer: `${tn(round(180 + t, 1))}°`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "$\\sin x$ repeats every…", answer: "360°" },
     { prompt: "$\\tan x$ repeats every…", answer: "180°" },
-    { prompt: "$\\cos 180°$", answer: "−1" },
-    { prompt: "Max of $\\sin x$?", answer: "1" },
+    {
+      prompt: "$\\cos 180°$",
+      answer: "−1",
+      vary: (r) => {
+        const [f, t, v] = r.pick([
+          ["cos", 0, "1"],
+          ["cos", 90, "0"],
+          ["cos", 180, "−1"],
+          ["cos", 270, "0"],
+          ["cos", 360, "1"],
+          ["sin", 0, "0"],
+          ["sin", 90, "1"],
+          ["sin", 180, "0"],
+          ["sin", 270, "−1"],
+          ["sin", 360, "0"],
+        ] as const);
+        return { prompt: `$\\${f} ${t}°$`, answer: v };
+      },
+    },
+    {
+      prompt: "Max of $\\sin x$?",
+      answer: "1",
+      vary: (r) => {
+        const [m, f, a] = [r.pick(["Max", "Min"]), r.pick(["sin", "cos"]), r.int(2, 9)];
+        return { prompt: `${m} of $${a}\\${f} x$?`, answer: m === "Max" ? `${a}` : tn(-a) };
+      },
+    },
   ],
   contexts: [
     {
@@ -286,17 +424,82 @@ const transformations: TeachPlan = {
     answer: "(−3, −1)",
   },
   change: [
-    { prompt: "(1, 3) on $y = f(x) + 2$?", answer: "(1, 5)" },
-    { prompt: "On $y = f(x + 2)$?", changed: "Inside.", answer: "(−1, 3)" },
-    { prompt: "On $y = -f(x)$?", changed: "Minus outside.", answer: "(1, −3)" },
-    { prompt: "On $y = f(-x)$?", changed: "Minus inside.", answer: "(−1, 3)" },
-    { prompt: "On $y = f(x - 1) - 1$?", changed: "Both.", answer: "(2, 2)" },
+    {
+      prompt: "(1, 3) on $y = f(x) + 2$?",
+      answer: "(1, 5)",
+      vary: (r) => {
+        const [x, y, k] = [r.int(-4, 5), r.int(-4, 5), r.pick([-4, -3, -2, -1, 1, 2, 3, 4, 5])];
+        return {
+          prompt: `${pt(x, y)} on $y = ${poly([1, "f(x)"], [k, ""])}$?`,
+          answer: pt(x, y + k),
+        };
+      },
+    },
+    {
+      prompt: "On $y = f(x + 2)$?",
+      changed: "Inside.",
+      answer: "(−1, 3)",
+      vary: (r) => {
+        const [x, y, k] = [r.int(-4, 5), r.int(-4, 5), r.pick([-4, -3, -2, -1, 1, 2, 3, 4, 5])];
+        return {
+          prompt: `${pt(x, y)} on $y = f(${poly([1, "x"], [k, ""])})$?`,
+          answer: pt(x - k, y),
+        };
+      },
+    },
+    {
+      prompt: "On $y = -f(x)$?",
+      changed: "Minus outside.",
+      answer: "(1, −3)",
+      vary: (r) => {
+        const [x, y] = [r.int(-5, 6), r.int(-5, 6)];
+        if (y === 0) reject();
+        return { prompt: `${pt(x, y)} on $y = -f(x)$?`, answer: pt(x, -y) };
+      },
+    },
+    {
+      prompt: "On $y = f(-x)$?",
+      changed: "Minus inside.",
+      answer: "(−1, 3)",
+      vary: (r) => {
+        const [x, y] = [r.int(-5, 6), r.int(-5, 6)];
+        if (x === 0) reject();
+        return { prompt: `${pt(x, y)} on $y = f(-x)$?`, answer: pt(-x, y) };
+      },
+    },
+    {
+      prompt: "On $y = f(x - 1) - 1$?",
+      changed: "Both.",
+      answer: "(2, 2)",
+      vary: (r) => {
+        const [x, y, a, b] = [
+          r.int(-4, 5),
+          r.int(-4, 5),
+          r.pick([-3, -2, -1, 1, 2, 3]),
+          r.pick([-3, -2, -1, 1, 2, 3]),
+        ];
+        return {
+          prompt: `${pt(x, y)} on $y = ${poly([1, `f(${poly([1, "x"], [-a, ""])})`], [b, ""])}$?`,
+          answer: pt(x + a, y + b),
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "$-f(x)$ reflects in…", answer: "The x-axis" },
     { prompt: "$f(-x)$ reflects in…", answer: "The y-axis" },
     { prompt: `$f(x - a) + b$ is translation by…`, answer: v("a", "b") },
-    { prompt: "$\\sin(x - 90°)$ moves the sine graph…", answer: "90° right" },
+    {
+      prompt: "$\\sin(x - 90°)$ moves the sine graph…",
+      answer: "90° right",
+      vary: (r) => {
+        const [t, s] = [r.pick([30, 45, 60, 90, 180]), r.bool()];
+        return {
+          prompt: `$\\sin(x ${s ? "-" : "+"} ${t}°)$ moves the sine graph…`,
+          answer: `${t}° ${s ? "right" : "left"}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -398,17 +601,97 @@ const exponentialContext: TeachPlan = {
     answer: "$V = 15\\,000 \\times 0.85^t$; £9211.88",
   },
   change: [
-    { prompt: "(0, 3) and (1, 6): b?", answer: "2" },
-    { prompt: "(0, 3) and (2, 12)?", changed: "Two steps.", answer: "2" },
-    { prompt: "(0, 3) and (2, 48)?", changed: "48.", answer: "4" },
-    { prompt: "(0, 200) and (1, 180)?", changed: "Falling.", answer: "0.9" },
-    { prompt: "(0, 1000) and (1, 1050)?", changed: "Growth.", answer: "1.05" },
+    {
+      prompt: "(0, 3) and (1, 6): b?",
+      answer: "2",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 5)];
+        return { prompt: `${pt(0, a)} and ${pt(1, a * b)}: b?`, answer: `${b}` };
+      },
+    },
+    {
+      prompt: "(0, 3) and (2, 12)?",
+      changed: "Two steps.",
+      answer: "2",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 3)];
+        return { prompt: `${pt(0, a)} and ${pt(2, a * b * b)}: b?`, answer: `${b}` };
+      },
+    },
+    {
+      prompt: "(0, 3) and (2, 48)?",
+      changed: "48.",
+      answer: "4",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 6), r.int(4, 6)];
+        return { prompt: `${pt(0, a)} and ${pt(2, a * b * b)}: b?`, answer: `${b}` };
+      },
+    },
+    {
+      prompt: "(0, 200) and (1, 180)?",
+      changed: "Falling.",
+      answer: "0.9",
+      vary: (r) => {
+        const [a, b] = [100 * r.int(1, 9), r.pick([0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95])];
+        return { prompt: `${pt(0, a)} and ${pt(1, round(a * b, 2))}: b?`, answer: tn(b) };
+      },
+    },
+    {
+      prompt: "(0, 1000) and (1, 1050)?",
+      changed: "Growth.",
+      answer: "1.05",
+      vary: (r) => {
+        const [a, b] = [100 * r.int(1, 20), r.pick([1.02, 1.03, 1.04, 1.05, 1.1, 1.2, 1.25, 1.5])];
+        return { prompt: `${pt(0, a)} and ${pt(1, round(a * b, 2))}: b?`, answer: tn(b) };
+      },
+    },
   ],
   unknown: [
-    { prompt: "(0, 5) and (1, 15): b?", answer: "3" },
-    { prompt: "b = 1.2 means…", answer: "20% growth" },
-    { prompt: "Start value of $P = 80 \\times 1.1^t$?", answer: "80" },
-    { prompt: "When does $200 \\times 0.9^t$ fall below 150? (whole t)", answer: "t = 3" },
+    {
+      prompt: "(0, 5) and (1, 15): b?",
+      answer: "3",
+      vary: (r) => {
+        const [a, b] = [r.int(2, 9), r.int(2, 6)];
+        return { prompt: `${pt(0, a)} and ${pt(1, a * b)}: b?`, answer: `${b}` };
+      },
+    },
+    {
+      prompt: "b = 1.2 means…",
+      answer: "20% growth",
+      vary: (r) => {
+        const b = r.pick([1.05, 1.1, 1.15, 1.3, 1.5, 0.9, 0.8, 0.95, 0.75]);
+        const p = round(Math.abs(b - 1) * 100, 0);
+        return { prompt: `b = ${tn(b)} means…`, answer: `${p}% ${b > 1 ? "growth" : "decay"}` };
+      },
+    },
+    {
+      prompt: "Start value of $P = 80 \\times 1.1^t$?",
+      answer: "80",
+      vary: (r) => {
+        const [a, b] = [10 * r.int(2, 50), r.pick([1.05, 1.1, 1.2, 0.9, 0.8, 1.5])];
+        return { prompt: `Start value of $P = ${a} \\times ${b}^t$?`, answer: `${a}` };
+      },
+    },
+    {
+      prompt: "When does $200 \\times 0.9^t$ fall below 150? (whole t)",
+      answer: "t = 3",
+      vary: (r) => {
+        const [a, b, f] = [
+          100 * r.int(1, 10),
+          r.pick([0.8, 0.85, 0.9, 0.95]),
+          r.pick([0.5, 0.6, 0.75]),
+        ];
+        const c = a * f;
+        let t = 0;
+        while (a * b ** t >= c) t++;
+        if (t < 2 || Math.abs(a * b ** t - c) < 0.5 || Math.abs(a * b ** (t - 1) - c) < 0.5)
+          reject();
+        return {
+          prompt: `When does $${a} \\times ${b}^t$ fall below ${tn(c)}? (whole t)`,
+          answer: `t = ${t}`,
+        };
+      },
+    },
   ],
   contexts: [
     {
@@ -511,11 +794,50 @@ const gradients: TeachPlan = {
     answer: "−5 °C per minute",
   },
   change: [
-    { prompt: "Through (1, 0) and (4, 6)?", answer: "2" },
-    { prompt: "(0, 2) and (2, 10)?", changed: "Steeper.", answer: "4" },
-    { prompt: "(1, 6) and (3, 2)?", changed: "Falling.", answer: "−2" },
-    { prompt: "(2, 3) and (6, 5)?", changed: "Gentle.", answer: "0.5" },
-    { prompt: "(0, 4) and (5, 4)?", changed: "Flat.", answer: "0" },
+    {
+      prompt: "Through (1, 0) and (4, 6)?",
+      answer: "2",
+      vary: (r) => {
+        const [x1, d, m, y1] = [r.int(0, 4), r.int(1, 4), r.int(1, 5), r.int(0, 6)];
+        return { prompt: `Through ${pt(x1, y1)} and ${pt(x1 + d, y1 + m * d)}?`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "(0, 2) and (2, 10)?",
+      changed: "Steeper.",
+      answer: "4",
+      vary: (r) => {
+        const [y1, d, m] = [r.int(0, 6), r.int(1, 4), r.int(2, 6)];
+        return { prompt: `Through ${pt(0, y1)} and ${pt(d, y1 + m * d)}?`, answer: `${m}` };
+      },
+    },
+    {
+      prompt: "(1, 6) and (3, 2)?",
+      changed: "Falling.",
+      answer: "−2",
+      vary: (r) => {
+        const [x1, d, m, y2] = [r.int(0, 4), r.int(1, 4), r.int(1, 5), r.int(0, 6)];
+        return { prompt: `Through ${pt(x1, y2 + m * d)} and ${pt(x1 + d, y2)}?`, answer: tn(-m) };
+      },
+    },
+    {
+      prompt: "(2, 3) and (6, 5)?",
+      changed: "Gentle.",
+      answer: "0.5",
+      vary: (r) => {
+        const [x1, y1, d] = [r.int(0, 5), r.int(0, 6), r.int(1, 4)];
+        return { prompt: `Through ${pt(x1, y1)} and ${pt(x1 + 2 * d, y1 + d)}?`, answer: "0.5" };
+      },
+    },
+    {
+      prompt: "(0, 4) and (5, 4)?",
+      changed: "Flat.",
+      answer: "0",
+      vary: (r) => {
+        const [x1, d, y] = [r.int(0, 5), r.int(1, 6), r.int(1, 9)];
+        return { prompt: `Through ${pt(x1, y)} and ${pt(x1 + d, y)}?`, answer: "0" };
+      },
+    },
   ],
   unknown: [
     { prompt: "A line joining two points on a curve is a…", answer: "Chord" },
@@ -622,11 +944,50 @@ const areas: TeachPlan = {
     answer: "1650 m",
   },
   change: [
-    { prompt: "Width 1, heights 0, 1, 4?", answer: "3" },
-    { prompt: "Width 2, heights 0, 4, 16?", changed: "Wider.", answer: "24" },
-    { prompt: "Width 1, heights 2, 2, 2?", changed: "Flat.", answer: "4" },
-    { prompt: "Width 2, heights 1, 3, 7?", changed: "New.", answer: "14" },
-    { prompt: "Width 1, heights 5, 3, 1?", changed: "Falling.", answer: "6" },
+    {
+      prompt: "Width 1, heights 0, 1, 4?",
+      answer: "3",
+      vary: (r) => {
+        const [a, b, c] = [r.int(0, 9), r.int(0, 9), r.int(0, 9)];
+        return { prompt: `Width 1, heights ${a}, ${b}, ${c}?`, answer: tn((a + 2 * b + c) / 2) };
+      },
+    },
+    {
+      prompt: "Width 2, heights 0, 4, 16?",
+      changed: "Wider.",
+      answer: "24",
+      vary: (r) => {
+        const [a, b, c] = [r.int(0, 9), r.int(0, 9), r.int(0, 16)];
+        return { prompt: `Width 2, heights ${a}, ${b}, ${c}?`, answer: `${a + 2 * b + c}` };
+      },
+    },
+    {
+      prompt: "Width 1, heights 2, 2, 2?",
+      changed: "Flat.",
+      answer: "4",
+      vary: (r) => {
+        const [w, h] = [r.int(1, 4), r.int(1, 9)];
+        return { prompt: `Width ${w}, heights ${h}, ${h}, ${h}?`, answer: `${2 * w * h}` };
+      },
+    },
+    {
+      prompt: "Width 2, heights 1, 3, 7?",
+      changed: "New.",
+      answer: "14",
+      vary: (r) => {
+        const [a, b, c] = draw(r, range(0, 12), 3, (p, q, s) => p < q && q < s);
+        return { prompt: `Width 2, heights ${a}, ${b}, ${c}?`, answer: `${a + 2 * b + c}` };
+      },
+    },
+    {
+      prompt: "Width 1, heights 5, 3, 1?",
+      changed: "Falling.",
+      answer: "6",
+      vary: (r) => {
+        const [c, b, a] = draw(r, range(0, 12), 3, (p, q, s) => p < q && q < s);
+        return { prompt: `Width 1, heights ${a}, ${b}, ${c}?`, answer: tn((a + 2 * b + c) / 2) };
+      },
+    },
   ],
   unknown: [
     { prompt: "For a curve bending upwards, trapezia…", answer: "Overestimate" },
@@ -738,11 +1099,53 @@ const velocityTime: TeachPlan = {
     answer: "−1.5 m/s²; 48 m",
   },
   change: [
-    { prompt: "Steady 15 m/s for 10 s?", answer: "150 m" },
-    { prompt: "0 to 20 m/s over 10 s?", changed: "Speeding up.", answer: "100 m" },
-    { prompt: "10 to 20 m/s over 10 s?", changed: "Not from 0.", answer: "150 m" },
-    { prompt: "The whole journey (0–10 up, 20 s steady)?", changed: "All.", answer: "500 m" },
-    { prompt: "20 to 0 m/s over 5 s?", changed: "Stopping.", answer: "50 m" },
+    {
+      prompt: "Steady 15 m/s for 10 s?",
+      answer: "150 m",
+      vary: (r) => {
+        const [v, t] = [r.int(2, 30), r.int(2, 20)];
+        return { prompt: `Steady ${v} m/s for ${t} s?`, answer: `${v * t} m` };
+      },
+    },
+    {
+      prompt: "0 to 20 m/s over 10 s?",
+      changed: "Speeding up.",
+      answer: "100 m",
+      vary: (r) => {
+        const [v, t] = [2 * r.int(2, 15), r.int(2, 20)];
+        return { prompt: `0 to ${v} m/s over ${t} s?`, answer: `${(v * t) / 2} m` };
+      },
+    },
+    {
+      prompt: "10 to 20 m/s over 10 s?",
+      changed: "Not from 0.",
+      answer: "150 m",
+      vary: (r) => {
+        const [u, v, t] = [r.int(2, 15), r.int(16, 30), 2 * r.int(1, 10)];
+        return { prompt: `${u} to ${v} m/s over ${t} s?`, answer: `${((u + v) * t) / 2} m` };
+      },
+    },
+    {
+      prompt: "The whole journey (0–10 up, 20 s steady)?",
+      changed: "All.",
+      answer: "500 m",
+      vary: (r) => {
+        const [v, t1, t2] = [2 * r.int(2, 15), r.int(2, 15), r.int(5, 30)];
+        return {
+          prompt: `The whole journey (0 to ${v} m/s in ${t1} s, then ${t2} s steady)?`,
+          answer: `${tn((v * t1) / 2 + v * t2)} m`,
+        };
+      },
+    },
+    {
+      prompt: "20 to 0 m/s over 5 s?",
+      changed: "Stopping.",
+      answer: "50 m",
+      vary: (r) => {
+        const [v, t] = [2 * r.int(2, 15), r.int(2, 12)];
+        return { prompt: `${v} to 0 m/s over ${t} s?`, answer: `${(v * t) / 2} m` };
+      },
+    },
   ],
   unknown: [
     { prompt: "Gradient of a velocity–time graph:", answer: "Acceleration" },

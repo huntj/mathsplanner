@@ -2,6 +2,7 @@
 // choosing a method, trigonometry and Pythagoras in 3D, and area = ½ab sin C. Each opens with the
 // pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, fixed, range, reject, draw } from "./vary.ts";
 
 const sineRule: TeachPlan = {
   lesson: "gh-trigonometry/sine-rule",
@@ -86,7 +87,14 @@ const sineRule: TeachPlan = {
     answer: "8.49 m",
   },
   change: [
-    { prompt: "Side c is opposite…", answer: "Angle C" },
+    {
+      prompt: "Side c is opposite…",
+      answer: "Angle C",
+      vary: (r) => {
+        const s = r.pick(["a", "b", "p", "q", "x", "y"]);
+        return { prompt: `Side ${s} is opposite…`, answer: `Angle ${s.toUpperCase()}` };
+      },
+    },
     { prompt: "Given A, B, a: find…", changed: "Two angles.", answer: "b, by the sine rule" },
     { prompt: "Given a, b, B: find…", changed: "Angle.", answer: "A, by the sine rule" },
     {
@@ -210,11 +218,84 @@ const cosineRule: TeachPlan = {
     answer: "18.1 m",
   },
   change: [
-    { prompt: "Sides 4, 5, 7: angle opposite 7?", answer: "101.5°" },
-    { prompt: "Sides 5, 6, 7?", changed: "5 and 6.", answer: "78.5°" },
-    { prompt: "Sides 5, 5, 5?", changed: "Equilateral.", answer: "60°" },
-    { prompt: "Sides 3, 5, 7?", changed: "3.", answer: "120°" },
-    { prompt: "Sides 3, 4, 5, opposite 5?", changed: "3-4-5.", answer: "90°" },
+    {
+      prompt: "Sides 4, 5, 7: angle opposite 7?",
+      answer: "101.5°",
+      vary: (r) => {
+        const [a, b, c] = draw(r, range(2, 12), 3, (p, q, s) => p < q && q < s && p + q > s);
+        const t = (Math.acos((a * a + b * b - c * c) / (2 * a * b)) * 180) / Math.PI;
+        return {
+          prompt: `Sides ${a}, ${b}, ${c}: angle opposite ${c}?`,
+          answer: `${fixed(t, 1).replace(/\.0$/, "")}°`,
+        };
+      },
+    },
+    {
+      prompt: "Sides 5, 6, 7?",
+      changed: "5 and 6.",
+      answer: "78.5°",
+      vary: (r) => {
+        const [a, b, c] = draw(
+          r,
+          range(3, 15),
+          3,
+          (p, q, s) => p < q && q < s && p + q > s && p * p + q * q > s * s,
+        );
+        const t = (Math.acos((a * a + b * b - c * c) / (2 * a * b)) * 180) / Math.PI;
+        return {
+          prompt: `Sides ${a}, ${b}, ${c}: angle opposite ${c}?`,
+          answer: `${fixed(t, 1).replace(/\.0$/, "")}°`,
+        };
+      },
+    },
+    {
+      prompt: "Sides 5, 5, 5?",
+      changed: "Equilateral.",
+      answer: "60°",
+      vary: (r) => {
+        const s = r.int(2, 15);
+        return { prompt: `Sides ${s}, ${s}, ${s}: angle opposite ${s}?`, answer: "60°" };
+      },
+    },
+    {
+      prompt: "Sides 3, 5, 7?",
+      changed: "3.",
+      answer: "120°",
+      vary: (r) => {
+        const [a, b, c] = draw(
+          r,
+          range(2, 12),
+          3,
+          (p, q, s) => p < q && q < s && p + q > s && p * p + q * q < s * s,
+        );
+        const t = (Math.acos((a * a + b * b - c * c) / (2 * a * b)) * 180) / Math.PI;
+        return {
+          prompt: `Sides ${a}, ${b}, ${c}: angle opposite ${c}?`,
+          answer: `${fixed(t, 1).replace(/\.0$/, "")}°`,
+        };
+      },
+    },
+    {
+      prompt: "Sides 3, 4, 5, opposite 5?",
+      changed: "3-4-5.",
+      answer: "90°",
+      vary: (r) => {
+        const [[a, b, c], k] = [
+          r.pick([
+            [3, 4, 5],
+            [6, 8, 10],
+            [9, 12, 15],
+            [5, 12, 13],
+            [8, 15, 17],
+            [12, 16, 20],
+            [7, 24, 25],
+            [10, 24, 26],
+          ] as const),
+          1,
+        ];
+        return { prompt: `Sides ${k * a}, ${k * b}, ${k * c}, opposite ${k * c}?`, answer: "90°" };
+      },
+    },
   ],
   unknown: [
     { prompt: "Cosine rule for a side needs…", answer: "Two sides and the included angle" },
@@ -451,11 +532,81 @@ const trig3d: TeachPlan = {
     answer: "25.1°",
   },
   change: [
-    { prompt: "4 × 3 base, height 12: angle?", answer: "67.4°" },
-    { prompt: "Height 5?", changed: "Shorter.", answer: "45°" },
-    { prompt: "6 × 8 base, height 5?", changed: "Wider.", answer: "26.6°" },
-    { prompt: "2 × 2 base, height 2?", changed: "A cube.", answer: "35.3°" },
-    { prompt: "4 × 3 base, height 10?", changed: "10.", answer: "63.4°" },
+    {
+      prompt: "4 × 3 base, height 12: angle?",
+      answer: "67.4°",
+      vary: (r) => {
+        const [a, b, h] = [r.int(2, 9), r.int(2, 9), r.int(2, 15)];
+        const t = (Math.atan(h / Math.hypot(a, b)) * 180) / Math.PI;
+        return {
+          prompt: `${a} × ${b} base, height ${h}: angle?`,
+          answer: `${fixed(t, 1).replace(/\.0$/, "")}°`,
+        };
+      },
+    },
+    {
+      prompt: "Height 5?",
+      changed: "Shorter.",
+      answer: "45°",
+      vary: (r) => {
+        const [[a, b, d], h] = [
+          r.pick([
+            [3, 4, 5],
+            [6, 8, 10],
+            [5, 12, 13],
+            [8, 15, 17],
+          ] as const),
+          r.int(2, 15),
+        ];
+        const t = (Math.atan(h / d) * 180) / Math.PI;
+        return {
+          prompt: `${a} × ${b} base, height ${h}: angle?`,
+          answer: `${fixed(t, 1).replace(/\.0$/, "")}°`,
+        };
+      },
+    },
+    {
+      prompt: "6 × 8 base, height 5?",
+      changed: "Wider.",
+      answer: "26.6°",
+      vary: (r) => {
+        const [a, b, h] = [r.int(2, 12), r.int(2, 12), r.int(2, 12)];
+        const t = (Math.atan(h / Math.hypot(a, b)) * 180) / Math.PI;
+        return {
+          prompt: `${a} × ${b} base, height ${h}: angle?`,
+          answer: `${fixed(t, 1).replace(/\.0$/, "")}°`,
+        };
+      },
+    },
+    {
+      prompt: "2 × 2 base, height 2?",
+      changed: "A cube.",
+      answer: "35.3°",
+      vary: (r) => {
+        const s = r.int(3, 12);
+        return { prompt: `${s} × ${s} base, height ${s}: angle?`, answer: "35.3°" };
+      },
+    },
+    {
+      prompt: "4 × 3 base, height 10?",
+      changed: "10.",
+      answer: "63.4°",
+      vary: (r) => {
+        const [[a, b, d], h] = [
+          r.pick([
+            [3, 4, 5],
+            [6, 8, 10],
+            [5, 12, 13],
+          ] as const),
+          r.int(2, 20),
+        ];
+        const t = (Math.atan(h / d) * 180) / Math.PI;
+        return {
+          prompt: `${b} × ${a} base, height ${h}: angle?`,
+          answer: `${fixed(t, 1).replace(/\.0$/, "")}°`,
+        };
+      },
+    },
   ],
   unknown: [
     { prompt: "First step in a 3D problem?", answer: "Find a right-angled triangle" },
@@ -561,17 +712,129 @@ const pythagoras3d: TeachPlan = {
     answer: "7.07 m",
   },
   change: [
-    { prompt: "6 × 8 box: base diagonal?", answer: "10 cm" },
-    { prompt: "6 × 8 × 10: long diagonal, 3 s.f.?", changed: "3D.", answer: "14.1 cm" },
-    { prompt: "As a surd?", changed: "Exact.", answer: "$10\\sqrt2$ cm" },
-    { prompt: "6 × 8 × 24?", changed: "Taller.", answer: "26 cm" },
-    { prompt: "5 × 5 × 5?", changed: "Cube.", answer: "$5\\sqrt3$ cm" },
+    {
+      prompt: "6 × 8 box: base diagonal?",
+      answer: "10 cm",
+      vary: (r) => {
+        const [[a, b, c], k] = [
+          r.pick([
+            [3, 4, 5],
+            [6, 8, 10],
+            [9, 12, 15],
+            [5, 12, 13],
+            [8, 15, 17],
+            [12, 16, 20],
+            [7, 24, 25],
+            [10, 24, 26],
+          ] as const),
+          1,
+        ];
+        return { prompt: `${k * a} × ${k * b} box: base diagonal?`, answer: `${k * c} cm` };
+      },
+    },
+    {
+      prompt: "6 × 8 × 10: long diagonal, 3 s.f.?",
+      changed: "3D.",
+      answer: "14.1 cm",
+      vary: (r) => {
+        const [a, b, c] = draw(
+          r,
+          range(2, 15),
+          3,
+          (p, q, s) => p < q && q < s && !Number.isInteger(Math.sqrt(p * p + q * q + s * s)),
+        );
+        return {
+          prompt: `${a} × ${b} × ${c}: long diagonal, 3 s.f.?`,
+          answer: `${Math.sqrt(a * a + b * b + c * c).toPrecision(3)} cm`,
+        };
+      },
+    },
+    {
+      prompt: "As a surd?",
+      changed: "Exact.",
+      answer: "$10\\sqrt2$ cm",
+      vary: (r) => {
+        const [a, b, c] = draw(r, range(1, 12), 3, (p, q, s) => p < q && q < s);
+        const n = a * a + b * b + c * c;
+        let k = 1;
+        for (let i = 2; i * i <= n; i++) if (n % (i * i) === 0) k = i;
+        if (k === 1 || Number.isInteger(Math.sqrt(n))) reject();
+        return {
+          prompt: `${a} × ${b} × ${c}: long diagonal as a surd?`,
+          answer: `$${k}\\sqrt{${n / (k * k)}}$ cm`,
+        };
+      },
+    },
+    {
+      prompt: "6 × 8 × 24?",
+      changed: "Taller.",
+      answer: "26 cm",
+      vary: (r) => {
+        const [a, b, c, d] = r.pick([
+          [1, 2, 2, 3],
+          [2, 3, 6, 7],
+          [1, 4, 8, 9],
+          [4, 4, 7, 9],
+          [2, 6, 9, 11],
+          [6, 6, 7, 11],
+          [3, 4, 12, 13],
+          [2, 5, 14, 15],
+          [2, 10, 11, 15],
+          [4, 6, 12, 14],
+          [6, 8, 24, 26],
+        ] as const);
+        return { prompt: `${a} × ${b} × ${c}: long diagonal?`, answer: `${d} cm` };
+      },
+    },
+    {
+      prompt: "5 × 5 × 5?",
+      changed: "Cube.",
+      answer: "$5\\sqrt3$ cm",
+      vary: (r) => {
+        const s = r.int(2, 12);
+        return { prompt: `${s} × ${s} × ${s}: long diagonal?`, answer: `$${s}\\sqrt3$ cm` };
+      },
+    },
   ],
   unknown: [
     { prompt: "$d = \\sqrt{a^2 + b^2 + c^2}$ gives…", answer: "The long diagonal" },
-    { prompt: "Long diagonal 13, base 3 × 4. Height?", answer: "12" },
+    {
+      prompt: "Long diagonal 13, base 3 × 4. Height?",
+      answer: "12",
+      vary: (r) => {
+        const [a, b, c, d] = r.pick([
+          [1, 2, 2, 3],
+          [2, 3, 6, 7],
+          [1, 4, 8, 9],
+          [4, 4, 7, 9],
+          [2, 6, 9, 11],
+          [6, 6, 7, 11],
+          [3, 4, 12, 13],
+          [2, 5, 14, 15],
+          [2, 10, 11, 15],
+          [4, 6, 12, 14],
+        ] as const);
+        return { prompt: `Long diagonal ${d}, base ${a} × ${b}. Height?`, answer: `${c}` };
+      },
+    },
     { prompt: "Does the order of a, b, c matter?", answer: "No" },
-    { prompt: "Long diagonal of a 2 × 2 × 1 box?", answer: "3" },
+    {
+      prompt: "Long diagonal of a 2 × 2 × 1 box?",
+      answer: "3",
+      vary: (r) => {
+        const [a, b, c, d] = r.pick([
+          [1, 2, 2, 3],
+          [2, 3, 6, 7],
+          [1, 4, 8, 9],
+          [4, 4, 7, 9],
+          [2, 6, 9, 11],
+          [6, 6, 7, 11],
+          [3, 4, 12, 13],
+          [2, 10, 11, 15],
+        ] as const);
+        return { prompt: `Long diagonal of a ${c} × ${b} × ${a} box?`, answer: `${d}` };
+      },
+    },
   ],
   contexts: [
     {
@@ -673,17 +936,88 @@ const areaSine: TeachPlan = {
     answer: "17.3 m²",
   },
   change: [
-    { prompt: "Sides 9, 6, 50°: area?", answer: "20.7" },
-    { prompt: "Sides 9, 6, 130°?", changed: "Obtuse.", answer: "20.7" },
-    { prompt: "Sides 10, 6, 90°?", changed: "Right angle.", answer: "30" },
-    { prompt: "Sides 10, 7, 35°?", changed: "New.", answer: "20.1" },
-    { prompt: "Sides 9, 6, 30°?", changed: "30°.", answer: "13.5" },
+    {
+      prompt: "Sides 9, 6, 50°: area?",
+      answer: "20.7",
+      vary: (r) => {
+        const [a, b, t] = [r.int(4, 15), r.int(3, 12), r.int(20, 80)];
+        return {
+          prompt: `Sides ${a}, ${b}, ${t}°: area?`,
+          answer: ((a * b * Math.sin((t * Math.PI) / 180)) / 2).toPrecision(3),
+        };
+      },
+    },
+    {
+      prompt: "Sides 9, 6, 130°?",
+      changed: "Obtuse.",
+      answer: "20.7",
+      vary: (r) => {
+        const [a, b, t] = [r.int(4, 15), r.int(3, 12), r.int(100, 160)];
+        return {
+          prompt: `Sides ${a}, ${b}, ${t}°: area?`,
+          answer: ((a * b * Math.sin((t * Math.PI) / 180)) / 2).toPrecision(3),
+        };
+      },
+    },
+    {
+      prompt: "Sides 10, 6, 90°?",
+      changed: "Right angle.",
+      answer: "30",
+      vary: (r) => {
+        const [a, b] = [r.int(3, 15), r.int(2, 12)];
+        return { prompt: `Sides ${a}, ${b}, 90°: area?`, answer: tn((a * b) / 2) };
+      },
+    },
+    {
+      prompt: "Sides 10, 7, 35°?",
+      changed: "New.",
+      answer: "20.1",
+      vary: (r) => {
+        const [a, b, t] = [r.int(4, 15), r.int(3, 12), r.int(20, 80)];
+        return {
+          prompt: `Sides ${a}, ${b}, ${t}°: area?`,
+          answer: ((a * b * Math.sin((t * Math.PI) / 180)) / 2).toPrecision(3),
+        };
+      },
+    },
+    {
+      prompt: "Sides 9, 6, 30°?",
+      changed: "30°.",
+      answer: "13.5",
+      vary: (r) => {
+        const [a, b] = [r.int(3, 15), r.int(2, 12)];
+        return { prompt: `Sides ${a}, ${b}, 30°: area?`, answer: tn((a * b) / 4) };
+      },
+    },
   ],
   unknown: [
     { prompt: "The angle in $\\frac12 ab \\sin C$ is…", answer: "Between a and b" },
     { prompt: "Why do 50° and 130° give the same area?", answer: "$\\sin 50° = \\sin 130°$" },
-    { prompt: "Area 12, sides 6 and 8. sin C?", answer: "0.5" },
-    { prompt: "An equilateral triangle, side 12: area, 3 s.f.?", answer: "62.4" },
+    {
+      prompt: "Area 12, sides 6 and 8. sin C?",
+      answer: "0.5",
+      vary: (r) => {
+        const [a, b, s] = [
+          r.int(2, 12),
+          r.int(2, 12),
+          r.pick([0.5, 0.25, 0.75, 0.2, 0.4, 0.6, 0.8]),
+        ];
+        const area = (a * b * s) / 2;
+        if (!Number.isInteger(area)) reject();
+        return { prompt: `Area ${area}, sides ${a} and ${b}. sin C?`, answer: tn(s) };
+      },
+    },
+    {
+      prompt: "An equilateral triangle, side 12: area, 3 s.f.?",
+      answer: "62.4",
+      vary: (r) => {
+        const s = r.int(2, 20);
+        return {
+          prompt: `An equilateral triangle, side ${s}: area, 3 s.f.?`,
+          answer: ((Math.sqrt(3) / 4) * s * s).toPrecision(3),
+        };
+      },
+    },
   ],
   contexts: [
     {

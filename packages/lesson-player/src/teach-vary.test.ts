@@ -99,6 +99,12 @@ describe("more like this", () => {
     ["gh-equations/", 0.65],
     ["gh-quadratics/", 0.8],
     ["gh-sequences/", 0.7],
+    ["gh-graphs/", 0.6],
+    ["gh-transformations/", 0.65],
+    ["gh-circles/", 0.6],
+    ["gh-trigonometry/", 0.4],
+    ["gh-data/", 0.3],
+    ["gh-probability/", 0.05],
   ] as const)("covers the variation questions in %s lessons", (year, share) => {
     const inYear = ITEMS.filter(({ lesson }) => lesson.startsWith(year));
     const varied = inYear.filter(({ item }) => item.vary);

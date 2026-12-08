@@ -1,6 +1,7 @@
 // Teacher plans for GCSE Higher, Histograms and box plots: unequal-width histograms, cumulative
 // frequency, quartiles and box plots. Each opens with the pupil lesson's real-world problem.
 import type { TeachPlan } from "./teach-plan.ts";
+import { tn, round, fixed, range, draw } from "./vary.ts";
 import type { Picture } from "./types.ts";
 
 const HOMEWORK: Picture = {
@@ -203,7 +204,15 @@ const cumulativeFrequency: TeachPlan = {
     { prompt: "48 at or below 165. Taller?", answer: "32" },
     { prompt: "At or below?", changed: "Below.", answer: "48" },
     { prompt: "30 at or below 160. Taller?", changed: "160.", answer: "50" },
-    { prompt: "Between 160 and 170 (30 and 66)?", changed: "Between.", answer: "36" },
+    {
+      prompt: "Between 160 and 170 (30 and 66)?",
+      changed: "Between.",
+      answer: "36",
+      vary: (r) => {
+        const [h, w, a, d] = [5 * r.int(30, 34), r.pick([5, 10, 20]), r.int(5, 40), r.int(5, 40)];
+        return { prompt: `Between ${h} and ${h + w} (${a} and ${a + d})?`, answer: `${d}` };
+      },
+    },
     { prompt: "Taller than the tallest class?", changed: "End.", answer: "0" },
   ],
   unknown: [
@@ -309,16 +318,69 @@ const quartiles: TeachPlan = {
     answer: "15 hours",
   },
   change: [
-    { prompt: "Q1 = 155.5, Q3 = 168.3: IQR?", answer: "12.8 cm" },
-    { prompt: "Q1 = 24, Q3 = 39?", changed: "Hours.", answer: "15" },
-    { prompt: "Q1 = 24, Q3 = 39, max 80?", changed: "A max.", answer: "15" },
-    { prompt: "Q1 = 2.5, Q3 = 4.1?", changed: "Decimals.", answer: "1.6" },
-    { prompt: "Q1 = 30, Q3 = 30?", changed: "Equal.", answer: "0" },
+    {
+      prompt: "Q1 = 155.5, Q3 = 168.3: IQR?",
+      answer: "12.8 cm",
+      vary: (r) => {
+        const [q1, d] = [r.int(1400, 1650) / 10, r.int(50, 200) / 10];
+        return {
+          prompt: `Q1 = ${tn(q1)}, Q3 = ${tn(round(q1 + d, 1))}: IQR?`,
+          answer: `${fixed(d, 1)} cm`,
+        };
+      },
+    },
+    {
+      prompt: "Q1 = 24, Q3 = 39?",
+      changed: "Hours.",
+      answer: "15",
+      vary: (r) => {
+        const [q1, d] = [r.int(10, 60), r.int(5, 30)];
+        return { prompt: `Q1 = ${q1}, Q3 = ${q1 + d}: IQR?`, answer: `${d}` };
+      },
+    },
+    {
+      prompt: "Q1 = 24, Q3 = 39, max 80?",
+      changed: "A max.",
+      answer: "15",
+      vary: (r) => {
+        const [q1, d, m] = [r.int(10, 60), r.int(5, 30), r.int(20, 60)];
+        return { prompt: `Q1 = ${q1}, Q3 = ${q1 + d}, max ${q1 + d + m}: IQR?`, answer: `${d}` };
+      },
+    },
+    {
+      prompt: "Q1 = 2.5, Q3 = 4.1?",
+      changed: "Decimals.",
+      answer: "1.6",
+      vary: (r) => {
+        const [q1, d] = [r.int(10, 60) / 10, r.int(5, 30) / 10];
+        return {
+          prompt: `Q1 = ${tn(q1)}, Q3 = ${tn(round(q1 + d, 1))}: IQR?`,
+          answer: fixed(d, 1),
+        };
+      },
+    },
+    {
+      prompt: "Q1 = 30, Q3 = 30?",
+      changed: "Equal.",
+      answer: "0",
+      vary: (r) => {
+        const q = r.int(5, 90);
+        return { prompt: `Q1 = ${q}, Q3 = ${q}: IQR?`, answer: "0" };
+      },
+    },
   ],
   unknown: [
     { prompt: "IQR measures…", answer: "The spread of the middle half" },
     { prompt: "Why is IQR better than range with outliers?", answer: "It ignores the extremes" },
-    { prompt: "Median 50, IQR 10, Q1 = 44. Q3?", answer: "54" },
+    {
+      prompt: "Median 50, IQR 10, Q1 = 44. Q3?",
+      answer: "54",
+      vary: (r) => {
+        const [q1, d] = [r.int(10, 80), r.int(4, 30)];
+        const m = q1 + r.int(1, d - 1);
+        return { prompt: `Median ${m}, IQR ${d}, Q1 = ${q1}. Q3?`, answer: `${q1 + d}` };
+      },
+    },
     { prompt: "Q3 read at what fraction of the total?", answer: "$\\frac34$" },
   ],
   contexts: [
@@ -428,18 +490,61 @@ const boxPlots: TeachPlan = {
     answer: "X quicker on average; Y more consistent",
   },
   change: [
-    { prompt: "Medians 38 v 35: higher on average?", answer: "A: higher median" },
+    {
+      prompt: "Medians 38 v 35: higher on average?",
+      answer: "A: higher median",
+      vary: (r) => {
+        const [a, b] = draw(r, range(10, 60), 2);
+        return {
+          prompt: `Medians ${a} v ${b}: higher on average?`,
+          answer: `${a > b ? "A" : "B"}: higher median`,
+        };
+      },
+    },
     {
       prompt: "IQRs 15 v 15: more consistent?",
       changed: "Spread.",
       answer: "The same: equal IQRs",
+      vary: (r) => {
+        const a = r.int(4, 30);
+        return { prompt: `IQRs ${a} v ${a}: more consistent?`, answer: "The same: equal IQRs" };
+      },
     },
-    { prompt: "IQRs 10 v 15?", changed: "A smaller.", answer: "A: smaller IQR" },
-    { prompt: "Medians 35 v 38?", changed: "Swapped.", answer: "B: higher median" },
+    {
+      prompt: "IQRs 10 v 15?",
+      changed: "A smaller.",
+      answer: "A: smaller IQR",
+      vary: (r) => {
+        const [a, b] = draw(r, range(4, 30), 2);
+        return {
+          prompt: `IQRs ${a} v ${b}: more consistent?`,
+          answer: `${a < b ? "A" : "B"}: smaller IQR`,
+        };
+      },
+    },
+    {
+      prompt: "Medians 35 v 38?",
+      changed: "Swapped.",
+      answer: "B: higher median",
+      vary: (r) => {
+        const [a, d] = [r.int(10, 60), r.int(1, 5)];
+        return {
+          prompt: `Medians ${a} v ${a + d}: higher on average?`,
+          answer: "B: higher median",
+        };
+      },
+    },
     {
       prompt: "Times: medians 12 v 14 (lower better)?",
       changed: "Times.",
       answer: "A: lower is better",
+      vary: (r) => {
+        const [a, b] = draw(r, range(8, 40), 2);
+        return {
+          prompt: `Times: medians ${a} v ${b} (lower better)?`,
+          answer: `${a < b ? "A" : "B"}: lower is better`,
+        };
+      },
     },
   ],
   unknown: [
