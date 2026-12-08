@@ -57,7 +57,13 @@ export function copiesOf(
     let best = 0;
     let bestScore = Infinity;
     pool.forEach((c, i) => {
-      const score = numbersOf(c).reduce((s, n) => s + (used.get(n) ?? 0), 0);
+      // A number repeated within the copy counts as reused, as if from another copy.
+      const seen = new Map<string, number>();
+      const score = numbersOf(c).reduce((s, n) => {
+        const k = (used.get(n) ?? 0) + (seen.get(n) ?? 0);
+        seen.set(n, (seen.get(n) ?? 0) + 1);
+        return s + k;
+      }, 0);
       if (score < bestScore) [best, bestScore] = [i, score];
     });
     const [chosen] = pool.splice(best, 1);
@@ -77,10 +83,13 @@ const keyOf = (c: { prompt: Words; picture?: Picture }) => {
   return c.picture ? `${words}|${JSON.stringify(c.picture)}` : words;
 };
 
-/** The numbers in a question, each once; for a picture, those in its answer stand in. */
+/**
+ * The numbers in a question, a repeat listed again, so "5 left, 5 up" isn't chosen for using
+ * fewer numbers. For a picture, those in its answer stand in.
+ */
 const numbersOf = (c: Copy) => {
   const text = c.picture ? `${c.prompt} ${c.answer}` : c.prompt;
-  return [...new Set(text.match(/\d+(?:\.\d+)?/g) ?? [])];
+  return text.match(/\d+(?:\.\d+)?/g) ?? [];
 };
 
 /** A number without floating-point dust: 0.1 + 0.2 prints as 0.3. */
