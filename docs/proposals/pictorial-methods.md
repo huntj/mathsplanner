@@ -1,6 +1,6 @@
 # Proposal: pictures that show the method
 
-Status: **draft for the owner's review**, 11 December 2026. Nothing is built yet. A
+Status: **agreed on 15 December 2026**, with the owner's answers below. Nothing is built yet. A
 [sketch page](https://claude.ai/artifact/GuEY5KE4xJ6rLbt5XvRuZy) shows seven of the pictures,
 step by step, as a class would see them: column adding and subtracting, the bus stop, the grid
 with arrows, the bar model, the double number line and completing the square.
@@ -30,7 +30,27 @@ This proposal has five parts:
    digits, carries and answer. A picture can't disagree with its working, and "More like this"
    can redraw it with new numbers.
 4. **Where each picture goes**, unit by unit, Year 7 to GCSE Higher.
-5. **A build plan in six phases**, each a set of small PRs.
+5. **A build plan in eight phases**, each a set of small PRs: teacher plans first, then the pupil
+   lessons, then pictures pupils answer in.
+
+The owner also asked for one change to display questions: **Just the maths**, a switch that shows
+each question as the bare calculation, without the story around it (see "Just the maths" below).
+
+## Decided with the owner
+
+- **Expanding brackets: grid first.** The grid is the method. The numbered arrows are drawn over
+  the brackets, in the colours of the boxes they fill, so pupils see the arrows as a shorthand for
+  the grid.
+- **Division: the bus stop only, for now.** Long division can come later if it is wanted.
+- **Subtraction: exchange by crossing out**, the decomposition method most pupils learn in primary
+  school.
+- **Teacher plans first.** Every picture goes into the teacher plans (phases 2 to 6) before the
+  pupil lessons (phase 7).
+- **Interactive versions: yes.** Pupils answer in the pictures (phase 8).
+- **Formula triangles stay, for now.** Speed, density and pressure keep the formula triangle, drawn
+  as a picture, with the double number line beside it as the meaning behind it.
+- **Just the maths** for display questions goes in the build plan as phase 1, since it is quick to
+  start and stands alone.
 
 ## Why
 
@@ -132,7 +152,7 @@ The column method for adding and subtracting, short and long multiplication, and
 - **Multiplying:** short multiplication for one digit, and long multiplication with a row for each
   digit of the second number and a zero placeholder. The grid method for numbers sits beside it,
   as the link to expanding brackets.
-- **Dividing:** the bus stop. One click per digit: how many times it goes, then the remainder
+- **Dividing:** the bus stop only, for now. One click per digit: how many times it goes, then the remainder
   carried small to the next digit. For decimals, zeros are added after the point and the remainder
   carries on. When a remainder repeats, both are circled: the repeat makes a recurring decimal.
 
@@ -168,7 +188,8 @@ proportion: the bar model shows parts, the double number line shows scaling.
 - **Proportion:** 4 pens cost £3. Jumps of ×2 or ÷4 move along both lines together.
 - **Rates and unit pricing:** best buy by finding one unit, or a common amount.
 - **Speed, density and pressure:** distance on one line, time on the other, so the pupil sees
-  speed as the distance for one hour rather than a rule from a formula triangle.
+  speed as the distance for one hour. The formula triangle stays as the method for now (see the
+  table below); the double number line sits beside it to show why it works.
 - **Conversion:** miles and kilometres, pounds and euros.
 - **Ratio tables:** the same pairs in a table with arrows for ×2 and ÷4, for pupils who prefer it.
   It uses the same data, so a teacher can switch between the two.
@@ -232,24 +253,25 @@ equations (rearranging), GCSE Foundation formulae and equations, Higher function
 
 These are used in fewer units, but are the clearest way to show their method.
 
-| Picture                           | Shows                                                                                                                    | Where                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Factor tree and prime Venn        | Prime factors as a tree. For HCF and LCM, the primes go in a Venn diagram: HCF from the middle, LCM from all of it.      | Year 7 factors, GCSE Foundation factors, primes and listing                |
-| Fraction bars and fraction area   | Equivalent fractions as bars cut further. $\frac23 \times \frac34$ as an area. Dividing by a fraction as "how many fit". | Year 7 calculating (fractions, mixed numbers), Foundation FDP              |
-| Hundred square                    | Fractions, decimals and percentages as the same shading (exists as `grid`).                                              | Year 7 FDP, Year 8 percentages                                             |
-| Place value slider                | Digits moving across the columns when ×10, ÷10, and for standard form.                                                   | Year 7 place value, Year 8 standard form                                   |
-| Area and volume units             | 1 m² as a 100 by 100 grid of cm² squares, 1 cm³ as 1000 mm³: why the conversion is 10 000 and not 100.                   | Year 7 measures, Foundation measures                                       |
-| Squares on the sides              | Pythagoras as three squares on a right-angled triangle, the two small ones filling the big one.                          | Year 9, Foundation and Higher Pythagoras                                   |
-| Labelled triangle for trig        | Hypotenuse, opposite and adjacent named from the angle, each in its own colour, with the ratio's two sides picked out.   | Year 9 trigonometry, Foundation and Higher                                 |
-| The right triangle inside a solid | In 3D Pythagoras and trig, the triangle used drawn flat beside the cuboid.                                               | Higher Pythagoras and trigonometry                                         |
-| Scale factor grids                | A shape and its enlargement: lengths ×2, area ×4 as four copies, volume ×8 as eight.                                     | Year 9 similarity, Foundation congruence and similarity, Higher similarity |
-| Levelling bars                    | The mean as evening out: tall bars give to short ones until all are level.                                               | Year 7 averages                                                            |
-| Frequency tree to two-way table   | The same numbers in a tree and a table, so pupils move between them.                                                     | Year 8 data and probability, Foundation probability                        |
-| Histogram as area                 | Frequency is the bar's area: each bar split into squares worth one.                                                      | Higher histograms                                                          |
-| Pie chart from a bar              | A bar of all the data, bent into a circle: each part's share of 360°.                                                    | Year 7 and Foundation data                                                 |
-| Dot patterns for proof            | $2n$ as pairs, $2n + 1$ with one left over, so odd + odd makes pairs.                                                    | Foundation and Higher proof                                                |
-| Angle facts, marked               | Angle facts with each found angle drawn in as it is found, in the find colour.                                           | Year 7 and 8 angles, Foundation angles                                     |
-| Vectors on a grid                 | Each vector as an arrow, and a sum as one arrow after another.                                                           | Foundation and Higher vectors                                              |
+| Picture                           | Shows                                                                                                                                                     | Where                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Factor tree and prime Venn        | Prime factors as a tree. For HCF and LCM, the primes go in a Venn diagram: HCF from the middle, LCM from all of it.                                       | Year 7 factors, GCSE Foundation factors, primes and listing                |
+| Fraction bars and fraction area   | Equivalent fractions as bars cut further. $\frac23 \times \frac34$ as an area. Dividing by a fraction as "how many fit".                                  | Year 7 calculating (fractions, mixed numbers), Foundation FDP              |
+| Hundred square                    | Fractions, decimals and percentages as the same shading (exists as `grid`).                                                                               | Year 7 FDP, Year 8 percentages                                             |
+| Place value slider                | Digits moving across the columns when ×10, ÷10, and for standard form.                                                                                    | Year 7 place value, Year 8 standard form                                   |
+| Area and volume units             | 1 m² as a 100 by 100 grid of cm² squares, 1 cm³ as 1000 mm³: why the conversion is 10 000 and not 100.                                                    | Year 7 measures, Foundation measures                                       |
+| Squares on the sides              | Pythagoras as three squares on a right-angled triangle, the two small ones filling the big one.                                                           | Year 9, Foundation and Higher Pythagoras                                   |
+| Labelled triangle for trig        | Hypotenuse, opposite and adjacent named from the angle, each in its own colour, with the ratio's two sides picked out.                                    | Year 9 trigonometry, Foundation and Higher                                 |
+| The right triangle inside a solid | In 3D Pythagoras and trig, the triangle used drawn flat beside the cuboid.                                                                                | Higher Pythagoras and trigonometry                                         |
+| Scale factor grids                | A shape and its enlargement: lengths ×2, area ×4 as four copies, volume ×8 as eight.                                                                      | Year 9 similarity, Foundation congruence and similarity, Higher similarity |
+| Levelling bars                    | The mean as evening out: tall bars give to short ones until all are level.                                                                                | Year 7 averages                                                            |
+| Frequency tree to two-way table   | The same numbers in a tree and a table, so pupils move between them.                                                                                      | Year 8 data and probability, Foundation probability                        |
+| Histogram as area                 | Frequency is the bar's area: each bar split into squares worth one.                                                                                       | Higher histograms                                                          |
+| Pie chart from a bar              | A bar of all the data, bent into a circle: each part's share of 360°.                                                                                     | Year 7 and Foundation data                                                 |
+| Dot patterns for proof            | $2n$ as pairs, $2n + 1$ with one left over, so odd + odd makes pairs.                                                                                     | Foundation and Higher proof                                                |
+| Angle facts, marked               | Angle facts with each found angle drawn in as it is found, in the find colour.                                                                            | Year 7 and 8 angles, Foundation angles                                     |
+| Vectors on a grid                 | Each vector as an arrow, and a sum as one arrow after another.                                                                                            | Foundation and Higher vectors                                              |
+| Formula triangle                  | Speed, distance and time (and density, pressure) in a triangle. One click covers the value to find, and the other two show whether to multiply or divide. | Year 8 rates, Foundation compound measures, Higher rates of change         |
 
 ## How it works in the app
 
@@ -306,46 +328,92 @@ The answer fills them in.
   truth tests.
 - The existing lesson tests make sure every screen can still be completed.
 
-### Interactive versions (later)
+### Interactive versions (phase 8)
 
-Once the still pictures work, pupils could answer in them: type the digit of each column, fill
-the grid's boxes, drag a bar's parts. That is phase 6, and would extend the answer screens in
-`lesson-interactive.md` part 3. It is not needed for the teacher view.
+Once the still pictures are in the pupil lessons, pupils answer in them: type the digit of each
+column and its carry, fill the bus stop a digit at a time, fill the grid's boxes, split a bar into
+parts and label one. Each extends the answer screens in `lesson-interactive.md` part 3, and marks
+each step, so a wrong carry is caught where it happens rather than only in the final answer.
+
+## Just the maths: display questions without the story
+
+### What the owner asked for
+
+Display questions (Teach, then "Display questions") sometimes need to be the pure calculation,
+without the words around it. "Share £22 between Amy and Ben in the ratio 2 : 9. How much does Ben
+get?" becomes "Share 22 in the ratio 2 : 9", and "The diagram shows two angles on a straight
+line. Work out the value of x." becomes the diagram and "Find x."
+
+### How wordy the questions are now
+
+Display questions come from the generators. Of the 509 generators for Year 7 to GCSE Higher, 316
+have questions at depth 1 or 2 (fluency and varied fluency) with more than 12 words outside the
+maths:
+
+| Stage           | Generators | With wordy depth 1 or 2 questions |
+| --------------- | ---------: | --------------------------------: |
+| Year 7          |         96 |                                55 |
+| Year 8          |         67 |                                46 |
+| Year 9          |         48 |                                26 |
+| GCSE Foundation |        224 |                               144 |
+| GCSE Higher     |         74 |                                45 |
+
+Not all of those words are a story. Some are needed: the unit, "correct to the nearest 10", "in
+its simplest form". So the words can't be stripped automatically; each generator says what its
+bare question is.
+
+### How it works
+
+- **A switch on the display set: "Just the maths".** It is saved with the set, so a "Year 8
+  starter" can be all calculation. Each box of questions can also override it.
+- **A plain form from each generator.** `GeneratorDefinition` gets an optional `bare(params, depth)`
+  that builds the same numbers as a plain question, with its own answer and solution. Because
+  parameters don't depend on depth, the plain form uses the very numbers of the question it
+  replaces, so turning the switch on and off swaps the words, not the numbers. Existing question
+  keys don't change, so no generator version bumps.
+- **What the plain form keeps:** the calculation, any diagram it needs, the unit, and any
+  accuracy asked for. It drops names, objects and settings, and any sentence the diagram already
+  shows.
+- **Depths 3 to 5** test representation, reasoning and problem solving, where the words are the
+  question. With the switch on, a box at those depths keeps its words, and the box says so.
+- **A generator with no plain form yet** shows its question as it is, with a small "has words"
+  mark, so the teacher knows. The skill picker shows which skills have a plain form.
+- **Print:** worksheets and answer sheets print the plain forms when the switch is on.
+
+### Tests
+
+- Every `bare` form is checked like a generator's questions: across 500 seeds, it renders, its
+  answer is right (by `verify` where the generator has one), and it uses no more than 12 words
+  outside the maths.
+- The plain form's answer matches the full question's answer wherever the question asks for the
+  same thing.
+- `display.test.ts` checks that the switch is saved with a set and that boxes at depths 3 to 5
+  keep their words.
 
 ## The build plan
 
 Each phase is a few small PRs, one picture kind and the lessons that use it, checked in a browser
 at phone and projector size in light and dark, and merged and confirmed live before the next.
 
-| Phase | What                                                                                                            | Lessons it changes (about)                                                                   |
-| ----- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 0     | This proposal and the sketch page; the owner's answers                                                          | none                                                                                         |
-| 1     | Building pictures step by step (`show` on steps), then the column method, the bus stop and the grid with arrows | Year 7 calculating, FDP; Year 8 expressions; Foundation calculation and expanding (about 25) |
-| 2     | The bar model upgrade and the double number line                                                                | ratio, percentages, proportion and rates, Year 7 to Higher (about 60)                        |
-| 3     | The rest of the area model: factorising, algebra tiles, difference of two squares, completing the square        | Year 7 simplifying, Year 9 factorising, Foundation and Higher quadratics (about 30)          |
-| 4     | Number line jumps and counters, function machines, factor trees, fraction pictures, place value slider          | Year 7 number units, Year 8 standard form, equations and formulae (about 45)                 |
-| 5     | Geometry and statistics: units, Pythagoras, trig, scale factor grids, levelling bars, histograms, proof dots    | Year 7 to Higher (about 50)                                                                  |
-| 6     | Interactive versions for pupils (optional)                                                                      | to agree                                                                                     |
+| Phase | What                                                                                                                     | Lessons it changes (about)                                                                         |
+| ----- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Phase | What                                                                                                                     | Changes (about)                                                                                    |
+| ---   | ---                                                                                                                      | ---                                                                                                |
+| 0     | This proposal, the sketch page and the owner's answers (done)                                                            | none                                                                                               |
+| 1     | Just the maths: the switch, the `bare` hook and plain forms, first for Year 7, then a stage per PR                       | 316 generators, in batches                                                                         |
+| 2     | Building pictures step by step (`show` on steps), then the column method, the bus stop and the grid with arrows          | Year 7 calculating, FDP; Year 8 expressions; Foundation calculation and expanding (about 25 plans) |
+| 3     | The bar model upgrade and the double number line                                                                         | ratio, percentages, proportion and rates, Year 7 to Higher (about 60 plans)                        |
+| 4     | The rest of the area model: factorising, algebra tiles, difference of two squares, completing the square                 | Year 7 simplifying, Year 9 factorising, Foundation and Higher quadratics (about 30 plans)          |
+| 5     | Number line jumps and counters, function machines, factor trees, fraction pictures, place value slider, formula triangle | Year 7 number units, Year 8 standard form, equations, formulae and rates (about 50 plans)          |
+| 6     | Geometry and statistics: units, Pythagoras, trig, scale factor grids, levelling bars, histograms, proof dots             | Year 7 to Higher (about 50 plans)                                                                  |
+| 7     | The same pictures in the pupil lessons' worked examples and steps                                                        | Year 7 to Higher                                                                                   |
+| 8     | Interactive versions: pupils answer in the pictures                                                                      | Year 7 to Higher                                                                                   |
 
-Phase 1 comes first because it holds the owner's own examples and the step-by-step building that
-every later picture uses. Each phase also adds the picture to the pupil lessons' worked examples,
-unless the owner prefers teacher plans first (question 4).
-
-## Questions for the owner
-
-1. **Expanding brackets: grid first, with arrows on top (recommended), or arrows first?** The grid
-   shows why it works and handles any size of bracket. The arrows are the quicker shorthand.
-   Drawing both together, with matching colours, shows they're the same four products.
-2. **Division: the bus stop only, or long division too?** Recommended: the bus stop throughout,
-   with long division only as an option for dividing by two-digit numbers at GCSE.
-3. **Subtraction: exchange by crossing out (recommended)?** This is the decomposition method used
-   in most English primary schools, so pupils arrive knowing it.
-4. **Pupil lessons too, or teacher plans first?** Recommended: both, a phase at a time, since a
-   pupil revising at home benefits as much.
-5. **Interactive versions (phase 6): wanted?**
-6. **Formula triangles for speed, density and pressure: drop them in favour of the double number
-   line (recommended)?** Formula triangles give answers without meaning. Some teachers still like
-   them, so they could stay as a note.
+Phase 1 comes first because it is quick to start and stands alone: the switch and the hook are one
+PR, and each batch of plain forms after it is useful on its own. Phase 2 holds the owner's own
+examples and the step-by-step building that every later picture uses. Phases 2 to 6 change the
+teacher plans only; the pupil lessons follow in phase 7, once the pictures have been used in
+class.
 
 ## Sources
 
