@@ -1,8 +1,9 @@
 // Display questions, in Teach: the teacher adds boxes of questions to the board, each box one
 // question type (a skill) at one difficulty, with one more of the same a click away, and shows them
 // on the projector. Each answer waits until revealed; New changes a question's numbers; Working
-// opens it large with its solution a step per click. Sets can be saved by name in this browser,
-// and print as a worksheet with an answer sheet.
+// opens it large with its solution a step per click. Just the maths takes the stories out of the
+// easier questions. Sets can be saved by name in this browser, and print as a worksheet with an
+// answer sheet.
 import type { Depth, Question, Stage } from "@mathsplanner/core";
 import { useEffect, useMemo, useState } from "react";
 import { sectionFor, skillText, strandsOf, YEARS } from "@mathsplanner/learning";
@@ -14,18 +15,22 @@ import {
   worksheetStyles,
 } from "@mathsplanner/render";
 import {
+  boxBare,
   countOf,
   depthsOf,
   displayQuestion,
+  hasWords,
   loadSets,
   MAX_QUESTIONS,
   nearestDepth,
   newGroup,
   newSeed,
+  plainAvailable,
   renamed,
   saveSets,
   withoutSet,
   withSet,
+  wordsKept,
   type DisplayGroup,
   type DisplaySet,
 } from "./display.ts";
@@ -130,6 +135,7 @@ function AddType({
   stage,
   strandId,
   room,
+  bare,
   onPlace,
   onAdd,
   onClose,
@@ -137,6 +143,8 @@ function AddType({
   stage: Stage;
   strandId: string | undefined;
   room: number;
+  /** Just the maths is on, so the example shows the plain form. */
+  bare: boolean;
   onPlace: (stage: Stage, strand: string | undefined) => void;
   onAdd: (skill: string, depth: Depth, count: number) => void;
   onClose: () => void;
@@ -160,7 +168,7 @@ function AddType({
   const most = Math.min(MOST_AT_ONCE, room);
   const [count, setCount] = useState(Math.min(3, most));
   const [seed, setSeed] = useState(newSeed);
-  const example = chosen ? displayQuestion({ skill: chosen, depth: level, seed }) : undefined;
+  const example = chosen ? displayQuestion({ skill: chosen, depth: level, seed }, bare) : undefined;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -286,6 +294,11 @@ function AddType({
               ) : (
                 <p className="display-hint">Choose a topic to see an example.</p>
               )}
+              {bare && example && hasWords(example) && (
+                <p className="display-hint">
+                  This one keeps its words: no version without them yet.
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -329,13 +342,16 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
   const [renaming, setRenaming] = useState<{ from: string; to: string }>();
   const [deleting, setDeleting] = useState<string>();
   const [savedNote, setSavedNote] = useState("");
+  const [bare, setBare] = useState(false);
 
   const questions = useMemo(
     () =>
       groups.map((g) =>
-        g.seeds.map((seed) => displayQuestion({ skill: g.skill, depth: g.depth, seed })),
+        g.seeds.map((seed) =>
+          displayQuestion({ skill: g.skill, depth: g.depth, seed }, boxBare(g, bare)),
+        ),
       ),
-    [groups],
+    [groups, bare],
   );
   const count = countOf(groups);
   const room = MAX_QUESTIONS - count;
@@ -372,7 +388,15 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
   const save = () => {
     const trimmed = name.trim();
     if (!trimmed || count === 0) return;
-    changeSets(withSet(sets, { name: trimmed, stage, strand: strandId ?? "", groups }));
+    changeSets(
+      withSet(sets, {
+        name: trimmed,
+        stage,
+        strand: strandId ?? "",
+        groups,
+        ...(bare ? { bare: true as const } : {}),
+      }),
+    );
     setSavedNote(`Saved as “${trimmed}”.`);
   };
 
@@ -380,6 +404,7 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
     if (sectionFor(set.stage)) setStage(set.stage);
     setStrandId(set.strand);
     setGroups(set.groups);
+    setBare(set.bare === true);
     setName(set.name);
     setShown(new Set());
     setSavedNote("");
@@ -584,6 +609,18 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
             <button
               type="button"
               className="button"
+              aria-pressed={bare}
+              title="Take the stories out of difficulties 1 and 2"
+              onClick={() => {
+                setBare(!bare);
+                setSavedNote("");
+              }}
+            >
+              Just the maths
+            </button>
+            <button
+              type="button"
+              className="button"
               disabled={printable.length === 0}
               onClick={() => window.print()}
             >
@@ -625,6 +662,26 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
                   <Dots depth={group.depth} />
                   {!presenting && (
                     <span className="display-card-tools">
+                      {plainAvailable(group.skill, group.depth) && (
+                        <button
+                          type="button"
+                          className="mini-button"
+                          aria-pressed={boxBare(group, bare)}
+                          aria-label={`Just the maths for ${skillText(group.skill)}`}
+                          onClick={() => {
+                            const on = !boxBare(group, bare);
+                            const box: DisplayGroup = {
+                              skill: group.skill,
+                              depth: group.depth,
+                              seeds: group.seeds,
+                              ...(on === bare ? {} : { bare: on }),
+                            };
+                            change(groups.map((x, i) => (i === g ? box : x)));
+                          }}
+                        >
+                          Just the maths
+                        </button>
+                      )}
                       <button
                         type="button"
                         className="mini-button"
@@ -655,6 +712,9 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
                     </span>
                   )}
                 </header>
+                {!presenting && wordsKept(group, bare) && (
+                  <p className="display-hint display-words-kept">{wordsKept(group, bare)}</p>
+                )}
                 <ol
                   className="display-cards"
                   start={starts[g]}
@@ -668,6 +728,13 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
                       <li key={k} className="display-card">
                         <div className="display-card-head">
                           <span className="display-number">{n}</span>
+                          {q &&
+                            !presenting &&
+                            hasWords(q) &&
+                            boxBare(group, bare) &&
+                            !wordsKept(group, bare) && (
+                              <span className="display-has-words">Has words</span>
+                            )}
                           <span className="display-card-tools">
                             <button
                               type="button"
@@ -745,6 +812,7 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
           stage={stage}
           strandId={strandId}
           room={room}
+          bare={bare}
           onPlace={(s, strand) => {
             setStage(s);
             setStrandId(strand);

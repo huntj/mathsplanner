@@ -323,3 +323,35 @@ describe("choice", () => {
     expect(q.parts[0]?.misconceptions).toHaveLength(1);
   });
 });
+
+describe("plain", () => {
+  it("changes the words and keeps the answers, diagrams and solution", () => {
+    const full = A.standard({
+      question: ["Amy has a straight line.", A.figure(line)],
+      ask: "What angle does Amy need?",
+      answer: A.number(40),
+      solution: [{ say: "Subtract from 180°." }],
+    });
+    const q = A.plain(full, {
+      question: ["Find ", A.math("x"), ".", A.keepDiagram(0)],
+      asks: [""],
+    });
+    expect(q.stem).toEqual([
+      { t: "text", v: "Find " },
+      { t: "math", v: "x" },
+      { t: "text", v: "." },
+      { t: "diagram", i: 0 },
+    ]);
+    expect(q.diagrams).toEqual(full.diagrams);
+    expect(q.parts[0]?.prompt).toEqual([]);
+    expect(q.parts[0]?.answer).toEqual(full.parts[0]?.answer);
+    expect(q.solution).toEqual(full.solution);
+  });
+
+  it("keeps prompts it is not given and can reword the solution", () => {
+    const full = A.standard({ question: "Amy's sum.", ask: "Work it out.", answer: A.number(3) });
+    const q = A.plain(full, { question: "Sum.", solution: [{ say: "Add." }] });
+    expect(q.parts[0]?.prompt).toEqual(full.parts[0]?.prompt);
+    expect(q.solution).toEqual([{ say: [{ t: "text", v: "Add." }] }]);
+  });
+});

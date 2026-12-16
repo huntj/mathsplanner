@@ -1,4 +1,9 @@
-import { defineGenerator, type GeneratorDefinition, type QuestionDraft } from "@mathsplanner/core";
+import {
+  defineGenerator,
+  reject,
+  type GeneratorDefinition,
+  type QuestionDraft,
+} from "@mathsplanner/core";
 import { anglesOnLine } from "@mathsplanner/diagrams";
 import { describe, expect, it } from "vitest";
 import { checkQuality, qualityReport, type QualityCheck } from "./quality.ts";
@@ -130,5 +135,49 @@ describe("quality checks", () => {
       { seeds: 1 },
     );
     expect(result.failures.map((f) => f.check)).toContain("catalogue");
+  });
+
+  describe("plain forms", () => {
+    const plainStem = (v: string) => (full: QuestionDraft) => ({
+      ...full,
+      stem: [
+        { t: "text" as const, v },
+        { t: "diagram" as const, i: 0 },
+      ],
+    });
+
+    it("pass a plain form that keeps the answers", () => {
+      const result = checkQuality(
+        defineGenerator({ ...good, bare: (_p, _d, full) => plainStem("Find x.")(full) }),
+        { seeds: 20 },
+      );
+      expect(result.failures).toEqual([]);
+    });
+
+    it("catch a plain form with a different answer", () => {
+      expect(
+        checksFailing({
+          ...good,
+          bare: (_p, _d, full) => ({
+            ...full,
+            parts: full.parts.map((part) => ({
+              ...part,
+              answer: { type: "number", value: 7, accuracy: { exact: true } },
+            })),
+          }),
+        }),
+      ).toContain("plain form");
+    });
+
+    it("catch a plain form with too many words", () => {
+      const wordy = "Work out the size of the angle marked x on this straight line please.";
+      expect(checksFailing({ ...good, bare: (_p, _d, full) => plainStem(wordy)(full) })).toContain(
+        "plain form",
+      );
+    });
+
+    it("catch a bare that never gives a plain form", () => {
+      expect(checksFailing({ ...good, bare: () => reject("never") })).toContain("plain form");
+    });
   });
 });

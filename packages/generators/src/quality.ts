@@ -2,6 +2,8 @@
 // every depth and numbers setting it supports before it can be merged.
 import {
   NUMBERS,
+  PLAIN_WORDS,
+  questionWords,
   type AnswerSpec,
   type AnswerValue,
   type Depth,
@@ -27,7 +29,8 @@ export type QualityCheck =
   | "accessibility"
   | "renders"
   | "solution"
-  | "catalogue";
+  | "catalogue"
+  | "plain form";
 
 export interface QualityFailure {
   check: QualityCheck;
@@ -134,6 +137,73 @@ function decimals(v: number): number {
   return text.includes(".") ? (text.split(".")[1]?.length ?? 0) : 0;
 }
 
+/** Checks every diagram draws truthfully and the whole question renders. */
+function drawingChecks(question: Question, fail: (check: QualityCheck, message: string) => void) {
+  const diagrams = [
+    ...question.diagrams,
+    ...question.parts.flatMap((p) => (p.answer.type === "plot" ? [p.answer.target] : [])),
+  ];
+  for (const [i, spec] of diagrams.entries()) {
+    try {
+      const result = renderDiagram(spec);
+      for (const p of result.problems) fail("diagram truth", `diagram ${i}: ${p}`);
+      for (const c of result.collisions)
+        fail("label collisions", `diagram ${i}: ${c.label} overlaps ${c.with}`);
+      if (!result.description.trim()) fail("accessibility", `diagram ${i} has no description`);
+    } catch (error) {
+      // Types the engine does not draw yet are placeholders, not failures.
+      if (!/not supported yet/.test((error as Error).message))
+        fail("diagram truth", `diagram ${i}: ${(error as Error).message}`);
+    }
+  }
+
+  try {
+    renderQuestion(question, { showAnswers: true, showSolution: true });
+  } catch (error) {
+    fail("renders", (error as Error).message);
+  }
+}
+
+/**
+ * Checks a plain form against its full question: the same answers, few words, and everything a
+ * question needs. A generator whose plain form always falls back to the full question fails.
+ */
+function plainChecks(
+  generator: Generator,
+  at: { depth: Depth; numbers: Numbers; seed: number },
+  full: Question,
+  fail: (check: QualityCheck, message: string) => void,
+): boolean {
+  const request = { ...at, bare: true };
+  let question: Question;
+  let params: unknown;
+  try {
+    ({ question, params } = generator.generateFull(request));
+  } catch (error) {
+    fail("generates", `plain form: ${(error as Error).message}`);
+    return false;
+  }
+  if (!question.key.bare) return false;
+  const plainFail = (check: QualityCheck, message: string) => fail(check, `plain form: ${message}`);
+  if (json(generator.generate(request)) !== json(question))
+    plainFail("determinism", "the same key gave a different question");
+  const def = generator.definition;
+  if (def.verify && !def.verify(params, question))
+    plainFail("verify", "verify disagrees with the answer");
+  if (question.solution.length === 0) plainFail("solution", "no worked solution");
+  if (question.parts.length !== full.parts.length)
+    plainFail("plain form", `${question.parts.length} parts, not ${full.parts.length}`);
+  question.parts.forEach((part, i) => {
+    if (json(part.answer) !== json(full.parts[i]?.answer))
+      plainFail("plain form", `part ${i + 1} has a different answer from the full question`);
+  });
+  const count = questionWords(question);
+  if (count > PLAIN_WORDS)
+    plainFail("plain form", `${count} words outside the maths, more than ${PLAIN_WORDS}`);
+  drawingChecks(question, plainFail);
+  return true;
+}
+
 /** Runs every check on one generator. */
 export function checkQuality(generator: Generator, options: QualityOptions = {}): QualityResult {
   const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process
@@ -142,6 +212,7 @@ export function checkQuality(generator: Generator, options: QualityOptions = {})
   const def = generator.definition;
   const failures: QualityFailure[] = [];
   let runs = 0;
+  const plainDepths = new Set<Depth>();
 
   for (const code of def.misconceptions) {
     if (!CATALOGUE.has(code))
@@ -187,32 +258,13 @@ export function checkQuality(generator: Generator, options: QualityOptions = {})
           }
         });
 
-        const diagrams = [
-          ...question.diagrams,
-          ...question.parts.flatMap((p) => (p.answer.type === "plot" ? [p.answer.target] : [])),
-        ];
-        for (const [i, spec] of diagrams.entries()) {
-          try {
-            const result = renderDiagram(spec);
-            for (const p of result.problems) fail("diagram truth", `diagram ${i}: ${p}`);
-            for (const c of result.collisions)
-              fail("label collisions", `diagram ${i}: ${c.label} overlaps ${c.with}`);
-            if (!result.description.trim())
-              fail("accessibility", `diagram ${i} has no description`);
-          } catch (error) {
-            // Types the engine does not draw yet are placeholders, not failures.
-            if (!/not supported yet/.test((error as Error).message))
-              fail("diagram truth", `diagram ${i}: ${(error as Error).message}`);
-          }
-        }
-
-        try {
-          renderQuestion(question, { showAnswers: true, showSolution: true });
-        } catch (error) {
-          fail("renders", (error as Error).message);
-        }
+        drawingChecks(question, fail);
+        if (def.bare && depth <= 2 && plainChecks(generator, at, question, fail))
+          plainDepths.add(depth);
       }
     }
+    if (def.bare && depth <= 2 && !plainDepths.has(depth))
+      failures.push({ check: "plain form", depth, message: "bare never gave a plain form" });
   }
   return { runs, failures };
 }

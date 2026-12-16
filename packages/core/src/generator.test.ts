@@ -5,6 +5,8 @@ import {
   createRegistry,
   defineGenerator,
   GenerationError,
+  PLAIN_WORDS,
+  questionWords,
   type GeneratorDefinition,
 } from "./generator.ts";
 import { latex, toLatex } from "./latex.ts";
@@ -239,6 +241,37 @@ describe("defineGenerator", () => {
         parts: [part],
       }),
     ).toThrow("is a Rational, not plain JSON");
+  });
+
+  describe("plain forms", () => {
+    const withBare = defineGenerator({
+      ...definition,
+      bare: (_p, _depth, full) => ({ ...full, stem: [{ t: "text", v: "Plain" }, ...full.stem] }),
+    });
+
+    it("gives the plain form only when asked, and marks its key", () => {
+      expect(withBare.generate(request).key.bare).toBeUndefined();
+      const plain = withBare.generate({ ...request, bare: true });
+      expect(plain.key.bare).toBe(true);
+      expect(plain.stem[0]).toEqual({ t: "text", v: "Plain" });
+      expect(plain.parts).toEqual(withBare.generate(request).parts);
+    });
+
+    it("keeps the full question above depth 2 or without bare", () => {
+      expect(withBare.generate({ ...request, depth: 5, bare: true }).key.bare).toBeUndefined();
+      expect(generator.generate({ ...request, bare: true })).toEqual(generator.generate(request));
+    });
+
+    it("falls back to the full question when bare rejects", () => {
+      const rejecting = defineGenerator({ ...definition, bare: () => reject("no plain form") });
+      expect(rejecting.generate({ ...request, bare: true })).toEqual(rejecting.generate(request));
+    });
+
+    it("counts the words outside the maths", () => {
+      const q = withBare.generate({ ...request, bare: true });
+      expect(questionWords(q)).toBe(5); // "Plain" and "Work out the sum."
+      expect(PLAIN_WORDS).toBe(12);
+    });
   });
 });
 

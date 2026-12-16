@@ -14,6 +14,7 @@ import {
   type PartDraft,
   type QuestionDraft,
   type Rich,
+  type RichNode,
   type Rng,
   type SolutionStep,
   type Validator,
@@ -720,4 +721,46 @@ export function choice(input: ChoiceInput): QuestionDraft {
     input.marks,
   );
   return draft(archetype, c, stem, [part], input);
+}
+
+// --- plain forms ("Just the maths") ---------------------------------------------------------
+
+export interface PlainInput {
+  /** The question with the story taken out, e.g. ["Share ", math(22), " in the ratio ..."]. */
+  question: RichInput;
+  /**
+   * New prompts for the parts, in order. A part with no entry keeps its prompt; "" clears it.
+   */
+  asks?: RichInput[];
+  /** A solution worded without the story; otherwise the full question's solution is kept. */
+  solution?: StepInput[];
+}
+
+/** A diagram of the full question, to place in its plain form. */
+export function keepDiagram(index: number): RichNode {
+  return { t: "diagram", i: index };
+}
+
+/**
+ * The plain form of a question for a generator's `bare`: new words, the same answers. Keeps the
+ * full question's parts, answers, marking, misconceptions and diagrams, and changes only the
+ * stem, the prompts and, if given, the solution. Diagrams keep their indices; place one with
+ * keepDiagram(i).
+ */
+export function plain(full: QuestionDraft, input: PlainInput): QuestionDraft {
+  const c = new Collector();
+  c.diagrams.push(...(full.diagrams ?? []));
+  const stem = c.rich(input.question);
+  const parts = full.parts.map((part, i) => {
+    const ask = input.asks?.[i];
+    return ask === undefined ? part : { ...part, prompt: c.rich(ask) };
+  });
+  const solution = input.solution ? solutionSteps(c, input.solution) : full.solution;
+  return {
+    ...full,
+    stem,
+    diagrams: c.diagrams,
+    parts,
+    ...(solution === undefined ? {} : { solution }),
+  };
 }
