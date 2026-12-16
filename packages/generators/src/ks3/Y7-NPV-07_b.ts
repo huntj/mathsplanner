@@ -57,6 +57,7 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(p.e),
+          plain: { question: ["Work out ", A.math(`\\sqrt[3]{${vol}}`), "."] },
           wrong: wrongs(p.e, [
             Number.isInteger(vol / 3)
               ? {

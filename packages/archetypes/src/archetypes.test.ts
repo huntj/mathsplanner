@@ -355,3 +355,51 @@ describe("plain", () => {
     expect(q.solution).toEqual([{ say: [{ t: "text", v: "Add." }] }]);
   });
 });
+
+describe("plain words on archetypes", () => {
+  it("carries the plain words beside the full question", () => {
+    const q = A.standard({
+      question: "Amy shares 20 sweets.",
+      ask: "How many does she get?",
+      answer: A.number(5),
+      plain: { question: ["Work out ", A.math("20 \\div 4"), "."] },
+    });
+    expect(q.stem).toEqual([{ t: "text", v: "Amy shares 20 sweets." }]);
+    expect(q.plain?.stem).toEqual([
+      { t: "text", v: "Work out " },
+      { t: "math", v: "20 \\div 4" },
+      { t: "text", v: "." },
+    ]);
+    expect(q.plain?.prompts).toEqual([[]]);
+  });
+
+  it("lets a varied form's own plain words win", () => {
+    const q = A.variedForm({
+      rng: rng(),
+      forms: [{ question: "Story.", plain: { question: "Own." } }],
+      answer: A.number(1),
+      plain: { question: "Shared." },
+    });
+    expect(q.plain?.stem).toEqual([{ t: "text", v: "Own." }]);
+  });
+
+  it("keeps a missing value's relation and a choice's options", () => {
+    const mv = A.missingValue({
+      intro: "A long story about a box.",
+      relation: [3, "+", 4, "=", 7],
+      hide: 0,
+      plain: { question: "Find the missing number." },
+    });
+    expect(mv.plain?.stem.at(-1)).toEqual(mv.stem.at(-1));
+    expect(mv.plain?.prompts?.[0]).toEqual(mv.parts[0]?.prompt);
+    const ch = A.choice({
+      rng: rng(),
+      question: "Which shape is Amy holding?",
+      correct: "square",
+      distractors: [{ content: "circle" }],
+      plain: { question: "Which is right?", ask: "Choose one." },
+    });
+    expect(ch.plain?.prompts).toEqual([[{ t: "text", v: "Choose one." }]]);
+    expect(ch.parts[0]?.answer).toBeDefined();
+  });
+});

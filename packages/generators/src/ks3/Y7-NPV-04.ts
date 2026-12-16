@@ -120,6 +120,9 @@ export default defineGenerator<Params>({
             " as a product of its prime factors, in index form.",
           ],
           ask: "Which is correct?",
+          plain: {
+            question: ["Write ", A.math(String(n)), " as a product of primes, in index form."],
+          },
           correct: A.math(right),
           distractors: [
             {

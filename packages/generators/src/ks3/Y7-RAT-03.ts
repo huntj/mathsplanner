@@ -46,6 +46,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "How much does Ben get, in pounds?",
+          plain: {
+            question: ["Share £", String(total), " in the ratio ", A.math(`${p.a}:${p.b}`), "."],
+            ask: "Find the larger share, in pounds.",
+          },
           answer: A.number(big),
           wrong: wrongs(big, [
             {
@@ -64,6 +68,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "What fraction of the counters are red?",
+          plain: {
+            question: ["Ratio ", A.math(`${p.a}:${p.b}`), "."],
+            ask: "What fraction is the first part?",
+          },
           answer: A.exact(frac(p.a, p.a + p.b)),
           wrong: [
             {

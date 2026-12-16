@@ -103,6 +103,8 @@ export default defineGenerator<Params>({
       : `correct to ${accuracy(p.e)}`;
     const stem = [`${c.says} `, A.math(`${b.value}\\text{ ${c.units}}`), `, ${how}.`];
     const interval = `${b.lower} \\le ${c.letter} < ${b.upper}`;
+    /** The stem without the rope, load, journey or task. */
+    const plainStem = [A.math(`${c.letter} = ${b.value}\\text{ ${c.units}}`), `, ${how}.`];
     const why = p.truncated
       ? `Truncating chops off digits, so ${c.letter} could be anything from ${b.lower} up to, but not including, ${b.upper}.`
       : `Half of ${scaled(1, p.e)} is ${scaled(5, p.e - 1)}. Anything from ${b.lower} up to, but not including, ${b.upper} rounds to ${b.value}.`;
@@ -139,6 +141,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: stem,
           ask: [`Write down the ${lower ? "lower" : "upper"} bound of `, A.math(c.letter), "."],
+          plain: {
+            question: plainStem,
+            ask: [`Write down the ${lower ? "lower" : "upper"} bound of `, A.math(c.letter), "."],
+          },
           answer: A.number(answer, { units: c.units }),
           wrong: wrongs(
             answer,
@@ -166,6 +172,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: stem,
           ask: ["Which is the error interval for ", A.math(c.letter), "?"],
+          plain: {
+            question: plainStem,
+            ask: ["Which is the error interval for ", A.math(c.letter), "?"],
+          },
           correct: A.math(interval),
           distractors: [
             {

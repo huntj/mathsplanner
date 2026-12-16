@@ -63,6 +63,7 @@ export default defineGenerator<Params>({
             {
               question: [`${p.n} sweets are shared equally into bags, with none left over.`],
               ask: "How many different numbers of bags are possible (including 1 bag and one sweet per bag)?",
+              plain: { question: [`How many factors does ${p.n} have?`] },
             },
           ],
           answer: A.number(v),

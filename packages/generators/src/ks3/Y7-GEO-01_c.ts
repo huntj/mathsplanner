@@ -62,6 +62,10 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(p.b2),
+          plain: {
+            question: [`Parallelogram: area ${area} cm², height ${p.h2} cm.`],
+            ask: "Find its base, in cm.",
+          },
           wrong: wrongs(p.b2, [
             {
               code: "MEA.AREA.TRIANGLE-HALF",

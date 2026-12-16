@@ -59,6 +59,7 @@ export default defineGenerator<Params>({
                 `At midnight the temperature was −${p.a}°C. By noon it had risen by ${p.b} degrees.`,
               ],
               ask: "What was the temperature at noon, in °C?",
+              plain: { question: ["Work out ", A.math(`-${p.a} + ${p.b}`), "."] },
             },
           ],
           answer: A.number(v),

@@ -71,6 +71,7 @@ export default defineGenerator<Params>({
             {
               question: [`A ribbon is ${x} m long. Ola buys ${p.k} of them.`],
               ask: "What is the total length, in m?",
+              plain: { question: ["Work out ", A.math(`${x} \\times ${p.k}`), "."] },
             },
           ],
           answer: A.number(v),

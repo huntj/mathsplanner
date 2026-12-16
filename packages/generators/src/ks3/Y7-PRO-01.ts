@@ -66,6 +66,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A bag has ${p.red} red counter${p.red === 1 ? "" : "s"} and ${p.blue} blue counter${p.blue === 1 ? "" : "s"}. One counter is taken at random.`,
           ask: "What is the probability that it is red?",
+          plain: {
+            question: `${p.red} red counter${p.red === 1 ? "" : "s"}, ${p.blue} blue counter${p.blue === 1 ? "" : "s"}.`,
+            ask: ["Find ", A.math("P(\\text{red})"), "."],
+          },
           answer: A.exact(frac(p.red, total)),
           wrong: [
             {
@@ -92,6 +96,14 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Which word describes this probability?",
+          plain: {
+            question: [
+              "Probability ",
+              A.math(p.k - 1 === 0 ? "0" : p.k - 1 === 6 ? "1" : `\\frac{${p.k - 1}}{6}`),
+              ".",
+            ],
+            ask: "Which word describes it?",
+          },
           correct: word,
           distractors: WORDS.filter((w) => w !== word)
             .slice(0, 3)

@@ -48,6 +48,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A prism has a cross-section of area ${p.area} cm² and is ${p.len} cm long.`],
           ask: "Find its volume, in cm³.",
+          plain: {
+            question: [`Prism: cross-section ${p.area} cm², length ${p.len} cm.`],
+            ask: "Find its volume, in cm³.",
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -74,6 +78,10 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(v),
+          plain: {
+            question: [`Prism ${p.d} cm long, with this cross-section.`, A.keepDiagram(0)],
+            ask: "Find its volume, in cm³.",
+          },
           wrong: wrongs(v, [
             {
               code: "AS.MULTISTEP.ONE-STEP",

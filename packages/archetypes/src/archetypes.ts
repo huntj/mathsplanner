@@ -116,6 +116,15 @@ function lettered<T>(
 
 // --- single-answer archetypes ---------------------------------------------------------------
 
+/** The words of a plain form ("Just the maths"): the question with its story taken out. */
+export interface PlainAsk {
+  question: RichInput;
+  /** The part's prompt; left out, the plain form has none. */
+  ask?: RichInput;
+  /** A solution worded without the story; otherwise the full question's is kept. */
+  solution?: StepInput[];
+}
+
 export interface SingleInput extends Common {
   /** The question, with any figures inline. */
   question: RichInput;
@@ -123,12 +132,14 @@ export interface SingleInput extends Common {
   ask?: RichInput;
   answer: Answer;
   wrong?: Wrong[];
+  /** The same question without its story, at most 12 words outside the maths. */
+  plain?: PlainAsk;
 }
 
 function single(archetype: ArchetypeId, input: SingleInput): QuestionDraft {
   const c = new Collector();
   const stem = c.rich(input.question);
-  return draft(
+  const result = draft(
     archetype,
     c,
     stem,
@@ -142,6 +153,30 @@ function single(archetype: ArchetypeId, input: SingleInput): QuestionDraft {
     ],
     input,
   );
+  return withPlain(result, c, input.plain);
+}
+
+/**
+ * Adds a plain form's words to a one-part question. `after` follows the plain question in the
+ * stem (a missing-value relation), and `ask` is the prompt when the plain form gives none.
+ */
+function withPlain(
+  result: QuestionDraft,
+  c: Collector,
+  plain: PlainAsk | undefined,
+  keep: { after?: Rich; ask?: RichInput } = {},
+): QuestionDraft {
+  if (!plain) return result;
+  const { question, ask, solution } = plain;
+  return {
+    ...result,
+    plain: {
+      stem: [...c.rich(question), ...(keep.after ?? [])],
+      prompts: [c.rich(ask ?? keep.ask)],
+      ...(solution ? { solution: solutionSteps(c, solution) } : {}),
+    },
+    diagrams: c.diagrams,
+  };
 }
 
 /** Depth 1. Answer a direct question. */
@@ -155,8 +190,11 @@ export function reverse(input: SingleInput): QuestionDraft {
 }
 
 export interface VariedFormInput extends Omit<SingleInput, "question" | "ask"> {
-  /** Alternative layouts or wordings of the same question; one is chosen. */
-  forms: { question: RichInput; ask?: RichInput }[];
+  /**
+   * Alternative layouts or wordings of the same question; one is chosen. A form's own `plain`
+   * is used over the input's.
+   */
+  forms: { question: RichInput; ask?: RichInput; plain?: PlainAsk }[];
   rng: Rng;
 }
 
@@ -168,6 +206,7 @@ export function variedForm(input: VariedFormInput): QuestionDraft {
     ...input,
     question: form.question,
     ...(form.ask === undefined ? {} : { ask: form.ask }),
+    ...(form.plain === undefined ? {} : { plain: form.plain }),
   });
 }
 
@@ -181,6 +220,8 @@ export interface MissingValueInput extends Common {
   /** Units for every value, e.g. "°". */
   units?: string;
   wrong?: Wrong[];
+  /** A plain intro, in place of `intro`; the relation and "What goes in the box?" stay. */
+  plain?: PlainAsk;
 }
 
 /** Depth 2. Find a value hidden in any position of a relationship. */
@@ -202,11 +243,9 @@ export function missingValue(input: MissingValueInput): QuestionDraft {
   };
   const latex = input.relation.map(show).join(" ");
   const c = new Collector();
-  const stem = c.rich([
-    input.intro ?? "Find the missing number.",
-    { t: "math", v: latex, display: true },
-  ]);
-  return draft(
+  const relation: RichNode = { t: "math", v: latex, display: true };
+  const stem = c.rich([input.intro ?? "Find the missing number.", relation]);
+  const result = draft(
     "missing-value",
     c,
     stem,
@@ -220,6 +259,7 @@ export function missingValue(input: MissingValueInput): QuestionDraft {
     ],
     input,
   );
+  return withPlain(result, c, input.plain, { after: [relation], ask: "What goes in the box?" });
 }
 
 // --- choice archetypes ----------------------------------------------------------------------
@@ -707,6 +747,8 @@ export interface ChoiceInput extends Common {
   rng: Rng;
   /** Which single-answer pattern this is; marked by choice rather than by a typed value. */
   archetype?: "standard" | "varied-form" | "reverse";
+  /** The same question without its story; the options stay. */
+  plain?: PlainAsk;
 }
 
 /** A direct question answered by choosing, e.g. naming a shape or an angle type. */
@@ -720,7 +762,7 @@ export function choice(input: ChoiceInput): QuestionDraft {
     input.ask ?? [],
     input.marks,
   );
-  return draft(archetype, c, stem, [part], input);
+  return withPlain(draft(archetype, c, stem, [part], input), c, input.plain);
 }
 
 // --- plain forms ("Just the maths") ---------------------------------------------------------

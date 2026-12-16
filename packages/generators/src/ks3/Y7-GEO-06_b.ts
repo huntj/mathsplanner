@@ -63,6 +63,7 @@ export default defineGenerator<Params>({
             {
               question: [`The interior angles of a polygon add up to ${sum}°.`],
               ask: "How many sides does it have?",
+              plain: { question: [`Interior angle sum ${sum}°.`], ask: "How many sides?" },
             },
           ],
           answer: A.number(p.m),

@@ -267,6 +267,23 @@ describe("defineGenerator", () => {
       expect(rejecting.generate({ ...request, bare: true })).toEqual(rejecting.generate(request));
     });
 
+    it("uses the plain words a draft carries when the generator has no bare", () => {
+      const carrying = defineGenerator({
+        ...definition,
+        build: (params, depth, rng) => {
+          const full = definition.build(params, depth, rng);
+          return { ...full, plain: { stem: [{ t: "text", v: "Sum." }], prompts: [[]] } };
+        },
+      });
+      const full = carrying.generate(request);
+      const plain = carrying.generate({ ...request, bare: true });
+      expect(full).not.toHaveProperty("plain");
+      expect(plain.key.bare).toBe(true);
+      expect(plain.stem).toEqual([{ t: "text", v: "Sum." }]);
+      expect(plain.parts[0]?.prompt).toEqual([]);
+      expect(plain.parts[0]?.answer).toEqual(full.parts[0]?.answer);
+    });
+
     it("counts the words outside the maths", () => {
       const q = withBare.generate({ ...request, bare: true });
       expect(questionWords(q)).toBe(5); // "Plain" and "Work out the sum."

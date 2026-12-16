@@ -259,8 +259,7 @@ export function checkQuality(generator: Generator, options: QualityOptions = {})
         });
 
         drawingChecks(question, fail);
-        if (def.bare && depth <= 2 && plainChecks(generator, at, question, fail))
-          plainDepths.add(depth);
+        if (depth <= 2 && plainChecks(generator, at, question, fail)) plainDepths.add(depth);
       }
     }
     if (def.bare && depth <= 2 && !plainDepths.has(depth))

@@ -28,7 +28,7 @@ const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 export default defineGenerator<Params>({
   id: "Y7-STA-01",
-  version: "1.0.0",
+  version: "1.0.1",
   depths: [1, 2, 4],
   misconceptions: ["STA.MEDIAN.UNORDERED", "STA.MODE.FREQUENCY"],
 
@@ -41,6 +41,7 @@ export default defineGenerator<Params>({
     const freqs = rng.shuffle([2, 4, 7, 9, 5].map((f) => f + rng.int(0, 3)));
     if (new Set(freqs).size < 5 || sizes.includes(Math.max(...freqs)))
       reject("a single mode that is not a frequency value");
+    if (new Set(sizes).size < 5) reject("each shoe size once in the table");
     // Build the teams: A steady around a mean, B with a higher mean and a wider spread.
     const mA = rng.int(10, 13);
     const teamA = [0, 0, 0, 0].map(() => mA + rng.int(-2, 2));
@@ -74,17 +75,16 @@ export default defineGenerator<Params>({
       case 2: {
         const k = p.freqs.indexOf(Math.max(...p.freqs));
         const mode = p.sizes[k] ?? 0;
+        const table = A.displayMath(
+          tableLatex(
+            ["shoe size", "frequency"],
+            p.sizes.map((s, i) => [String(s), p.freqs[i] ?? 0]),
+          ).replace(/\\text\{(\d+)\}/g, "$1"),
+        );
         return A.standard({
-          question: [
-            "The table shows the shoe sizes of some pupils.",
-            A.displayMath(
-              tableLatex(
-                ["shoe size", "frequency"],
-                p.sizes.map((s, i) => [String(s), p.freqs[i] ?? 0]),
-              ).replace(/\\text\{(\d+)\}/g, "$1"),
-            ),
-          ],
+          question: ["The table shows the shoe sizes of some pupils.", table],
           ask: "What is the modal shoe size?",
+          plain: { question: [table], ask: "Find the mode." },
           answer: A.number(mode),
           wrong: wrongs(mode, [
             {

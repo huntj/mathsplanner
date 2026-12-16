@@ -54,6 +54,7 @@ export default defineGenerator<Params>({
                 `${p.k} identical boxes have a total mass of ${b} kg. Write an equation and solve it.`,
               ],
               ask: "Find the mass of one box, x kg.",
+              plain: { question: ["Solve ", A.math(`${p.k}x = ${b}`), "."] },
             },
           ],
           answer: A.number(p.x),

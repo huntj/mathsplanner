@@ -131,6 +131,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "How much does each friend pay?",
+          plain: {
+            question: ["A calculator shows ", A.math(display(pounds)), " pounds."],
+            ask: "Write this as money.",
+          },
           correct: `£${pounds.toFixed(2)}`,
           distractors: [
             {

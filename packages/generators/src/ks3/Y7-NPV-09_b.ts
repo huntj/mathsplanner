@@ -32,6 +32,10 @@ export default defineGenerator<Params>({
           rng,
           question: [`A pencil is ${p.v} cm long, to the nearest centimetre.`],
           ask: "Which of these could be its actual length?",
+          plain: {
+            question: [A.math(`l = ${p.v}\\text{ cm}`), " to the nearest cm."],
+            ask: ["Which could ", A.math("l"), " be?"],
+          },
           correct: A.math(`${p.v - 1}.5 \\text{ cm}`),
           distractors: [
             {
@@ -62,6 +66,17 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(v),
+          plain: {
+            question: [
+              A.math("x"),
+              " rounds to ",
+              A.math(p.t),
+              " to the nearest 10. ",
+              A.math("x"),
+              " is a whole number.",
+            ],
+            ask: ["Find the largest ", A.math("x"), "."],
+          },
           wrong: wrongs(v, [
             {
               code: "NPV.BOUNDS.ENDS",

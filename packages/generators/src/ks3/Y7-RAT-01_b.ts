@@ -59,6 +59,7 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(v),
+          plain: { question: [`Convert ${p.cm3} cm³ to litres.`] },
           wrong: wrongs(v, [
             {
               code: "RAT.UNITS.DIRECTION",

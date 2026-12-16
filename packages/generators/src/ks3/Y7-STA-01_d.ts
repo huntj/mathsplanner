@@ -36,6 +36,7 @@ export default defineGenerator<Params>({
   },
 
   build(p, depth, rng): QuestionDraft {
+    const plainStem = `Red: mean ${p.meanA}, range ${p.rangeA}. Blue: mean ${p.meanB}, range ${p.rangeB}.`;
     const stem = `Two teams play darts. Team Red has a mean score of ${p.meanA} and a range of ${p.rangeA}. Team Blue has a mean of ${p.meanB} and a range of ${p.rangeB}.`;
     switch (depth) {
       case 1:
@@ -43,6 +44,7 @@ export default defineGenerator<Params>({
           rng,
           question: [stem],
           ask: "Which team scored higher on average?",
+          plain: { question: plainStem, ask: "Which is higher on average?" },
           correct: "Team Blue",
           distractors: [
             {
@@ -63,6 +65,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: [stem],
           ask: "Which team's scores were more consistent?",
+          plain: { question: plainStem, ask: "Which is more consistent?" },
           correct: "Team Red",
           distractors: [
             {

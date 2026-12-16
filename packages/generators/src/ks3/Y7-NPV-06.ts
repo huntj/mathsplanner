@@ -53,6 +53,7 @@ export default defineGenerator<Params>({
       case 2:
         return A.missingValue({
           intro: "Use the inverse operation to find the missing number.",
+          plain: { question: "Find the missing number." },
           relation: ["\\square", "\\times", p.b, "=", c].map((v) => (v === "\\square" ? p.a : v)),
           hide: 0,
           wrong: [

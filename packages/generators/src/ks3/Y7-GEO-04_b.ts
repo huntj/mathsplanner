@@ -46,6 +46,7 @@ export default defineGenerator<Params>({
         const [shape, v, w] = LINES[p.l] ?? ["a kite", 1, 2];
         return A.standard({
           question: [`How many lines of symmetry does ${shape} have?`],
+          plain: { question: [`Lines of symmetry of ${shape}?`] },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -67,6 +68,7 @@ export default defineGenerator<Params>({
         return A.variedForm({
           rng,
           forms: [{ question: [`What is the order of rotational symmetry of ${shape}?`] }],
+          plain: { question: [`Order of rotational symmetry of ${shape}?`] },
           answer: A.number(v),
           wrong: wrongs(v, [
             {

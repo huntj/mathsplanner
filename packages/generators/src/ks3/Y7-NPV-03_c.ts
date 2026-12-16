@@ -65,6 +65,7 @@ export default defineGenerator<Params>({
                 ` of a pizza is shared equally between ${p.k} people.`,
               ],
               ask: "What fraction of the whole pizza does each person get?",
+              plain: { question: ["Work out ", A.math(`${f(p.a, p.b)} \\div ${p.k}`), "."] },
             },
           ],
           answer: A.exact(v),

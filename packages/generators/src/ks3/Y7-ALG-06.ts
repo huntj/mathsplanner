@@ -59,6 +59,7 @@ export default defineGenerator<Params>({
             {
               question: `I think of a number, multiply it by ${p.a} and ${p.b < 0 ? `subtract ${-p.b}` : `add ${p.b}`}. The answer is ${c}.`,
               ask: "What was my number?",
+              plain: { question: ["Solve ", A.math(eq), "."] },
             },
             { question: ["Find the value of x that makes ", A.math(eq), " true."] },
           ],

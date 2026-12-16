@@ -48,6 +48,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`The midday temperatures one week, in °C, were ${p.temps.join(", ")}.`],
           ask: "Find the range, in degrees.",
+          plain: { question: [`Find the range of ${p.temps.join(", ")}.`] },
           answer: A.number(v),
           wrong: wrongs(v, [
             {

@@ -37,6 +37,10 @@ export default defineGenerator<Params>({
             `On a plan of a school, 1 cm represents ${p.k} m. The hall is ${p.d} cm long on the plan.`,
           ],
           ask: "How long is the real hall, in m?",
+          plain: {
+            question: `1 cm represents ${p.k} m.`,
+            ask: `Find the real length of ${p.d} cm, in m.`,
+          },
           answer: A.number(v, { units: "m" }),
           wrong: wrongs(v, [
             {
@@ -60,6 +64,10 @@ export default defineGenerator<Params>({
                 `. A door on the model is ${p.x} cm tall.`,
               ],
               ask: "How tall is the real door, in m?",
+              plain: {
+                question: ["Scale ", A.math("1 : 50"), "."],
+                ask: `Find the real length of ${p.x} cm, in m.`,
+              },
             },
           ],
           answer: A.number(v, { units: "m" }),
