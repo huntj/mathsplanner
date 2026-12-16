@@ -6,6 +6,7 @@ import {
   depthsOf,
   displayQuestion,
   groupsOf,
+  hasWords,
   MAX_QUESTIONS,
   nearestDepth,
   newGroup,
@@ -133,6 +134,25 @@ describe("display questions", () => {
       expect(wordsKept(box, true)).toBeUndefined();
       expect(wordsKept(box, false)).toBeUndefined();
       expect(wordsKept({ ...box, depth: 4 }, true)).toMatch(/keeps its words/i);
+    });
+
+    it("says a box keeps its words only when its questions are wordy", () => {
+      const wordy = (id: string, short: boolean) =>
+        generators.find(
+          (g) =>
+            g.id.startsWith(id) &&
+            g.depths.includes(1) &&
+            !plainAvailable(g.id, 1) &&
+            [1, 2, 3].every((seed) => {
+              const q = displayQuestion({ skill: g.id, depth: 1, seed }, true);
+              return q !== undefined && (short ? !hasWords(q) : hasWords(q));
+            }),
+        )?.id ?? "";
+      const short = wordy("Y7", true);
+      const long = wordy("GF", false);
+      expect(short && long).toBeTruthy();
+      expect(wordsKept({ skill: short, depth: 1, seeds: [1] }, true)).toBeUndefined();
+      expect(wordsKept({ skill: long, depth: 1, seeds: [1] }, true)).toMatch(/no version/i);
     });
 
     it("saves the switch with the set and each box's own choice", () => {

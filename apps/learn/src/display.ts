@@ -3,7 +3,13 @@
 // questions come back. Sets can be saved by name in this browser, for a teacher to open again on
 // the same computer. Nothing about pupils is kept. "Just the maths" shows the questions at
 // difficulties 1 and 2 without their stories, where a skill has a plain form.
-import { hasPlainForm, type Depth, type Question, type Stage } from "@mathsplanner/core";
+import {
+  PLAIN_WORDS,
+  questionWords,
+  type Depth,
+  type Question,
+  type Stage,
+} from "@mathsplanner/core";
 import { generators } from "@mathsplanner/generators";
 
 export const MAX_QUESTIONS = 12;
@@ -83,11 +89,41 @@ export function nearestDepth(skill: string, depth: Depth): Depth {
 
 export const newSeed = () => 1 + Math.floor(Math.random() * 2_000_000_000);
 
-/** Whether a skill has a plain form at a difficulty, for Just the maths. */
-export function plainAvailable(skill: string, depth: Depth): boolean {
+/** Seeds sampled to see whether a skill's questions have plain forms, and need them. */
+const SAMPLE = 8;
+const plainCache = new Map<string, { plain: boolean; wordy: boolean }>();
+
+/**
+ * What Just the maths does for a skill at a difficulty, from a sample of its questions: whether
+ * any has a plain form, and whether any keeps more than a few words without one.
+ */
+function plainInfo(skill: string, depth: Depth): { plain: boolean; wordy: boolean } {
+  const key = `${skill}|${depth}`;
+  const cached = plainCache.get(key);
+  if (cached) return cached;
+  const info = { plain: false, wordy: false };
   const generator = byId.get(skill);
-  return generator !== undefined && hasPlainForm(generator, depth);
+  if (generator?.depths.includes(depth) && depth <= 2) {
+    for (let seed = 1; seed <= SAMPLE; seed++) {
+      try {
+        const q = generator.generate({ depth, numbers: "standard", seed, bare: true });
+        if (q.key.bare) info.plain = true;
+        else if (questionWords(q) > PLAIN_WORDS) info.wordy = true;
+      } catch {
+        // A seed that cannot make a question says nothing either way.
+      }
+    }
+  }
+  plainCache.set(key, info);
+  return info;
 }
+
+/** Whether a skill has a plain form at a difficulty, for Just the maths. */
+export const plainAvailable = (skill: string, depth: Depth): boolean =>
+  plainInfo(skill, depth).plain;
+
+/** Whether a question is still wordy although Just the maths is on, so its card says so. */
+export const hasWords = (q: Question): boolean => !q.key.bare && questionWords(q) > PLAIN_WORDS;
 
 /** Whether a box shows Just the maths: its own choice, else the set's. */
 export const boxBare = (group: DisplayGroup, setBare: boolean) => group.bare ?? setBare;
@@ -96,7 +132,8 @@ export const boxBare = (group: DisplayGroup, setBare: boolean) => group.bare ?? 
 export function wordsKept(group: DisplayGroup, setBare: boolean): string | undefined {
   if (!boxBare(group, setBare)) return undefined;
   if (group.depth > 2) return "Keeps its words at this difficulty.";
-  if (!plainAvailable(group.skill, group.depth)) return "No version without words yet.";
+  const info = plainInfo(group.skill, group.depth);
+  if (info.wordy && !info.plain) return "No version without words yet.";
   return undefined;
 }
 

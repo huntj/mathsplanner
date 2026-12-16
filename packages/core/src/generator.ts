@@ -184,9 +184,18 @@ function plainForm<P>(
   }
 }
 
-/** Whether a generator has a plain form at a depth, for "Just the maths". */
-export const hasPlainForm = (generator: Generator, depth: Depth): boolean =>
-  generator.definition.bare !== undefined && depth <= 2 && generator.depths.includes(depth);
+/** The most words a plain form ("Just the maths") may use outside the maths. */
+export const PLAIN_WORDS = 12;
+
+const textWords = (rich: Rich): number =>
+  rich
+    .filter((node) => node.t === "text")
+    .flatMap((node) => node.v.split(/\s+/))
+    .filter((w) => /[A-Za-z]/.test(w)).length;
+
+/** Words outside the maths in a question's stem and prompts. */
+export const questionWords = (question: Question): number =>
+  textWords(question.stem) + question.parts.reduce((sum, p) => sum + textWords(p.prompt), 0);
 
 function finish<P>(
   def: GeneratorDefinition<P>,

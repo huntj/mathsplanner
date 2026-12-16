@@ -5,7 +5,8 @@ import {
   createRegistry,
   defineGenerator,
   GenerationError,
-  hasPlainForm,
+  PLAIN_WORDS,
+  questionWords,
   type GeneratorDefinition,
 } from "./generator.ts";
 import { latex, toLatex } from "./latex.ts";
@@ -266,11 +267,10 @@ describe("defineGenerator", () => {
       expect(rejecting.generate({ ...request, bare: true })).toEqual(rejecting.generate(request));
     });
 
-    it("says which generators have a plain form", () => {
-      expect(hasPlainForm(withBare, 1)).toBe(true);
-      expect(hasPlainForm(withBare, 5)).toBe(false);
-      expect(hasPlainForm(withBare, 2)).toBe(false);
-      expect(hasPlainForm(generator, 1)).toBe(false);
+    it("counts the words outside the maths", () => {
+      const q = withBare.generate({ ...request, bare: true });
+      expect(questionWords(q)).toBe(5); // "Plain" and "Work out the sum."
+      expect(PLAIN_WORDS).toBe(12);
     });
   });
 });

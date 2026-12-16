@@ -2,6 +2,8 @@
 // every depth and numbers setting it supports before it can be merged.
 import {
   NUMBERS,
+  PLAIN_WORDS,
+  questionWords,
   type AnswerSpec,
   type AnswerValue,
   type Depth,
@@ -10,7 +12,6 @@ import {
   type Option,
   type Part,
   type Question,
-  type Rich,
 } from "@mathsplanner/core";
 import { renderDiagram } from "@mathsplanner/diagrams";
 import { renderQuestion } from "@mathsplanner/render";
@@ -135,19 +136,6 @@ function decimals(v: number): number {
   if (text.includes("e")) return 20;
   return text.includes(".") ? (text.split(".")[1]?.length ?? 0) : 0;
 }
-
-/** The most words a plain form ("Just the maths") may use outside the maths. */
-export const PLAIN_WORDS = 12;
-
-const words = (rich: Rich): number =>
-  rich
-    .filter((node) => node.t === "text")
-    .flatMap((node) => node.v.split(/\s+/))
-    .filter((w) => /[A-Za-z]/.test(w)).length;
-
-/** Words outside the maths in a question's stem and prompts. */
-export const questionWords = (question: Question): number =>
-  words(question.stem) + question.parts.reduce((sum, p) => sum + words(p.prompt), 0);
 
 /** Checks every diagram draws truthfully and the whole question renders. */
 function drawingChecks(question: Question, fail: (check: QualityCheck, message: string) => void) {

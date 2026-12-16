@@ -19,6 +19,7 @@ import {
   countOf,
   depthsOf,
   displayQuestion,
+  hasWords,
   loadSets,
   MAX_QUESTIONS,
   nearestDepth,
@@ -293,8 +294,10 @@ function AddType({
               ) : (
                 <p className="display-hint">Choose a topic to see an example.</p>
               )}
-              {bare && chosen && level <= 2 && !plainAvailable(chosen, level) && (
-                <p className="display-hint">This topic has no version without words yet.</p>
+              {bare && example && hasWords(example) && (
+                <p className="display-hint">
+                  This one keeps its words: no version without them yet.
+                </p>
               )}
             </div>
           </div>
@@ -727,7 +730,7 @@ export function DisplayView({ stage: startStage }: { stage: Stage }) {
                           <span className="display-number">{n}</span>
                           {q &&
                             !presenting &&
-                            !q.key.bare &&
+                            hasWords(q) &&
                             boxBare(group, bare) &&
                             !wordsKept(group, bare) && (
                               <span className="display-has-words">Has words</span>
