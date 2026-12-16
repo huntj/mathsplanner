@@ -78,6 +78,10 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(v),
+          plain: {
+            question: [`Triangle with sides ${p.a} cm, ${p.a} cm and ${p.b} cm.`],
+            ask: "Find its perimeter.",
+          },
           wrong: wrongs(v, [
             {
               code: "MEA.PERIMETER.MISSING-SIDES",

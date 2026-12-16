@@ -102,6 +102,7 @@ export default defineGenerator<Params>({
         const ar = p.base * p.height;
         return A.missingValue({
           intro: `A parallelogram has an area of ${ar} cm² and a base of ${p.base} cm. Find its perpendicular height.`,
+          plain: { question: `Parallelogram: area ${ar} cm², base ${p.base} cm.` },
           relation: [p.base, "\\times", p.height, "=", ar],
           hide: 2,
           units: "cm",

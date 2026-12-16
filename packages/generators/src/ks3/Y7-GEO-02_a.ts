@@ -73,6 +73,10 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(p.h),
+          plain: {
+            question: [`Cuboid: volume ${vol} cm³, length ${p.l} cm, width ${p.w} cm.`],
+            ask: "Find its height.",
+          },
           wrong: wrongs(p.h, [
             {
               code: "MEA.VOLUME.ADDS",

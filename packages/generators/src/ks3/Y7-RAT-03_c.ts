@@ -87,6 +87,16 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(v),
+          plain: {
+            question: [
+              "Write the ratio ",
+              A.math(`${p.x} : ${p.y}`),
+              " in the form ",
+              A.math("1 : n"),
+              ".",
+            ],
+            ask: "Find n.",
+          },
           wrong: wrongs(v, [
             {
               code: "RAT.ORDER",

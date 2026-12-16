@@ -67,6 +67,10 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(p.height),
+          plain: {
+            question: [`Triangle: area ${area} cm², base ${p.base} cm.`],
+            ask: "Find its height, in cm.",
+          },
           wrong: wrongs(p.height, [
             Number.isInteger(area / p.base)
               ? {

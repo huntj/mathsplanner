@@ -59,6 +59,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `${intro} On the drawing, ${ctx?.between} are ${p.drawn} cm apart.`,
           ask: `How far apart are they in real life, in ${p.unit}?`,
+          plain: {
+            question: `1 cm represents ${p.scale} ${p.unit}.`,
+            ask: `Find the real length of ${p.drawn} cm, in ${p.unit}.`,
+          },
           answer: A.number(answer, { units: p.unit }),
           wrong: wrongs(answer, [
             {
@@ -78,6 +82,10 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: `${intro} In real life, ${ctx?.between} are ${answer} ${p.unit} apart.`,
           ask: "How far apart should they be on the drawing, in cm?",
+          plain: {
+            question: `1 cm represents ${p.scale} ${p.unit}.`,
+            ask: `How many cm is ${answer} ${p.unit} on the drawing?`,
+          },
           answer: A.number(p.drawn, { units: "cm" }),
           wrong: wrongs(p.drawn, [
             {

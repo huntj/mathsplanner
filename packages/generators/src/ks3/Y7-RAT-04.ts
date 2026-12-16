@@ -52,6 +52,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Write ${p.x} ${u.small} as a fraction of ${big}.`,
           ask: "Give your answer in its simplest form.",
+          plain: {
+            question: `Write ${p.x} ${u.small} as a fraction of ${big}.`,
+            ask: "Simplify fully.",
+          },
           answer: A.exact(less, "simplest"),
           wrong: frac(p.x, p.y).eq(less)
             ? []
@@ -72,6 +76,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Write ${big} as a fraction of ${p.x} ${u.small}.`,
           ask: "Give your answer in its simplest form.",
+          plain: {
+            question: `Write ${big} as a fraction of ${p.x} ${u.small}.`,
+            ask: "Simplify fully.",
+          },
           answer: A.exact(more, "simplest"),
           wrong: frac(p.y, p.x).eq(more)
             ? []

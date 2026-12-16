@@ -72,6 +72,7 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(p.g),
+          plain: { question: [`Find the highest common factor of ${a} and ${b}.`] },
           wrong: wrongs(p.g, [
             {
               code: "NPV.FACTOR.HCF-LCM",

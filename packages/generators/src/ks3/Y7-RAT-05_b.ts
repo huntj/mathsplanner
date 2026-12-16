@@ -60,6 +60,10 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.exact(v),
+          plain: {
+            question: [`Increase by ${p.q}%: multiply by what fraction?`],
+            ask: "Simplify fully.",
+          },
           wrong: [
             {
               code: "RAT.PERCENT.MULTIPLIER",

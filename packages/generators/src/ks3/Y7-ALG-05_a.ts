@@ -71,6 +71,12 @@ export default defineGenerator<Params>({
                 `A sequence starts at ${p.s}. The rule is "multiply by ${p.m}, then subtract ${p.k}".`,
               ],
               ask: "Find the 4th term.",
+              plain: {
+                question: [
+                  `First term ${p.s}. Term-to-term rule: multiply by ${p.m}, then subtract ${p.k}.`,
+                ],
+                ask: "Find the 4th term.",
+              },
             },
           ],
           answer: A.number(v),

@@ -40,6 +40,19 @@ export interface QuestionDraft {
   parts: PartDraft[];
   solution?: SolutionStep[];
   meta?: Partial<QuestionMeta>;
+  /**
+   * The plain form's words, for "Just the maths", when the generator has no `bare`: a new stem
+   * and new prompts for the same parts and answers. Archetypes fill it from a `plain` input.
+   */
+  plain?: PlainWords;
+}
+
+/** A question's words without its story: they replace the stem and the parts' prompts. */
+export interface PlainWords {
+  stem: Rich;
+  /** New prompts, in part order; a part with no entry keeps its prompt. */
+  prompts?: Rich[];
+  solution?: SolutionStep[];
 }
 
 export interface AnswerBounds {
@@ -168,6 +181,19 @@ function diagramRefs(rich: Rich): number[] {
   return rich.flatMap((node) => (node.t === "diagram" ? [node.i] : []));
 }
 
+/** The full question with its plain words in place of its own. */
+function plainDraft(full: QuestionDraft, words: PlainWords): QuestionDraft {
+  return {
+    ...full,
+    stem: words.stem,
+    parts: full.parts.map((part, i) => {
+      const prompt = words.prompts?.[i];
+      return prompt === undefined ? part : { ...part, prompt };
+    }),
+    ...(words.solution === undefined ? {} : { solution: words.solution }),
+  };
+}
+
 /** The plain form of a question, if the generator has one: a reject() keeps the full question. */
 function plainForm<P>(
   def: GeneratorDefinition<P>,
@@ -175,7 +201,7 @@ function plainForm<P>(
   depth: Depth,
   full: QuestionDraft,
 ): QuestionDraft | undefined {
-  if (!def.bare) return undefined;
+  if (!def.bare) return full.plain && plainDraft(full, full.plain);
   try {
     return def.bare(params, depth, full);
   } catch (error) {

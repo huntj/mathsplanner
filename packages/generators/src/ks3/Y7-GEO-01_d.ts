@@ -68,6 +68,10 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(p.h),
+          plain: {
+            question: [`Trapezium: parallel sides ${p.a} cm and ${p.b} cm, area ${area} cm².`],
+            ask: "Find its height.",
+          },
           wrong: wrongs(p.h, [
             {
               code: "MEA.AREA.TRAPEZIUM-HALF",

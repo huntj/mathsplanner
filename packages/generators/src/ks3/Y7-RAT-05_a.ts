@@ -53,6 +53,7 @@ export default defineGenerator<Params>({
             {
               question: [`${p.p}% of a class walk to school.`],
               ask: "What fraction of the class is that, in its simplest form?",
+              plain: { question: [`Write ${p.p}% as a fraction in its simplest form.`] },
             },
           ],
           answer: A.exact(v),

@@ -72,6 +72,7 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(n),
+          plain: { question: ["Work out ", A.math(show(sorted)), "."] },
           wrong: wrongs(n, [
             {
               code: "MD.MULTIPLY.ADDS",

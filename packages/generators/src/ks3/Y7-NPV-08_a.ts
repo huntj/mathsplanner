@@ -54,6 +54,7 @@ export default defineGenerator<Params>({
             {
               question: [`A calculator shows £${x} for the cost of one item.`],
               ask: "Round this to the nearest penny, in pounds.",
+              plain: { question: ["Round ", A.math(x), " to 2 decimal places."] },
             },
             { question: ["Round ", A.math(x), " to 2 decimal places."] },
           ],

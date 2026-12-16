@@ -47,6 +47,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The probability that it rains tomorrow is ", A.math(dec(p.p)), "."],
           ask: "What is the probability that it does not rain tomorrow?",
+          plain: {
+            question: [A.math(`P(A) = ${dec(p.p)}`), "."],
+            ask: ["Find ", A.math("P(\\text{not } A)"), "."],
+          },
           answer: A.number(answer),
           wrong: wrongs(answer, [
             slip !== undefined && Math.abs(slip - answer) > 1e-9
@@ -75,6 +79,19 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "What is the probability of green?",
+          plain: {
+            question: [
+              A.math(`P(\\text{red}) = ${dec(a)}`),
+              ", ",
+              A.math(`P(\\text{blue}) = ${dec(b)}`),
+              ".",
+            ],
+            ask: [
+              "Red, blue and green are the only outcomes. Find ",
+              A.math("P(\\text{green})"),
+              ".",
+            ],
+          },
           answer: A.number(c / 100),
           wrong: wrongs(c / 100, [
             {

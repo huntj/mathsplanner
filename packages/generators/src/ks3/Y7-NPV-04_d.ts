@@ -69,6 +69,7 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(lcm),
+          plain: { question: [`Find the lowest common multiple of ${a} and ${b}.`] },
           wrong: wrongs(lcm, [
             {
               code: "NPV.FACTOR.LCM-PRODUCT",

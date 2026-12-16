@@ -64,6 +64,12 @@ export default defineGenerator<Params>({
             `Work out the sum of the interior angles of ${named(p.sides)}.`,
             ...(p.sides <= 12 ? [A.figure(regularPolygon(p.sides))] : []),
           ],
+          plain: {
+            question: [
+              `Find the interior angle sum of ${named(p.sides)}.`,
+              ...(p.sides <= 12 ? [A.keepDiagram(0)] : []),
+            ],
+          },
           answer: A.degrees(sumOf(p.sides)),
           wrong: wrongs(sumOf(p.sides), [
             {
@@ -84,6 +90,13 @@ export default defineGenerator<Params>({
             ...(p.regular <= 12 ? [A.figure(regularPolygon(p.regular))] : []),
           ],
           ask: `Work out the size of each ${p.ask} angle.`,
+          plain: {
+            question: [
+              `This is ${regularNamed(p.regular)}.`,
+              ...(p.regular <= 12 ? [A.keepDiagram(0)] : []),
+            ],
+            ask: `Find each ${p.ask} angle.`,
+          },
           answer: A.degrees(answer),
           wrong: wrongs(answer, [
             {

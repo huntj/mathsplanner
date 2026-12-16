@@ -35,6 +35,7 @@ export default defineGenerator<Params>({
           question: [
             `Find the size of each exterior angle of a regular polygon with ${p.n} sides.`,
           ],
+          plain: { question: [`Regular polygon, ${p.n} sides.`], ask: "Find each exterior angle." },
           answer: A.degrees(v),
           wrong: wrongs(v, [
             {
@@ -54,6 +55,10 @@ export default defineGenerator<Params>({
             {
               question: [`Each interior angle of a regular polygon is ${interior}°.`],
               ask: "How many sides does it have?",
+              plain: {
+                question: [`Regular polygon, interior angle ${interior}°.`],
+                ask: "How many sides?",
+              },
             },
           ],
           answer: A.number(p.m),

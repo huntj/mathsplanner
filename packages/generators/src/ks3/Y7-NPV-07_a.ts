@@ -57,6 +57,7 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(p.s),
+          plain: { question: ["Work out ", A.math(`\\sqrt{${area}}`), "."] },
           wrong: wrongs(p.s, [
             {
               code: "NPV.POWER.ROOT-HALF",

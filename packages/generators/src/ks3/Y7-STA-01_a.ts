@@ -69,6 +69,10 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(v),
+          plain: {
+            question: [`Mean of four numbers: ${p.m}. Three are ${p.three.join(", ")}.`],
+            ask: "Find the fourth.",
+          },
           wrong: wrongs(v, [
             {
               code: "STA.MEAN.DIVISOR",

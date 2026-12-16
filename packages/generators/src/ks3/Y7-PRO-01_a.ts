@@ -71,6 +71,12 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.exact(v),
+          plain: {
+            question: [
+              `${p.r} red counter${p.r === 1 ? "" : "s"}, ${p.b} blue counter${p.b === 1 ? "" : "s"}.`,
+            ],
+            ask: ["Find ", A.math("P(\\text{red})"), "."],
+          },
           wrong: [
             {
               code: "PRO.ODDS",

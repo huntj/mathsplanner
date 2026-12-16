@@ -79,6 +79,20 @@ export default defineGenerator<Params>({
             A.math("v = u + at"),
             " gives the speed v of an object, in m/s, after t seconds.",
           ],
+          plain: {
+            question: [A.math("v = u + at")],
+            ask: [
+              "Find ",
+              A.math("v"),
+              " when ",
+              A.math(`u = ${p.u}`),
+              ", ",
+              A.math(`a = ${p.a}`),
+              " and ",
+              A.math(`t = ${p.t}`),
+              ".",
+            ],
+          },
           ask: [
             "Find v when ",
             A.math(`u = ${p.u}`),

@@ -88,6 +88,13 @@ export default defineGenerator<Params>({
                 " litres are poured out.",
               ],
               ask: "How many litres are left?",
+              plain: {
+                question: [
+                  "Work out ",
+                  A.math(`${mixed(p.m1, p.n1, p.d)} - ${mixed(p.m2, p.n2, p.d)}`),
+                  ".",
+                ],
+              },
             },
           ],
           answer: A.exact(v),

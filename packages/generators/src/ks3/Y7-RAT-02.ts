@@ -76,6 +76,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: `A club has ${A0} boys and ${B0} girls.`,
           ask: "What is the ratio of girls to boys in its simplest form?",
+          plain: { question: ["Write ", A.math(ratio(B0, A0)), " in its simplest form."] },
           correct: A.math(ratio(p.b, p.a)),
           distractors: [
             {

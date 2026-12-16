@@ -42,6 +42,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`Lily flips a coin ${p.n} times. It lands on heads ${p.h} times.`],
           ask: "What is the relative frequency of heads?",
+          plain: {
+            question: [`Heads ${p.h} times in ${p.n} flips.`],
+            ask: "Find the relative frequency of heads.",
+          },
           answer: A.exact(v),
           wrong: [
             {
@@ -77,6 +81,10 @@ export default defineGenerator<Params>({
             },
           ],
           answer: A.number(v),
+          plain: {
+            question: [A.math(`P = \\frac{1}{${p.d}}`), `, ${trials} trials.`],
+            ask: "Find the expected number.",
+          },
           wrong: wrongs(v, [
             {
               code: "PRO.EXPECTED.DIVIDE",

@@ -40,6 +40,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`What fraction of 1 metre is ${p.cm} cm?`],
           ask: "Give your answer in its simplest form.",
+          plain: { question: [`Write ${p.cm} cm as a fraction of 1 m.`], ask: "Simplify fully." },
           answer: A.exact(v),
           wrong: [
             {
@@ -60,6 +61,10 @@ export default defineGenerator<Params>({
             {
               question: [`A lesson lasts one hour. Kim spends ${p.min} minutes of it reading.`],
               ask: "What fraction of the lesson is that, in its simplest form?",
+              plain: {
+                question: [`Write ${p.min} minutes as a fraction of an hour.`],
+                ask: "Simplify fully.",
+              },
             },
           ],
           answer: A.exact(v),

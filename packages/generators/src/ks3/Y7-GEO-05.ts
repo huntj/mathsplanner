@@ -100,6 +100,7 @@ export default defineGenerator<Params>({
             A.figure(anglesOnLine(p.line.map((e) => ({ value: value(e, p.x), label: latex(e) })))),
           ],
           ask,
+          plain: { question: [A.keepDiagram(0)], ask: ["Find ", A.math("x"), "."] },
           answer: A.number(p.x),
           wrong: wrongs(p.x, [
             Number.isInteger(wrong360)
@@ -144,6 +145,7 @@ export default defineGenerator<Params>({
             ),
           ],
           ask,
+          plain: { question: [A.keepDiagram(0)], ask: ["Find ", A.math("x"), "."] },
           answer: A.number(p.x),
           wrong: wrongs(p.x, [
             Number.isInteger(wrong180) && wrong180 > 0

@@ -71,6 +71,7 @@ export default defineGenerator<Params>({
             A.figure(tri(p.b, p.h, p.l)),
           ],
           ask: "Work out its volume.",
+          plain: { question: [A.keepDiagram(0)], ask: "Find the volume of the prism." },
           answer: A.number(v, { units: "cm³" }),
           wrong: wrongs(v, [
             {
@@ -93,6 +94,7 @@ export default defineGenerator<Params>({
       case 2:
         return A.missingValue({
           intro: `A prism has a cross-section of area ${p.area} cm² and a volume of ${p.area * p.l} cm³. How long is it?`,
+          plain: { question: `Prism: cross-section ${p.area} cm², volume ${p.area * p.l} cm³.` },
           relation: [p.area, "\\times", p.l, "=", p.area * p.l],
           hide: 2,
           units: "cm",
