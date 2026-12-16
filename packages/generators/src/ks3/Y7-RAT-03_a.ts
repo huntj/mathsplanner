@@ -147,6 +147,19 @@ export default defineGenerator<Params>({
     }
   },
 
+  bare(p, depth, full) {
+    const ratio = A.math(`${p.a} : ${p.b}`);
+    if (depth === 1)
+      return A.plain(full, {
+        question: ["Share ", A.math((p.a + p.b) * p.k), " in the ratio ", ratio, "."],
+        asks: ["Find the first part."],
+      });
+    return A.plain(full, {
+      question: ["In the ratio ", ratio, ", the first part is ", A.math(p.a * p.k), "."],
+      asks: ["Find the second part."],
+    });
+  },
+
   verify(p, question) {
     if (question.key.depth === 1) return numberAnswer(question) === p.a * p.k;
     if (question.key.depth === 2) return numberAnswer(question) === p.b * p.k;

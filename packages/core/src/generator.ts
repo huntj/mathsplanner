@@ -64,6 +64,14 @@ export interface GeneratorDefinition<P> {
   accept?(params: P, numbers: Numbers): boolean;
   /** Builds the question at one depth. May call reject() to draw new parameters. */
   build(params: P, depth: Depth, rng: Rng): QuestionDraft;
+  /**
+   * The plain form at depth 1 or 2, for "Just the maths": the same question with the story taken
+   * out, such as "Share 22 in the ratio 2 : 9" for a question about Amy and Ben. It gets the full
+   * question built from the same parameters, and keeps its answers (the quality checks hold it to
+   * them), changing only the words. Use `plain` from the archetypes. A reject() here gives the
+   * full question instead.
+   */
+  bare?(params: P, depth: Depth, full: QuestionDraft): QuestionDraft;
   /** The worked solution, used when build does not supply one. */
   solution?(params: P, depth: Depth): SolutionStep[];
   /** Recomputes the answer a different way; used by the quality checks. */
@@ -83,6 +91,11 @@ export interface GenerateRequest {
   seed: number;
   /** If given, must match the generator's version. */
   version?: string;
+  /**
+   * The plain form, if the generator has one at this depth (1 or 2); otherwise the question as
+   * usual. A plain question's key has `bare: true`.
+   */
+  bare?: boolean;
 }
 
 export interface Generated<P> {
@@ -155,11 +168,32 @@ function diagramRefs(rich: Rich): number[] {
   return rich.flatMap((node) => (node.t === "diagram" ? [node.i] : []));
 }
 
+/** The plain form of a question, if the generator has one: a reject() keeps the full question. */
+function plainForm<P>(
+  def: GeneratorDefinition<P>,
+  params: P,
+  depth: Depth,
+  full: QuestionDraft,
+): QuestionDraft | undefined {
+  if (!def.bare) return undefined;
+  try {
+    return def.bare(params, depth, full);
+  } catch (error) {
+    if (error instanceof Reject) return undefined;
+    throw error;
+  }
+}
+
+/** Whether a generator has a plain form at a depth, for "Just the maths". */
+export const hasPlainForm = (generator: Generator, depth: Depth): boolean =>
+  generator.definition.bare !== undefined && depth <= 2 && generator.depths.includes(depth);
+
 function finish<P>(
   def: GeneratorDefinition<P>,
   request: GenerateRequest,
   params: P,
   draft: QuestionDraft,
+  bare = false,
 ): Generated<P> {
   const where = `${def.id} depth ${request.depth} ${request.numbers} seed ${request.seed}`;
   if (!ARCHETYPES.includes(draft.archetype)) {
@@ -217,6 +251,7 @@ function finish<P>(
       numbers: request.numbers,
       seed: request.seed,
       version: def.version,
+      ...(bare ? { bare: true as const } : {}),
     },
     archetype: draft.archetype,
     stem: draft.stem,
@@ -261,7 +296,9 @@ export function defineGenerator<P>(definition: GeneratorDefinition<P>): Generato
         const params = def.params(paramsRng, numbers);
         if (def.accept && !def.accept(params, numbers)) continue;
         const buildRng = createRng(`${def.id}|${numbers}|${seed}|depth ${depth}|${attempt}`);
-        return finish(def, request, params, def.build(params, depth, buildRng));
+        const full = def.build(params, depth, buildRng);
+        const plain = request.bare && depth <= 2 ? plainForm(def, params, depth, full) : undefined;
+        return finish(def, request, params, plain ?? full, plain !== undefined);
       } catch (error) {
         if (error instanceof Reject) continue;
         throw error;

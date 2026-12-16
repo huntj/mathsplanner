@@ -847,6 +847,28 @@
   font-size: 1.05rem;
 }
 
+/* Just the maths: the switch on the bar and on each box, lit when on. */
+.display-bar .button[aria-pressed="true"],
+.display-box-head .mini-button[aria-pressed="true"] {
+  border-color: var(--teach-accent);
+  background: var(--teach-accent);
+  color: var(--on-colour);
+}
+
+.display-words-kept {
+  padding: 0.3rem 1rem 0;
+}
+
+.display-has-words {
+  padding: 0.1rem 0.5rem;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--ink-soft);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .display-box .display-cards {
   padding: 0.8rem 1rem 1rem;
 }
@@ -1027,6 +1049,8 @@
 
 .display-card-tools {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.3rem;
   margin-left: auto;
 }

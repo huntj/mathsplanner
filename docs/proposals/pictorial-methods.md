@@ -366,18 +366,19 @@ bare question is.
 
 - **A switch on the display set: "Just the maths".** It is saved with the set, so a "Year 8
   starter" can be all calculation. Each box of questions can also override it.
-- **A plain form from each generator.** `GeneratorDefinition` gets an optional `bare(params, depth)`
-  that builds the same numbers as a plain question, with its own answer and solution. Because
-  parameters don't depend on depth, the plain form uses the very numbers of the question it
-  replaces, so turning the switch on and off swaps the words, not the numbers. Existing question
-  keys don't change, so no generator version bumps.
+- **A plain form from each generator.** `GeneratorDefinition` gets an optional
+  `bare(params, depth, full)` that is given the full question and returns it with new words, made
+  with `A.plain(full, { question, asks })`: the same parts, answers, marking and diagrams. So
+  turning the switch on and off swaps the words, not the numbers or the answer. Existing question
+  keys don't change, so no generator version bumps; a plain question's key has `bare: true`.
 - **What the plain form keeps:** the calculation, any diagram it needs, the unit, and any
   accuracy asked for. It drops names, objects and settings, and any sentence the diagram already
   shows.
 - **Depths 3 to 5** test representation, reasoning and problem solving, where the words are the
   question. With the switch on, a box at those depths keeps its words, and the box says so.
-- **A generator with no plain form yet** shows its question as it is, with a small "has words"
-  mark, so the teacher knows. The skill picker shows which skills have a plain form.
+- **A generator with no plain form yet** shows its questions as they are, and the box says so.
+  A question whose plain form could not be made for its numbers has a small "Has words" mark.
+  The example in "Add a question type" shows the plain form, or says the topic has none yet.
 - **Print:** worksheets and answer sheets print the plain forms when the switch is on.
 
 ### Tests
@@ -385,8 +386,7 @@ bare question is.
 - Every `bare` form is checked like a generator's questions: across 500 seeds, it renders, its
   answer is right (by `verify` where the generator has one), and it uses no more than 12 words
   outside the maths.
-- The plain form's answer matches the full question's answer wherever the question asks for the
-  same thing.
+- The plain form has the same parts and answers as the full question.
 - `display.test.ts` checks that the switch is saved with a set and that boxes at depths 3 to 5
   keep their words.
 
@@ -397,8 +397,6 @@ at phone and projector size in light and dark, and merged and confirmed live bef
 
 | Phase | What                                                                                                                     | Lessons it changes (about)                                                                         |
 | ----- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| Phase | What                                                                                                                     | Changes (about)                                                                                    |
-| ---   | ---                                                                                                                      | ---                                                                                                |
 | 0     | This proposal, the sketch page and the owner's answers (done)                                                            | none                                                                                               |
 | 1     | Just the maths: the switch, the `bare` hook and plain forms, first for Year 7, then a stage per PR                       | 316 generators, in batches                                                                         |
 | 2     | Building pictures step by step (`show` on steps), then the column method, the bus stop and the grid with arrows          | Year 7 calculating, FDP; Year 8 expressions; Foundation calculation and expanding (about 25 plans) |

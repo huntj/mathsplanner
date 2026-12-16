@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generators } from "@mathsplanner/generators";
 import {
+  boxBare,
   countOf,
   depthsOf,
   displayQuestion,
@@ -8,10 +9,12 @@ import {
   MAX_QUESTIONS,
   nearestDepth,
   newGroup,
+  plainAvailable,
   readSets,
   renamed,
   withoutSet,
   withSet,
+  wordsKept,
   type DisplaySet,
 } from "./display.ts";
 
@@ -105,5 +108,43 @@ describe("display questions", () => {
     expect(sets[2]?.groups).toEqual([{ skill, depth: d, seeds: [1, 2] }]);
     expect(readSets("{not json")).toEqual([]);
     expect(readSets(null)).toEqual([]);
+  });
+
+  describe("Just the maths", () => {
+    const plain = "Y7-RAT-03.a";
+
+    it("shows the plain form at difficulties 1 and 2 where a skill has one", () => {
+      expect(plainAvailable(plain, 1)).toBe(true);
+      expect(plainAvailable(plain, 4)).toBe(false);
+      const row = { skill: plain, depth: 1 as const, seed: 5 };
+      const full = displayQuestion(row);
+      const bare = displayQuestion(row, true);
+      expect(full?.key.bare).toBeUndefined();
+      expect(bare?.key.bare).toBe(true);
+      expect(bare?.parts.map((p) => p.answer)).toEqual(full?.parts.map((p) => p.answer));
+      expect(displayQuestion({ ...row, depth: 4 }, true)?.key.bare).toBeUndefined();
+    });
+
+    it("lets a box override the set, and says why a box keeps its words", () => {
+      const box = { skill: plain, depth: 1 as const, seeds: [1] };
+      expect(boxBare(box, true)).toBe(true);
+      expect(boxBare({ ...box, bare: false }, true)).toBe(false);
+      expect(boxBare({ ...box, bare: true }, false)).toBe(true);
+      expect(wordsKept(box, true)).toBeUndefined();
+      expect(wordsKept(box, false)).toBeUndefined();
+      expect(wordsKept({ ...box, depth: 4 }, true)).toMatch(/keeps its words/i);
+    });
+
+    it("saves the switch with the set and each box's own choice", () => {
+      const saved = JSON.stringify([
+        { ...set("On"), bare: true, groups: [{ skill: plain, depth: 1, seeds: [3], bare: false }] },
+        { ...set("Off"), bare: "yes" },
+      ]);
+      const [on, off] = readSets(saved);
+      expect(on?.bare).toBe(true);
+      expect(on?.groups[0]?.bare).toBe(false);
+      expect(off?.bare).toBeUndefined();
+      expect(off?.groups[0]?.bare).toBeUndefined();
+    });
   });
 });

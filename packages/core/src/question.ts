@@ -18,6 +18,8 @@ export interface QuestionKey {
   seed: number;
   /** The generator's version. */
   version: string;
+  /** The plain form: the same question with the story taken out ("Just the maths"). */
+  bare?: true;
 }
 
 export const ARCHETYPES = [

@@ -1,8 +1,9 @@
 // Display questions for Teach: boxes of questions, each box one skill at one difficulty (the
 // generator's depth), up to twelve questions in all. Each question keeps its seed, so the same
 // questions come back. Sets can be saved by name in this browser, for a teacher to open again on
-// the same computer. Nothing about pupils is kept.
-import type { Depth, Question, Stage } from "@mathsplanner/core";
+// the same computer. Nothing about pupils is kept. "Just the maths" shows the questions at
+// difficulties 1 and 2 without their stories, where a skill has a plain form.
+import { hasPlainForm, type Depth, type Question, type Stage } from "@mathsplanner/core";
 import { generators } from "@mathsplanner/generators";
 
 export const MAX_QUESTIONS = 12;
@@ -21,6 +22,8 @@ export interface DisplayGroup {
   skill: string;
   depth: Depth;
   seeds: number[];
+  /** Just the maths for this box, over the set's choice. */
+  bare?: boolean;
 }
 
 export interface DisplaySet {
@@ -28,6 +31,8 @@ export interface DisplaySet {
   stage: Stage;
   strand: string;
   groups: DisplayGroup[];
+  /** Just the maths: questions without their stories, where they have a plain form. */
+  bare?: true;
 }
 
 /** How many questions the boxes hold between them. */
@@ -78,13 +83,35 @@ export function nearestDepth(skill: string, depth: Depth): Depth {
 
 export const newSeed = () => 1 + Math.floor(Math.random() * 2_000_000_000);
 
+/** Whether a skill has a plain form at a difficulty, for Just the maths. */
+export function plainAvailable(skill: string, depth: Depth): boolean {
+  const generator = byId.get(skill);
+  return generator !== undefined && hasPlainForm(generator, depth);
+}
+
+/** Whether a box shows Just the maths: its own choice, else the set's. */
+export const boxBare = (group: DisplayGroup, setBare: boolean) => group.bare ?? setBare;
+
+/** Why a box keeps its words although Just the maths is on, or nothing if it does not. */
+export function wordsKept(group: DisplayGroup, setBare: boolean): string | undefined {
+  if (!boxBare(group, setBare)) return undefined;
+  if (group.depth > 2) return "Keeps its words at this difficulty.";
+  if (!plainAvailable(group.skill, group.depth)) return "No version without words yet.";
+  return undefined;
+}
+
 /** A row's question, trying the next few seeds if one cannot be made. */
-export function displayQuestion(row: DisplayRow): Question | undefined {
+export function displayQuestion(row: DisplayRow, bare = false): Question | undefined {
   const generator = byId.get(row.skill);
   if (!generator) return undefined;
   for (let i = 0; i < TRIES; i++) {
     try {
-      return generator.generate({ depth: row.depth, numbers: "standard", seed: row.seed + i });
+      return generator.generate({
+        depth: row.depth,
+        numbers: "standard",
+        seed: row.seed + i,
+        ...(bare ? { bare: true } : {}),
+      });
     } catch {
       // Some seeds cannot make a question at some depths; the next one usually can.
     }
@@ -105,10 +132,12 @@ function savedGroups(groups: unknown, rows: unknown): DisplayGroup[] | undefined
   if (Array.isArray(groups))
     return groups.flatMap((g: unknown): DisplayGroup[] => {
       if (typeof g !== "object" || g === null) return [];
-      const { skill, depth, seeds } = g as Record<string, unknown>;
+      const { skill, depth, seeds, bare } = g as Record<string, unknown>;
       if (!Array.isArray(seeds)) return [];
       const kept = seeds.filter((seed) => isRow({ skill, depth, seed })) as number[];
-      return kept.length ? [{ skill: skill as string, depth: depth as Depth, seeds: kept }] : [];
+      if (!kept.length) return [];
+      const group = { skill: skill as string, depth: depth as Depth, seeds: kept };
+      return [typeof bare === "boolean" ? { ...group, bare } : group];
     });
   if (Array.isArray(rows)) return groupsOf(rows.filter(isRow));
   return undefined;
@@ -131,13 +160,17 @@ export function readSets(json: string | null): DisplaySet[] {
     if (!Array.isArray(parsed)) return [];
     return parsed.flatMap((s: unknown): DisplaySet[] => {
       if (typeof s !== "object" || s === null) return [];
-      const { name, stage, strand, groups, rows } = s as Record<string, unknown>;
+      const { name, stage, strand, groups, rows, bare } = s as Record<string, unknown>;
       if (typeof name !== "string" || !name.trim() || typeof stage !== "string") return [];
       const kept = savedGroups(groups, rows);
       if (typeof strand !== "string" || !kept) return [];
-      return [
-        { name: name.trim(), stage: stage as Stage, strand, groups: upTo(kept, MAX_QUESTIONS) },
-      ];
+      const set = {
+        name: name.trim(),
+        stage: stage as Stage,
+        strand,
+        groups: upTo(kept, MAX_QUESTIONS),
+      };
+      return [bare === true ? { ...set, bare: true as const } : set];
     });
   } catch {
     return [];
