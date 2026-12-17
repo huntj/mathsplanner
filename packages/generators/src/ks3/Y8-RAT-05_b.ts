@@ -43,6 +43,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A pack of ${p.n} batteries costs £${(total / 100).toFixed(2)}.`],
           ask: "What is the cost of one battery, in pence?",
+          plain: {
+            question: [`${p.n} batteries cost £${(total / 100).toFixed(2)}.`],
+            ask: "Cost of 1, in pence?",
+          },
           answer: A.number(p.each),
           wrong: wrongs(p.each, [
             {
@@ -62,6 +66,7 @@ export default defineGenerator<Params>({
             {
               question: [`A ${p.g} g bag of pasta costs ${p.price}p.`],
               ask: "What is the cost of 100 g, in pence?",
+              plain: { question: [`${p.g} g costs ${p.price}p.`], ask: "Cost of 100 g, in pence?" },
             },
           ],
           answer: A.number(v),

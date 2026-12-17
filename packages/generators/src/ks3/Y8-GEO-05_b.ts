@@ -34,6 +34,7 @@ export default defineGenerator<Params>({
             A.figure(parallelAngles(p.angle, "corresponding")),
           ],
           ask: "Find the angle x.",
+          plain: { question: [A.keepDiagram(0)], ask: "Find x." },
           answer: A.degrees(p.angle),
           wrong: wrongs(p.angle, [
             {
@@ -53,6 +54,18 @@ export default defineGenerator<Params>({
                 `Two parallel lines are crossed by a transversal. An angle of ${p.angle}° has a corresponding angle y. The angle vertically opposite y is w.`,
               ],
               ask: "Find w.",
+              plain: {
+                question: [
+                  "Parallel lines. ",
+                  A.math("y"),
+                  ` corresponds to ${p.angle}°. `,
+                  A.math("w"),
+                  " is vertically opposite ",
+                  A.math("y"),
+                  ".",
+                ],
+                ask: ["Find ", A.math("w"), "."],
+              },
             },
           ],
           answer: A.degrees(p.angle),

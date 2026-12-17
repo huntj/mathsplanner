@@ -42,6 +42,7 @@ export default defineGenerator<Params>({
           question: [
             `To construct the perpendicular from a point P to a line, what is step ${p.step + 1}?`,
           ],
+          plain: { question: [`Perpendicular from a point to a line: step ${p.step + 1}?`] },
           correct: right,
           distractors: STEPS.filter((_, i) => i !== p.step).map((s) => ({
             content: s,
@@ -60,6 +61,10 @@ export default defineGenerator<Params>({
                 `A line is drawn from a point P to a line, making an angle of ${p.a}° with it.`,
               ],
               ask: "By how many degrees must it turn to become the perpendicular?",
+              plain: {
+                question: [`A line meets another at ${p.a}°.`],
+                ask: "Turn how many degrees to be perpendicular?",
+              },
             },
           ],
           answer: A.degrees(90 - p.a),

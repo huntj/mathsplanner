@@ -40,6 +40,10 @@ export default defineGenerator<Params>({
             `The triangular numbers start 1, 3, 6, 10, … The ${p.n}th triangular number is ${tri(p.n)}.`,
           ],
           ask: `What is the ${p.n + 1}th triangular number?`,
+          plain: {
+            question: [`Triangular numbers: 1, 3, 6, 10, … The ${p.n}th is ${tri(p.n)}.`],
+            ask: `Find the ${p.n + 1}th.`,
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -63,6 +67,10 @@ export default defineGenerator<Params>({
                 `A Fibonacci-type sequence starts ${p.a}, ${p.b}, … Each term is the sum of the two before it.`,
               ],
               ask: "Find the 6th term.",
+              plain: {
+                question: [`Fibonacci-type sequence: ${p.a}, ${p.b}, …`],
+                ask: "Find the 6th term.",
+              },
             },
           ],
           answer: A.number(v),

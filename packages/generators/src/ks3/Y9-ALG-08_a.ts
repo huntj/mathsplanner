@@ -54,6 +54,9 @@ export default defineGenerator<Params>({
                 `A plant has ${t(1)} leaves. The number of leaves is multiplied by ${p.r} each week.`,
               ],
               ask: "How many leaves are there in week 7, counting the start as week 1?",
+              plain: {
+                question: [`A geometric sequence starts ${t(1)}, ${t(2)}, … Find its 7th term.`],
+              },
             },
           ],
           answer: A.number(v),

@@ -54,6 +54,10 @@ export default defineGenerator<Params>({
             A.figure(pictogram(topic, values, p.key)),
           ],
           ask: `How many chose ${topic.categories[p.i]}?`,
+          plain: {
+            question: [`One symbol = ${p.key}.`, A.keepDiagram(0)],
+            ask: `How many chose ${topic.categories[p.i]}?`,
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -75,6 +79,10 @@ export default defineGenerator<Params>({
                 `${p.total} ${topic.who} were asked about their ${topic.what}. ${p.f} chose ${topic.categories[0]}.`,
               ],
               ask: `What angle should the ${topic.categories[0]} sector have on a pie chart, in degrees?`,
+              plain: {
+                question: [`${p.f} out of ${p.total}.`],
+                ask: "Pie chart angle, in degrees?",
+              },
             },
           ],
           answer: A.degrees(v),

@@ -44,6 +44,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["A map has a scale of ", scale, `. Two towns are ${cm} cm apart on the map.`],
           ask: "How far apart are they in real life, in kilometres?",
+          plain: {
+            question: ["Scale ", scale, `. ${cm} cm on the map.`],
+            ask: "Real distance, in km?",
+          },
           answer: A.number(km),
           wrong: wrongs(km, [
             {
@@ -58,6 +62,10 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: ["A map has a scale of ", scale, `. Two villages are ${km} km apart.`],
           ask: "How far apart are they on the map, in centimetres?",
+          plain: {
+            question: ["Scale ", scale, `. ${km} km in real life.`],
+            ask: "Map distance, in cm?",
+          },
           answer: A.number(cm),
           wrong: wrongs(cm, [
             {

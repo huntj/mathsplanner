@@ -39,6 +39,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A gym membership costs £${p.amount}. The price goes up by ${p.up}%.`],
           ask: "What is the new price, in pounds?",
+          plain: { question: [`Increase £${p.amount} by ${p.up}%.`] },
           answer: A.number(v, { units: "£" }),
           wrong: wrongs(v, [
             {
@@ -58,12 +59,14 @@ export default defineGenerator<Params>({
             {
               question: [`A jacket costs £${p.amount}. In a sale it is reduced by ${p.down}%.`],
               ask: "What is the sale price, in pounds?",
+              plain: { question: [`Decrease £${p.amount} by ${p.down}%.`] },
             },
             {
               question: [
                 `A car park had ${p.amount} cars on Monday. On Tuesday there were ${p.down}% fewer.`,
               ],
               ask: "How many cars were there on Tuesday?",
+              plain: { question: [`Decrease ${p.amount} by ${p.down}%.`] },
             },
           ],
           answer: A.number(v),

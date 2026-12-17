@@ -73,6 +73,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `For any polyhedron, faces + vertices − edges = 2 (Euler's formula). A polyhedron has ${pr.faces} faces and ${pr.vertices} vertices.`,
           ask: "How many edges does it have?",
+          plain: {
+            question: `Faces + vertices − edges = 2. ${pr.faces} faces, ${pr.vertices} vertices.`,
+            ask: "How many edges?",
+          },
           answer: A.number(e),
           wrong: wrongs(e, [
             {
@@ -88,6 +92,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A prism has a ${shape} as its cross-section.`,
           ask: `How many ${p.ask} does it have?`,
+          plain: { question: `A prism with a ${shape} cross-section.`, ask: `How many ${p.ask}?` },
           answer: A.number(pr[p.ask]),
           wrong: wrongs(pr[p.ask], [
             {

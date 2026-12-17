@@ -40,6 +40,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`£${p.principal} is saved at ${p.rate}% compound interest per year.`],
           ask: `How much is in the account after ${p.years} years, to the nearest penny?`,
+          plain: {
+            question: [`£${p.principal} at ${p.rate}% compound interest.`],
+            ask: `Value after ${p.years} years, to the nearest penny?`,
+          },
           answer: A.number(v, { units: "£" }),
           wrong: wrongs(v, [
             {
@@ -66,6 +70,12 @@ export default defineGenerator<Params>({
             `Kit has £${p.principal} to save for ${p.years} years. Bank A offers ${p.rate}% compound interest. Bank B offers ${p.rate + 0.5}% simple interest.`,
           ],
           ask: "Which gives more money at the end?",
+          plain: {
+            question: [
+              `£${p.principal} for ${p.years} years. A: ${p.rate}% compound. B: ${p.rate + 0.5}% simple.`,
+            ],
+            ask: "Which gives more?",
+          },
           correct: right,
           distractors: [
             {

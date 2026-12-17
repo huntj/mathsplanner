@@ -43,6 +43,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`The probability that a train is late is ${prob}.`],
           ask: "What is the probability that it is not late?",
+          plain: { question: [A.math(`P(\\text{late}) = ${prob}`), "."], ask: "Find P(not late)." },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -69,6 +70,14 @@ export default defineGenerator<Params>({
                 ),
               ],
               ask: "Find the probability that it lands on green.",
+              plain: {
+                question: [
+                  A.math(
+                    tableLatex(["Colour", "red", "blue", "green"], [["Probability", q1, q2, "?"]]),
+                  ),
+                ],
+                ask: "Find P(green).",
+              },
             },
           ],
           answer: A.number(v),

@@ -85,6 +85,7 @@ export default defineGenerator<Params>({
             A.figure(diagram(p.angle, p.relation, [deg(p.angle), "x"])),
           ],
           ask: ["Work out the size of angle ", A.math("x"), "."],
+          plain: { question: [A.keepDiagram(0)], ask: ["Find ", A.math("x"), "."] },
           answer: A.degrees(x),
           wrong: wrongs(x, [
             equalPair(p.relation)

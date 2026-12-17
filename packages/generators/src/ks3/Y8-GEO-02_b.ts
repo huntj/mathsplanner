@@ -9,11 +9,24 @@ import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { chosenText } from "../shared/counting.ts";
 import { orClaims } from "../shared/variety.ts";
 
-const CASES: [string, string][] = [
-  ["all three pairs of sides are equal", "SSS"],
-  ["two pairs of sides and the angle between them are equal", "SAS"],
-  ["two pairs of angles and the side between them are equal", "ASA"],
-  ["both have a right angle, and their hypotenuses and one other pair of sides are equal", "RHS"],
+/** [what is equal, the condition, the same in a few words]. */
+const CASES: [string, string, string][] = [
+  ["all three pairs of sides are equal", "SSS", "Three pairs of sides equal."],
+  [
+    "two pairs of sides and the angle between them are equal",
+    "SAS",
+    "Two sides and the angle between equal.",
+  ],
+  [
+    "two pairs of angles and the side between them are equal",
+    "ASA",
+    "Two angles and the side between equal.",
+  ],
+  [
+    "both have a right angle, and their hypotenuses and one other pair of sides are equal",
+    "RHS",
+    "Right angle, hypotenuse and one side equal.",
+  ],
 ];
 const NOT_PROOF: [string, string, string][] = [
   [
@@ -46,10 +59,11 @@ export default defineGenerator<Params>({
   build(p, depth, rng): QuestionDraft {
     switch (depth) {
       case 1: {
-        const [what, right] = CASES[p.c] ?? CASES[0] ?? ["", "SSS"];
+        const [what, right, short] = CASES[p.c] ?? CASES[0] ?? ["", "SSS", ""];
         return A.choice({
           rng,
           question: [`Two triangles are congruent because ${what}. Which condition is this?`],
+          plain: { question: [short], ask: "Which congruence condition?" },
           correct: right,
           distractors: [
             ...CASES.filter((_, i) => i !== p.c)
@@ -74,6 +88,7 @@ export default defineGenerator<Params>({
           rng,
           archetype: "varied-form",
           question: ["Which of these facts does NOT prove that two triangles are congruent?"],
+          plain: { question: ["Which does NOT prove congruence?"] },
           correct: right,
           distractors: CASES.slice(0, 2).map(([w, c]) => ({
             content: `${w[0]?.toUpperCase()}${w.slice(1)}`,

@@ -92,6 +92,10 @@ export default defineGenerator<Params>({
                 `A ${p.hyp} m ladder leans against a wall. Its foot is ${p.adj} m from the wall.`,
               ],
               ask: "Find the angle between the ladder and the ground, to 1 decimal place.",
+              plain: {
+                question: [`Hypotenuse ${p.hyp} m, adjacent ${p.adj} m.`],
+                ask: "Angle between them, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),

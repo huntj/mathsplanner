@@ -47,6 +47,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A stone has a mass of ${mass} g and a volume of ${p.vol} cm³.`],
           ask: "Find its density in g/cm³.",
+          plain: { question: [`Mass ${mass} g, volume ${p.vol} cm³.`], ask: "Density, in g/cm³?" },
           answer: A.number(p.rho),
           wrong: wrongs(p.rho, [
             {
@@ -66,6 +67,10 @@ export default defineGenerator<Params>({
             `Water has density 1 g/cm³. Object A has mass ${p.m1} g and volume ${p.v1} cm³. Object B has mass ${p.m2} g and volume ${p.v2} cm³.`,
           ],
           ask: "Which object floats in water?",
+          plain: {
+            question: [`A: ${p.m1} g, ${p.v1} cm³. B: ${p.m2} g, ${p.v2} cm³.`],
+            ask: "Which floats in water?",
+          },
           correct: "Object A",
           distractors: [
             {

@@ -87,6 +87,7 @@ export default defineGenerator<Params>({
             A.figure(triangle(p)),
           ],
           ask: [`Which side of triangle ${name} is side `, A.math(letter), "?"],
+          plain: { question: [A.keepDiagram(0)], ask: ["Which side is ", A.math(letter), "?"] },
           correct: opposite,
           distractors: touching.map((side) => ({
             content: side,
@@ -119,10 +120,18 @@ export default defineGenerator<Params>({
             {
               question: [`In triangle ${name}, `, A.math(given), "."],
               ask: `How long is side ${opposite}?`,
+              plain: {
+                question: [`Triangle ${name}: `, A.math(given), "."],
+                ask: `Length of ${opposite}?`,
+              },
             },
             {
               question: [`Triangle ${name} has `, A.math(given), ", using the usual labels."],
               ask: `Write down the length of ${opposite}.`,
+              plain: {
+                question: [`Triangle ${name}: `, A.math(given), "."],
+                ask: `Length of ${opposite}?`,
+              },
             },
           ],
           answer: A.number(answer, { units: "cm" }),

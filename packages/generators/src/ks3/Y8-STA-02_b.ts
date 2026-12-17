@@ -10,20 +10,35 @@ import { chosenText } from "../shared/counting.ts";
 import { orClaims } from "../shared/variety.ts";
 
 const TYPES = ["Positive correlation", "Negative correlation", "No correlation"];
-const CONTEXTS: [string, number][] = [
-  ["people's heights and their arm spans", 0],
-  ["the temperature outside and the amount of heating used", 1],
-  ["pupils' house numbers and their test marks", 2],
-  ["the number of people in a car and the fuel economy", 1],
-  ["hours spent practising and the number of goals scored", 0],
-  ["the day of the month people were born and their heights", 2],
+/** [two things, their correlation, the two in a few words]. */
+const CONTEXTS: [string, number, string][] = [
+  ["people's heights and their arm spans", 0, "Height and arm span."],
+  ["the temperature outside and the amount of heating used", 1, "Temperature and heating used."],
+  ["pupils' house numbers and their test marks", 2, "House number and test mark."],
+  ["the number of people in a car and the fuel economy", 1, "People in a car and fuel economy."],
+  [
+    "hours spent practising and the number of goals scored",
+    0,
+    "Hours practising and goals scored.",
+  ],
+  ["the day of the month people were born and their heights", 2, "Birth date and height."],
 ];
-const STRENGTH: [string, string][] = [
-  ["The points lie very close to a straight line sloping upwards.", "Strong positive correlation"],
-  ["The points slope upwards but are widely scattered.", "Weak positive correlation"],
+/** [the points, the correlation, the points in a few words]. */
+const STRENGTH: [string, string, string][] = [
+  [
+    "The points lie very close to a straight line sloping upwards.",
+    "Strong positive correlation",
+    "Points very close to a line sloping up.",
+  ],
+  [
+    "The points slope upwards but are widely scattered.",
+    "Weak positive correlation",
+    "Points slope up, widely scattered.",
+  ],
   [
     "The points lie very close to a straight line sloping downwards.",
     "Strong negative correlation",
+    "Points very close to a line sloping down.",
   ],
 ];
 
@@ -45,11 +60,12 @@ export default defineGenerator<Params>({
   build(p, depth, rng): QuestionDraft {
     switch (depth) {
       case 1: {
-        const [what, t] = CONTEXTS[p.c] ?? CONTEXTS[0] ?? ["", 0];
+        const [what, t, short] = CONTEXTS[p.c] ?? CONTEXTS[0] ?? ["", 0, ""];
         const right = TYPES[t] ?? "";
         return A.choice({
           rng,
           question: [`What type of correlation would you expect between ${what}?`],
+          plain: { question: [short], ask: "Expected correlation?" },
           correct: right,
           distractors: TYPES.filter((x) => x !== right).map((x) => ({
             content: x,
@@ -60,7 +76,7 @@ export default defineGenerator<Params>({
         });
       }
       case 2: {
-        const [desc, right] = STRENGTH[p.s] ?? STRENGTH[0] ?? ["", ""];
+        const [desc, right, brief] = STRENGTH[p.s] ?? STRENGTH[0] ?? ["", "", ""];
         const others = [
           "Strong positive correlation",
           "Weak positive correlation",
@@ -74,6 +90,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: [desc],
           ask: "How would you describe the correlation?",
+          plain: { question: [brief], ask: "Describe the correlation." },
           correct: right,
           distractors: others.map((x) => ({
             content: x,

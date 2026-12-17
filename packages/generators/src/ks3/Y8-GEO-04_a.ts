@@ -35,6 +35,10 @@ export default defineGenerator<Params>({
             "To construct the perpendicular bisector of a line AB, you draw arcs from A and from B with the same compass setting.",
           ],
           ask: "How wide must the compasses be opened?",
+          plain: {
+            question: ["Perpendicular bisector of AB: equal arcs from A and B."],
+            ask: "Compass width?",
+          },
           correct: RIGHT,
           distractors: [
             {
@@ -62,6 +66,10 @@ export default defineGenerator<Params>({
                 `The perpendicular bisector of a line AB crosses it at M. AB = ${p.ab} cm.`,
               ],
               ask: "How long is AM, in cm?",
+              plain: {
+                question: [`AB = ${p.ab} cm. Its perpendicular bisector meets it at M.`],
+                ask: "Find AM.",
+              },
             },
           ],
           answer: A.number(p.ab / 2),

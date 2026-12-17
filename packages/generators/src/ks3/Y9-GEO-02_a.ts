@@ -85,6 +85,10 @@ export default defineGenerator<Params>({
                 `A triangular prism is ${p.len} cm long. Its ends are right-angled triangles with sides ${a} cm, ${b} cm and ${c} cm.`,
               ],
               ask: "Find its total surface area, in cm².",
+              plain: {
+                question: [`Triangular prism, length ${p.len} cm. Ends: ${a}, ${b}, ${c} cm.`],
+                ask: "Surface area?",
+              },
             },
           ],
           answer: A.number(v),

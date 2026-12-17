@@ -40,12 +40,22 @@ export default defineGenerator<Params>({
     const t1 = p.a * p.adult + p.b1 * p.child;
     const t2 = p.a * p.adult + p.b2 * p.child;
     const stem = `${p.a} adult and ${p.b1} child tickets cost £${t1}. ${p.a} adult and ${p.b2} child tickets cost £${t2}.`;
+    // The same, as equations: x for an adult ticket and y for a child's.
+    const k = (n: number) => (n === 1 ? "" : String(n));
+    const solve = [
+      "Solve ",
+      A.math(`${k(p.a)}x + ${k(p.b1)}y = ${t1}`),
+      " and ",
+      A.math(`${k(p.a)}x + ${k(p.b2)}y = ${t2}`),
+      ".",
+    ];
     switch (depth) {
       case 1: {
         const slip = (t1 + t2) / (p.b1 + p.b2);
         return A.standard({
           question: [stem],
           ask: "How much is one child ticket, in pounds?",
+          plain: { question: solve, ask: "Find y." },
           answer: A.number(p.child),
           wrong: wrongs(p.child, [
             Number.isInteger(slip)
@@ -65,7 +75,13 @@ export default defineGenerator<Params>({
       case 2:
         return A.variedForm({
           rng,
-          forms: [{ question: [stem], ask: "How much is one adult ticket, in pounds?" }],
+          forms: [
+            {
+              question: [stem],
+              ask: "How much is one adult ticket, in pounds?",
+              plain: { question: solve, ask: "Find x." },
+            },
+          ],
           answer: A.number(p.adult),
           wrong: wrongs(p.adult, [
             {

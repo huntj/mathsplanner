@@ -34,6 +34,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A TV costs £${now} including VAT at 20%.`],
           ask: "What is the price before VAT, in pounds?",
+          plain: {
+            question: [`£${now} after a 20% increase.`],
+            ask: "Original amount, in pounds?",
+          },
           answer: A.number(p.orig, { units: "£" }),
           wrong: wrongs(p.orig, [
             {
@@ -53,10 +57,18 @@ export default defineGenerator<Params>({
             {
               question: [`In a sale everything is ${p.off}% off. A sofa now costs £${now}.`],
               ask: "What was its original price, in pounds?",
+              plain: {
+                question: [`£${now} after a ${p.off}% decrease.`],
+                ask: "Original amount, in pounds?",
+              },
             },
             {
               question: [`After a ${p.off}% discount a laptop costs £${now}.`],
               ask: "What was the price before the discount, in pounds?",
+              plain: {
+                question: [`£${now} after a ${p.off}% decrease.`],
+                ask: "Original amount, in pounds?",
+              },
             },
           ],
           answer: A.number(p.orig, { units: "£" }),

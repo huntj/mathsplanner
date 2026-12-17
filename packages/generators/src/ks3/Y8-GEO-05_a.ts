@@ -34,6 +34,7 @@ export default defineGenerator<Params>({
             A.figure(parallelAngles(p.angle, "alternate")),
           ],
           ask: "Find the angle x.",
+          plain: { question: [A.keepDiagram(0)], ask: "Find x." },
           answer: A.degrees(p.angle),
           wrong: wrongs(p.angle, [
             {
@@ -53,6 +54,18 @@ export default defineGenerator<Params>({
                 `Two parallel lines are crossed by a transversal. An angle of ${p.angle}° has an alternate angle y. The angle next to y on the same straight line is z.`,
               ],
               ask: "Find z.",
+              plain: {
+                question: [
+                  "Parallel lines. ",
+                  A.math("y"),
+                  ` alternates with ${p.angle}°. `,
+                  A.math("z"),
+                  " and ",
+                  A.math("y"),
+                  " are on a straight line.",
+                ],
+                ask: ["Find ", A.math("z"), "."],
+              },
             },
           ],
           answer: A.degrees(180 - p.angle),

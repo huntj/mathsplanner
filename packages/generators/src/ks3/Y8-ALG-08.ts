@@ -60,6 +60,10 @@ export default defineGenerator<Params>({
             A.figure(grid(6, [line1], [], HIDDEN)),
           ],
           ask: ["Use the graph to find x when ", A.math(`y = ${p.y}`), "."],
+          plain: {
+            question: [A.math(lineLatex(p.m1, c1)), A.keepDiagram(0)],
+            ask: ["Find x when ", A.math(`y = ${p.y}`), "."],
+          },
           answer: A.number(x),
           wrong: wrongs(x, [
             {
@@ -82,6 +86,15 @@ export default defineGenerator<Params>({
             A.figure(grid(6, [line1, line2], [], HIDDEN)),
           ],
           ask: "Use the graph to solve the two equations together. What is x?",
+          plain: {
+            question: [
+              A.math(lineLatex(p.m1, c1)),
+              " and ",
+              A.math(lineLatex(p.m2, c2)),
+              A.keepDiagram(0),
+            ],
+            ask: "Solve together. Find x.",
+          },
           answer: A.number(p.x0),
           wrong: wrongs(p.x0, [
             {

@@ -47,6 +47,10 @@ export default defineGenerator<Params>({
           calculator: true,
           question: `£${p.principal.toLocaleString("en-GB")} is invested at ${p.rate}% compound interest per year.`,
           ask: `What is it worth after ${p.years} years, to the nearest penny?`,
+          plain: {
+            question: `£${p.principal.toLocaleString("en-GB")} at ${p.rate}% compound interest.`,
+            ask: `Value after ${p.years} years, to the nearest penny?`,
+          },
           answer: A.number(answer),
           wrong: wrongs(answer, [
             {
@@ -71,6 +75,10 @@ export default defineGenerator<Params>({
           calculator: true,
           question: `A car is worth £${p.value.toLocaleString("en-GB")}. It loses ${p.drop}% of its value each year.`,
           ask: `What is it worth after ${p.years} years, to the nearest pound?`,
+          plain: {
+            question: `£${p.value.toLocaleString("en-GB")} falls by ${p.drop}% a year.`,
+            ask: `Value after ${p.years} years, to the nearest pound?`,
+          },
           answer: A.number(answer),
           wrong: wrongs(answer, [
             {

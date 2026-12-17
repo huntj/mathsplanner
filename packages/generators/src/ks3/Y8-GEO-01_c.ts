@@ -34,6 +34,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A semicircle has radius ${p.r} cm.`],
           ask: "Find its area, in cm², to 1 decimal place.",
+          plain: { question: [`Semicircle, radius ${p.r} cm.`], ask: "Area, to 1 d.p.?" },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -56,10 +57,18 @@ export default defineGenerator<Params>({
             {
               question: [`A quarter circle has radius ${p.q} cm.`],
               ask: "Find its perimeter, in cm, to 1 decimal place.",
+              plain: {
+                question: [`Quarter circle, radius ${p.q} cm.`],
+                ask: "Perimeter, to 1 d.p.?",
+              },
             },
             {
               question: [`A garden bed is a quarter circle of radius ${p.q} m.`],
               ask: "How much fencing is needed to go all the way round it, in m, to 1 decimal place?",
+              plain: {
+                question: [`Quarter circle, radius ${p.q} m.`],
+                ask: "Perimeter, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

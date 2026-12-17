@@ -34,6 +34,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A circular rug has a diameter of ${p.d} cm.`],
           ask: "Find its area, in cm², to 1 decimal place.",
+          plain: { question: [`Circle, diameter ${p.d} cm.`], ask: "Area, to 1 d.p.?" },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {

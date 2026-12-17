@@ -122,6 +122,10 @@ export default defineGenerator<Params>({
             A.figure(cylinder(p.r, p.ch)),
           ],
           ask: "Work out the volume of the cylinder, to 1 decimal place.",
+          plain: {
+            question: [`Radius ${p.r} cm, height ${p.ch} cm.`, A.keepDiagram(0)],
+            ask: "Volume, to 1 d.p.?",
+          },
           answer: A.number(v, { units: "cm³", ...dp1 }),
           wrong: wrongs(v, [
             {

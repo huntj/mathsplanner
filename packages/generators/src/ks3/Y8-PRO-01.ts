@@ -49,6 +49,13 @@ export default defineGenerator<Params>({
             A.displayMath(table([dec(p.a), dec(p.b), "x", "x"])),
           ],
           ask: "Find x.",
+          plain: {
+            question: [
+              "C and D are equally likely.",
+              A.displayMath(table([dec(p.a), dec(p.b), "x", "x"])),
+            ],
+            ask: "Find x.",
+          },
           answer: A.number(rest / 200),
           wrong: wrongs(rest / 200, [
             {
@@ -72,6 +79,13 @@ export default defineGenerator<Params>({
             A.displayMath(table([dec(p.a), dec(p.b), "x", `${p.k}x`])),
           ],
           ask: "Find the probability of D.",
+          plain: {
+            question: [
+              `D is ${p.k} times as likely as C.`,
+              A.displayMath(table([dec(p.a), dec(p.b), "x", `${p.k}x`])),
+            ],
+            ask: "Find P(D).",
+          },
           answer: A.number((p.k * x) / 100),
           wrong: wrongs((p.k * x) / 100, [
             {

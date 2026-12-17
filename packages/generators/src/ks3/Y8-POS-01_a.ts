@@ -63,6 +63,7 @@ export default defineGenerator<Params>({
           rng,
           question: ["Shape A is translated to shape B.", fig],
           ask: "Which column vector describes the translation?",
+          plain: { question: [A.keepDiagram(0)], ask: "Vector from A to B?" },
           correct: A.math(right),
           distractors: [
             {

@@ -36,6 +36,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A van is worth £${p.value}. It depreciates by ${p.d}% each year.`],
           ask: `Find its value after ${p.years} years, to the nearest pound.`,
+          plain: {
+            question: [`£${p.value} falls by ${p.d}% a year.`],
+            ask: `Value after ${p.years} years, to the nearest pound?`,
+          },
           answer: A.number(v, { units: "£" }),
           wrong: wrongs(v, [
             {
@@ -60,6 +64,10 @@ export default defineGenerator<Params>({
             {
               question: [`A phone loses ${p.d}% of its value each year.`],
               ask: "What percentage of its original value is it worth after 2 years?",
+              plain: {
+                question: [`Falls by ${p.d}% a year.`],
+                ask: "Percentage left after 2 years?",
+              },
             },
           ],
           answer: A.number(v, { units: "%" }),
