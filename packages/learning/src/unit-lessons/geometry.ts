@@ -1,5 +1,5 @@
 // Shapes for lesson pictures.
-import type { DrawingPic, Point } from "./types.ts";
+import type { DrawingPic, Point, ShapePic } from "./types.ts";
 
 /** The corners of a regular polygon with n sides, radius r, the first corner at `start` degrees. */
 export function regular(n: number, r = 3, start = 90): Point[] {
@@ -71,3 +71,27 @@ export function parallels(deg: number, marks: Mark[], crossing = true): DrawingP
     ],
   };
 }
+
+/**
+ * A shape three ways, for symmetry: plain; with its lines of symmetry dashed across it; and
+ * turning about its centre over a copy of itself, fitting `order` times in a full turn.
+ */
+export function symmetryOf(
+  points: Point[],
+  mirrors: [Point, Point][],
+  order: number,
+): { shape: ShapePic; folds: ShapePic; turns: ShapePic } {
+  return {
+    shape: { kind: "shape", points },
+    folds: { kind: "shape", points, ...(mirrors.length ? { mirrors } : {}) },
+    turns: { kind: "shape", points, turn: { order } },
+  };
+}
+
+/** A regular polygon with a corner at the top, and its symmetry: n lines, order n. */
+export const regularSymmetry = (n: number, r = 3) =>
+  symmetryOf(
+    regular(n, r, 90),
+    Array.from({ length: n }, (_, k) => through(90 + (180 * k) / n, r + 0.6)),
+    n,
+  );

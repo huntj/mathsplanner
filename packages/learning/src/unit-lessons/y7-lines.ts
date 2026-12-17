@@ -2,7 +2,7 @@
 // the words and notation for lines and angles, mirror lines and rotational symmetry, measuring
 // lines and angles, and scale drawings and maps. Each starts from something quick, builds the
 // idea a step at a time, names the common mistakes, and ends on an exit check.
-import { regular, through } from "./geometry.ts";
+import { regular, regularSymmetry, symmetryOf, through } from "./geometry.ts";
 import type { ShapePic, UnitLesson } from "./types.ts";
 
 const WORDS = "Y7-GEO-04.a";
@@ -11,6 +11,17 @@ const MEASURE = "Y7-GEO-03.a";
 const SCALE = "Y7-GEO-03.b";
 
 const hexagon = regular(6, 3, 90);
+/** A square, upright, with its 4 lines of symmetry and order 4. */
+const square = symmetryOf(
+  [
+    { x: -2, y: 2 },
+    { x: 2, y: 2 },
+    { x: 2, y: -2 },
+    { x: -2, y: -2 },
+  ],
+  [through(0, 2.8), through(90, 2.8), through(45, 3.4), through(135, 3.4)],
+  4,
+);
 const rect: ShapePic["points"] = [
   { x: -2.5, y: 1.5 },
   { x: 2.5, y: 1.5 },
@@ -381,6 +392,7 @@ export const y7Lines: UnitLesson[] = [
         title: "Rotational symmetry",
         text: "Turn an equilateral triangle about its centre. How many times does it look the same in one full turn?",
         picture: { kind: "shape", points: regular(3, 3, 90), dots: [{ x: 0, y: 0 }] },
+        revealPicture: regularSymmetry(3).turns,
         options: [
           {
             text: "3",
@@ -395,11 +407,17 @@ export const y7Lines: UnitLesson[] = [
         tag: "Worked example",
         title: "A square",
         problem: "Find a square's lines of symmetry and its order of rotational symmetry.",
+        picture: square.shape,
         steps: [
-          { line: "Lines of symmetry: 4", why: "Two across the middle, two diagonals." },
+          {
+            line: "Lines of symmetry: 4",
+            why: "Two across the middle, two diagonals.",
+            picture: square.folds,
+          },
           {
             line: "Order of rotational symmetry: 4",
             why: "It fits on itself every quarter turn: 4 times in a full turn.",
+            picture: square.turns,
           },
         ],
         done: "For regular polygons, both equal the number of sides.",

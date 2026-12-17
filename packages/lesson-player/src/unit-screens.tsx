@@ -1714,12 +1714,18 @@ function CircleMorph({ r, n, t }: { r: number; n: number; t: number }) {
 function WorkedStep({ screen, family, onNext }: Step<Worked>) {
   const [shown, setShown] = useState(0);
   const done = shown === screen.steps.length;
+  // The picture of the latest step that has one, else the screen's.
+  const picture =
+    screen.steps
+      .slice(0, shown)
+      .reverse()
+      .find((s) => s.picture)?.picture ?? screen.picture;
   return (
     <>
       <main className="lesson-main">
         <Title title={screen.title} family={family} />
         <Lead text={screen.text} />
-        {screen.picture && <PictureView picture={screen.picture} />}
+        {picture && <PictureView picture={picture} />}
         <div className="ul-working worked" aria-live="polite">
           <p className="worked-problem">
             <W text={screen.problem} />

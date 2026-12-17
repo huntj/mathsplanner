@@ -16,6 +16,8 @@ export interface PlanStep {
   result: Words;
   /** The written reason, if the method asks for one. */
   reason?: Words;
+  /** A picture for this step, shown in place of the example's once the step is revealed. */
+  picture?: Picture;
 }
 
 /** A question worked through: a faded example, the You do question or a context. */
@@ -57,6 +59,8 @@ export interface TeachPlan {
   hinge: {
     prompt: Words;
     picture?: Picture;
+    /** The picture once the answer is revealed, such as the shape with its lines of symmetry. */
+    revealPicture?: Picture;
     options: { text: Words; correct?: true; means: Words }[];
   };
   /** Three examples: the last step left blank, then the last two, then every step. */
@@ -115,6 +119,7 @@ const stepBlank = (s: PlanStep): Words => (s.step ? `${lead(s.step)}${BLANK}` : 
 const working = (s: PlanStep, shown: "given" | "blank" | "hidden"): TeachLine => ({
   line: stepLine(s),
   ...(s.reason ? { reason: s.reason } : {}),
+  ...(s.picture ? { picture: s.picture } : {}),
   ...(shown === "given"
     ? { given: true as const }
     : shown === "blank"
@@ -211,6 +216,7 @@ export function planSlides(plan: TeachPlan, lesson: UnitLesson): TeachSlide[] {
     slide("hinge", {
       title: hinge.prompt,
       ...(hinge.picture ? { picture: hinge.picture } : {}),
+      ...(hinge.revealPicture ? { revealPicture: hinge.revealPicture } : {}),
       choices: hinge.options.map((o) => ({ text: o.text, correct: !!o.correct })),
       answer: `${LETTERS[right] ?? ""}: ${hinge.options[right]?.means ?? ""}`,
       notes: [

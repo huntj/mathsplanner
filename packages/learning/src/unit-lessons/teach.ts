@@ -124,6 +124,7 @@ const asked = (title: Words) =>
 const workingLine = (w: WorkingLine): TeachLine => ({
   line: w.line,
   ...(w.reason ? { reason: w.reason } : w.why ? { reason: w.why } : {}),
+  ...(w.picture ? { picture: w.picture } : {}),
 });
 
 const correctOf = (options: Option[]) => options.find((o) => o.correct);

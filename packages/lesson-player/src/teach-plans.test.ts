@@ -104,3 +104,22 @@ describe("teacher plans", () => {
     }
   });
 });
+
+describe("symmetry pictures", () => {
+  const plan = TEACH_PLANS.get("y7-lines/symmetry");
+  const lesson = lessonById("y7-lines/symmetry", true);
+  it("show the folds dashed, then the shape turning, step by step", () => {
+    expect(plan && lesson).toBeTruthy();
+    if (!plan || !lesson) return;
+    const slides = planSlides(plan, lesson);
+    const worked = slides.filter((s) => s.stage === "ido" || s.stage === "wedo");
+    expect(worked.length).toBeGreaterThan(1);
+    for (const s of worked) {
+      const [folds, turns] = s.lines.map((l) => l.picture);
+      expect(folds?.kind === "shape" && folds.mirrors?.length, String(s.title)).toBeTruthy();
+      expect(turns?.kind === "shape" && turns.turn?.order, String(s.title)).toBeTruthy();
+    }
+    const hinge = slides.find((s) => s.stage === "hinge");
+    expect(hinge?.revealPicture?.kind === "shape" && hinge.revealPicture.mirrors).toHaveLength(2);
+  });
+});
