@@ -59,6 +59,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A combination lock has ${p.wheels} wheels. Each wheel shows the digits 1 to ${p.digits}.`,
           ask: "How many different combinations are there?",
+          plain: {
+            question: [`${p.wheels} wheels, each with digits 1 to ${p.digits}.`],
+            ask: "How many combinations?",
+          },
           answer: A.number(n),
           wrong: wrongs(n, [
             {
@@ -78,10 +82,18 @@ export default defineGenerator<Params>({
             {
               question: `${p.runners} runners are in a race.`,
               ask: "In how many different ways can the gold, silver and bronze medals be awarded?",
+              plain: {
+                question: [`${p.runners} runners. Gold, silver and bronze.`],
+                ask: "How many ways?",
+              },
             },
             {
               question: `A club of ${p.runners} members chooses a captain, a vice-captain and a secretary. Nobody can hold two jobs.`,
               ask: "In how many different ways can the three jobs be filled?",
+              plain: {
+                question: [`${p.runners} people fill 3 different jobs, one each.`],
+                ask: "How many ways?",
+              },
             },
           ],
           answer: A.number(n),

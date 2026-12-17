@@ -65,6 +65,10 @@ export default defineGenerator<Params>({
             `A class of a grouped frequency table is ${p.w} units wide and has frequency ${f}.`,
           ],
           ask: "Find the height of its bar on a histogram (its frequency density).",
+          plain: {
+            question: [`Class width ${p.w}, frequency ${f}.`],
+            ask: "Frequency density?",
+          },
           answer: A.number(p.k),
           wrong: wrongs(p.k, [
             {
@@ -89,6 +93,10 @@ export default defineGenerator<Params>({
                 A.figure(histogram(p.fd)),
               ],
               ask: `How many people waited more than ${EDGES[p.cls]} and up to ${EDGES[p.cls + 1]} minutes?`,
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: ["How many in ", A.math(`${EDGES[p.cls]} < t \\le ${EDGES[p.cls + 1]}`), "?"],
+              },
             },
           ],
           answer: A.number(v),

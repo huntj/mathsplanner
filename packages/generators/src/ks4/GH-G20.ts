@@ -55,6 +55,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The diagram shows a cuboid.", A.figure(box(p))],
           ask: "Work out the length of the diagonal AG. Give your answer to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Length AG, to 1 d.p.?" },
           answer: A.number(ans, { units: "cm", accuracy: { dp: 1 } }),
           wrong: wrongs(ans, [
             {
@@ -87,6 +88,10 @@ export default defineGenerator<Params>({
             {
               question: ["The diagram shows a cuboid.", A.figure(box(p))],
               ask: "Work out the angle between the diagonal AG and the base of the cuboid. Give your answer to 1 decimal place.",
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: "Angle between AG and the base, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(ans, { units: "°", accuracy: { dp: 1 } }),

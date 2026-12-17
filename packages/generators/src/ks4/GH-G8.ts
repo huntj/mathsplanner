@@ -17,6 +17,8 @@ interface Combo {
   single: string;
   /** Plausible but wrong single transformations. */
   traps: string[];
+  /** Both steps in short, for the plain form. */
+  brief: string;
 }
 
 interface Params {
@@ -35,18 +37,21 @@ function combos(p: Params): Combo[] {
       then: "a reflection in the y-axis",
       single: "a rotation of 180° about the origin",
       traps: ["a reflection in the line y = x", "a translation"],
+      brief: "Reflect in the x-axis, then in the y-axis.",
     },
     {
       first: `a reflection in the line x = ${p.m}`,
       then: `a reflection in the line x = ${p.n}`,
       single: `a translation by ${2 * (p.n - p.m)} units in the x-direction`,
       traps: [`a reflection in the line x = ${p.m + p.n}`, "a rotation of 180° about the origin"],
+      brief: `Reflect in x = ${p.m}, then in x = ${p.n}.`,
     },
     {
       first: "a rotation of 90° clockwise about the origin",
       then: "another rotation of 90° clockwise about the origin",
       single: "a rotation of 180° about the origin",
       traps: ["a reflection in the x-axis", "a rotation of 90° clockwise about the origin"],
+      brief: "Rotate 90° clockwise about the origin, twice.",
     },
   ];
 }
@@ -75,6 +80,7 @@ export default defineGenerator<Params>({
           rng,
           question: `A shape is transformed by ${c.first}, followed by ${c.then}.`,
           ask: "Which single transformation has the same effect?",
+          plain: { question: [c.brief], ask: "Single equivalent transformation?" },
           correct: `${c.single[0]?.toUpperCase()}${c.single.slice(1)}`,
           distractors: c.traps.map((t) => ({
             content: `${t[0]?.toUpperCase()}${t.slice(1)}`,
@@ -106,6 +112,16 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Where does P end up?",
+          plain: {
+            question: [
+              "Reflect ",
+              A.math(`P${coord(p.point)}`),
+              ` in x = ${p.m}, then translate by `,
+              A.math(`\\begin{pmatrix} ${p.t[0]} \\\\ ${p.t[1]} \\end{pmatrix}`),
+              ".",
+            ],
+            ask: "Image of P?",
+          },
           correct: A.math(coord(right)),
           distractors: [
             ...(swapped[0] !== right[0] || swapped[1] !== right[1]

@@ -55,6 +55,16 @@ export default defineGenerator<Params>({
             ),
           ],
           ask: "Estimate the gradient of the curve at that point.",
+          plain: {
+            question: [
+              A.math(`y = ${poly([1, 0, p.k])}`),
+              ", tangent at ",
+              A.math(`(${p.a}, ${y})`),
+              ".",
+              A.keepDiagram(0),
+            ],
+            ask: "Estimate the gradient there.",
+          },
           answer: A.number(m, { accuracy: { tolerance: 0.5 } }),
           wrong: signedWrongs(m, [
             {

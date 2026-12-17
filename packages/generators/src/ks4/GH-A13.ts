@@ -60,6 +60,10 @@ export default defineGenerator<Params>({
           rng,
           question: intro,
           ask: ["What is the turning point of ", A.math(`y = f(x + ${p.c})`), "?"],
+          plain: {
+            question: [A.math("y = f(x)"), " turns at ", A.math(pt(p.a, p.b)), "."],
+            ask: ["Turning point of ", A.math(`y = f(x + ${p.c})`), "?"],
+          },
           correct: A.math(pt(p.a - p.c, p.b)),
           distractors: [
             {
@@ -104,6 +108,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: intro,
           ask: ["What is the turning point of ", A.math(t.eq), "?"],
+          plain: {
+            question: [A.math("y = f(x)"), " turns at ", A.math(pt(p.a, p.b)), "."],
+            ask: ["Turning point of ", A.math(t.eq), "?"],
+          },
           correct: A.math(pt(...t.image)),
           distractors: [
             ...others.map((o) => ({

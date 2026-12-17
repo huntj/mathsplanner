@@ -55,6 +55,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Find the gradient of the tangent at that point.",
+          plain: {
+            question: [A.math(coord([a, b])), " is on ", A.math(`x^2 + y^2 = ${r2}`), "."],
+            ask: "Gradient of the tangent there?",
+          },
           answer: A.exact(m),
           wrong: [
             {
@@ -86,6 +90,16 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: "Give it in the form y = mx + c.",
+              plain: {
+                question: [
+                  "Tangent to ",
+                  A.math(`x^2 + y^2 = ${r2}`),
+                  " at ",
+                  A.math(coord([a, b])),
+                  ".",
+                ],
+                ask: "Its equation, as y = mx + c?",
+              },
             },
           ],
           answer: A.exact(right),

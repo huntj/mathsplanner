@@ -74,10 +74,26 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [`The ${p.kind} of a shape is `, A.math(p.letter), ` cm${sup}.`],
+              plain: {
+                question: [
+                  `${p.kind.charAt(0).toUpperCase()}${p.kind.slice(1)}: `,
+                  A.math(p.letter),
+                  ` cm${sup}.`,
+                ],
+                ask: `In mm${sup}?`,
+              },
               ask: `Write an expression for its ${p.kind} in mm${sup}.`,
             },
             {
               question: [`A shape has ${p.kind} `, A.math(p.letter), ` cm${sup}.`],
+              plain: {
+                question: [
+                  `${p.kind.charAt(0).toUpperCase()}${p.kind.slice(1)}: `,
+                  A.math(p.letter),
+                  ` cm${sup}.`,
+                ],
+                ask: `In mm${sup}?`,
+              },
               ask: ["Write its ", p.kind, ` in mm${sup}, in terms of `, A.math(p.letter), "."],
             },
           ],

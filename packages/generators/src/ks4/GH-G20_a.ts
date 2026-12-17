@@ -38,6 +38,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The diagram shows a cuboid.", A.figure(cuboid(p.l, p.w, p.h))],
           ask: "Find the length of a diagonal from one corner to the opposite corner, through the inside of the cuboid, in cm to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Space diagonal, to 1 d.p.?" },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -63,10 +64,15 @@ export default defineGenerator<Params>({
             {
               question: [`A box has a base ${p.l} cm by ${p.w} cm and is ${p.h} cm tall.`],
               ask: "Find the length of the diagonal across its base, in cm, to 1 decimal place.",
+              plain: {
+                question: [`Rectangle ${p.l} cm by ${p.w} cm.`],
+                ask: "Diagonal, to 1 d.p.?",
+              },
             },
             {
               question: [`A rectangular floor is ${p.l} m by ${p.w} m.`],
               ask: "How far is it from one corner to the opposite corner, in m, to 1 decimal place?",
+              plain: { question: [`Rectangle ${p.l} m by ${p.w} m.`], ask: "Diagonal, to 1 d.p.?" },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

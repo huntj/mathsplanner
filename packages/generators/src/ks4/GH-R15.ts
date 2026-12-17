@@ -81,6 +81,10 @@ export default defineGenerator<Params>({
             `The distance is ${p.k === 1 ? "" : p.k}t² metres after t seconds.`,
           ],
           ask: `Work out the average speed between t = ${p.a} and t = ${p.b}.`,
+          plain: {
+            question: [A.keepDiagram(0), A.math(`d = ${p.k === 1 ? "" : p.k}t^2`)],
+            ask: `Average speed from t = ${p.a} to t = ${p.b}?`,
+          },
           answer: A.number(avg, { units: "m/s" }),
           wrong: wrongs(avg, [
             {
@@ -106,6 +110,10 @@ export default defineGenerator<Params>({
                 A.figure(graph(p, true)),
               ],
               ask: `Use the tangent to find the speed of the ball at t = ${p.a} seconds.`,
+              plain: {
+                question: ["Tangent at ", A.math(`t = ${p.a}`), ".", A.keepDiagram(0)],
+                ask: "Speed there, from the tangent?",
+              },
             },
           ],
           answer: A.number(g, { units: "m/s" }),

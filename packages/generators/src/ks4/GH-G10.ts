@@ -191,6 +191,7 @@ export default defineGenerator<Params>({
               A.figure(centreFigure(p, p.findCentre ? { O: "x" } : { C: "x" })),
             ],
             ask: "Work out the size of angle x.",
+            plain: { question: ["O is the centre.", A.keepDiagram(0)], ask: "Find x." },
             answer: A.degrees(x),
             wrong: wrongs(x, [
               p.findCentre
@@ -221,6 +222,7 @@ export default defineGenerator<Params>({
           return A.standard({
             question: ["A, B, C and D lie on the circle.", A.figure(cyclicFigure(p.a))],
             ask: "Work out the size of angle x.",
+            plain: { question: [A.keepDiagram(0)], ask: "Find x." },
             answer: A.degrees(x),
             wrong: wrongs(x, [
               {
@@ -245,6 +247,10 @@ export default defineGenerator<Params>({
             A.figure(tangentFigure(p.t)),
           ],
           ask: "Work out the size of angle x.",
+          plain: {
+            question: ["O is the centre. ST is a tangent at P.", A.keepDiagram(0)],
+            ask: "Find x.",
+          },
           answer: A.degrees(x),
           wrong: wrongs(x, [
             {

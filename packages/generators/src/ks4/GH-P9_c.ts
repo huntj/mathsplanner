@@ -52,6 +52,10 @@ export default defineGenerator<Params>({
             A.figure(venn(p)),
           ],
           ask: "A tea drinker is chosen at random. Find the probability that they also drink coffee.",
+          plain: {
+            question: [A.keepDiagram(0)],
+            ask: ["Find ", A.math("P(\\text{coffee} \\mid \\text{tea})"), "."],
+          },
           answer: A.exact(v),
           wrong: [
             {
@@ -76,6 +80,10 @@ export default defineGenerator<Params>({
                 A.figure(venn(p)),
               ],
               ask: "A person who does not drink tea is chosen at random. Find the probability that they drink coffee.",
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: ["Find ", A.math("P(\\text{coffee} \\mid \\text{not tea})"), "."],
+              },
             },
           ],
           answer: A.exact(v),

@@ -67,6 +67,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A colony of ${p.start} bacteria doubles in size every hour.`,
           ask: `How many bacteria are there after ${p.hours} hours?`,
+          plain: {
+            question: [`${p.start}, doubling every hour.`],
+            ask: `How many after ${p.hours} hours?`,
+          },
           answer: A.number(n),
           wrong: wrongs(n, [
             {
@@ -86,6 +90,10 @@ export default defineGenerator<Params>({
             {
               question: `A car is bought for £${p.price}. Its value falls by 20% each year.`,
               ask: `Work out its value after ${p.years} years. Give your answer to the nearest pound.`,
+              plain: {
+                question: [`£${p.price}, falling by 20% a year.`],
+                ask: `Value after ${p.years} years, to the nearest pound?`,
+              },
             },
             {
               question: [
@@ -94,6 +102,10 @@ export default defineGenerator<Params>({
                 " pounds.",
               ],
               ask: `Work out its value after ${p.years} years, to the nearest pound.`,
+              plain: {
+                question: [A.math(`V = ${p.price} \\times 0.8^t`), "."],
+                ask: `V when t = ${p.years}, to the nearest pound?`,
+              },
             },
           ],
           answer: A.number(v, { units: "£", accuracy: { dp: 0 } }),

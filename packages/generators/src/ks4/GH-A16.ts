@@ -65,6 +65,16 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: "Find the equation of the tangent to the circle at this point.",
+              plain: {
+                question: [
+                  "Tangent to ",
+                  A.math(`x^2 + y^2 = ${r2}`),
+                  " at ",
+                  A.math(`(${p.x0}, ${p.y0})`),
+                  ".",
+                ],
+                ask: "Its equation?",
+              },
             },
             {
               question: [

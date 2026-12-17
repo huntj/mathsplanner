@@ -39,6 +39,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The diagram shows a cuboid.", A.figure(cuboid(p.l, p.w, p.h))],
           ask: "Find the angle between a space diagonal (corner to opposite corner) and the base, to 1 decimal place.",
+          plain: {
+            question: [A.keepDiagram(0)],
+            ask: "Angle between a space diagonal and the base, to 1 d.p.?",
+          },
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -66,6 +70,10 @@ export default defineGenerator<Params>({
                 `A cuboid is ${p.l} cm long, ${p.w} cm deep and ${p.h} cm high. A diagonal is drawn across its ${p.l} cm by ${p.h} cm front face.`,
               ],
               ask: "Find the angle this diagonal makes with the bottom edge of the face, to 1 decimal place.",
+              plain: {
+                question: [`Rectangle ${p.l} cm by ${p.h} cm.`],
+                ask: `Diagonal's angle with the ${p.l} cm side, to 1 d.p.?`,
+              },
             },
           ],
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),

@@ -45,6 +45,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The graph shows the velocity of a cyclist.", fig],
           ask: `How far does the cyclist travel in the first ${p.t1} seconds?`,
+          plain: { question: [A.keepDiagram(0)], ask: `Distance in the first ${p.t1} s?` },
           answer: A.number(v, { units: "m" }),
           wrong: wrongs(v, [
             {
@@ -64,6 +65,7 @@ export default defineGenerator<Params>({
             {
               question: ["The graph shows the velocity of a cyclist.", fig],
               ask: "Find the total distance travelled.",
+              plain: { question: [A.keepDiagram(0)], ask: "Total distance?" },
             },
           ],
           answer: A.number(v, { units: "m" }),

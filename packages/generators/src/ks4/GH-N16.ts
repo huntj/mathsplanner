@@ -41,6 +41,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A rectangle measures ${p.length} cm by ${p.width} cm, each correct to the nearest centimetre.`,
           ask: "Work out the upper bound of its area.",
+          plain: {
+            question: [`Rectangle ${p.length} cm by ${p.width} cm, to the nearest cm.`],
+            ask: "Upper bound of area?",
+          },
           answer: A.number(ub, { units: "cm²" }),
           wrong: wrongs(ub, [
             {
@@ -66,10 +70,18 @@ export default defineGenerator<Params>({
             {
               question: `A plank is ${p.length} cm long. A piece ${p.width} cm long is cut off. Both lengths are correct to the nearest centimetre.`,
               ask: "Work out the lower bound of the length left.",
+              plain: {
+                question: [`${p.length} cm − ${p.width} cm, each to the nearest cm.`],
+                ask: "Lower bound of the result?",
+              },
             },
             {
               question: `A ribbon ${p.length} cm long has ${p.width} cm used for a bow. Both lengths are correct to the nearest centimetre.`,
               ask: "Work out the least possible length of ribbon left.",
+              plain: {
+                question: [`${p.length} cm − ${p.width} cm, each to the nearest cm.`],
+                ask: "Lower bound of the result?",
+              },
             },
           ],
           answer: A.number(lb, { units: "cm" }),

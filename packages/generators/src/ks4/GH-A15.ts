@@ -64,6 +64,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: intro,
           ask: `Work out the car's acceleration in the first ${t1} seconds.`,
+          plain: { question: [A.keepDiagram(0)], ask: `Acceleration in the first ${t1} s?` },
           answer: A.number(p.acc, { units: "m/s²" }),
           wrong: wrongs(p.acc, [
             {
@@ -80,8 +81,16 @@ export default defineGenerator<Params>({
         return A.variedForm({
           rng,
           forms: [
-            { question: intro, ask: "Work out the total distance travelled." },
-            { question: intro, ask: "How far does the car travel altogether?" },
+            {
+              question: intro,
+              ask: "Work out the total distance travelled.",
+              plain: { question: [A.keepDiagram(0)], ask: "Total distance?" },
+            },
+            {
+              question: intro,
+              ask: "How far does the car travel altogether?",
+              plain: { question: [A.keepDiagram(0)], ask: "Total distance?" },
+            },
           ],
           answer: A.number(distance, { units: "m" }),
           wrong: wrongs(distance, [

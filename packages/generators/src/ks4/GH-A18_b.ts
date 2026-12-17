@@ -41,6 +41,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["Use the quadratic formula to solve ", A.math(eq), "."],
           ask: "Give the larger solution to 2 decimal places.",
+          plain: {
+            question: ["Solve ", A.math(eq), " by the formula."],
+            ask: "Larger solution, to 2 d.p.?",
+          },
           answer: A.number(v, { accuracy: { dp: 2 } }),
           wrong: signedWrongs(v, [
             {

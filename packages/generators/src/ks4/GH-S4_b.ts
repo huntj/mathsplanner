@@ -64,6 +64,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The box plot shows the marks in a test.", A.figure(plots(false))],
           ask: "What is the median mark?",
+          plain: { question: [A.keepDiagram(0)], ask: "Median mark?" },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -82,6 +83,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: ["The box plots show the marks of two classes.", A.figure(plots(true))],
           ask: "Which comparison is correct?",
+          plain: { question: [A.keepDiagram(0)], ask: "Which comparison is correct?" },
           correct: RIGHT,
           distractors: [
             {

@@ -123,10 +123,18 @@ export default defineGenerator<Params>({
                 " gives a quadratic equation.",
               ],
               ask: "Write it in the form x² + bx + c = 0.",
+              plain: {
+                question: [A.math(line), " meets ", A.math(quad), "."],
+                ask: ["Quadratic for x, as ", A.math("x^2 + bx + c = 0"), "?"],
+              },
             },
             {
               question: ["The line ", A.math(line), " meets the curve ", A.math(quad), "."],
               ask: "Show that the x-coordinates satisfy a quadratic equation, written in the form x² + bx + c = 0.",
+              plain: {
+                question: [A.math(line), " meets ", A.math(quad), "."],
+                ask: ["Quadratic for x, as ", A.math("x^2 + bx + c = 0"), "?"],
+              },
             },
           ],
           answer: A.exact(`${poly([1, b - p.m, q - p.n])} = 0`),

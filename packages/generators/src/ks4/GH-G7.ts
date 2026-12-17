@@ -77,6 +77,15 @@ export default defineGenerator<Params>({
             A.figure(grid(false)),
           ],
           ask: ["Where does the vertex ", A.math(coord(P)), " move to?"],
+          plain: {
+            question: [
+              `Scale factor ${p.k}, centre C`,
+              A.math(coord(p.centre)),
+              ".",
+              A.keepDiagram(0),
+            ],
+            ask: ["Image of ", A.math(coord(P)), "?"],
+          },
           correct: A.math(coord(right)),
           distractors: [
             {
@@ -103,6 +112,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: ["Shape B is an enlargement of shape A, centre C.", A.figure(grid(true))],
           ask: "What is the scale factor?",
+          plain: {
+            question: ["B is an enlargement of A, centre C.", A.keepDiagram(0)],
+            ask: "Scale factor?",
+          },
           correct: A.math(String(p.k)),
           distractors: [
             {

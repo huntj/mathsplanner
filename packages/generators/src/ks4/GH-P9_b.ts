@@ -64,6 +64,10 @@ export default defineGenerator<Params>({
             `A bag has ${p.r} red and ${p.b} blue counters. Two are taken without replacement.`,
           ],
           ask: "Given that the first counter is red, find the probability that the second is red.",
+          plain: {
+            question: [`${p.r} red, ${p.b} blue. Take two, without replacement.`],
+            ask: ["Find ", A.math("P(\\text{2nd red} \\mid \\text{1st red})"), "."],
+          },
           answer: A.exact(v),
           wrong: [
             {
@@ -89,6 +93,10 @@ export default defineGenerator<Params>({
                 A.figure(tree(p.r, p.b)),
               ],
               ask: "Given that the two counters are the same colour, find the probability that they are both red.",
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: ["Find ", A.math("P(\\text{both red} \\mid \\text{same colour})"), "."],
+              },
             },
           ],
           answer: A.exact(v),

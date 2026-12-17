@@ -102,6 +102,10 @@ export default defineGenerator<Params>({
                 A.math(`0.${p.a}${dots(String(p.b))}`),
                 " can be written as a fraction, giving it in its simplest form.",
               ],
+              plain: {
+                question: ["Write ", A.math(`0.${p.a}${dots(String(p.b))}`), " as a fraction."],
+                ask: "Simplest form.",
+              },
             },
           ],
           answer: A.exact(value, "simplest"),

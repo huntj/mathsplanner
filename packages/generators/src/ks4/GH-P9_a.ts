@@ -47,6 +47,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The table shows whether some pupils have a bike.", table],
           ask: "A girl is chosen at random. Find the probability that she has a bike.",
+          plain: {
+            question: [table],
+            ask: ["Find ", A.math("P(\\text{bike} \\mid \\text{girl})"), "."],
+          },
           answer: A.exact(v),
           wrong: [
             {
@@ -66,6 +70,10 @@ export default defineGenerator<Params>({
             {
               question: ["The table shows whether some pupils have a bike.", table],
               ask: "A pupil with a bike is chosen at random. Find the probability that the pupil is a girl.",
+              plain: {
+                question: [table],
+                ask: ["Find ", A.math("P(\\text{girl} \\mid \\text{bike})"), "."],
+              },
             },
           ],
           answer: A.exact(v),

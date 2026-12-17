@@ -52,6 +52,20 @@ export default defineGenerator<Params>({
             ),
           ],
           ask: `Find the cumulative frequency for m ≤ ${(LOWS[p.k] ?? 0) + 110}.`,
+          plain: {
+            question: [
+              A.math(
+                groupedTable(
+                  "m",
+                  "\\text{mass } m \\text{ (g)}",
+                  LOWS.map((x) => x + 100),
+                  10,
+                  p.f,
+                ),
+              ),
+            ],
+            ask: ["Cumulative frequency for ", A.math(`m \\le ${(LOWS[p.k] ?? 0) + 110}`), "?"],
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -85,6 +99,10 @@ export default defineGenerator<Params>({
                 A.figure(graph),
               ],
               ask: `How many apples have a mass of more than ${(LOWS[p.k] ?? 0) + 110} g?`,
+              plain: {
+                question: [`${n} apples.`, A.keepDiagram(0)],
+                ask: `How many are over ${(LOWS[p.k] ?? 0) + 110} g?`,
+              },
             },
           ],
           answer: A.number(v),

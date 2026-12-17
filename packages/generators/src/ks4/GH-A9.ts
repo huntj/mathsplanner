@@ -58,6 +58,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["Line L has equation ", A.math(line), "."],
           ask: "What is the gradient of a line perpendicular to L?",
+          plain: {
+            question: ["Line L: ", A.math(line), "."],
+            ask: "Gradient of a perpendicular line?",
+          },
           answer: A.exact(frac(-p.bottom, p.top)),
           wrong: [
             {
@@ -96,6 +100,16 @@ export default defineGenerator<Params>({
                 A.math(`(${p.x0}, ${p.y0})`),
                 ".",
               ],
+              plain: {
+                question: [
+                  "Perpendicular to ",
+                  A.math(given),
+                  ", through ",
+                  A.math(`(${p.x0}, ${p.y0})`),
+                  ".",
+                ],
+                ask: "Its equation?",
+              },
             },
             {
               question: [
@@ -106,6 +120,16 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: "Find the equation of L.",
+              plain: {
+                question: [
+                  "Perpendicular to ",
+                  A.math(given),
+                  ", through ",
+                  A.math(`(${p.x0}, ${p.y0})`),
+                  ".",
+                ],
+                ask: "Its equation?",
+              },
             },
           ],
           answer: A.exact(lineLatex(perp, c)),
