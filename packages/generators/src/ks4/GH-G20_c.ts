@@ -39,6 +39,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`In triangle ABC, BC = ${p.a} cm, AC = ${p.b} cm and angle C = ${p.C}°.`],
           ask: "Find the area of the triangle, in cm², to 1 decimal place.",
+          plain: {
+            question: [`BC = ${p.a} cm, AC = ${p.b} cm, C = ${p.C}°.`],
+            ask: "Area of ABC, to 1 d.p.?",
+          },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -66,6 +70,10 @@ export default defineGenerator<Params>({
                 `A triangle has area ${given} cm². Two of its sides are ${p.a} cm and x cm, with an angle of ${p.C}° between them.`,
               ],
               ask: "Find x, to 1 decimal place.",
+              plain: {
+                question: [`Area ${given} cm². Sides ${p.a} cm and x cm, ${p.C}° between.`],
+                ask: "Find x, to 1 d.p.",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

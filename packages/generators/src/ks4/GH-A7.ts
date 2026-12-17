@@ -74,6 +74,10 @@ export default defineGenerator<Params>({
             {
               question: ["The function f is given by ", A.math(`f(x) = ${f(p)}`), "."],
               ask: "Find an expression for the inverse function.",
+              plain: {
+                question: [A.math(`f(x) = ${f(p)}`), "."],
+                ask: ["Find ", A.math("f^{-1}(x)"), "."],
+              },
             },
           ],
           answer: A.exact(inverse),

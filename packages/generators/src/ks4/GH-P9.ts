@@ -70,6 +70,10 @@ export default defineGenerator<Params>({
             A.displayMath(tableLatex(["", "plays", "does not play", "total"], rows)),
           ],
           ask: "A Year 11 pupil is chosen at random. What is the probability that they play an instrument?",
+          plain: {
+            question: [A.displayMath(tableLatex(["", "plays", "does not play", "total"], rows))],
+            ask: ["Find ", A.math("P(\\text{plays} \\mid \\text{Year 11})"), "."],
+          },
           answer: A.exact(frac(p.y11Play, y11)),
           wrong: [
             {
@@ -98,6 +102,10 @@ export default defineGenerator<Params>({
                 A.figure(venn(p)),
               ],
               ask: "A student who studies art is chosen at random. What is the probability that they also study maths?",
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: ["Find ", A.math("P(\\text{Maths} \\mid \\text{Art})"), "."],
+              },
             },
             {
               question: [

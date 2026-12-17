@@ -77,6 +77,7 @@ export default defineGenerator<Params>({
             A.figure(tri(p, `${p.a}\\text{ cm}`, true)),
           ],
           ask: "Give your answer to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Area of ABC, to 1 d.p.?" },
           answer: A.number(ans, { units: "cm²", accuracy: { dp: 1 } }),
           wrong: wrongs(ans, [
             {
@@ -110,6 +111,10 @@ export default defineGenerator<Params>({
             {
               question: [`Triangle ABC has an area of ${given} cm².`, A.figure(tri(p, "x", false))],
               ask: "Work out the length x, to 1 decimal place.",
+              plain: {
+                question: [`Area ${given} cm².`, A.keepDiagram(0)],
+                ask: "Find x, to 1 d.p.",
+              },
             },
           ],
           answer: A.number(ans, { units: "cm", accuracy: { dp: 1 } }),

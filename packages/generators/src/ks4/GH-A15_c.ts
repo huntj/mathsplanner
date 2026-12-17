@@ -46,6 +46,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The graph shows the velocity of a car.", fig],
           ask: `Find its acceleration in the first ${p.t1} seconds, in m/s².`,
+          plain: { question: [A.keepDiagram(0)], ask: `Acceleration in the first ${p.t1} s?` },
           answer: A.number(a, { units: "m/s²" }),
           wrong: wrongs(a, [
             {
@@ -63,6 +64,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: ["The graph shows the velocity of a car.", fig],
           ask: "What does the area under the graph represent?",
+          plain: { question: [A.keepDiagram(0)], ask: "What does the area under it represent?" },
           correct: ANSWER,
           distractors: [
             {

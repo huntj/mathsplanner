@@ -74,6 +74,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `In a survey, ${f} people took between ${EDGES[p.cls]} and ${EDGES[p.cls + 1]} minutes (${name(p.cls)}) to get to work.`,
           ask: "Work out the frequency density for this class, to draw it on a histogram.",
+          plain: {
+            question: [`Class ${name(p.cls)}, frequency ${f}.`],
+            ask: "Frequency density?",
+          },
           answer: A.number(d),
           wrong: wrongs(d, [
             {
@@ -96,10 +100,12 @@ export default defineGenerator<Params>({
                 A.figure(histogram(p)),
               ],
               ask: `How many people took ${name(p.cls)} minutes?`,
+              plain: { question: [A.keepDiagram(0)], ask: `Frequency of ${name(p.cls)}?` },
             },
             {
               question: ["The histogram shows journey times to work.", A.figure(histogram(p))],
               ask: `Work out the frequency of the class ${name(p.cls)}.`,
+              plain: { question: [A.keepDiagram(0)], ask: `Frequency of ${name(p.cls)}?` },
             },
           ],
           answer: A.number(f),

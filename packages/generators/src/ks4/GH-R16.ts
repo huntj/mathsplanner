@@ -51,6 +51,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: intro,
           ask: "How many fish are there after one year?",
+          plain: {
+            question: [`${p.start} fish. Each year: up ${p.pct}%, then ${p.out} sold.`],
+            ask: "Fish after one year?",
+          },
           answer: A.number(one),
           wrong: wrongs(one, [
             {
@@ -70,6 +74,10 @@ export default defineGenerator<Params>({
             {
               question: intro,
               ask: `How many fish are there after ${p.years} years? Give your answer to the nearest whole number.`,
+              plain: {
+                question: [`${p.start} fish. Each year: up ${p.pct}%, then ${p.out} sold.`],
+                ask: `After ${p.years} years, to the nearest fish?`,
+              },
             },
             {
               question: [
@@ -80,6 +88,15 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: ["Work out ", A.math(`F_${p.years}`), " to the nearest whole number."],
+              plain: {
+                question: [
+                  A.math(`F_{n+1} = ${m}F_n - ${p.out}`),
+                  ", ",
+                  A.math(`F_0 = ${p.start}`),
+                  ".",
+                ],
+                ask: ["Find ", A.math(`F_${p.years}`), " to the nearest whole number."],
+              },
             },
           ],
           answer: A.number(n, { accuracy: { dp: 0 } }),

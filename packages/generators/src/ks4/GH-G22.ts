@@ -92,6 +92,7 @@ export default defineGenerator<Params>({
             ),
           ],
           ask: "Give your answer to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "BC, to 1 d.p.?" },
           answer: A.number(ans, { units: "cm", accuracy: { dp: 1 } }),
           wrong: wrongs(ans, [
             {
@@ -131,6 +132,18 @@ export default defineGenerator<Params>({
                 ),
               ],
               ask: "Work out the length AC, to 1 decimal place.",
+              plain: {
+                question: [
+                  A.math(`BC = ${p.side}\\text{ cm}`),
+                  ", ",
+                  A.math(`A = ${p.sa}^\\circ`),
+                  ", ",
+                  A.math(`B = ${p.sb}^\\circ`),
+                  ".",
+                  A.keepDiagram(0),
+                ],
+                ask: "AC, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(ans, { units: "cm", accuracy: { dp: 1 } }),

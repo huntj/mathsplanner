@@ -132,6 +132,14 @@ export default defineGenerator<Params>({
                 ` is x = ${p.angle}°.`,
               ],
               ask: "Use the symmetry of the graph to find the other solution between 0° and 360°.",
+              plain: {
+                question: [
+                  A.keepDiagram(0),
+                  A.math(`\\${p.trig} x = ${value}`),
+                  ` at x = ${p.angle}°.`,
+                ],
+                ask: "The other solution, 0° to 360°?",
+              },
             },
           ],
           answer: A.number(other, { units: "°" }),

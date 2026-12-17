@@ -55,6 +55,7 @@ export default defineGenerator<Params>({
           rng,
           question: ["The graph shows how y changes with x.", A.figure(graph(`${p.n}/x`, [], 12))],
           ask: "What kind of relationship does it show?",
+          plain: { question: [A.keepDiagram(0)], ask: "What relationship does it show?" },
           correct: "y is inversely proportional to x",
           distractors: [
             {
@@ -85,6 +86,10 @@ export default defineGenerator<Params>({
                 A.figure(graph(`${p.k}*x`, [{ at: [p.a, ya], label: `(${p.a}, ${ya})` }])),
               ],
               ask: "Find the value of k in y = kx.",
+              plain: {
+                question: [A.math("y \\propto x"), ".", A.keepDiagram(0)],
+                ask: "Find k in y = kx.",
+              },
             },
           ],
           answer: A.number(p.k),

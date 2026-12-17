@@ -64,6 +64,17 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `y is directly proportional to x². When x = ${p.a}, y = ${ya}.`,
           ask: `Find y when x = ${p.b}.`,
+          plain: {
+            question: [
+              A.math("y \\propto x^2"),
+              ". ",
+              A.math(`x = ${p.a}`),
+              ", ",
+              A.math(`y = ${ya}`),
+              ".",
+            ],
+            ask: ["Find y when ", A.math(`x = ${p.b}`), "."],
+          },
           answer: A.number(yb),
           wrong: [
             {
@@ -87,10 +98,32 @@ export default defineGenerator<Params>({
             {
               question: `y is inversely proportional to x². When x = ${p.c}, y = ${yc.toString()}.`,
               ask: `Find y when x = ${p.d}.`,
+              plain: {
+                question: [
+                  A.math("y \\propto \\frac{1}{x^2}"),
+                  ". ",
+                  A.math(`x = ${p.c}`),
+                  ", ",
+                  A.math(`y = ${yc.toString()}`),
+                  ".",
+                ],
+                ask: ["Find y when ", A.math(`x = ${p.d}`), "."],
+              },
             },
             {
               question: `y is inversely proportional to the square of x, and y = ${yc.toString()} when x = ${p.c}.`,
               ask: `Work out the value of y when x = ${p.d}.`,
+              plain: {
+                question: [
+                  A.math("y \\propto \\frac{1}{x^2}"),
+                  ". ",
+                  A.math(`x = ${p.c}`),
+                  ", ",
+                  A.math(`y = ${yc.toString()}`),
+                  ".",
+                ],
+                ask: ["Find y when ", A.math(`x = ${p.d}`), "."],
+              },
             },
           ],
           answer: A.exact(yd),

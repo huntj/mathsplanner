@@ -58,6 +58,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`In triangle ABC, AB = ${p.c} cm, AC = ${p.b} cm and angle A = ${p.A}°.`],
           ask: "Find BC, in cm, to 1 decimal place.",
+          plain: {
+            question: [`AB = ${p.c} cm, AC = ${p.b} cm, A = ${p.A}°.`],
+            ask: "BC, to 1 d.p.?",
+          },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -84,6 +88,10 @@ export default defineGenerator<Params>({
             {
               question: [`A triangle has sides ${p.x} cm, ${p.y} cm and ${p.z} cm.`],
               ask: `Find the angle opposite the ${p.x} cm side, to 1 decimal place.`,
+              plain: {
+                question: [`Sides ${p.x} cm, ${p.y} cm, ${p.z} cm.`],
+                ask: `Angle opposite ${p.x} cm, to 1 d.p.?`,
+              },
             },
           ],
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),

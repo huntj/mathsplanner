@@ -40,6 +40,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Two similar shapes have lengths in the ratio 1 : ${p.k}. The smaller shape has an area of ${p.area} cm².`,
           ask: "Work out the area of the larger shape.",
+          plain: {
+            question: [`Similar shapes, lengths 1 : ${p.k}. Smaller area ${p.area} cm².`],
+            ask: "Larger area?",
+          },
           answer: A.number(big, { units: "cm²" }),
           wrong: wrongs(big, [
             {
@@ -64,10 +68,18 @@ export default defineGenerator<Params>({
             {
               question: `Two similar ${p.solid}s have surface areas ${sa} cm² and ${sa * p.k * p.k} cm². The smaller ${p.solid} has a volume of ${p.volume} cm³.`,
               ask: `Work out the volume of the larger ${p.solid}.`,
+              plain: {
+                question: [`Similar ${p.solid}s: surface areas ${sa} and ${sa * p.k * p.k} cm².`],
+                ask: `Smaller volume ${p.volume} cm³. Larger volume?`,
+              },
             },
             {
               question: `A ${p.solid} has volume ${p.volume} cm³ and surface area ${sa} cm². A similar ${p.solid} has surface area ${sa * p.k * p.k} cm².`,
               ask: "What is its volume?",
+              plain: {
+                question: [`Similar ${p.solid}s: surface areas ${sa} and ${sa * p.k * p.k} cm².`],
+                ask: `Smaller volume ${p.volume} cm³. Larger volume?`,
+              },
             },
           ],
           answer: A.number(big, { units: "cm³" }),

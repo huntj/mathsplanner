@@ -120,6 +120,14 @@ export default defineGenerator<Params>({
             A.figure(triangle(true, p.m, p.n)),
           ],
           ask: ["Write ", A.math("\\overrightarrow{OP}"), " in terms of a and b."],
+          plain: {
+            question: [
+              A.math(`\\overrightarrow{OA} = ${bold("a")},\\ \\overrightarrow{OB} = ${bold("b")}`),
+              `. AP : PB = ${p.m} : ${p.n}.`,
+              A.keepDiagram(0),
+            ],
+            ask: ["Write ", A.math("\\overrightarrow{OP}"), " in terms of a and b."],
+          },
           correct: A.math(right),
           distractors: [
             {

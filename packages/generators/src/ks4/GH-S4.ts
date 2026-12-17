@@ -95,6 +95,7 @@ export default defineGenerator<Params>({
             {
               question: ["The box plots show test scores for two classes.", A.figure(plots(p))],
               ask: "Work out the interquartile range for class A.",
+              plain: { question: [A.keepDiagram(0)], ask: "Interquartile range for class A?" },
             },
           ],
           answer: A.number(iqrA),

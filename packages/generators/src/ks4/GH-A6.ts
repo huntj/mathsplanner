@@ -77,6 +77,7 @@ export default defineGenerator<Params>({
           rng,
           question: `Prove: ${f.claim}`,
           ask: "Which is the best start to a proof?",
+          plain: { question: [`Prove: ${f.claim.replace("three", "3")}`], ask: "Best start?" },
           correct: A.math(f.proof),
           distractors: [
             {
@@ -105,6 +106,10 @@ export default defineGenerator<Params>({
                 ` is a multiple of ${4 * p.a} for any integer n by first simplifying it.`,
               ],
               ask: "Simplify the expression.",
+              plain: {
+                question: ["Show that ", A.math(lhs), ` is a multiple of ${4 * p.a}.`],
+                ask: "Simplify it first.",
+              },
             },
             { question: ["Expand and simplify ", A.math(lhs), "."] },
           ],

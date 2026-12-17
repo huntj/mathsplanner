@@ -48,6 +48,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Here are the first five terms of a quadratic sequence: ${seq}.`,
           ask: "Find an expression for the nth term.",
+          plain: { question: [`Quadratic sequence: ${seq}.`], ask: "nth term?" },
           answer: A.exact(poly([p.a, p.b, p.c], "n"), "expanded"),
           wrong: [
             {
@@ -76,6 +77,7 @@ export default defineGenerator<Params>({
             {
               question: `The first five terms of a sequence with a constant second difference are ${seq}.`,
               ask: "What is the next term?",
+              plain: { question: [`Quadratic sequence: ${seq}.`], ask: "Next term?" },
             },
           ],
           answer: A.number(u(p, 6)),

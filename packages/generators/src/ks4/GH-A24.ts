@@ -42,6 +42,7 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Write down the next term.",
+          plain: { question: ["Geometric: ", A.math(list(p, 4)), "."], ask: "Next term?" },
           answer: A.exact(next),
           wrong: [
             {
