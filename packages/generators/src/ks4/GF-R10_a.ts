@@ -76,12 +76,27 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: ["Find ", A.math("y"), " when ", A.math(`x = ${p.x2}`), "."],
+              plain: {
+                question: [
+                  A.math(`y \\propto x`),
+                  ". ",
+                  A.math(`x = ${p.x1}`),
+                  ", ",
+                  A.math(`y = ${y1}`),
+                  ".",
+                ],
+                ask: ["Find ", A.math("y"), " when ", A.math(`x = ${p.x2}`), "."],
+              },
             },
             {
               question: [
                 `The length of a spring's stretch is proportional to the mass hung on it. A ${p.x1} kg mass stretches it ${y1} mm.`,
               ],
               ask: `How far, in mm, does a ${p.x2} kg mass stretch it?`,
+              plain: {
+                question: [`Stretch is proportional to mass. ${p.x1} kg: ${y1} mm.`],
+                ask: `Stretch for ${p.x2} kg, in mm?`,
+              },
             },
           ],
           answer: A.number(v),

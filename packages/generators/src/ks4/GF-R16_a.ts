@@ -35,6 +35,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A town has ${p.start} people. Its population grows by ${p.rate}% each year.`],
           ask: `Estimate the population after ${p.years} years, to the nearest whole number.`,
+          plain: {
+            question: [`${p.start}, growing by ${p.rate}% a year.`],
+            ask: `After ${p.years} years, to the nearest whole number?`,
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -56,6 +60,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: [`A colony of ${p.start} bacteria grows by ${p.rate}% each hour.`],
           ask: `Which calculation gives the number after ${p.years} hours?`,
+          plain: {
+            question: [`${p.start}, growing by ${p.rate}% an hour.`],
+            ask: `Calculation for ${p.years} hours?`,
+          },
           correct: A.math(right),
           distractors: [
             {

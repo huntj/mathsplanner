@@ -38,6 +38,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Triangles P and Q are similar. Side ${p.a} cm on P matches side ${p.a * p.k} cm on Q. Another side on P is ${p.b} cm.`,
           ask: "How long is the matching side on Q?",
+          plain: {
+            question: [`Similar shapes: ${p.a} cm matches ${p.a * p.k} cm.`],
+            ask: `What does ${p.b} cm match?`,
+          },
           answer: A.number(x, { units: "cm" }),
           wrong: wrongs(x, [
             {
@@ -58,6 +62,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: `Two similar shapes have lengths in the ratio 1 : ${p.k}.`,
           ask: "What is the ratio of their areas?",
+          plain: { question: [`Similar shapes, lengths 1 : ${p.k}.`], ask: "Ratio of areas?" },
           correct: right,
           distractors: [
             {

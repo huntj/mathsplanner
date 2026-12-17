@@ -39,6 +39,17 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `y is inversely proportional to x. When x = ${p.x1}, y = ${y1}.`,
           ask: `Find y when x = ${p.x2}.`,
+          plain: {
+            question: [
+              A.math(`y \\propto \\frac{1}{x}`),
+              ". ",
+              A.math(`x = ${p.x1}`),
+              ", ",
+              A.math(`y = ${y1}`),
+              ".",
+            ],
+            ask: ["Find ", A.math("y"), " when ", A.math(`x = ${p.x2}`), "."],
+          },
           answer: A.number(y2),
           wrong: wrongs(y2, [
             {
@@ -56,6 +67,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: "P is inversely proportional to V, with constant k.",
           ask: "Which equation shows this?",
+          plain: {
+            question: [A.math("P \\propto \\frac{1}{V}"), ", constant k."],
+            ask: "The equation?",
+          },
           correct: A.math("P = \\frac{k}{V}"),
           distractors: [
             {

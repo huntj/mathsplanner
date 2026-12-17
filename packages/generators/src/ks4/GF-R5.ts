@@ -44,6 +44,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `£${total} is shared between Ann and Ben in the ratio ${p.a} : ${p.b}.`,
           ask: "How much does the person with the larger share get?",
+          plain: {
+            question: [`Share £${total} in the ratio ${p.a} : ${p.b}.`],
+            ask: "The larger share?",
+          },
           answer: A.number(larger, { units: "£" }),
           wrong: wrongs(larger, [
             {
@@ -69,6 +73,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `In a choir the ratio of boys to girls is ${p.a} : ${p.b}. There are ${boys} boys.`,
           ask: "How many children are in the choir altogether?",
+          plain: {
+            question: [`Boys : girls = ${p.a} : ${p.b}. ${boys} boys.`],
+            ask: "How many altogether?",
+          },
           answer: A.number(total),
           wrong: wrongs(total, [
             {

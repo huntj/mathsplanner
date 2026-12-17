@@ -34,6 +34,7 @@ export default defineGenerator<Params>({
       case 1:
         return A.missingValue({
           intro: "These ratios are equal. Find the missing number.",
+          plain: { question: ["These ratios are equal."] },
           relation: [p.a, ":", p.b, "=", p.a * p.k, ":", p.b * p.k],
           hide: 6,
           wrong: wrongs(p.b * p.k, [

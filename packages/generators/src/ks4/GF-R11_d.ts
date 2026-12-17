@@ -34,6 +34,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A force of ${force} N acts on an area of ${p.area} m².`],
           ask: "Find the pressure in N/m².",
+          plain: { question: [`Force ${force} N, area ${p.area} m².`], ask: "Pressure in N/m²?" },
           answer: A.number(p.p, { units: "N/m²" }),
           wrong: wrongs(p.p, [
             {
@@ -53,12 +54,20 @@ export default defineGenerator<Params>({
                 `A box rests on an area of ${p.area} m² and exerts a pressure of ${p.p} N/m².`,
               ],
               ask: "Find the force it exerts, in newtons.",
+              plain: {
+                question: [`Pressure ${p.p} N/m², area ${p.area} m².`],
+                ask: "Force in newtons?",
+              },
             },
             {
               question: [
                 `A crate standing on ${p.area} m² of floor exerts a pressure of ${p.p} N/m².`,
               ],
               ask: "What is its weight, in newtons?",
+              plain: {
+                question: [`Pressure ${p.p} N/m², area ${p.area} m².`],
+                ask: "Force in newtons?",
+              },
             },
           ],
           answer: A.number(force, { units: "N" }),

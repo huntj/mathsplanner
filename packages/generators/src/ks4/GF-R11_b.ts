@@ -50,6 +50,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`Sol earns £${pay.toFixed(2)} for ${p.hours} hours of work.`],
           ask: "What is his hourly rate of pay, in pounds?",
+          plain: { question: [`£${pay.toFixed(2)} for ${p.hours} hours.`], ask: "Pay per hour?" },
           answer: A.number(p.rate, { units: "£" }),
           wrong: wrongs(p.rate, [
             {
@@ -73,6 +74,12 @@ export default defineGenerator<Params>({
             `Rice comes in a ${p.a} g pack for £${(p.pa / 100).toFixed(2)} and a ${p.b} g pack for £${(p.pb / 100).toFixed(2)}.`,
           ],
           ask: "Which is the better value?",
+          plain: {
+            question: [
+              `${p.a} g for £${(p.pa / 100).toFixed(2)} or ${p.b} g for £${(p.pb / 100).toFixed(2)}.`,
+            ],
+            ask: "Which is better value?",
+          },
           correct: words[better],
           distractors: [
             {

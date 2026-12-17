@@ -48,10 +48,12 @@ export default defineGenerator<Params>({
             {
               question: [`A house was bought for £${p.amount}k. It is now worth £${v}k.`],
               ask: "Write its value now as a percentage of what it was bought for.",
+              plain: { question: [`Write ${v} as a percentage of ${p.amount}.`] },
             },
             {
               question: [`A plant was ${p.amount} mm tall. It is now ${v} mm tall.`],
               ask: "Write its height now as a percentage of its height before.",
+              plain: { question: [`Write ${v} as a percentage of ${p.amount}.`] },
             },
           ],
           answer: A.number(p.pct, { units: "%" }),

@@ -35,6 +35,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`£${p.principal} is invested at ${p.rate}% compound interest per year.`],
           ask: `How much is the investment worth after ${p.years} years? Give your answer to the nearest penny.`,
+          plain: {
+            question: [`£${p.principal} at ${p.rate}% compound interest.`],
+            ask: `Value after ${p.years} years, to the nearest penny?`,
+          },
           answer: A.number(amount, { units: "£" }),
           wrong: wrongs(amount, [
             {
@@ -55,12 +59,20 @@ export default defineGenerator<Params>({
             {
               question: [`Ada saves £${p.principal} at ${p.rate}% compound interest per year.`],
               ask: `How much interest does she earn in ${p.years} years, to the nearest penny?`,
+              plain: {
+                question: [`£${p.principal} at ${p.rate}% compound interest.`],
+                ask: `Interest in ${p.years} years, to the nearest penny?`,
+              },
             },
             {
               question: [
                 `A loan of £${p.principal} grows at ${p.rate}% compound interest per year.`,
               ],
               ask: `How much interest is added in ${p.years} years, to the nearest penny?`,
+              plain: {
+                question: [`£${p.principal} at ${p.rate}% compound interest.`],
+                ask: `Interest in ${p.years} years, to the nearest penny?`,
+              },
             },
           ],
           answer: A.number(interest, { units: "£" }),

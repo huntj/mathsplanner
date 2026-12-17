@@ -42,6 +42,10 @@ export default defineGenerator<Params>({
         const right = frac(p.minutes, p.hours * 60);
         return A.standard({
           question: `Write ${p.minutes} minutes as a fraction of ${p.hours} hours.`,
+          plain: {
+            question: [`${p.minutes} minutes as a fraction of ${p.hours} hours?`],
+            ask: "Simplest form.",
+          },
           ask: "Give your fraction in its simplest form.",
           answer: A.exact(right, "simplest"),
           wrong: [
@@ -60,6 +64,10 @@ export default defineGenerator<Params>({
         const right = frac(p.pence, p.pounds * 100);
         return A.reverse({
           question: `Write ${p.pence}p as a fraction of £${p.pounds}.`,
+          plain: {
+            question: [`${p.pence}p as a fraction of £${p.pounds}?`],
+            ask: "Simplest form.",
+          },
           ask: "Give your fraction in its simplest form.",
           answer: A.exact(right, "simplest"),
           wrong: [

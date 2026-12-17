@@ -48,6 +48,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `£${p.principal} is invested at ${p.rate}% compound interest per year.`,
           ask: `How much is it worth after ${p.years} years, to the nearest penny?`,
+          plain: {
+            question: [`£${p.principal} at ${p.rate}% compound interest.`],
+            ask: `Value after ${p.years} years, to the nearest penny?`,
+          },
           answer: A.number(total, { units: "£", accuracy: { dp: 2 } }),
           wrong: wrongs(total, [
             {
@@ -70,6 +74,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: `A car loses ${p.dep}% of its value every year.`,
           ask: "After n years, its value is the original value multiplied by:",
+          plain: {
+            question: [`Loses ${p.dep}% each year.`],
+            ask: "Multiplier for n years?",
+          },
           correct: A.math(right),
           distractors: [
             {

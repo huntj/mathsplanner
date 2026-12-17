@@ -51,6 +51,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A recipe for ${p.s} people uses ${p.s * p.u} g of flour.`],
           ask: `How much flour is needed for ${p.t} people?`,
+          plain: {
+            question: [`${p.s * p.u} g of flour for ${p.s} people.`],
+            ask: `Flour for ${p.t} people?`,
+          },
           answer: A.number(v, { units: "g" }),
           wrong: wrongs(v, [
             {
@@ -74,12 +78,20 @@ export default defineGenerator<Params>({
                 `Green paint is made by mixing blue and yellow in the ratio ${p.a} : ${p.b}. Jo uses ${p.a * p.k} litres of blue.`,
               ],
               ask: "How many litres of yellow does she need?",
+              plain: {
+                question: [`Blue : yellow = ${p.a} : ${p.b}. ${p.a * p.k} litres of blue.`],
+                ask: "Litres of yellow?",
+              },
             },
             {
               question: [
                 `A drink is made from squash and water in the ratio ${p.a} : ${p.b}. Kit uses ${p.a * p.k} ml of squash.`,
               ],
               ask: "How much water, in ml, does he need?",
+              plain: {
+                question: [`Squash : water = ${p.a} : ${p.b}. ${p.a * p.k} ml of squash.`],
+                ask: "Water, in ml?",
+              },
             },
           ],
           answer: A.number(v),

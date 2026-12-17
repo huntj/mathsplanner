@@ -36,6 +36,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`In a class, the ratio of boys to girls is ${p.a} : ${p.b}.`],
           ask: "What fraction of the class are boys?",
+          plain: {
+            question: [`Boys : girls = ${p.a} : ${p.b}.`],
+            ask: "Fraction that are boys?",
+          },
           answer: A.exact(v),
           wrong: [
             {
@@ -59,6 +63,13 @@ export default defineGenerator<Params>({
                 ` of the people at a show are adults. There are ${adults} adults.`,
               ],
               ask: "How many children are there?",
+              plain: {
+                question: [
+                  A.math(`\\frac{${p.a}}{${p.a + p.b}}`),
+                  ` are adults. ${adults} adults; the rest are children.`,
+                ],
+                ask: "How many children?",
+              },
             },
             {
               question: [
@@ -66,6 +77,13 @@ export default defineGenerator<Params>({
                 ` of the marbles in a bag are red; the rest are green. There are ${adults} red marbles.`,
               ],
               ask: "How many green marbles are there?",
+              plain: {
+                question: [
+                  A.math(`\\frac{${p.a}}{${p.a + p.b}}`),
+                  ` are red. ${adults} red; the rest green.`,
+                ],
+                ask: "How many green?",
+              },
             },
           ],
           answer: A.number(v),

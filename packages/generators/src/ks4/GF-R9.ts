@@ -52,6 +52,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A price rises from £${p.old} to £${now}.`,
           ask: "What is the percentage increase?",
+          plain: { question: [`£${p.old} rises to £${now}.`], ask: "Percentage increase?" },
           answer: A.number(p.pct, { units: "%" }),
           wrong: wrongs(p.pct, [
             {
@@ -71,6 +72,7 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: `After a ${p.rise}% increase, a jacket costs £${now}.`,
           ask: "What was the price before the increase?",
+          plain: { question: [`After a ${p.rise}% increase: £${now}.`], ask: "Original price?" },
           answer: A.number(original, { units: "£" }),
           wrong: wrongs(original, [
             {
