@@ -37,6 +37,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["Here is a function machine.", A.displayMath(machine)],
           ask: `What is the output when the input is ${p.input}?`,
+          plain: { question: [A.displayMath(machine)], ask: `Input ${p.input}. Output?` },
           answer: A.number(y),
           wrong: signedWrongs(y, [
             {
@@ -53,6 +54,7 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: ["Here is a function machine.", A.displayMath(machine)],
           ask: `The output is ${p.out}. What was the input?`,
+          plain: { question: [A.displayMath(machine)], ask: `Output ${p.out}. Input?` },
           answer: A.number(x),
           wrong: signedWrongs(x, [
             {

@@ -13,18 +13,21 @@ import { orClaims } from "../shared/variety.ts";
 const CONTEXTS = [
   {
     what: "the cost in pounds, C, of hiring a plumber for h hours",
+    short: "plumber's cost C (£) for h hours",
     eq: (a: number, b: number) => `C = ${a} + ${b}h`,
     right: (b: number) => `It costs £${b} for each hour`,
     fixed: (a: number) => `The call-out charge is £${a}`,
   },
   {
     what: "the height in cm, H, of a candle after t hours",
+    short: "candle height H (cm) after t hours",
     eq: (a: number, b: number) => `H = ${a} - ${b}t`,
     right: (b: number) => `The candle gets ${b} cm shorter each hour`,
     fixed: (a: number) => `The candle starts ${a} cm tall`,
   },
   {
     what: "the water in litres, W, in a tank after m minutes",
+    short: "tank water W (litres) after m minutes",
     eq: (a: number, b: number) => `W = ${a} + ${b}m`,
     right: (b: number) => `${b} litres flow in each minute`,
     fixed: (a: number) => `The tank starts with ${a} litres`,
@@ -85,6 +88,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: [`The formula `, A.math(C.eq(p.a, p.b)), ` gives ${C.what}.`],
           ask: `What does the ${p.b} tell you?`,
+          plain: {
+            question: [A.math(C.eq(p.a, p.b)), `: ${C.short}.`],
+            ask: `What does the ${p.b} mean?`,
+          },
           correct: C.right(p.b),
           distractors: [
             {

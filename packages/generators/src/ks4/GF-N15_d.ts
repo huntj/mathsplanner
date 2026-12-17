@@ -35,6 +35,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A number x is truncated to 1 decimal place. The result is ${v}.`],
           ask: "Write down the upper bound of x.",
+          plain: {
+            question: [`x is ${v}, truncated to 1 decimal place.`],
+            ask: "Upper bound of x?",
+          },
           answer: A.number(r(v + 0.1)),
           wrong: wrongs(r(v + 0.1), [
             {
@@ -53,6 +57,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: [`A calculator display shows x truncated to a whole number: ${p.w}.`],
           ask: "Which is the error interval for x?",
+          plain: {
+            question: [`x is ${p.w}, truncated to a whole number.`],
+            ask: "Error interval for x?",
+          },
           correct: A.math(right),
           distractors: [
             {

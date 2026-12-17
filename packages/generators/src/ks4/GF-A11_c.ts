@@ -70,6 +70,10 @@ export default defineGenerator<Params>({
                 " crosses the x-axis twice.",
               ],
               ask: "Find the x-coordinate of the crossing point further to the right.",
+              plain: {
+                question: ["Solve ", A.math(`${poly([1, -(p.a + p.b), p.a * p.b])} = 0`), "."],
+                ask: "The larger root?",
+              },
             },
           ],
           answer: A.number(big),

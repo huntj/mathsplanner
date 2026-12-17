@@ -42,6 +42,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Find its equation, in the form y = mx + c.",
+          plain: {
+            question: ["Gradient ", A.math(String(p.m)), ", through ", A.math(pt), "."],
+            ask: "Its equation, as y = mx + c?",
+          },
           answer: A.exact(lineLatex(p.m, p.c)),
           wrong: [
             {

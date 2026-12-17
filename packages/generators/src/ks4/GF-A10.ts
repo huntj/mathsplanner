@@ -44,6 +44,7 @@ export default defineGenerator<Params>({
             A.figure(grid(8, [poly([p.m, p.c])], [], "A straight line on a coordinate grid.")),
           ],
           ask: "What is the gradient of the line?",
+          plain: { question: [A.keepDiagram(0)], ask: "Gradient?" },
           answer: A.number(p.m),
           wrong: signedWrongs(p.m, [
             {

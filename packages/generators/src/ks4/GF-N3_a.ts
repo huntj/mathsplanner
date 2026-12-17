@@ -45,6 +45,7 @@ export default defineGenerator<Params>({
             `I think of a number, multiply it by ${p.k}, then subtract ${p.s}. The answer is ${t}.`,
           ],
           ask: "What was my number?",
+          plain: { question: [A.math(`${p.k}n - ${p.s} = ${t}`)], ask: "Find n." },
           answer: A.number(p.n),
           wrong: signedWrongs(p.n, [
             Number.isInteger(order)

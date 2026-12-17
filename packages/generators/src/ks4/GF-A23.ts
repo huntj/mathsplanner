@@ -78,6 +78,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: `A sequence starts at ${p.start}. The rule is: multiply by ${p.mult}, then subtract ${p.sub}.`,
           ask: "What are the next three terms?",
+          plain: {
+            question: [`Start at ${p.start}. Rule: multiply by ${p.mult}, then subtract ${p.sub}.`],
+            ask: "Next three terms?",
+          },
           correct: right,
           distractors: [
             {

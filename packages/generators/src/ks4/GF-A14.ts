@@ -80,6 +80,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The graph shows Kim's walk from home.", A.figure(fig)],
           ask: "What was Kim's speed for the first part of the walk, in km/h?",
+          plain: { question: [A.keepDiagram(0)], ask: "Speed for the first part, in km/h?" },
           answer: A.number(speed, { units: "km/h" }),
           wrong: wrongs(speed, [
             {
@@ -102,6 +103,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The graph shows Kim's walk from home.", A.figure(fig)],
           ask: "For how many minutes did Kim stop?",
+          plain: { question: [A.keepDiagram(0)], ask: "Minutes stopped?" },
           answer: A.number(p.stop, { units: "minutes" }),
           wrong: wrongs(p.stop, [
             {

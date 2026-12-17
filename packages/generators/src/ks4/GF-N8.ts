@@ -62,6 +62,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A circle has a radius of ${p.r} cm.`,
           ask: "Find its area. Give your answer in terms of π.",
+          plain: { question: [`Circle, radius ${p.r} cm.`], ask: "Area, in terms of π?" },
           answer: A.exact(area),
           wrong: [
             {
@@ -86,6 +87,13 @@ export default defineGenerator<Params>({
             A.math(`${toLatex(x)} ${p.op} ${toLatex(y)}`),
             ". Give your answer as a fraction in its simplest form.",
           ],
+          plain: {
+            question: [
+              "Work out ",
+              A.math(`${toLatex(x)} ${p.op} ${toLatex(y)}`),
+              " in its simplest form.",
+            ],
+          },
           answer: A.exact(right, "simplest"),
           wrong:
             slip && !slip.eq(right)

@@ -62,6 +62,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: intro,
           ask: "Find Kim's speed on the way out, in km/h.",
+          plain: { question: [A.keepDiagram(0)], ask: "Speed on the way out, in km/h?" },
           answer: A.number(v, { units: "km/h" }),
           wrong: wrongs(v, [
             {
@@ -76,7 +77,13 @@ export default defineGenerator<Params>({
       case 2:
         return A.variedForm({
           rng,
-          forms: [{ question: intro, ask: "For how many minutes did Kim stop?" }],
+          forms: [
+            {
+              question: intro,
+              ask: "For how many minutes did Kim stop?",
+              plain: { question: [A.keepDiagram(0)], ask: "Minutes stopped?" },
+            },
+          ],
           answer: A.number(p.stop, { units: "minutes" }),
           wrong: wrongs(p.stop, [
             {

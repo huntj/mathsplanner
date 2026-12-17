@@ -75,6 +75,10 @@ export default defineGenerator<Params>({
             ? `A number y is truncated to 1 decimal place. The result is ${p.x}.`
             : `A number y is rounded to 1 decimal place. The result is ${p.x}.`,
           ask: "What is the smallest possible value of y?",
+          plain: {
+            question: [`y is ${p.x}, ${p.truncate ? "truncated" : "rounded"} to 1 decimal place.`],
+            ask: "Smallest possible y?",
+          },
           answer: A.number(low),
           wrong: wrongs(low, [
             p.truncate

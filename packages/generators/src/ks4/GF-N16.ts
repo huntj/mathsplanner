@@ -39,6 +39,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A rod is ${p.len} cm long, measured to the nearest centimetre.`,
           ask: "What is the upper bound of its length?",
+          plain: { question: [`${p.len} cm, to the nearest cm.`], ask: "Upper bound?" },
           answer: A.number(p.len + 0.5, { units: "cm" }),
           wrong: wrongs(p.len + 0.5, [
             {
@@ -63,6 +64,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Each side of a square is ${p.side} cm, to the nearest centimetre.`,
           ask: "What is the greatest possible perimeter of the square?",
+          plain: {
+            question: [`Square, side ${p.side} cm to the nearest cm.`],
+            ask: "Greatest possible perimeter?",
+          },
           answer: A.number(most, { units: "cm" }),
           wrong: wrongs(most, [
             {

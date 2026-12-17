@@ -30,6 +30,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A circle has radius ${p.r} cm.`],
           ask: "Find its area, giving your answer in terms of π.",
+          plain: { question: [`Circle, radius ${p.r} cm.`], ask: "Area, in terms of π?" },
           answer: A.exact(`${p.r * p.r}\\pi`),
           wrong: [
             {
@@ -47,10 +48,18 @@ export default defineGenerator<Params>({
             {
               question: [`A circle has diameter ${p.d} cm.`],
               ask: "Find its circumference, giving your answer in terms of π.",
+              plain: {
+                question: [`Circle, diameter ${p.d} cm.`],
+                ask: "Circumference, in terms of π?",
+              },
             },
             {
               question: [`A circular table top has diameter ${p.d} cm.`],
               ask: "Find the distance around its edge, in terms of π.",
+              plain: {
+                question: [`Circle, diameter ${p.d} cm.`],
+                ask: "Circumference, in terms of π?",
+              },
             },
           ],
           answer: A.exact(`${p.d}\\pi`),

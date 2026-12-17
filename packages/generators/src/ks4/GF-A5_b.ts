@@ -48,6 +48,7 @@ export default defineGenerator<Params>({
             {
               question: ["Make s the subject of ", A.math("v^2 = u^2 + 2as"), "."],
               ask: "Write s in terms of v, u and a.",
+              plain: { question: ["Make s the subject of ", A.math("v^2 = u^2 + 2as"), "."] },
             },
           ],
           answer: A.exact("\\frac{v^2 - u^2}{2a}"),

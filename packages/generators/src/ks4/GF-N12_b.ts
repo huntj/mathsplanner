@@ -52,10 +52,12 @@ export default defineGenerator<Params>({
             {
               question: [`A price of £${p.amount} is reduced by ${p.p}%.`],
               ask: "Use a multiplier to find the new price, in pounds.",
+              plain: { question: [`Decrease £${p.amount} by ${p.p}%.`] },
             },
             {
               question: [`A car worth £${p.amount * 100} loses ${p.p}% of its value.`],
               ask: "Find its new value in hundreds of pounds.",
+              plain: { question: [`Decrease ${p.amount} by ${p.p}%.`] },
             },
           ],
           answer: A.number(v),

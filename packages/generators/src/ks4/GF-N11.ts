@@ -37,6 +37,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Red and blue counters are in a bag in the ratio ${p.a} : ${p.b}.`,
           ask: "What fraction of the counters are red?",
+          plain: { question: [`Red : blue = ${p.a} : ${p.b}.`], ask: "Fraction that is red?" },
           answer: A.exact(frac(p.a, total)),
           wrong: [
             {
@@ -62,6 +63,10 @@ export default defineGenerator<Params>({
             " of the pupils walk to school and the rest do not.",
           ],
           ask: "What is the ratio of walkers to non-walkers?",
+          plain: {
+            question: [A.math(toLatex(frac(p.a, total))), " walk; the rest do not."],
+            ask: "Ratio of walkers to non-walkers?",
+          },
           correct: `${p.a} : ${p.b}`,
           distractors: [
             {

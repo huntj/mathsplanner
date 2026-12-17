@@ -58,6 +58,9 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: `A price is ${p.up ? "increased" : "decreased"} by ${p.pct}%.`,
           ask: "Which single number do you multiply the price by?",
+          plain: {
+            question: [`Multiplier to ${p.up ? "increase" : "decrease"} by ${p.pct}%?`],
+          },
           correct: right,
           distractors: [
             {

@@ -85,6 +85,7 @@ export default defineGenerator<Params>({
             A.math(shown),
             "? Give your answer as a fraction or a whole number.",
           ],
+          plain: { question: ["Reciprocal of ", A.math(shown), "?"] },
           answer: A.exact(recip),
           wrong: [
             {

@@ -75,6 +75,13 @@ export default defineGenerator<Params>({
             A.math(`${mixed(w1, n1, d1)} \\times ${mixed(w2, n2, d2)}`),
             ". Give your answer as a mixed number in its simplest form.",
           ],
+          plain: {
+            question: [
+              "Work out ",
+              A.math(`${mixed(w1, n1, d1)} \\times ${mixed(w2, n2, d2)}`),
+              " as a mixed number.",
+            ],
+          },
           answer: A.exact(right, "mixed-number", { form: "mixed" }),
           wrong: slip.eq(right)
             ? []

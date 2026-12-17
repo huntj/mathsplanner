@@ -78,6 +78,16 @@ export default defineGenerator<Params>({
             ` and gets ${Math.round(wrongShown * 100) / 100}.`,
           ],
           ask: "Use an estimate to decide whether her answer is sensible.",
+          plain: {
+            question: [
+              "A calculator gives ",
+              A.math(
+                `\\frac{${p.a} \\times ${p.b}}{${p.c}} = ${Math.round(wrongShown * 100) / 100}`,
+              ),
+              ".",
+            ],
+            ask: "Is it sensible? Estimate to check.",
+          },
           correct: ok ? `Sensible: the estimate is ${est}` : `Not sensible: the estimate is ${est}`,
           distractors: [
             {

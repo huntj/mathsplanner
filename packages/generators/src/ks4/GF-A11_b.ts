@@ -53,6 +53,7 @@ export default defineGenerator<Params>({
             A.figure(grid(8, [eq], [], "A U-shaped curve on a coordinate grid.")),
           ],
           ask: "What are the coordinates of the turning point?",
+          plain: { question: [A.math(`y = ${eq}`), A.keepDiagram(0)], ask: "Turning point?" },
           correct: A.math(right),
           distractors: [
             {
@@ -78,6 +79,10 @@ export default defineGenerator<Params>({
             {
               question: [`A quadratic curve crosses the x-axis at x = ${p.r} and x = ${p.s}.`],
               ask: "What is the x-coordinate of its turning point?",
+              plain: {
+                question: [`A quadratic has roots ${p.r} and ${p.s}.`],
+                ask: "x-coordinate of its turning point?",
+              },
             },
           ],
           answer: A.number(v),
