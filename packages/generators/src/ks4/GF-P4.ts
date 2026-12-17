@@ -53,6 +53,10 @@ export default defineGenerator<Params>({
             A.displayMath(table([dec(p.a), dec(p.b), "x", `${p.k}x`])),
           ],
           ask: "Work out the value of x.",
+          plain: {
+            question: [A.displayMath(table([dec(p.a), dec(p.b), "x", `${p.k}x`]))],
+            ask: "Find x.",
+          },
           answer: A.number(x / 100),
           wrong: wrongs(x / 100, [
             {
@@ -78,6 +82,10 @@ export default defineGenerator<Params>({
                 A.displayMath(table([dec(p.a), dec(p.b), "x", `${p.k}x`])),
               ],
               ask: "What is the probability that it does not land on red?",
+              plain: {
+                question: [A.displayMath(table([dec(p.a), dec(p.b), "x", `${p.k}x`]))],
+                ask: "P(not red)?",
+              },
             },
           ],
           answer: A.number(notRed),

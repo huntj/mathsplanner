@@ -35,6 +35,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [A.figure(sector(p.r, p.theta))],
           ask: "Find the area of the sector, in cm², to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Area, to 1 d.p.?" },
           answer: A.number(area, { accuracy: { dp: 1 } }),
           wrong: wrongs(area, [
             {
@@ -60,12 +61,20 @@ export default defineGenerator<Params>({
                 `A circular pizza of radius ${p.r} cm has a slice with angle ${p.theta}° cut out.`,
               ],
               ask: "Find the area of pizza left, in cm², to 1 decimal place.",
+              plain: {
+                question: [`Circle, radius ${p.r} cm, minus a ${p.theta}° sector.`],
+                ask: "Area left, to 1 d.p.?",
+              },
             },
             {
               question: [
                 `A sector of angle ${p.theta}° is removed from a circle of radius ${p.r} cm.`,
               ],
               ask: "Find the area that is left, in cm², to 1 decimal place.",
+              plain: {
+                question: [`Circle, radius ${p.r} cm, minus a ${p.theta}° sector.`],
+                ask: "Area left, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

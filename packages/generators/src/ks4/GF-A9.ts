@@ -60,6 +60,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Find the equation of the line, in the form y = mx + c.",
+          plain: {
+            question: ["Line through ", A.math(coord(A1)), " and ", A.math(coord(B1)), "."],
+            ask: "Its equation, as y = mx + c?",
+          },
           answer: A.exact(right),
           wrong: [
             {
@@ -89,6 +93,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Find the equation of line M.",
+          plain: {
+            question: ["Parallel to ", A.math(right), ", through ", A.math(coord([px, py])), "."],
+            ask: "Its equation?",
+          },
           answer: A.exact(ans),
           wrong: [
             {

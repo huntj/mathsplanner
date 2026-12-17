@@ -50,6 +50,10 @@ export default defineGenerator<Params>({
             A.figure(bearing(p.b, { label: `${three(p.b)}^\\circ` })),
           ],
           ask: "Find the bearing of A from B.",
+          plain: {
+            question: [`Bearing of B from A: ${three(p.b)}°.`, A.keepDiagram(0)],
+            ask: "Bearing of A from B?",
+          },
           answer: A.degrees(v),
           wrong: wrongs(v, [
             {
@@ -75,10 +79,12 @@ export default defineGenerator<Params>({
             {
               question: [`A ship sails due ${name}.`],
               ask: "What three-figure bearing is it sailing on?",
+              plain: { question: [`Direction: ${name}.`], ask: "Three-figure bearing?" },
             },
             {
               question: [`A hiker walks ${name} from a car park.`],
               ask: "On what bearing is she walking?",
+              plain: { question: [`Direction: ${name}.`], ask: "Three-figure bearing?" },
             },
           ],
           answer: A.degrees(v),

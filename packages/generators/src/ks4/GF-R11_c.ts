@@ -34,6 +34,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A block has mass ${mass} g and volume ${p.vol} cm³.`],
           ask: "Find its density in g/cm³.",
+          plain: { question: [`Mass ${mass} g, volume ${p.vol} cm³.`], ask: "Density in g/cm³?" },
           answer: A.number(p.rho, { units: "g/cm³" }),
           wrong: wrongs(p.rho, [
             {
@@ -51,10 +52,18 @@ export default defineGenerator<Params>({
             {
               question: [`A metal has density ${p.rho} g/cm³. A piece of it has mass ${mass} g.`],
               ask: "Find its volume in cm³.",
+              plain: {
+                question: [`Density ${p.rho} g/cm³, mass ${mass} g.`],
+                ask: "Volume in cm³?",
+              },
             },
             {
               question: [`A liquid has density ${p.rho} g/cm³. A jug holds ${mass} g of it.`],
               ask: "What volume of liquid, in cm³, is in the jug?",
+              plain: {
+                question: [`Density ${p.rho} g/cm³, mass ${mass} g.`],
+                ask: "Volume in cm³?",
+              },
             },
           ],
           answer: A.number(p.vol, { units: "cm³" }),

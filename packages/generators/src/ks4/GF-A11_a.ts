@@ -43,6 +43,10 @@ export default defineGenerator<Params>({
           rng,
           question: ["The graph of ", A.math(`y = ${eq}`), " is shown.", A.figure(fig)],
           ask: ["What are the roots of ", A.math(`${eq} = 0`), "?"],
+          plain: {
+            question: [A.math(`y = ${eq}`), A.keepDiagram(0)],
+            ask: ["Roots of ", A.math(`${eq} = 0`), "?"],
+          },
           correct: A.math(roots),
           distractors: [
             {
@@ -66,6 +70,7 @@ export default defineGenerator<Params>({
             {
               question: ["The graph of ", A.math(`y = ${eq}`), " is shown.", A.figure(fig)],
               ask: "Where does the curve cross the y-axis? Give the y-coordinate.",
+              plain: { question: [A.math(`y = ${eq}`), A.keepDiagram(0)], ask: "y-intercept?" },
             },
           ],
           answer: A.number(p.a * p.b),

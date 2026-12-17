@@ -11,12 +11,21 @@ import { chosenText } from "../shared/counting.ts";
 import { orClaims } from "../shared/variety.ts";
 
 const TYPES = ["Positive correlation", "Negative correlation", "No correlation"];
-const CONTEXTS: [string, number][] = [
-  ["the temperature each day and the number of ice creams sold", 0],
-  ["the age of a car and its value", 1],
-  ["people's shoe sizes and their test scores", 2],
-  ["the hours spent revising and the marks in a test", 0],
-  ["the speed of a runner and the time taken to finish a race", 1],
+/** The two variables, the type of correlation, and the variables in short for the plain form. */
+const CONTEXTS: [string, number, string][] = [
+  [
+    "the temperature each day and the number of ice creams sold",
+    0,
+    "daily temperature and ice creams sold",
+  ],
+  ["the age of a car and its value", 1, "a car's age and its value"],
+  ["people's shoe sizes and their test scores", 2, "shoe size and test score"],
+  ["the hours spent revising and the marks in a test", 0, "hours revising and test mark"],
+  [
+    "the speed of a runner and the time taken to finish a race",
+    1,
+    "a runner's speed and finishing time",
+  ],
 ];
 
 interface Params {
@@ -61,11 +70,12 @@ export default defineGenerator<Params>({
   build(p, depth, rng): QuestionDraft {
     switch (depth) {
       case 1: {
-        const [what, t] = CONTEXTS[p.context] ?? CONTEXTS[0] ?? ["", 0];
+        const [what, t, short] = CONTEXTS[p.context] ?? CONTEXTS[0] ?? ["", 0, ""];
         const right = TYPES[t] ?? "";
         return A.choice({
           rng,
           question: [`What type of correlation would you expect between ${what}?`],
+          plain: { question: [`Expected correlation: ${short}?`] },
           correct: right,
           distractors: TYPES.filter((x) => x !== right).map((x) => ({
             content: x,

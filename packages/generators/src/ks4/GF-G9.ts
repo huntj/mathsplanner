@@ -156,6 +156,10 @@ export default defineGenerator<Params>({
           ask: isLine
             ? "What is the name of the straight line drawn?"
             : "What is the name of the shaded region?",
+          plain: {
+            question: ["O is the centre.", A.keepDiagram(0)],
+            ask: isLine ? "Name the line." : "Name the shaded region.",
+          },
           correct: NAMES[p.feature],
           distractors: [
             ...(coded ? [coded] : []),

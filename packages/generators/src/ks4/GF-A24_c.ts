@@ -41,6 +41,10 @@ export default defineGenerator<Params>({
             `Each term of a sequence is the sum of the two terms before it. It begins ${s.slice(0, 5).join(", ")}, …`,
           ],
           ask: "Find the next term.",
+          plain: {
+            question: [`Each term is the sum of the two before: ${s.slice(0, 5).join(", ")}, …`],
+            ask: "Next term?",
+          },
           answer: A.number(v),
           wrong: signedWrongs(v, [
             {
@@ -59,6 +63,10 @@ export default defineGenerator<Params>({
             {
               question: [`A Fibonacci-type sequence has 3rd term ${s[2]} and 4th term ${s[3]}.`],
               ask: "Find the 1st term.",
+              plain: {
+                question: [`Fibonacci-type: 3rd term ${s[2]}, 4th term ${s[3]}.`],
+                ask: "1st term?",
+              },
             },
           ],
           answer: A.number(p.a),

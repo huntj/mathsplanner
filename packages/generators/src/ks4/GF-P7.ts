@@ -58,6 +58,10 @@ export default defineGenerator<Params>({
             A.displayMath(grid(p.m, p.n, (a, b) => a + b, "+")),
           ],
           ask: `What is the probability of a total of ${p.sum}?`,
+          plain: {
+            question: [A.displayMath(grid(p.m, p.n, (a, b) => a + b, "+"))],
+            ask: ["Find ", A.math(`P(\\text{total} = ${p.sum})`), "."],
+          },
           answer: A.exact(frac(ways, outcomes)),
           wrong: [
             {
@@ -85,6 +89,10 @@ export default defineGenerator<Params>({
                 A.displayMath(grid(p.m, p.n, (a, b) => a * b, "\\times")),
               ],
               ask: "What is the probability that the product is even?",
+              plain: {
+                question: [A.displayMath(grid(p.m, p.n, (a, b) => a * b, "\\times"))],
+                ask: "P(product is even)?",
+              },
             },
           ],
           answer: A.exact(frac(even, outcomes)),

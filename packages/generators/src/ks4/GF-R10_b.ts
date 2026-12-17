@@ -47,6 +47,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`${p.w1} builders take ${p.days} days to build a wall.`],
           ask: `How many days would ${p.w2} builders take, working at the same rate?`,
+          plain: {
+            question: [`${p.w1} builders take ${p.days} days.`],
+            ask: `Days for ${p.w2} builders?`,
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -72,6 +76,10 @@ export default defineGenerator<Params>({
             {
               question: [`At ${p.s1} km/h a journey takes ${p.t} hours.`],
               ask: `How many hours does it take at ${p.s2} km/h?`,
+              plain: {
+                question: [`At ${p.s1} km/h: ${p.t} hours.`],
+                ask: `Hours at ${p.s2} km/h?`,
+              },
             },
           ],
           answer: A.number(v),

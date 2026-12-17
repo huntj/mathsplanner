@@ -77,6 +77,10 @@ export default defineGenerator<Params>({
                 ` of her savings, which is £${part}.`,
               ],
               ask: "How much were her savings, in pounds?",
+              plain: {
+                question: [A.math(`\\frac{${p.n}}{${p.d}}`), ` of a number is ${part}.`],
+                ask: "What is the number?",
+              },
             },
           ],
           answer: A.number(amount),

@@ -72,12 +72,20 @@ export default defineGenerator<Params>({
                 `Cat and Dev share some money in the ratio ${p.a} : ${p.b}. Dev gets £${diff} more than Cat.`,
               ],
               ask: "How much money did they share altogether?",
+              plain: {
+                question: [`Ratio ${p.a} : ${p.b}. The difference is £${diff}.`],
+                ask: "The total?",
+              },
             },
             {
               question: [
                 `Red and blue beads are in the ratio ${p.a} : ${p.b}. There are ${diff} more blue beads than red.`,
               ],
               ask: "How many beads are there altogether?",
+              plain: {
+                question: [`Red : blue = ${p.a} : ${p.b}. Blue is ${diff} more.`],
+                ask: "The total?",
+              },
             },
           ],
           answer: A.number(total),

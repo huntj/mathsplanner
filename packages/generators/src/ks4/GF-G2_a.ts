@@ -9,13 +9,23 @@ import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { chosenText } from "../shared/counting.ts";
 import { orClaims } from "../shared/variety.ts";
 
-const NEEDS: [string, string][] = [
+/** What is needed, the construction, and the need in short for the plain form. */
+const NEEDS: [string, string, string][] = [
   [
     "the points that are the same distance from two points A and B",
     "The perpendicular bisector of AB",
+    "points equally far from A and B",
   ],
-  ["the points that are the same distance from two lines AB and AC", "The bisector of angle BAC"],
-  ["the shortest distance from a point P to a line", "The perpendicular from P to the line"],
+  [
+    "the points that are the same distance from two lines AB and AC",
+    "The bisector of angle BAC",
+    "points equally far from lines AB and AC",
+  ],
+  [
+    "the shortest distance from a point P to a line",
+    "The perpendicular from P to the line",
+    "the shortest distance from P to a line",
+  ],
 ];
 
 const ANGLES: [number, string][] = [
@@ -48,10 +58,11 @@ export default defineGenerator<Params>({
   build(p, depth, rng): QuestionDraft {
     switch (depth) {
       case 1: {
-        const [what, right] = NEEDS[p.need] ?? NEEDS[0] ?? ["", ""];
+        const [what, right, short] = NEEDS[p.need] ?? NEEDS[0] ?? ["", "", ""];
         return A.choice({
           rng,
           question: [`Which construction finds ${what}?`],
+          plain: { question: [`Which construction finds ${short}?`] },
           correct: right,
           distractors: NEEDS.filter((_, i) => i !== p.need).map(([, other]) => ({
             content: other,
@@ -68,6 +79,7 @@ export default defineGenerator<Params>({
           rng,
           archetype: "varied-form",
           question: [`Using only a ruler and compasses, how can you make an angle of ${angle}°?`],
+          plain: { question: [`Ruler and compasses only: make ${angle}°.`], ask: "How?" },
           correct: right,
           distractors: ANGLES.filter((_, i) => i !== p.angle)
             .slice(0, 2)

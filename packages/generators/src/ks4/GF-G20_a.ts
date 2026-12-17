@@ -47,6 +47,7 @@ export default defineGenerator<Params>({
             ),
           ],
           ask: "Find the length x, in cm, to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Find x, to 1 d.p." },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -80,12 +81,17 @@ export default defineGenerator<Params>({
                 ),
               ],
               ask: "Find the length x, in cm, to 1 decimal place.",
+              plain: { question: [A.keepDiagram(0)], ask: "Find x, to 1 d.p." },
             },
             {
               question: [
                 `A ladder ${p.c} m long leans against a wall. Its foot is ${p.a} m from the wall.`,
               ],
               ask: "How high up the wall does it reach, in m, to 1 decimal place?",
+              plain: {
+                question: [`Right-angled triangle: hypotenuse ${p.c} m, one side ${p.a} m.`],
+                ask: "Other side, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

@@ -80,6 +80,7 @@ export default defineGenerator<Params>({
       return A.choice({
         rng,
         question: `Describe the locus of ${fill(what)}.`,
+        plain: { question: [`Locus of ${fill(what).replace(" fixed", "")}?`] },
         correct: fill(right),
         distractors: wrong.map((w) => ({
           content: fill(w),

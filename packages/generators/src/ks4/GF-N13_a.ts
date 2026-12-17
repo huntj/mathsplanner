@@ -75,6 +75,7 @@ export default defineGenerator<Params>({
             {
               question: [`A film lasts ${p.h} hours ${p.m} minutes.`],
               ask: "How long is it in hours, as a decimal?",
+              plain: { question: [`Write ${p.h} hours ${p.m} minutes in hours, as a decimal.`] },
             },
           ],
           answer: A.number(v),

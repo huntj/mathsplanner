@@ -76,6 +76,7 @@ export default defineGenerator<Params>({
       case 2:
         return A.missingValue({
           intro: "This is an identity. Find the missing number.",
+          plain: { question: ["This is an identity."] },
           relation: [`${p.a}(x + ${p.b}) + ${p.k}x \\equiv ${p.a + p.k}x +`, p.a * p.b],
           hide: 1,
           wrong: wrongs(p.a * p.b, [

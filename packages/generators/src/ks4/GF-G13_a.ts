@@ -54,6 +54,11 @@ export default defineGenerator<Params>({
         return A.choice({
           rng,
           question: [`What does the plan view of ${solid} look like?`],
+          plain: {
+            question: [
+              `Plan view of ${solid.replace("one of its rectangular faces", "a rectangular face").replace("one of its circular ends", "a circular end")}?`,
+            ],
+          },
           correct: right,
           distractors: [
             {
@@ -77,12 +82,20 @@ export default defineGenerator<Params>({
                 `A cuboid ${p.l} cm long, ${p.w} cm wide and ${p.h} cm high stands on its ${p.l} cm by ${p.w} cm face.`,
               ],
               ask: "What is the area of its plan view, in cm²?",
+              plain: {
+                question: [`Cuboid: ${p.l} cm long, ${p.w} cm wide, ${p.h} cm high.`],
+                ask: "Area of its plan view?",
+              },
             },
             {
               question: [
                 `A box measures ${p.l} cm by ${p.w} cm across its base and is ${p.h} cm tall.`,
               ],
               ask: "Find the area of its plan, in cm².",
+              plain: {
+                question: [`Cuboid: ${p.l} cm long, ${p.w} cm wide, ${p.h} cm high.`],
+                ask: "Area of its plan view?",
+              },
             },
           ],
           answer: A.number(v),

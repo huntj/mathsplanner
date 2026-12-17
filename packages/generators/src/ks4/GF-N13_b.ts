@@ -34,6 +34,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A coach travels ${d} km in ${p.t} hours.`],
           ask: "Find its average speed in km/h.",
+          plain: { question: [`${d} km in ${p.t} hours.`], ask: "Speed in km/h?" },
           answer: A.number(p.s, { units: "km/h" }),
           wrong: wrongs(p.s, [
             {
@@ -54,12 +55,20 @@ export default defineGenerator<Params>({
             {
               question: [`A block has density ${p.rho} g/cm³ and volume ${p.vol} cm³.`],
               ask: "Find its mass in grams.",
+              plain: {
+                question: [`Density ${p.rho} g/cm³, volume ${p.vol} cm³.`],
+                ask: "Mass in grams?",
+              },
             },
             {
               question: [
                 `A metal has density ${p.rho} g/cm³. A part made from it has volume ${p.vol} cm³.`,
               ],
               ask: "What is the mass of the part, in grams?",
+              plain: {
+                question: [`Density ${p.rho} g/cm³, volume ${p.vol} cm³.`],
+                ask: "Mass in grams?",
+              },
             },
           ],
           answer: A.number(v, { units: "g" }),

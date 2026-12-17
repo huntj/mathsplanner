@@ -42,6 +42,10 @@ export default defineGenerator<Params>({
           rng,
           question: ["A is ", A.math(coord(p.a)), " and B is ", A.math(coord(p.b)), "."],
           ask: "What are the coordinates of the midpoint of AB?",
+          plain: {
+            question: ["A ", A.math(coord(p.a)), ", B ", A.math(coord(p.b))],
+            ask: "Midpoint of AB?",
+          },
           correct: A.math(right),
           distractors: [
             {
@@ -77,6 +81,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "What are the coordinates of B?",
+          plain: {
+            question: ["Midpoint of AB ", A.math(coord(m)), ". A ", A.math(coord(p.a)), "."],
+            ask: "Coordinates of B?",
+          },
           correct: A.math(right),
           distractors: [
             {

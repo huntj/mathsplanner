@@ -45,6 +45,7 @@ export default defineGenerator<Params>({
           rng,
           question: ["The graph of ", A.math(`y = ${eq}`), " is shown.", A.figure(fig)],
           ask: "What are the roots of the equation y = 0?",
+          plain: { question: [A.math(`y = ${eq}`), A.keepDiagram(0)], ask: "Roots of y = 0?" },
           correct: A.math(roots),
           distractors: [
             {
@@ -73,6 +74,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: ["The graph of ", A.math(`y = ${eq}`), " is shown.", A.figure(fig)],
           ask: "What are the coordinates of the turning point?",
+          plain: { question: [A.math(`y = ${eq}`), A.keepDiagram(0)], ask: "Turning point?" },
           correct: A.math(right),
           distractors: [
             {

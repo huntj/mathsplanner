@@ -4,15 +4,15 @@ import { PLAIN_WORDS, questionWords } from "@mathsplanner/core";
 import { describe, expect, it } from "vitest";
 import { generators } from "./index.ts";
 
-/** Stages whose plain forms are done. */
-const STAGES = ["Y7", "Y8", "Y9"];
+/** The id prefixes (a stage, or a strand of one) whose plain forms are done. */
+const STAGES = ["Y7-", "Y8-", "Y9-", "GF-"];
 const SEEDS = 30;
 
 describe("Just the maths", () => {
   for (const stage of STAGES) {
     it(`has no wordy depth 1 or 2 questions in ${stage}`, () => {
       const wordy: string[] = [];
-      for (const g of generators.filter((x) => x.id.startsWith(`${stage}-`))) {
+      for (const g of generators.filter((x) => x.id.startsWith(stage))) {
         for (const depth of g.depths.filter((d) => d <= 2)) {
           for (let seed = 0; seed < SEEDS; seed++) {
             let q;

@@ -38,6 +38,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A circle has radius ${p.r} cm.`],
           ask: "Find its area, in cm², to 1 decimal place.",
+          plain: { question: [`Circle, radius ${p.r} cm.`], ask: "Area, to 1 d.p.?" },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -57,10 +58,18 @@ export default defineGenerator<Params>({
             {
               question: [`A circle has diameter ${p.d} cm.`],
               ask: "Find its circumference, in cm, to 1 decimal place.",
+              plain: {
+                question: [`Circle, diameter ${p.d} cm.`],
+                ask: "Circumference, to 1 d.p.?",
+              },
             },
             {
               question: [`A bicycle wheel has diameter ${p.d} cm.`],
               ask: "How far does it roll in one turn, in cm, to 1 decimal place?",
+              plain: {
+                question: [`Circle, diameter ${p.d} cm.`],
+                ask: "Circumference, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

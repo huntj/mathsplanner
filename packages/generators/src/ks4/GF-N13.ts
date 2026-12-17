@@ -50,6 +50,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A journey takes ${h} hours.`,
           ask: "How long is that in minutes?",
+          plain: { question: [`Convert ${h} hours to minutes.`] },
           answer: A.number(m, { units: "minutes" }),
           wrong: wrongs(m, [
             {
@@ -65,6 +66,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A cyclist travels ${p.dist} km in ${p.minutes} minutes.`,
           ask: "What is her average speed in km/h?",
+          plain: { question: [`${p.dist} km in ${p.minutes} minutes.`], ask: "Speed in km/h?" },
           answer: A.number(p.speed, { units: "km/h" }),
           wrong: wrongs(p.speed, [
             {

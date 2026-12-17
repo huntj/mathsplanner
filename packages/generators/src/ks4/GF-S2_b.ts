@@ -59,6 +59,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The bar chart shows how many brothers and sisters some pupils have.", chart],
           ask: "What is the mode of the number of brothers and sisters?",
+          plain: { question: [A.keepDiagram(0)], ask: "Mode of the number of siblings?" },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -83,6 +84,7 @@ export default defineGenerator<Params>({
                 chart,
               ],
               ask: "Find the median number of brothers and sisters.",
+              plain: { question: [A.keepDiagram(0)], ask: "Median number of siblings?" },
             },
           ],
           answer: A.number(v),

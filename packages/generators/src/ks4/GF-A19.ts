@@ -102,6 +102,15 @@ export default defineGenerator<Params>({
             ),
           ],
           ask: "Use the graph to solve the simultaneous equations.",
+          plain: {
+            question: [
+              A.math(`y = ${poly([p.m1, c1])}`),
+              " and ",
+              A.math(`y = ${poly([p.m2, c2])}`),
+              A.keepDiagram(0),
+            ],
+            ask: "Solve them, using the graph.",
+          },
           correct: A.math(`x = ${p.x},\\ y = ${p.y}`),
           distractors: [
             {

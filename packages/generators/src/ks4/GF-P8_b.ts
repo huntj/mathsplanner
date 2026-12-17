@@ -35,6 +35,10 @@ export default defineGenerator<Params>({
             `A bag has ${p.r} red and ${p.b} blue counters. Two are taken at random, without replacement.`,
           ],
           ask: "Find the probability that both are red.",
+          plain: {
+            question: [`${p.r} red, ${p.b} blue. Take two, without replacement.`],
+            ask: "P(both red)?",
+          },
           answer: A.exact(v),
           wrong: [
             {
@@ -58,12 +62,20 @@ export default defineGenerator<Params>({
                 `A bag has ${p.r} red and ${p.b} blue counters. Two are taken at random, without replacement.`,
               ],
               ask: "Find the probability that they are different colours.",
+              plain: {
+                question: [`${p.r} red, ${p.b} blue. Take two, without replacement.`],
+                ask: "P(different colours)?",
+              },
             },
             {
               question: [
                 `A drawer holds ${p.r} black socks and ${p.b} white socks. Two socks are taken at random.`,
               ],
               ask: "Find the probability that they do not match.",
+              plain: {
+                question: [`${p.r} black, ${p.b} white. Take two, without replacement.`],
+                ask: "P(different colours)?",
+              },
             },
           ],
           answer: A.exact(v),

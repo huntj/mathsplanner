@@ -38,6 +38,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A coin is flipped ${p.trials} times and lands on heads ${p.heads} times.`,
           ask: "What is the relative frequency of heads?",
+          plain: {
+            question: [`${p.heads} heads in ${p.trials} flips.`],
+            ask: "Relative frequency of heads?",
+          },
           answer: A.exact(frac(p.heads, p.trials)),
           wrong: [
             {

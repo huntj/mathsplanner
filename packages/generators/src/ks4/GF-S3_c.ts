@@ -62,6 +62,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The histogram shows the heights of some plants.", fig],
           ask: `How many plants were between ${name(p.i)} tall?`,
+          plain: { question: [A.keepDiagram(0)], ask: `How many from ${name(p.i)}?` },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -81,6 +82,10 @@ export default defineGenerator<Params>({
             {
               question: ["The histogram shows the heights of some plants.", fig],
               ask: `What is the difference between the number of plants ${name(p.i)} tall and the number ${name(p.j)} tall?`,
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: `Difference in counts: ${name(p.i)} vs ${name(p.j)}?`,
+              },
             },
           ],
           answer: A.number(v),

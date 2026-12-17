@@ -53,6 +53,7 @@ export default defineGenerator<Params>({
             A.figure(tank(p)),
           ],
           ask: "At what rate is water being added, in litres per minute?",
+          plain: { question: [A.keepDiagram(0)], ask: "Rate, in litres per minute?" },
           answer: A.number(p.rate, { units: "litres per minute" }),
           wrong: wrongs(p.rate, [
             {
@@ -79,6 +80,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: ["The graph shows the volume of water in a tank.", A.figure(tank(p))],
           ask: "What does the gradient of the line represent?",
+          plain: { question: [A.keepDiagram(0)], ask: "What does the gradient represent?" },
           correct: "the rate at which water is added, in litres per minute",
           distractors: [
             {

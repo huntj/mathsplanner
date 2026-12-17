@@ -40,6 +40,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The table shows how long some people spent at a museum shop.", table],
           ask: "Work out an estimate for the mean time, to 1 decimal place.",
+          plain: { question: [table], ask: "Estimate the mean, to 1 d.p." },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -59,6 +60,7 @@ export default defineGenerator<Params>({
             {
               question: ["The table shows how long some people spent at a museum shop.", table],
               ask: "Estimate the total time, in minutes, that all these people spent.",
+              plain: { question: [table], ask: "Estimate the total time, in minutes." },
             },
           ],
           answer: A.number(v),

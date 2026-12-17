@@ -63,6 +63,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The graph converts pounds to euros.", A.figure(conversion(p))],
           ask: `How many euros is £${p.pounds}?`,
+          plain: { question: [A.keepDiagram(0)], ask: `£${p.pounds} in euros?` },
           answer: A.number(v, { units: "€", accuracy: { tolerance: 1 } }),
           wrong: wrongs(v, [
             {
@@ -84,6 +85,7 @@ export default defineGenerator<Params>({
             {
               question: ["The graph shows the water in a tank as it fills.", A.figure(tank(p))],
               ask: "At what rate does the water flow in, in litres per minute?",
+              plain: { question: [A.keepDiagram(0)], ask: "Rate of flow, in litres per minute?" },
             },
           ],
           answer: A.number(p.fill, { units: "litres per minute" }),

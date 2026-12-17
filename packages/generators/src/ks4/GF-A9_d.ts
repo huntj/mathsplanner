@@ -74,6 +74,10 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: "Give it in the form y = mx + c.",
+              plain: {
+                question: ["Line through ", A.math(P), " and ", A.math(Q), "."],
+                ask: "Its equation, as y = mx + c?",
+              },
             },
           ],
           answer: A.exact(lineLatex(p.m, p.c)),

@@ -61,6 +61,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A block of metal has a mass of ${p.mass} g and a volume of ${p.vol} cm³.`,
           ask: "Work out its density in g/cm³.",
+          plain: { question: [`Mass ${p.mass} g, volume ${p.vol} cm³.`], ask: "Density in g/cm³?" },
           answer: A.number(density, { units: "g/cm³" }),
           wrong: wrongs(density, [
             {
@@ -81,6 +82,12 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: `Cereal comes in a ${p.smallG} g box for £${(p.smallP / 100).toFixed(2)} or a ${p.bigG} g box for £${(p.bigP / 100).toFixed(2)}.`,
           ask: "Which box is better value?",
+          plain: {
+            question: [
+              `${p.smallG} g for £${(p.smallP / 100).toFixed(2)} or ${p.bigG} g for £${(p.bigP / 100).toFixed(2)}.`,
+            ],
+            ask: "Which is better value?",
+          },
           correct: big ? `the ${p.bigG} g box` : `the ${p.smallG} g box`,
           distractors: [
             {

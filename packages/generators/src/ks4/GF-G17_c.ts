@@ -37,6 +37,15 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Find its volume, in cm³, to 1 decimal place.",
+          plain: {
+            question: [
+              "Sphere: ",
+              A.math(`r = ${p.r}`),
+              " cm. ",
+              A.math("V = \\frac{4}{3}\\pi r^3"),
+            ],
+            ask: "Volume, to 1 d.p.?",
+          },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -62,6 +71,10 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: "Find its surface area, in cm², to 1 decimal place.",
+              plain: {
+                question: ["Sphere: ", A.math(`r = ${p.r}`), " cm. ", A.math("A = 4\\pi r^2")],
+                ask: "Surface area, to 1 d.p.?",
+              },
             },
             {
               question: [
@@ -70,6 +83,10 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: "How much rubber covers it, in cm², to 1 decimal place?",
+              plain: {
+                question: ["Sphere: ", A.math(`r = ${p.r}`), " cm. ", A.math("A = 4\\pi r^2")],
+                ask: "Surface area, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

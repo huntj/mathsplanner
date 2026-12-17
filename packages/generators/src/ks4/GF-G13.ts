@@ -95,6 +95,10 @@ export default defineGenerator<Params>({
             A.figure(plan(p.heights)),
           ],
           ask: "How many cubes are in the solid?",
+          plain: {
+            question: ["Plan: cubes in each stack.", A.keepDiagram(0)],
+            ask: "How many cubes?",
+          },
           answer: A.number(total),
           wrong: wrongs(total, [
             {

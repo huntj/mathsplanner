@@ -43,6 +43,7 @@ export default defineGenerator<Params>({
             `A sequence starts with ${p.start}. The rule to get the next term is: ${rule(p)}.`,
           ],
           ask: "Find the 4th term.",
+          plain: { question: [`Start at ${p.start}. Rule: ${rule(p)}.`], ask: "4th term?" },
           answer: A.number(v),
           wrong: signedWrongs(v, [
             {
@@ -62,6 +63,7 @@ export default defineGenerator<Params>({
             {
               question: [`The rule for a sequence is: ${rule(p)}. The 3rd term is ${third}.`],
               ask: "Find the 1st term.",
+              plain: { question: [`Rule: ${rule(p)}. 3rd term: ${third}.`], ask: "1st term?" },
             },
           ],
           answer: A.number(p.start),

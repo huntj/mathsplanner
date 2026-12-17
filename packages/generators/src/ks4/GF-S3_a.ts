@@ -52,6 +52,7 @@ export default defineGenerator<Params>({
           rng,
           question: ["The table shows how long some pupils spent on homework.", table],
           ask: "Which is the modal class?",
+          plain: { question: [table], ask: "Modal class?" },
           correct: A.math(cls(m)),
           distractors: [
             {
@@ -77,6 +78,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: ["The table shows how long some pupils spent on homework.", table],
           ask: "Which class contains the median?",
+          plain: { question: [table], ask: "Class containing the median?" },
           correct: A.math(cls(m)),
           distractors: [
             {

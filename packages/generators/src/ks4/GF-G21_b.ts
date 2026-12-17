@@ -53,6 +53,10 @@ export default defineGenerator<Params>({
                 `In a right-angled triangle, the side adjacent to an angle of 60° is ${p.a} cm.`,
               ],
               ask: "Find the exact length of the side opposite the 60° angle.",
+              plain: {
+                question: [`Right-angled triangle: side adjacent to 60° is ${p.a} cm.`],
+                ask: "Exact side opposite 60°?",
+              },
             },
           ],
           answer: A.exact(v, "surd"),

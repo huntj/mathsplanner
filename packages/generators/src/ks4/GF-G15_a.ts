@@ -49,6 +49,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["A protractor is placed over an angle.", A.figure(spec)],
           ask: "What is the size of the angle?",
+          plain: { question: [A.keepDiagram(0)], ask: "Size of the angle?" },
           answer: A.degrees(p.angle),
           wrong: wrongs(p.angle, [
             {
@@ -77,10 +78,12 @@ export default defineGenerator<Params>({
                 A.figure(ruler(15, p.start, end)),
               ],
               ask: "How long is the line, in cm?",
+              plain: { question: [A.keepDiagram(0)], ask: "Length, in cm?" },
             },
             {
               question: ["A pencil lies next to a ruler.", A.figure(ruler(15, p.start, end))],
               ask: "Find the length of the pencil in centimetres.",
+              plain: { question: [A.keepDiagram(0)], ask: "Length, in cm?" },
             },
           ],
           answer: A.number(p.length, { units: "cm" }),

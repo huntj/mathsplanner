@@ -39,6 +39,10 @@ export default defineGenerator<Params>({
             `A fair ${p.dice}-sided dice is rolled and a fair spinner with ${p.spinner} equal sections is spun. The results are shown in a sample space grid.`,
           ],
           ask: "How many outcomes are in the grid?",
+          plain: {
+            question: [`A ${p.dice}-sided dice and a ${p.spinner}-section spinner.`],
+            ask: "Outcomes in the sample space?",
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -58,12 +62,20 @@ export default defineGenerator<Params>({
             {
               question: ["Two fair six-sided dice are rolled and their scores added."],
               ask: `Find the probability that the total is ${p.total}.`,
+              plain: {
+                question: ["Two dice, scores added."],
+                ask: ["Find ", A.math(`P(\\text{total} = ${p.total})`), "."],
+              },
             },
             {
               question: [
                 "Zak rolls two ordinary dice and adds the scores. He draws a sample space grid.",
               ],
               ask: `What is the probability of a total of ${p.total}?`,
+              plain: {
+                question: ["Two dice, scores added."],
+                ask: ["Find ", A.math(`P(\\text{total} = ${p.total})`), "."],
+              },
             },
           ],
           answer: A.exact(v),

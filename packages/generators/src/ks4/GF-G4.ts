@@ -196,6 +196,10 @@ export default defineGenerator<Params>({
                 A.figure(figure),
               ],
               ask: "Work out angle ABC.",
+              plain: {
+                question: ["Kite ABCD: AB = AD, CB = CD.", A.keepDiagram(0)],
+                ask: "Find angle ABC.",
+              },
             },
           ],
           answer: A.degrees(equal),

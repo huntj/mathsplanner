@@ -57,6 +57,10 @@ export default defineGenerator<Params>({
           rng,
           question: `Four friends spin the same spinner to estimate the probability of red. ${NAMES.map((name, i) => `${name} spins it ${SPINS[i]} times`).join(", ")}.`,
           ask: "Whose results give the most reliable estimate?",
+          plain: {
+            question: [`Spins: ${NAMES.map((name, i) => `${name} ${SPINS[i]}`).join(", ")}.`],
+            ask: "Whose estimate of P(red) is most reliable?",
+          },
           correct: `${NAMES[3]}'s, because ${SPINS[3]} spins is the largest sample.`,
           distractors: [
             {
@@ -92,6 +96,12 @@ export default defineGenerator<Params>({
                 A.displayMath(tableLatex(["spins", ...SPINS.map(String)], [["reds", ...p.reds]])),
               ],
               ask: "Give the best estimate of the probability that the spinner lands on red.",
+              plain: {
+                question: [
+                  A.displayMath(tableLatex(["spins", ...SPINS.map(String)], [["reds", ...p.reds]])),
+                ],
+                ask: "Best estimate of P(red)?",
+              },
             },
           ],
           answer: A.number(rf[3] ?? 0),

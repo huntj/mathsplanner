@@ -68,6 +68,12 @@ export default defineGenerator<Params>({
             `In a test, Class A had a mean of ${p.meanA} and a range of ${p.rangeA}. Class B had a mean of ${p.meanB} and a range of ${p.rangeB}.`,
           ],
           ask: "Which comparison is correct?",
+          plain: {
+            question: [
+              `A: mean ${p.meanA}, range ${p.rangeA}. B: mean ${p.meanB}, range ${p.rangeB}.`,
+            ],
+            ask: "Which comparison is correct?",
+          },
           correct: RIGHT,
           distractors: [
             {

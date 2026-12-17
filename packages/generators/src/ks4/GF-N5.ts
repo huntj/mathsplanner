@@ -46,6 +46,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A café menu has ${p.starters} starters, ${p.mains} main courses and ${p.desserts} desserts. A meal is one starter, one main and one dessert.`,
           ask: "How many different meals are possible?",
+          plain: {
+            question: [`${p.starters} starters, ${p.mains} mains, ${p.desserts} desserts.`],
+            ask: "How many meals of one of each?",
+          },
           answer: A.number(n),
           wrong: wrongs(n, [
             {
@@ -63,6 +67,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `The letters ${letters.join(", ")} are arranged in a row, using each letter once.`,
           ask: "How many different arrangements are there?",
+          plain: { question: [`Arrange ${letters.join(", ")} in a row.`], ask: "How many orders?" },
           answer: A.number(n),
           wrong: wrongs(n, [
             {

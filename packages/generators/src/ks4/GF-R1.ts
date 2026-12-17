@@ -57,6 +57,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A car travels at ${p.kmh} km/h.`,
           ask: "What is this speed in metres per second?",
+          plain: { question: [`Convert ${p.kmh} km/h to m/s.`] },
           answer: A.number(ms, { units: "m/s" }),
           wrong: wrongs(ms, [
             {
@@ -73,6 +74,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A rug has an area of ${p.m2} m².`,
           ask: "What is its area in cm²?",
+          plain: { question: [`Convert ${p.m2} m² to cm².`] },
           answer: A.number(cm2, { units: "cm²" }),
           wrong: wrongs(cm2, [
             {

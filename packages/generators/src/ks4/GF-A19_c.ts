@@ -60,6 +60,15 @@ export default defineGenerator<Params>({
             fig,
           ],
           ask: "What is the solution of the simultaneous equations?",
+          plain: {
+            question: [
+              A.math(lineLatex(p.m1, c1)),
+              " and ",
+              A.math(lineLatex(p.m2, c2)),
+              A.keepDiagram(0),
+            ],
+            ask: "Solve them, using the graph.",
+          },
           correct: A.math(right),
           distractors: [
             {

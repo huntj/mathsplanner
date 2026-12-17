@@ -75,6 +75,7 @@ export default defineGenerator<Params>({
             A.figure(tree(p, "boys bus")),
           ],
           ask: "How many boys take the bus?",
+          plain: { question: [A.keepDiagram(0)], ask: "How many boys take the bus?" },
           answer: A.number(bus),
           wrong: wrongs(bus, [
             {
@@ -102,6 +103,10 @@ export default defineGenerator<Params>({
                 A.displayMath(tableLatex(["", "boys", "girls", "total"], rows)),
               ],
               ask: "A pupil is chosen at random. What is the probability that they walk?",
+              plain: {
+                question: [A.displayMath(tableLatex(["", "boys", "girls", "total"], rows))],
+                ask: "P(walk)?",
+              },
             },
           ],
           answer: A.exact(frac(walk, total)),

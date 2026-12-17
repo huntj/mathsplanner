@@ -79,6 +79,16 @@ export default defineGenerator<Params>({
               ". Sketch the triangle.",
             ],
             ask: ["Work out ", A.math("\\angle PQR"), "."],
+            plain: {
+              question: [
+                "Triangle PQR: ",
+                A.math("PQ = PR"),
+                ", ",
+                A.math(`\\angle QPR = ${deg(p.a)}`),
+                ".",
+              ],
+              ask: ["Find ", A.math("\\angle PQR"), "."],
+            },
             answer: A.degrees(x),
             wrong: wrongs(x, [
               {
@@ -103,6 +113,10 @@ export default defineGenerator<Params>({
                 ". Sketch it.",
               ],
               ask: ["Work out ", A.math("\\angle ADC"), "."],
+              plain: {
+                question: ["Parallelogram ABCD: ", A.math(`\\angle DAB = ${deg(p.a)}`), "."],
+                ask: ["Find ", A.math("\\angle ADC"), "."],
+              },
               answer: A.degrees(x),
               wrong: wrongs(x, [
                 {
@@ -126,6 +140,10 @@ export default defineGenerator<Params>({
                 ". Sketch the diagram.",
               ],
               ask: ["Work out ", A.math("\\angle DBC"), "."],
+              plain: {
+                question: ["ABC is a straight line. ", A.math(`\\angle ABD = ${deg(p.a)}`), "."],
+                ask: ["Find ", A.math("\\angle DBC"), "."],
+              },
               answer: A.degrees(x),
               wrong: wrongs(x, [
                 {

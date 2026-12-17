@@ -149,7 +149,7 @@ describe("display questions", () => {
             }),
         )?.id ?? "";
       const short = wordy("Y7", true);
-      const long = wordy("GF", false);
+      const long = wordy("", false);
       expect(short && long).toBeTruthy();
       expect(wordsKept({ skill: short, depth: 1, seeds: [1] }, true)).toBeUndefined();
       expect(wordsKept({ skill: long, depth: 1, seeds: [1] }, true)).toMatch(/no version/i);

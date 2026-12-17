@@ -63,6 +63,7 @@ export default defineGenerator<Params>({
                 `Buses leave every ${a} minutes and every ${b} minutes. Both leave at 9 am.`,
               ],
               ask: "After how many minutes do they next leave together?",
+              plain: { question: [`Find the LCM of ${a} and ${b}.`] },
             },
           ],
           answer: A.number(lcm),

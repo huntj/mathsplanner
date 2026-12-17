@@ -68,10 +68,12 @@ export default defineGenerator<Params>({
             {
               question: [`A team's goals in five matches were ${p.scores.join(", ")}.`],
               ask: "Find the mean number of goals per match.",
+              plain: { question: [`Find the mean of ${p.scores.join(", ")}.`] },
             },
             {
               question: [`Five pupils scored ${p.scores.join(", ")} in a quiz.`],
               ask: "Work out the mean score.",
+              plain: { question: [`Find the mean of ${p.scores.join(", ")}.`] },
             },
           ],
           answer: A.number(v),

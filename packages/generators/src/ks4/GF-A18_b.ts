@@ -57,6 +57,10 @@ export default defineGenerator<Params>({
             A.math(`x^2 - ${p.k} = 0`),
             ", to 1 decimal place.",
           ],
+          plain: {
+            question: [A.keepDiagram(0)],
+            ask: ["Estimate the positive root of ", A.math(`x^2 - ${p.k} = 0`), ", to 1 d.p."],
+          },
           answer: A.number(v, { accuracy: { tolerance: 0.2 } }),
           wrong: wrongs(v, [
             {
@@ -88,6 +92,10 @@ export default defineGenerator<Params>({
                 A.math(`${eq} = ${p.d}`),
                 ", to 1 decimal place.",
               ],
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: ["Estimate the larger root of ", A.math(`${eq} = ${p.d}`), ", to 1 d.p."],
+              },
             },
           ],
           answer: A.number(big, { accuracy: { tolerance: 0.2 } }),

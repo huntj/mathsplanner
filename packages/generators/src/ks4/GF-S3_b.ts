@@ -46,6 +46,10 @@ export default defineGenerator<Params>({
             ` has frequency ${f}.`,
           ],
           ask: "Where is its point plotted on a frequency polygon?",
+          plain: {
+            question: ["Class ", A.math(`${lo} < m \\le ${lo + 10}`), `, frequency ${f}.`],
+            ask: "Its point on a frequency polygon?",
+          },
           correct: A.math(right),
           distractors: [
             {
@@ -78,6 +82,10 @@ export default defineGenerator<Params>({
                 A.figure(graph),
               ],
               ask: `How many parcels had a mass of more than ${lo} kg, up to ${lo + 10} kg?`,
+              plain: {
+                question: ["Masses, in kg.", A.keepDiagram(0)],
+                ask: ["How many in ", A.math(`${lo} < m \\le ${lo + 10}`), "?"],
+              },
             },
           ],
           answer: A.number(f),

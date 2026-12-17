@@ -37,6 +37,10 @@ export default defineGenerator<Params>({
           rng,
           question: `A tree is ${p.k} times as tall as a fence.`,
           ask: "What is the ratio of the height of the tree to the height of the fence?",
+          plain: {
+            question: [`A tree is ${p.k} times as tall as a fence.`],
+            ask: "Tree : fence?",
+          },
           correct: `${p.k} : 1`,
           distractors: [
             {

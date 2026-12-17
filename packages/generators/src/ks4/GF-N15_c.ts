@@ -44,6 +44,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A number x is rounded to ${words}. The result is ${v}.`],
           ask: "Write down the lower bound of x.",
+          plain: { question: [`x is ${v}, rounded to ${words}.`], ask: "Lower bound of x?" },
           answer: A.number(lo),
           wrong: signedWrongs(lo, [
             {
@@ -61,6 +62,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: [`The length x cm is ${v} cm, rounded to ${words}.`],
           ask: "Which is the error interval for x?",
+          plain: { question: [`x is ${v}, rounded to ${words}.`], ask: "Error interval for x?" },
           correct: A.math(right),
           distractors: [
             {

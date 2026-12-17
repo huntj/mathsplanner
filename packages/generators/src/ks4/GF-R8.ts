@@ -36,6 +36,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Which equation links y and x?",
+          plain: {
+            question: ["Water y : rice x = ", A.math(`${p.k} : 1`), "."],
+            ask: "Equation linking y and x?",
+          },
           correct: A.math(right),
           distractors: [
             {
@@ -60,6 +64,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: ["y is directly proportional to x, and ", A.math(`y = ${p.k}x`), "."],
           ask: "What is the ratio x : y?",
+          plain: { question: [A.math(`y = ${p.k}x`), "."], ask: "Ratio x : y?" },
           correct: `1 : ${p.k}`,
           distractors: [
             { content: `${p.k} : 1`, code: "RAT.ORDER", feedback: "x comes first in x : y." },

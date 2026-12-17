@@ -44,6 +44,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A car is worth £${p.value}. It loses ${p.rate}% of its value each year.`],
           ask: `Find its value after ${p.years} years, to the nearest pound.`,
+          plain: {
+            question: [`£${p.value}, losing ${p.rate}% a year.`],
+            ask: `Value after ${p.years} years, to the nearest pound?`,
+          },
           answer: A.number(v, { units: "£" }),
           wrong: wrongs(v, [
             {
@@ -68,10 +72,18 @@ export default defineGenerator<Params>({
             {
               question: [`A machine loses ${p.rate}% of its value every year.`],
               ask: "After how many whole years is it first worth less than half its original value?",
+              plain: {
+                question: [`Loses ${p.rate}% a year.`],
+                ask: "Whole years until below half?",
+              },
             },
             {
               question: [`A medicine's amount in the blood falls by ${p.rate}% every hour.`],
               ask: "After how many whole hours is less than half of it left?",
+              plain: {
+                question: [`Falls by ${p.rate}% an hour.`],
+                ask: "Whole hours until below half?",
+              },
             },
           ],
           answer: A.number(v),

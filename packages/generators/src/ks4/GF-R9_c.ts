@@ -38,6 +38,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`After a ${p.up}% pay rise, Ana earns £${now} a week.`],
           ask: "What did she earn before the rise?",
+          plain: { question: [`After a ${p.up}% increase: £${now}.`], ask: "Original amount?" },
           answer: A.number(p.orig, { units: "£" }),
           wrong: wrongs(p.orig, [
             {
@@ -59,12 +60,20 @@ export default defineGenerator<Params>({
                 `In a sale, prices are reduced by ${p.down}%. A bike costs £${now} in the sale.`,
               ],
               ask: "What was its price before the sale?",
+              plain: {
+                question: [`After a ${p.down}% decrease: £${now}.`],
+                ask: "Original amount?",
+              },
             },
             {
               question: [
                 `An old bike loses ${p.down}% of its value in a year. It is now worth £${now}.`,
               ],
               ask: "What was it worth a year ago?",
+              plain: {
+                question: [`After a ${p.down}% decrease: £${now}.`],
+                ask: "Original amount?",
+              },
             },
           ],
           answer: A.number(p.orig, { units: "£" }),

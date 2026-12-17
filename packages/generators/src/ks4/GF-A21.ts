@@ -46,6 +46,10 @@ export default defineGenerator<Params>({
           rng,
           question: `Sam has n sweets. Tia has ${p.m} fewer than ${p.k} times as many as Sam.`,
           ask: "Which expression gives the number of sweets Tia has?",
+          plain: {
+            question: [`Sam has n. Tia has ${p.m} fewer than ${p.k} times this.`],
+            ask: "Expression for Tia?",
+          },
           correct: A.math(`${p.k}n - ${p.m}`),
           distractors: [
             {
@@ -72,6 +76,18 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A rectangle is x cm wide and (x + ${p.extra}) cm long. Its perimeter is ${P} cm.`,
           ask: "Form and solve an equation to find x.",
+          plain: {
+            question: [
+              "Rectangle ",
+              A.math("x"),
+              " by ",
+              A.math(`x + ${p.extra}`),
+              ", perimeter ",
+              A.math(String(P)),
+              ".",
+            ],
+            ask: "Find x.",
+          },
           answer: A.number(p.x, { units: "cm" }),
           wrong: wrongs(p.x, [
             {

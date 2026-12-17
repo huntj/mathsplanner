@@ -35,6 +35,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [A.figure(sector(p.r, p.theta))],
           ask: "Find the arc length of the sector, in cm, to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Arc length, to 1 d.p.?" },
           answer: A.number(arc, { accuracy: { dp: 1 } }),
           wrong: wrongs(arc, [
             {
@@ -63,10 +64,15 @@ export default defineGenerator<Params>({
             {
               question: [A.figure(sector(p.r, p.theta))],
               ask: "Find the perimeter of the sector, in cm, to 1 decimal place.",
+              plain: { question: [A.keepDiagram(0)], ask: "Perimeter, to 1 d.p.?" },
             },
             {
               question: [`A slice of pie is a sector of radius ${p.r} cm and angle ${p.theta}°.`],
               ask: "Find the distance all the way round the slice, in cm, to 1 decimal place.",
+              plain: {
+                question: [`Sector: radius ${p.r} cm, angle ${p.theta}°.`],
+                ask: "Perimeter, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

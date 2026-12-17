@@ -39,6 +39,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Here are the first four terms of a sequence: ${t.join(", ")}, …`,
           ask: "Find an expression for the nth term.",
+          plain: { question: [`${t.join(", ")}, …`], ask: "nth term?" },
           answer: A.exact(right),
           wrong: [
             {
@@ -66,6 +67,12 @@ export default defineGenerator<Params>({
             { question: `A sequence goes ${t.join(", ")}, … Write down its nth term.` },
             {
               question: `The term-to-term rule of a sequence is "${p.d > 0 ? "add" : "subtract"} ${Math.abs(p.d)}" and its first term is ${t[0]}. Write down its nth term.`,
+              plain: {
+                question: [
+                  `First term ${t[0]}; rule: ${p.d > 0 ? "add" : "subtract"} ${Math.abs(p.d)}.`,
+                ],
+                ask: "nth term?",
+              },
             },
           ],
           answer: A.exact(right),

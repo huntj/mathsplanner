@@ -63,6 +63,7 @@ export default defineGenerator<Params>({
                 A.figure(parallelAngles(p.angle, "co-interior")),
               ],
               ask: "Find the angle x.",
+              plain: { question: [A.keepDiagram(0)], ask: "Find x." },
             },
             {
               question: [
@@ -70,6 +71,7 @@ export default defineGenerator<Params>({
                 A.figure(parallelAngles(p.angle, "co-interior")),
               ],
               ask: "Work out x, giving a reason.",
+              plain: { question: [A.keepDiagram(0)], ask: "Find x, giving a reason." },
             },
           ],
           answer: A.degrees(v),

@@ -62,10 +62,15 @@ export default defineGenerator<Params>({
               question: [
                 `Find the size of each interior angle of a regular polygon with ${p.m} sides.`,
               ],
+              plain: { question: [`Regular polygon, ${p.m} sides.`], ask: "Each interior angle?" },
             },
             {
               question: [`A floor tile is a regular polygon with ${p.m} sides.`],
               ask: "Find the size of each of its interior angles.",
+              plain: {
+                question: [`Regular polygon, ${p.m} sides.`],
+                ask: "Each interior angle?",
+              },
             },
           ],
           answer: A.degrees(v),
