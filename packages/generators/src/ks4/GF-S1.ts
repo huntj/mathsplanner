@@ -20,6 +20,9 @@ interface Survey {
   other: string;
   /** A fair sample. */
   fair: string;
+  /** The aim and the biased sample in short, for the plain form. */
+  topic: string;
+  few: string;
 }
 
 const SURVEYS: Survey[] = [
@@ -30,6 +33,8 @@ const SURVEYS: Survey[] = [
     why: "people leaving the library already use it, so they are not typical of the whole town",
     other: "people in the library café",
     fair: "people chosen at random from the town's electoral register",
+    topic: "library use",
+    few: "library users",
   },
   {
     aim: "how much exercise people in a town do",
@@ -38,6 +43,8 @@ const SURVEYS: Survey[] = [
     why: "people at a gym probably exercise more than most, so they are not typical of the whole town",
     other: "members of a running club",
     fair: "people chosen at random from the town's electoral register",
+    topic: "exercise",
+    few: "people at a gym",
   },
   {
     aim: "what pupils think of school dinners",
@@ -46,6 +53,8 @@ const SURVEYS: Survey[] = [
     why: "pupils who queue for dinners probably like them more, so they are not typical of the whole school",
     other: "pupils in the school cookery club",
     fair: "pupils chosen at random from the whole school register",
+    topic: "school dinners",
+    few: "pupils queuing for dinners",
   },
 ];
 
@@ -74,6 +83,10 @@ export default defineGenerator<Params>({
           rng,
           question: `A researcher wants to find out ${s.aim}. She will ask ${p.size} ${s.who}.`,
           ask: "Which sample is least likely to be biased?",
+          plain: {
+            question: [`A survey on ${s.topic}.`],
+            ask: "Which sample is least biased?",
+          },
           correct: cap(s.fair),
           distractors: [
             { content: cap(s.biased), code: "STA.SAMPLE.BIAS", feedback: `${cap(s.why)}.` },
@@ -101,6 +114,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: `To find out ${s.aim}, a researcher asks ${p.size} ${s.biased}.`,
           ask: "Why might the results be biased?",
+          plain: { question: [`Survey on ${s.topic}: ${p.size} ${s.few}.`], ask: "Why biased?" },
           correct: `Because ${s.why}.`,
           distractors: [
             {

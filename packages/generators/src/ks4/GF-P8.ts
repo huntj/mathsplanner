@@ -97,6 +97,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [intro, A.figure(passTree(p.a, p.b))],
           ask: "What is the probability that she passes both tests?",
+          plain: { question: [A.keepDiagram(0)], ask: "P(passes both)?" },
           answer: A.number(both),
           wrong: wrongs(both, [
             {
@@ -117,6 +118,7 @@ export default defineGenerator<Params>({
             {
               question: [intro, A.figure(passTree(p.a, p.b))],
               ask: "What is the probability that she passes exactly one test?",
+              plain: { question: [A.keepDiagram(0)], ask: "P(passes exactly one)?" },
             },
           ],
           answer: A.number(one),

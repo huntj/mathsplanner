@@ -51,6 +51,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A random sample of ${p.n} pupils is taken from a school of ${school} pupils. ${p.k} of the sample walk to school.`,
           ask: "Estimate how many pupils in the whole school walk to school.",
+          plain: {
+            question: [`Sample: ${p.k} of ${p.n} walk. School: ${school} pupils.`],
+            ask: "Estimate how many walk.",
+          },
           answer: A.number(estimate),
           wrong: wrongs(estimate, [
             {
@@ -69,6 +73,10 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: `In a random sample of ${p.n} pupils from a school, ${p.k} walk to school. From this, it is estimated that ${estimate} pupils in the school walk.`,
           ask: "How many pupils are in the school?",
+          plain: {
+            question: [`Sample: ${p.k} of ${p.n} walk. Estimate for the school: ${estimate}.`],
+            ask: "Pupils in the school?",
+          },
           answer: A.number(school),
           wrong: wrongs(school, [
             {

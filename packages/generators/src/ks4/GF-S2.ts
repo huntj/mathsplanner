@@ -61,6 +61,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: intro,
           ask: `What was the temperature on day ${p.day}?`,
+          plain: { question: [A.keepDiagram(0)], ask: `Temperature on day ${p.day}?` },
           answer: A.number(v, { units: "°C" }),
           wrong: wrongs(v, [
             {
@@ -80,10 +81,18 @@ export default defineGenerator<Params>({
             {
               question: intro,
               ask: `By how many degrees did the temperature rise from day ${p.from} to day ${p.to}?`,
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: `Rise from day ${p.from} to day ${p.to}?`,
+              },
             },
             {
               question: intro,
               ask: `How much warmer was it on day ${p.to} than on day ${p.from}?`,
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: `Rise from day ${p.from} to day ${p.to}?`,
+              },
             },
           ],
           answer: A.number(rise, { units: "°C" }),

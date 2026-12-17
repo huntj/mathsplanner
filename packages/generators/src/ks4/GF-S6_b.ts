@@ -64,6 +64,10 @@ export default defineGenerator<Params>({
             A.figure(scatter(p)),
           ],
           ask: `Use the line of best fit to estimate the mark of someone who revised for ${p.x0} hours.`,
+          plain: {
+            question: [A.keepDiagram(0)],
+            ask: `Estimate the mark for ${p.x0} hours of revision.`,
+          },
           answer: A.number(v, { accuracy: { tolerance: 1 } }),
           wrong: wrongs(v, [
             {
@@ -88,6 +92,7 @@ export default defineGenerator<Params>({
             A.figure(scatter(p)),
           ],
           ask: `Which estimate from the line of best fit is more reliable?`,
+          plain: { question: [A.keepDiagram(0)], ask: "Which estimate is more reliable?" },
           correct: right,
           distractors: [
             {

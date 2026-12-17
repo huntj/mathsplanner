@@ -63,6 +63,10 @@ export default defineGenerator<Params>({
             A.figure(pieChart(topic, p.values, true)),
           ],
           ask: `How many chose ${name(p.ask)}?`,
+          plain: {
+            question: [`${p.total} ${topic.who}.`, A.keepDiagram(0)],
+            ask: `How many chose ${name(p.ask)}?`,
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -85,6 +89,10 @@ export default defineGenerator<Params>({
                 A.figure(barChart(topic, p.bars, 2, 26)),
               ],
               ask: `How many more chose ${name(Math.max(p.bars[p.i] ?? 0, p.bars[p.j] ?? 0) === p.bars[p.i] ? p.i : p.j)} than ${name(Math.max(p.bars[p.i] ?? 0, p.bars[p.j] ?? 0) === p.bars[p.i] ? p.j : p.i)}?`,
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: `How many more chose ${name(Math.max(p.bars[p.i] ?? 0, p.bars[p.j] ?? 0) === p.bars[p.i] ? p.i : p.j)} than ${name(Math.max(p.bars[p.i] ?? 0, p.bars[p.j] ?? 0) === p.bars[p.i] ? p.j : p.i)}?`,
+              },
             },
           ],
           answer: A.number(diff),

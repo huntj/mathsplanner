@@ -50,6 +50,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The Venn diagram shows the pupils in a year group.", A.figure(venn(p))],
           ask: "How many pupils are in the choir?",
+          plain: { question: [A.keepDiagram(0)], ask: "How many in the choir?" },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -69,6 +70,7 @@ export default defineGenerator<Params>({
             {
               question: ["The Venn diagram shows the pupils in a year group.", A.figure(venn(p))],
               ask: "A pupil is chosen at random. Find the probability that they are in the choir or the band (or both).",
+              plain: { question: [A.keepDiagram(0)], ask: "P(choir or band or both)?" },
             },
           ],
           answer: A.exact(v),

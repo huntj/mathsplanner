@@ -57,6 +57,10 @@ export default defineGenerator<Params>({
             `The probability that it rains tomorrow is ${p.a}. Independently, the probability that the bus is late is ${p.b}.`,
           ],
           ask: "Find the probability that it rains and the bus is late.",
+          plain: {
+            question: [`Independent: P(rain) = ${p.a}, P(late bus) = ${p.b}.`],
+            ask: "P(rain and late bus)?",
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -79,6 +83,7 @@ export default defineGenerator<Params>({
                 A.figure(tree(p.a, p.b)),
               ],
               ask: "Find the probability that it rains or the bus is late, or both.",
+              plain: { question: [A.keepDiagram(0)], ask: "P(rain or late bus, or both)?" },
             },
           ],
           answer: A.number(v),

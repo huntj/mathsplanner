@@ -68,6 +68,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [intro, A.figure(histogram(p.freqs))],
           ask: `How many people took more than ${p.cut} minutes?`,
+          plain: { question: [A.keepDiagram(0)], ask: `How many took more than ${p.cut} minutes?` },
           answer: A.number(above),
           wrong: [
             {
@@ -91,6 +92,10 @@ export default defineGenerator<Params>({
             A.displayMath(groupedTable("t", HEADING, LOWS, WIDTH, p.freqs)),
           ],
           ask: "What is the modal class?",
+          plain: {
+            question: [A.displayMath(groupedTable("t", HEADING, LOWS, WIDTH, p.freqs))],
+            ask: "Modal class?",
+          },
           correct: cls(modal),
           distractors: [
             {

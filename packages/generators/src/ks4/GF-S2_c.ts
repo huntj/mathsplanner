@@ -47,6 +47,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The graph shows how many ice creams a kiosk sold each day.", graph],
           ask: `How many were sold on day ${p.day}?`,
+          plain: { question: [A.keepDiagram(0)], ask: `Ice creams sold on day ${p.day}?` },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -67,6 +68,10 @@ export default defineGenerator<Params>({
             {
               question: ["The graph shows how many ice creams a kiosk sold each day.", graph],
               ask: `By how many did sales increase from day ${p.from} to day ${p.to}?`,
+              plain: {
+                question: [A.keepDiagram(0)],
+                ask: `Increase from day ${p.from} to day ${p.to}?`,
+              },
             },
           ],
           answer: A.number(v),

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { generators } from "./index.ts";
 
 /** The id prefixes (a stage, or a strand of one) whose plain forms are done. */
-const STAGES = ["Y7-", "Y8-", "Y9-", "GF-N", "GF-A", "GF-R", "GF-G"];
+const STAGES = ["Y7-", "Y8-", "Y9-", "GF-"];
 const SEEDS = 30;
 
 describe("Just the maths", () => {

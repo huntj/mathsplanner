@@ -42,6 +42,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `The probability that a seed grows is ${p.p}. Ali plants ${p.n} seeds.`,
           ask: "How many would you expect to grow?",
+          plain: {
+            question: [`P(grows) = ${p.p}. ${p.n} seeds.`],
+            ask: "Expected number that grow?",
+          },
           answer: A.number(e),
           wrong: wrongs(e, [
             {
@@ -61,6 +65,10 @@ export default defineGenerator<Params>({
             {
               question: `A fair spinner has ${p.sections} equal sections, one of them blue. It is spun ${p.spins} times.`,
               ask: "How many times would you expect it to land on blue?",
+              plain: {
+                question: [`${p.sections} equal sections, 1 blue. ${p.spins} spins.`],
+                ask: "Expected number of blues?",
+              },
             },
           ],
           answer: A.number(e),

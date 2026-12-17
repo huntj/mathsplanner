@@ -60,6 +60,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A café menu has ${p.starters} starters and ${p.mains} main courses.`,
           ask: "How many different meals of one starter and one main course are there?",
+          plain: {
+            question: [`${p.starters} starters, ${p.mains} mains.`],
+            ask: "Meals of one of each?",
+          },
           answer: A.number(n),
           wrong: wrongs(n, [
             {
@@ -80,6 +84,10 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: `A café offers ${n} different meals of one starter and one main course. There are ${p.starters} starters.`,
           ask: "How many main courses are there?",
+          plain: {
+            question: [`${n} meals of one starter and one main. ${p.starters} starters.`],
+            ask: "How many mains?",
+          },
           answer: A.number(p.mains),
           wrong: wrongs(p.mains, [
             {

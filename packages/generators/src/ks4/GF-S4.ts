@@ -80,6 +80,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [intro, table],
           ask: "Work out an estimate for the mean time. Give your answer to 1 decimal place.",
+          plain: { question: [table], ask: "Estimate the mean, to 1 d.p." },
           answer: A.number(mean, { units: "minutes", accuracy: { dp: 1 } }),
           wrong: meanWrongs,
           solution: [

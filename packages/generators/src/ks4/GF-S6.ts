@@ -20,6 +20,8 @@ interface Context {
   /** Questions that read y from x, and x from y. */
   askY: (x: number) => string;
   askX: (y: number) => string;
+  /** askX in short, for the plain form. */
+  plainX: (y: number) => string;
   /** A prediction far outside the data, for the extrapolation claim. */
   far: string;
 }
@@ -34,6 +36,7 @@ const CONTEXTS: Record<"positive" | "negative", Context> = {
     opposite: "the more sunshine, the fewer ice creams are sold",
     askY: (x) => `Estimate how many ice creams are sold on a day with ${x} hours of sunshine.`,
     askX: (y) => `Estimate the hours of sunshine on a day when ${y} ice creams are sold.`,
+    plainX: (y) => `Estimate the hours of sunshine for ${y} ice creams.`,
     far: "the ice creams sold on a day with 20 hours of sunshine",
   },
   negative: {
@@ -44,6 +47,7 @@ const CONTEXTS: Record<"positive" | "negative", Context> = {
     opposite: "the older the car, the higher its value",
     askY: (x) => `Estimate the value, in thousands of pounds, of a car that is ${x} years old.`,
     askX: (y) => `Estimate the age of a car worth £${y} 000.`,
+    plainX: (y) => `Estimate the age of a car worth £${y} 000.`,
     far: "the value of a car that is 25 years old",
   },
 };
@@ -113,6 +117,7 @@ export default defineGenerator<Params>({
           rng,
           question: [ctx.intro, A.figure(scatter(p, false))],
           ask: "Which statement describes the graph?",
+          plain: { question: [A.keepDiagram(0)], ask: "Which statement describes the graph?" },
           correct: `${p.trend[0]?.toUpperCase()}${p.trend.slice(1)} correlation: ${ctx.meaning}.`,
           distractors: [
             {
@@ -145,6 +150,7 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: [ctx.intro, " A line of best fit has been drawn.", A.figure(scatter(p, true))],
           ask: `Use the line of best fit. ${ctx.askX(y)}`,
+          plain: { question: [A.keepDiagram(0)], ask: ctx.plainX(y) },
           answer: A.number(p.back, { accuracy: { tolerance: 0.5 } }),
           solution: [{ say: `Go across from ${y} to the line, then down: about ${p.back}.` }],
         });

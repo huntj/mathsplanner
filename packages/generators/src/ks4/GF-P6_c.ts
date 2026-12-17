@@ -34,6 +34,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A coin is flipped ${p.n} times. A tree diagram shows all the outcomes.`],
           ask: "How many outcomes are at the ends of the branches?",
+          plain: { question: [`${p.n} coin flips.`], ask: "Outcomes on the tree diagram?" },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -53,12 +54,20 @@ export default defineGenerator<Params>({
             {
               question: [`A coin is flipped ${p.n} times.`],
               ask: `How many of the outcomes have exactly ${p.k} head${p.k === 1 ? "" : "s"}?`,
+              plain: {
+                question: [`${p.n} coin flips.`],
+                ask: `Outcomes with exactly ${p.k} head${p.k === 1 ? "" : "s"}?`,
+              },
             },
             {
               question: [
                 `A family has ${p.n} children; each is equally likely to be a boy or a girl.`,
               ],
               ask: `How many of the possible orders have exactly ${p.k} girl${p.k === 1 ? "" : "s"}?`,
+              plain: {
+                question: [`${p.n} children; boy or girl equally likely.`],
+                ask: `Orders with exactly ${p.k} girl${p.k === 1 ? "" : "s"}?`,
+              },
             },
           ],
           answer: A.number(v),
