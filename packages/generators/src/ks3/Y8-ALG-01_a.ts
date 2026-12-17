@@ -52,6 +52,9 @@ export default defineGenerator<Params>({
             {
               question: [`A rectangle is (${p.k}x + ${p.a}) cm long and (x + ${p.b}) cm wide.`],
               ask: "Write an expanded expression for its area, in cm².",
+              plain: {
+                question: ["Expand and simplify ", A.math(`(${p.k}x + ${p.a})(x + ${p.b})`), "."],
+              },
             },
           ],
           answer: A.exact(right, "expanded"),

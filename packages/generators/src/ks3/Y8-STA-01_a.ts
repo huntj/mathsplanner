@@ -51,6 +51,7 @@ export default defineGenerator<Params>({
             A.figure(barChart(topic, p.bars, 5, 50)),
           ],
           ask: `How many chose ${topic.categories[p.i]}?`,
+          plain: { question: [A.keepDiagram(0)], ask: `How many chose ${topic.categories[p.i]}?` },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -66,20 +67,23 @@ export default defineGenerator<Params>({
         const total = p.f.reduce((s, x) => s + x, 0);
         const fj = p.f[p.j] ?? 0;
         const v = frac(fj, total);
+        const table = tableLatex(
+          [topic.what[0]?.toUpperCase() + topic.what.slice(1), "Frequency"],
+          p.f.map((x, k) => [topic.categories[k] ?? "", x]),
+        );
         return A.variedForm({
           rng,
           forms: [
             {
               question: [
                 `The frequency table shows the ${topic.what} of some ${topic.who}.`,
-                A.math(
-                  tableLatex(
-                    [topic.what[0]?.toUpperCase() + topic.what.slice(1), "Frequency"],
-                    p.f.map((x, k) => [topic.categories[k] ?? "", x]),
-                  ),
-                ),
+                A.math(table),
               ],
               ask: `What fraction of them chose ${topic.categories[p.j]}?`,
+              plain: {
+                question: [A.math(table)],
+                ask: `Fraction that chose ${topic.categories[p.j]}?`,
+              },
             },
           ],
           answer: A.exact(v),

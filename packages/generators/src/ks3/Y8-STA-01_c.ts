@@ -50,6 +50,7 @@ export default defineGenerator<Params>({
             chart,
           ],
           ask: "What is the modal number of goals?",
+          plain: { question: ["Goals per match.", A.keepDiagram(0)], ask: "Mode?" },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -73,6 +74,7 @@ export default defineGenerator<Params>({
                 chart,
               ],
               ask: "Work out the mean number of goals per match.",
+              plain: { question: ["Goals per match.", A.keepDiagram(0)], ask: "Mean?" },
             },
           ],
           answer: A.number(v),

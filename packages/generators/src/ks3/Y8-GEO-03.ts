@@ -45,6 +45,9 @@ function withDiagonals(kind: ShapeKind, rotation: number): GeometrySpec {
 
 const sentence = (kind: ShapeKind) =>
   `My diagonals ${describeDiagonals(diagonalFacts(shape(kind)))}.`;
+/** Diagonal facts in a few words, for the plain form. */
+const briefly = (f: ReturnType<typeof diagonalFacts>) =>
+  `Diagonals: ${f.equal ? "equal" : "not equal"}, ${f.perpendicular ? "perpendicular" : "not perpendicular"}, ${["neither bisected", "one bisected", "bisect each other"][f.bisected] ?? ""}.`;
 
 const CLAIMS = [
   {
@@ -125,6 +128,7 @@ export default defineGenerator<Params>({
           rng,
           question: ["I am a quadrilateral.", sentence(p.kind)],
           ask: "Which quadrilateral am I?",
+          plain: { question: [briefly(diagonalFacts(shape(p.kind)))], ask: "Which quadrilateral?" },
           correct: capital(SHAPE_NAME[p.kind]),
           distractors: rng
             .sample(others, Math.min(3, others.length))
@@ -217,9 +221,10 @@ export default defineGenerator<Params>({
     const chosen = answer.options.find((o) => o.id === answer.correct)?.content[0] as
       { v?: string } | undefined;
     const stem = question.stem.map((n) => ("v" in n ? n.v : "")).join(" ");
+    const facts = diagonalFacts(shape(p.kind, { rotation: 50 }));
     return (
       chosen?.v === capital(SHAPE_NAME[p.kind]) &&
-      stem.includes(describeDiagonals(diagonalFacts(shape(p.kind, { rotation: 50 }))))
+      (stem.includes(describeDiagonals(facts)) || stem.includes(briefly(facts)))
     );
   },
 });

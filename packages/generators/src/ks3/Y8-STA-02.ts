@@ -72,6 +72,7 @@ export default defineGenerator<Params>({
           rng,
           question: [intro, A.figure(scatter(p, false))],
           ask: "What type of correlation does it show?",
+          plain: { question: [A.keepDiagram(0)], ask: "Type of correlation?" },
           correct: p.trend === "none" ? "no correlation" : `${p.trend} correlation`,
           distractors: (["positive", "negative", "none"] as const)
             .filter((t) => t !== p.trend)
@@ -100,6 +101,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [intro, " A line of best fit has been drawn.", A.figure(scatter(q, true))],
           ask: `Use the line of best fit to estimate the score of a pupil who revised for ${p.x} hours.`,
+          plain: {
+            question: ["Revision and test scores.", A.keepDiagram(0)],
+            ask: `Estimate the score for ${p.x} hours.`,
+          },
           answer: A.number(est, { accuracy: { tolerance: 1 } }),
           solution: [{ say: `Go up from ${p.x} hours to the line, then across: about ${est}.` }],
         });

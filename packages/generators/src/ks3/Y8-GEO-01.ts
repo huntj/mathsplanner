@@ -93,6 +93,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [A.figure(circle(p.r, p.useDiameter))],
           ask: "Work out the circumference of the circle. Give your answer to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Circumference, to 1 d.p.?" },
           answer: A.number(C, { units: "cm", ...dp1 }),
           wrong: wrongs(C, [
             p.useDiameter
@@ -118,6 +119,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [A.figure(circle(p.r, p.useDiameter))],
           ask: "Work out the area of the circle. Give your answer to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Area, to 1 d.p.?" },
           answer: A.number(area, { units: "cm²", ...dp1 }),
           wrong: wrongs(area, [
             ...(p.useDiameter

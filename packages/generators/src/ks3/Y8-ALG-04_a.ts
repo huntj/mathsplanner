@@ -65,6 +65,7 @@ export default defineGenerator<Params>({
                 `Ali thinks of a number, multiplies it by ${p.a} and ${p.b < 0 ? "subtracts" : "adds"} ${Math.abs(p.b)}. Ben multiplies the same number by ${p.c} and ${d < 0 ? "subtracts" : "adds"} ${Math.abs(d)}. They get the same answer.`,
               ],
               ask: "What was the number?",
+              plain: { question: ["Solve ", A.math(`${left} = ${right}`), "."] },
             },
           ],
           answer: A.number(p.x),

@@ -65,6 +65,7 @@ export default defineGenerator<Params>({
           speed: {
             q: `A cyclist travels ${d} km in ${p.hours} hours.`,
             ask: "What is the average speed, in km/h?",
+            plain: [`${d} km in ${p.hours} hours.`, "Speed, in km/h?"],
             answer: p.speed,
             slip: d * p.hours,
             how: `speed = distance ÷ time = ${d} ÷ ${p.hours} = ${p.speed} km/h.`,
@@ -72,6 +73,7 @@ export default defineGenerator<Params>({
           distance: {
             q: `A car travels at ${p.speed} km/h for ${p.hours} hours.`,
             ask: "How far does it travel, in km?",
+            plain: [`${p.speed} km/h for ${p.hours} hours.`, "Distance, in km?"],
             answer: d,
             slip: p.speed / p.hours,
             how: `distance = speed × time = ${p.speed} × ${p.hours} = ${d} km.`,
@@ -79,6 +81,7 @@ export default defineGenerator<Params>({
           time: {
             q: `A train travels ${d} km at ${p.speed} km/h.`,
             ask: "How long does the journey take, in hours?",
+            plain: [`${d} km at ${p.speed} km/h.`, "Time, in hours?"],
             answer: p.hours,
             slip: d * p.speed,
             how: `time = distance ÷ speed = ${d} ÷ ${p.speed} = ${p.hours} hours.`,
@@ -88,6 +91,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: s.q,
           ask: s.ask,
+          plain: { question: s.plain[0], ask: s.plain[1] },
           answer: A.number(s.answer),
           wrong: wrongs(s.answer, [
             {
@@ -107,6 +111,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: `Pack A has ${p.a} pens for £${pounds(p.pa)}. Pack B has ${p.b} pens for £${pounds(p.pb)}.`,
           ask: "Which pack is better value?",
+          plain: {
+            question: `A: ${p.a} pens, £${pounds(p.pa)}. B: ${p.b} pens, £${pounds(p.pb)}.`,
+            ask: "Better value?",
+          },
           correct: better,
           distractors: [
             {

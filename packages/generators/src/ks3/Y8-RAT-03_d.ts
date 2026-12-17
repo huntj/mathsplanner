@@ -33,6 +33,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`£${p.principal} is saved at ${p.rate}% simple interest per year.`],
           ask: "How much interest is earned each year, in pounds?",
+          plain: {
+            question: [`£${p.principal} at ${p.rate}% simple interest.`],
+            ask: "Interest per year?",
+          },
           answer: A.number(yearly, { units: "£" }),
           wrong: wrongs(yearly, [
             {
@@ -53,6 +57,12 @@ export default defineGenerator<Params>({
                 `£${p.principal} earns £${interest} of simple interest in ${p.years} years.`,
               ],
               ask: "What is the yearly interest rate, as a percentage?",
+              plain: {
+                question: [
+                  `£${p.principal} earns £${interest} simple interest in ${p.years} years.`,
+                ],
+                ask: "Yearly rate, as a percentage?",
+              },
             },
           ],
           answer: A.number(p.rate, { units: "%" }),

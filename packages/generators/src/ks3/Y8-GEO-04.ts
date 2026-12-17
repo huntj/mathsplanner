@@ -146,6 +146,7 @@ export default defineGenerator<Params>({
             A.figure(p.shown === 0 ? bisector(p.ab) : angleBisector()),
           ],
           ask: "What has been constructed?",
+          plain: { question: [A.keepDiagram(0)], ask: "What has been constructed?" },
           correct: right,
           distractors: [
             {
@@ -175,6 +176,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `P is a point on the perpendicular bisector of the line segment AB, which is ${p.ab} cm long. P is ${p.pa} cm from A.`,
           ask: "How far is P from B?",
+          plain: {
+            question: `P is on the perpendicular bisector of AB. PA = ${p.pa} cm.`,
+            ask: "Find PB.",
+          },
           answer: A.number(p.pa, { units: "cm" }),
           wrong: wrongs(p.pa, [
             {

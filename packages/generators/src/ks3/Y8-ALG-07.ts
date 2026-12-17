@@ -54,6 +54,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [intro, A.figure(graph(p))],
           ask: `What does it cost to hire the canoe for ${p.hours} hours, in pounds?`,
+          plain: {
+            question: ["Canoe hire.", A.keepDiagram(0)],
+            ask: `Cost for ${p.hours} hours, in pounds?`,
+          },
           answer: A.number(cost),
           wrong: wrongs(cost, [
             {
@@ -71,6 +75,10 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question: [intro, A.figure(graph(p))],
           ask: `What does the point where the line meets the cost axis, £${p.fixed}, mean?`,
+          plain: {
+            question: ["Canoe hire.", A.keepDiagram(0)],
+            ask: `What does the £${p.fixed} where it starts mean?`,
+          },
           correct: `A fixed charge of £${p.fixed}, before any hours`,
           distractors: [
             {

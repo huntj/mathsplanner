@@ -38,6 +38,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The ratio of apples to pears in a box is ", A.math(`${p.a}:${p.b}`), "."],
           ask: "The number of apples is what fraction of the number of pears?",
+          plain: {
+            question: ["Apples : pears ", A.math(`= ${p.a}:${p.b}`), "."],
+            ask: "Apples as a fraction of pears?",
+          },
           answer: A.exact(frac(p.a, p.b)),
           wrong: [
             {

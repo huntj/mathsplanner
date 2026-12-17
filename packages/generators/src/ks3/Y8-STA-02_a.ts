@@ -58,6 +58,10 @@ export default defineGenerator<Params>({
             `A scatter graph has height (cm) on the horizontal axis and mass (kg) on the vertical axis. A pupil is ${p.h} cm tall and has a mass of ${p.m} kg.`,
           ],
           ask: "Which point should be plotted?",
+          plain: {
+            question: [`Height (cm) across, mass (kg) up. ${p.h} cm, ${p.m} kg.`],
+            ask: "Which point?",
+          },
           correct: A.math(right),
           distractors: [
             {
@@ -85,6 +89,10 @@ export default defineGenerator<Params>({
             A.figure(scatter(p)),
           ],
           ask: "Which point does not fit the pattern (an outlier)?",
+          plain: {
+            question: ["Sunshine and ice cream sales.", A.keepDiagram(0)],
+            ask: "Which point is an outlier?",
+          },
           correct: A.math(right),
           distractors: normal.map((nx) => ({
             content: A.math(coord([nx, 4 * nx + (p.jitter[XS.indexOf(nx)] ?? 0)])),

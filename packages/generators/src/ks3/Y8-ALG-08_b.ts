@@ -57,6 +57,15 @@ export default defineGenerator<Params>({
             fig,
           ],
           ask: "Use the graph to find the x-value of the solution of the simultaneous equations.",
+          plain: {
+            question: [
+              A.math(lineLatex(p.m1, c1)),
+              " and ",
+              A.math(lineLatex(p.m2, c2)),
+              A.keepDiagram(0),
+            ],
+            ask: "Solve together. Find x.",
+          },
           answer: A.number(p.x),
           wrong: signedWrongs(p.x, [
             {
@@ -81,6 +90,15 @@ export default defineGenerator<Params>({
                 fig,
               ],
               ask: "Find the y-value of the solution of the simultaneous equations.",
+              plain: {
+                question: [
+                  A.math(lineLatex(p.m1, c1)),
+                  " and ",
+                  A.math(lineLatex(p.m2, c2)),
+                  A.keepDiagram(0),
+                ],
+                ask: "Solve together. Find y.",
+              },
             },
           ],
           answer: A.number(p.y),

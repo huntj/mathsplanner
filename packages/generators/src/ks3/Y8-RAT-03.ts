@@ -50,6 +50,9 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A coat costs £${p.price.toLocaleString("en-GB")}. Its price is ${p.up ? "increased" : "decreased"} by ${p.pc}%.`,
           ask: "What is the new price, in pounds?",
+          plain: {
+            question: `${p.up ? "Increase" : "Decrease"} £${p.price.toLocaleString("en-GB")} by ${p.pc}%.`,
+          },
           answer: A.number(after),
           wrong: wrongs(after, [
             {
@@ -69,6 +72,10 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: `After a ${p.pc}% ${word}, a coat costs £${after.toFixed(2)}.`,
           ask: "What was the price before the change, in pounds?",
+          plain: {
+            question: `After a ${p.pc}% ${word}: £${after.toFixed(2)}.`,
+            ask: "Original amount, in pounds?",
+          },
           answer: A.number(p.price),
           wrong: wrongs(p.price, [
             {

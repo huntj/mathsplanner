@@ -71,6 +71,16 @@ export default defineGenerator<Params>({
             ", and the triangle is not flipped over.",
           ],
           ask: "Describe the transformation.",
+          plain: {
+            question: [
+              "Corner ",
+              A.math(coord([p.x, p.y])),
+              " moves to ",
+              A.math(coord([-p.x, -p.y])),
+              ". Not flipped.",
+            ],
+            ask: "Which transformation?",
+          },
           correct: right,
           distractors: [
             {

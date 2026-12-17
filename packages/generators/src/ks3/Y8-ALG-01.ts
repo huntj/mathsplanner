@@ -64,6 +64,9 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: "Write an expanded expression for its area.",
+              plain: {
+                question: ["Expand and simplify ", A.math(`${bracket(m)}${bracket(n)}`), "."],
+              },
             },
             { question: ["Write ", A.math(`${bracket(m)}${bracket(n)}`), " without brackets."] },
           ],

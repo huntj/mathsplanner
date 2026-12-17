@@ -65,10 +65,15 @@ export default defineGenerator<Params>({
             {
               question: [`Sam earns £${earned} for ${p.h1} hours of work.`],
               ask: `How much does he earn for ${p.h2} hours, in pounds?`,
+              plain: {
+                question: [`${p.h1} hours earns £${earned}.`],
+                ask: `Pay for ${p.h2} hours?`,
+              },
             },
             {
               question: [`${p.h1} m of fabric costs £${earned}.`],
               ask: `How much do ${p.h2} m cost, in pounds?`,
+              plain: { question: [`${p.h1} m costs £${earned}.`], ask: `Cost of ${p.h2} m?` },
             },
           ],
           answer: A.number(v),

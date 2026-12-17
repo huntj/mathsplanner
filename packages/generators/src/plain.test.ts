@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { generators } from "./index.ts";
 
 /** Stages whose plain forms are done. */
-const STAGES = ["Y7"];
+const STAGES = ["Y7", "Y8"];
 const SEEDS = 30;
 
 describe("Just the maths", () => {

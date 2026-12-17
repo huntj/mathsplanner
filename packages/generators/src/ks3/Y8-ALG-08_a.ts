@@ -47,6 +47,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The graph converts between pounds and a made-up currency of dollars.", fig],
           ask: `How many dollars is £${p.x}?`,
+          plain: { question: ["Pounds to dollars.", A.keepDiagram(0)], ask: `£${p.x} in dollars?` },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -69,6 +70,10 @@ export default defineGenerator<Params>({
             {
               question: ["The graph converts between pounds and dollars.", fig],
               ask: `How many pounds is $${d}?`,
+              plain: {
+                question: ["Pounds to dollars.", A.keepDiagram(0)],
+                ask: `$${d} in pounds?`,
+              },
             },
           ],
           answer: A.number(p.x2),

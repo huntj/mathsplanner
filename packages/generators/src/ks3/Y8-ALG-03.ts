@@ -38,6 +38,10 @@ export default defineGenerator<Params>({
           rng,
           question: `A taxi charges a fixed £${p.fixed} plus £${p.rate} for every mile.`,
           ask: "Which formula gives the cost C, in pounds, for m miles?",
+          plain: {
+            question: [`£${p.fixed} fixed, plus £${p.rate} per mile.`],
+            ask: "Cost C for m miles?",
+          },
           correct: A.math(`C = ${p.fixed} + ${p.rate}m`),
           distractors: [
             {
@@ -71,6 +75,10 @@ export default defineGenerator<Params>({
             " cm.",
           ],
           ask: "Write a simplified expression for its perimeter, in centimetres.",
+          plain: {
+            question: ["Rectangle: length ", A.math(`x + ${p.k}`), ", width ", A.math("x"), "."],
+            ask: "Simplify its perimeter.",
+          },
           answer: A.exact(`4x + ${2 * p.k}`),
           wrong: [
             {

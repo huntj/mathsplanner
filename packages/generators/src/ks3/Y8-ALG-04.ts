@@ -70,6 +70,7 @@ export default defineGenerator<Params>({
                 `${p.a} lots of a number plus ${p.b < 0 ? `(${p.b})` : p.b} is the same as ${p.c} lots of the number ${d < 0 ? "minus" : "plus"} ${Math.abs(d)}.`,
               ],
               ask: "What is the number?",
+              plain: { question: ["Solve ", A.math(eq), "."] },
             },
           ],
           answer: A.number(p.x),

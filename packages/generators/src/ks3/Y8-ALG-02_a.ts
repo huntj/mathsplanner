@@ -40,6 +40,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: `Find s when a = ${p.a} and t = ${p.t}.`,
+          plain: {
+            question: [A.math("s = \\frac{1}{2}at^2")],
+            ask: `Find s when a = ${p.a} and t = ${p.t}.`,
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -64,6 +68,10 @@ export default defineGenerator<Params>({
             {
               question: ["The area of a circle is ", A.math("A = \\pi r^2"), "."],
               ask: `Find A when r = ${p.r}, to 1 decimal place.`,
+              plain: {
+                question: [A.math("A = \\pi r^2")],
+                ask: `Find A when r = ${p.r}, to 1 d.p.`,
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

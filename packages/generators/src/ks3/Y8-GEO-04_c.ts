@@ -31,6 +31,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`An angle of ${p.a}° is bisected.`],
           ask: "What size is each of the two new angles?",
+          plain: { question: [`Bisect ${p.a}°.`], ask: "Size of each half?" },
           answer: A.degrees(p.a / 2),
           wrong: wrongs(p.a / 2, [
             {
@@ -51,6 +52,10 @@ export default defineGenerator<Params>({
                 `An angle of ${p.b}° is bisected, and then one of the two halves is bisected again.`,
               ],
               ask: "What is the size of each of the smallest angles?",
+              plain: {
+                question: [`Bisect ${p.b}°, then bisect one half.`],
+                ask: "Size of the smallest angles?",
+              },
             },
           ],
           answer: A.degrees(p.b / 4),

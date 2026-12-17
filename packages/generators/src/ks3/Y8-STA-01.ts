@@ -60,6 +60,10 @@ export default defineGenerator<Params>({
             A.displayMath(goalsTable(p.freqs)),
           ],
           ask: "Work out the mean number of goals per match.",
+          plain: {
+            question: [A.displayMath(goalsTable(p.freqs))],
+            ask: "Mean goals per match?",
+          },
           answer: A.number(Number(mean.toFixed(2))),
           wrong: wrongs(mean, [
             {
@@ -77,16 +81,13 @@ export default defineGenerator<Params>({
       }
       case 2: {
         const k = p.grouped.indexOf(Math.max(...p.grouped));
+        const heights = `\\begin{array}{|c|c|}\\hline \\text{height } h & \\text{frequency} \\\\ \\hline ${CLASSES.map((c, i) => `${c} & ${p.grouped[i]}`).join(" \\\\ \\hline ")} \\\\ \\hline\\end{array}`;
         return A.choice({
           rng,
           archetype: "varied-form",
-          question: [
-            "The table shows the heights, h cm, of some pupils.",
-            A.displayMath(
-              `\\begin{array}{|c|c|}\\hline \\text{height } h & \\text{frequency} \\\\ \\hline ${CLASSES.map((c, i) => `${c} & ${p.grouped[i]}`).join(" \\\\ \\hline ")} \\\\ \\hline\\end{array}`,
-            ),
-          ],
+          question: ["The table shows the heights, h cm, of some pupils.", A.displayMath(heights)],
           ask: "Which is the modal class?",
+          plain: { question: ["Heights, h cm.", A.displayMath(heights)], ask: "Modal class?" },
           correct: A.math(CLASSES[k] ?? ""),
           distractors: [
             ...CLASSES.filter((_, i) => i !== k)
