@@ -65,6 +65,7 @@ export default defineGenerator<Params>({
             A.figure(westernDiagram(p.bearing)),
           ],
           ask: "Work out the bearing of B from A.",
+          plain: { question: [A.keepDiagram(0)], ask: "Bearing of B from A?" },
           answer: A.degrees(p.bearing),
           wrong: wrongs(p.bearing, [
             {
@@ -87,6 +88,10 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: `The bearing of B from A is ${threeFigures(ab)}°.`,
           ask: "Work out the bearing of A from B.",
+          plain: {
+            question: [`Bearing of B from A: ${threeFigures(ab)}°.`],
+            ask: "Bearing of A from B?",
+          },
           answer: A.degrees(back(ab)),
           wrong: wrongs(back(ab), [
             {

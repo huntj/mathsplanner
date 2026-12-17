@@ -53,6 +53,7 @@ export default defineGenerator<Params>({
         return A.choice({
           rng,
           question: [`What does the front elevation of ${solid} look like?`],
+          plain: { question: [`Front elevation of ${solid}?`] },
           correct: right,
           distractors: [
             {
@@ -79,6 +80,10 @@ export default defineGenerator<Params>({
                 `A cuboid is ${p.l} cm long (from left to right as you face it), ${p.w} cm deep and ${p.h} cm high.`,
               ],
               ask: "What is the area of its side elevation, in cm²?",
+              plain: {
+                question: [`Cuboid: ${p.l} cm long, ${p.w} cm deep, ${p.h} cm high.`],
+                ask: "Area of its side elevation?",
+              },
             },
           ],
           answer: A.number(v),

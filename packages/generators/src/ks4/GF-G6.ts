@@ -298,6 +298,7 @@ export default defineGenerator<Params>({
             ]),
           ],
           ask: `Which reason completes line ${k + 1}?`,
+          plain: { question: [A.keepDiagram(0), step.claim, " (……)"], ask: "Which reason?" },
           correct: step.reason,
           distractors: step.wrong.map((w) => ({
             content: w.text,

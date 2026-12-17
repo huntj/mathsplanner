@@ -84,6 +84,10 @@ export default defineGenerator<Params>({
           rng,
           question: ["The marks show which sides and angles are equal.", A.figure(pair(p.marking))],
           ask: "Which condition proves that triangles ABC and DEF are congruent?",
+          plain: {
+            question: [A.keepDiagram(0)],
+            ask: "Which condition proves ABC and DEF congruent?",
+          },
           correct: proves ? p.marking : NOT_ENOUGH,
           distractors: [
             ...coded,

@@ -48,6 +48,13 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Find its volume, in cm³.",
+          plain: {
+            question: [
+              `Square-based pyramid: base ${p.b} × ${p.b} cm, height ${p.h} cm. `,
+              A.math("V = \\frac{1}{3} \\times \\text{base area} \\times \\text{height}"),
+            ],
+            ask: "Volume?",
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -77,6 +84,16 @@ export default defineGenerator<Params>({
                 ", where l is the slant height.",
               ],
               ask: "Find the curved surface area, in cm², to 1 decimal place.",
+              plain: {
+                question: [
+                  "Cone: ",
+                  A.math(`r = ${r},\\ h = ${h}`),
+                  " cm. Curved surface area ",
+                  A.math("= \\pi r l"),
+                  ".",
+                ],
+                ask: "Find it, to 1 d.p.",
+              },
             },
             {
               question: [
@@ -85,6 +102,16 @@ export default defineGenerator<Params>({
                 ".",
               ],
               ask: "How much card is needed for the curved surface, in cm², to 1 decimal place?",
+              plain: {
+                question: [
+                  "Cone: ",
+                  A.math(`r = ${r},\\ h = ${h}`),
+                  " cm. Curved surface area ",
+                  A.math("= \\pi r l"),
+                  ".",
+                ],
+                ask: "Find it, to 1 d.p.",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

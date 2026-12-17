@@ -9,19 +9,37 @@ import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { chosenText, numberAnswer } from "../shared/counting.ts";
 
-const PROPERTIES: [string, string, string[]][] = [
-  ["exactly one pair of parallel sides", "Trapezium", ["Parallelogram", "Kite"]],
+/** The properties, the shape, wrong shapes, and the properties in short for the plain form. */
+const PROPERTIES: [string, string, string[], string][] = [
+  [
+    "exactly one pair of parallel sides",
+    "Trapezium",
+    ["Parallelogram", "Kite"],
+    "Exactly 1 pair of parallel sides",
+  ],
   [
     "two pairs of equal adjacent sides and exactly one line of symmetry",
     "Kite",
     ["Rhombus", "Parallelogram"],
+    "2 pairs of equal adjacent sides; 1 line of symmetry",
   ],
-  ["four equal sides but no right angles", "Rhombus", ["Square", "Rectangle"]],
-  ["four right angles but sides of two different lengths", "Rectangle", ["Square", "Rhombus"]],
+  [
+    "four equal sides but no right angles",
+    "Rhombus",
+    ["Square", "Rectangle"],
+    "4 equal sides; no right angles",
+  ],
+  [
+    "four right angles but sides of two different lengths",
+    "Rectangle",
+    ["Square", "Rhombus"],
+    "4 right angles; 2 different side lengths",
+  ],
   [
     "two pairs of parallel sides, no right angles and no lines of symmetry",
     "Parallelogram",
     ["Rhombus", "Trapezium"],
+    "2 pairs of parallel sides; no right angles; no symmetry",
   ],
 ];
 
@@ -67,10 +85,12 @@ export default defineGenerator<Params>({
   build(p, depth, rng): QuestionDraft {
     switch (depth) {
       case 1: {
-        const [what, right, others] = PROPERTIES[p.prop] ?? PROPERTIES[0] ?? ["", "", []];
+        const [what, right, others, short] = PROPERTIES[p.prop] ??
+          PROPERTIES[0] ?? ["", "", [], ""];
         return A.choice({
           rng,
           question: [`Which quadrilateral has ${what}?`],
+          plain: { question: [`${short}.`], ask: "Which quadrilateral?" },
           correct: right,
           distractors: others.map((o) => ({
             content: o,
@@ -92,6 +112,10 @@ export default defineGenerator<Params>({
             {
               question: [`In a parallelogram one angle is ${p.angle}°.`],
               ask: "Find the size of the angle next to it.",
+              plain: {
+                question: [`Parallelogram: one angle is ${p.angle}°.`],
+                ask: "The angle next to it?",
+              },
             },
           ],
           answer: A.degrees(v),

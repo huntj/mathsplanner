@@ -43,6 +43,10 @@ export default defineGenerator<Params>({
             " cm.",
           ],
           ask: "Find the angle of the sector.",
+          plain: {
+            question: [`Sector: radius ${p.r} cm, arc `, A.math(`${k}\\pi`), " cm."],
+            ask: "Its angle?",
+          },
           answer: A.degrees(p.theta),
           wrong: wrongs(p.theta, [
             {
@@ -72,6 +76,10 @@ export default defineGenerator<Params>({
                 " cm².",
               ],
               ask: "Find the angle of the sector.",
+              plain: {
+                question: [`Sector: radius ${p.s} cm, area `, A.math(`${k}\\pi`), " cm²."],
+                ask: "Its angle?",
+              },
             },
           ],
           answer: A.degrees(p.theta),

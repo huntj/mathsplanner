@@ -56,6 +56,18 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Where is the image of that vertex?",
+          plain: {
+            question: [
+              "Enlarge ",
+              A.math(coord(p.v)),
+              ", scale factor ",
+              A.math("\\frac{1}{2}"),
+              ", centre ",
+              A.math(coord(p.c)),
+              ".",
+            ],
+            ask: "Image?",
+          },
           correct: A.math(right),
           distractors: [
             {

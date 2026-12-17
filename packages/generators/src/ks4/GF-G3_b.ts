@@ -63,12 +63,17 @@ export default defineGenerator<Params>({
                 A.figure(triangle(base, 5, base, {}, { A: "x", C: `${p.apex}^\\circ` })),
               ],
               ask: "Find the angle x.",
+              plain: { question: ["Isosceles: CA = CB.", A.keepDiagram(0)], ask: "Find x." },
             },
             {
               question: [
                 `An isosceles triangle has an angle of ${p.apex}° between its two equal sides.`,
               ],
               ask: "Find the size of each of its other angles.",
+              plain: {
+                question: [`Isosceles: ${p.apex}° between the equal sides.`],
+                ask: "Each other angle?",
+              },
             },
           ],
           answer: A.degrees(base),

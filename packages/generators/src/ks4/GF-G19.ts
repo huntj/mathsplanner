@@ -20,11 +20,24 @@ interface Params {
 }
 
 // [what is known, criterion]
-const GIVEN: [string, string][] = [
-  ["all three pairs of sides are equal", "SSS"],
-  ["two pairs of sides and the angle between them are equal", "SAS"],
-  ["two pairs of angles and the side between them are equal", "ASA"],
-  ["both have a right angle, and the hypotenuses and one other pair of sides are equal", "RHS"],
+/** What is equal, the condition, and what is equal in short for the plain form. */
+const GIVEN: [string, string, string][] = [
+  ["all three pairs of sides are equal", "SSS", "Equal: 3 pairs of sides."],
+  [
+    "two pairs of sides and the angle between them are equal",
+    "SAS",
+    "Equal: 2 pairs of sides and the angle between.",
+  ],
+  [
+    "two pairs of angles and the side between them are equal",
+    "ASA",
+    "Equal: 2 pairs of angles and the side between.",
+  ],
+  [
+    "both have a right angle, and the hypotenuses and one other pair of sides are equal",
+    "RHS",
+    "Both right-angled. Equal: hypotenuses and one other side.",
+  ],
 ];
 
 export default defineGenerator<Params>({
@@ -53,6 +66,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Triangle ABC is similar to triangle DEF. AB = ${p.a} cm and DE = ${p.a * p.k} cm. BC = ${p.b} cm.`,
           ask: "Work out the length of EF.",
+          plain: {
+            question: [`ABC is similar to DEF. AB = ${p.a}, DE = ${p.a * p.k}, BC = ${p.b} cm.`],
+            ask: "Find EF.",
+          },
           answer: A.number(x, { units: "cm" }),
           wrong: wrongs(x, [
             {
@@ -69,12 +86,13 @@ export default defineGenerator<Params>({
         });
       }
       case 2: {
-        const [text, crit] = GIVEN[p.given] as (typeof GIVEN)[number];
+        const [text, crit, short] = GIVEN[p.given] as (typeof GIVEN)[number];
         return A.choice({
           rng,
           archetype: "varied-form",
           question: `In two triangles, ${text}.`,
           ask: "Which condition shows that they are congruent?",
+          plain: { question: [`Two triangles. ${short}`], ask: "Which condition?" },
           correct: crit,
           distractors: [...GIVEN.map((g) => g[1]).filter((c) => c !== crit), "AAA"]
             .slice(0, 3)

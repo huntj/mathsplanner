@@ -62,6 +62,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "How long is that side on the image?",
+          plain: {
+            question: [`Side ${p.side} cm, scale factor `, A.math(toLatex(frac(n, d))), "."],
+            ask: "Image side length?",
+          },
           answer: A.number(v, { units: "cm" }),
           wrong: wrongs(v, [
             {
@@ -88,6 +92,16 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Where does it end up?",
+          plain: {
+            question: [
+              "Enlarge ",
+              A.math(coord([p.x, p.y])),
+              `, scale factor ${p.k}, centre `,
+              A.math(coord([p.a, p.b])),
+              ".",
+            ],
+            ask: "Image?",
+          },
           correct: A.math(right),
           distractors: [
             {

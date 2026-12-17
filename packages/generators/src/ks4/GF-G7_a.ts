@@ -43,6 +43,10 @@ export default defineGenerator<Params>({
             " is rotated 90° clockwise about the origin.",
           ],
           ask: "Where does it end up?",
+          plain: {
+            question: ["Rotate ", A.math(coord([p.x, p.y])), " 90° clockwise about the origin."],
+            ask: "Image?",
+          },
           correct: A.math(right),
           distractors: [
             {
@@ -73,6 +77,16 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Where does it end up?",
+          plain: {
+            question: [
+              "Rotate ",
+              A.math(coord([p.x, p.y])),
+              " 180° about ",
+              A.math(coord([p.a, p.b])),
+              ".",
+            ],
+            ask: "Image?",
+          },
           correct: A.math(right),
           distractors: [
             {

@@ -48,6 +48,10 @@ export default defineGenerator<Params>({
             `. Two towns are ${p.cm} cm apart on the map.`,
           ],
           ask: "How far apart are they in real life, in km?",
+          plain: {
+            question: ["Scale ", A.math(`1 : ${tex(p.scale)}`), `. Map: ${p.cm} cm.`],
+            ask: "Real distance, in km?",
+          },
           answer: A.number(v, { units: "km" }),
           wrong: wrongs(v, [
             {
@@ -79,12 +83,20 @@ export default defineGenerator<Params>({
                 `On a scale drawing, 1 cm represents ${p.k} m. A wall is ${p.real} m long.`,
               ],
               ask: "How long is it on the drawing, in cm?",
+              plain: {
+                question: [`1 cm represents ${p.k} m. Real: ${p.real} m.`],
+                ask: "Drawing length, in cm?",
+              },
             },
             {
               question: [
                 `A plan of a park uses 1 cm to represent ${p.k} m. A path is ${p.real} m long.`,
               ],
               ask: "How long should the path be drawn, in cm?",
+              plain: {
+                question: [`1 cm represents ${p.k} m. Real: ${p.real} m.`],
+                ask: "Drawing length, in cm?",
+              },
             },
           ],
           answer: A.number(v, { units: "cm" }),

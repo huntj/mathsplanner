@@ -45,6 +45,17 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Work out its volume, to 1 decimal place.",
+          plain: {
+            question: [
+              "Cone: ",
+              A.math(`r = ${p.r}`),
+              " cm, ",
+              A.math(`h = ${p.h}`),
+              " cm. ",
+              A.math("V = \\frac{1}{3}\\pi r^2 h"),
+            ],
+            ask: "Volume, to 1 d.p.?",
+          },
           answer: A.number(v, { units: "cm³", ...dp1 }),
           wrong: wrongs(v, [
             {
@@ -67,6 +78,15 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Work out its volume, to 1 decimal place.",
+          plain: {
+            question: [
+              "Sphere: ",
+              A.math(`r = ${p.r}`),
+              " cm. ",
+              A.math("V = \\frac{4}{3}\\pi r^3"),
+            ],
+            ask: "Volume, to 1 d.p.?",
+          },
           answer: A.number(v, { units: "cm³", ...dp1 }),
           wrong: wrongs(v, [
             {

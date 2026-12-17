@@ -143,6 +143,7 @@ export default defineGenerator<Params>({
             A.figure(exteriorDiagram(p.a, p.b)),
           ],
           ask: ["Work out the size of angle ", A.math("x"), "."],
+          plain: { question: [A.keepDiagram(0)], ask: ["Find ", A.math("x"), "."] },
           answer: A.degrees(x),
           wrong: wrongs(x, [
             {
@@ -178,6 +179,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`A regular polygon has ${p.regular} sides.`],
           ask: "Work out the size of one interior angle.",
+          plain: { question: [`Regular polygon, ${p.regular} sides.`], ask: "One interior angle?" },
           answer: A.degrees(i),
           wrong: wrongs(i, [
             {

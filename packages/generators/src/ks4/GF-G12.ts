@@ -71,6 +71,12 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A ${shape} ${kind} has a ${p.n}-sided ${kind === "prism" ? "cross-section" : "base"}.`,
           ask: `How many ${p.ask} does it have?`,
+          plain: {
+            question: [
+              `${shape.charAt(0).toUpperCase()}${shape.slice(1)} ${kind}, ${p.n}-sided ${kind === "prism" ? "cross-section" : "base"}.`,
+            ],
+            ask: `How many ${p.ask}?`,
+          },
           answer: A.number(facts[p.ask]),
           wrong: wrongs(facts[p.ask], [
             {

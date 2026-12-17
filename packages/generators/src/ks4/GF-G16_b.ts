@@ -70,12 +70,20 @@ export default defineGenerator<Params>({
                 `A prism is ${p.len} cm long. Its cross-section is a right-angled triangle with shorter sides ${p.a} cm and ${p.b} cm.`,
               ],
               ask: "Find its volume, in cm³.",
+              plain: {
+                question: [`Prism, length ${p.len} cm. End: right triangle, ${p.a} × ${p.b} cm.`],
+                ask: "Volume, in cm³?",
+              },
             },
             {
               question: [
                 `A wedge-shaped door stop is a prism ${p.len} cm long. Its end is a right-angled triangle, ${p.a} cm by ${p.b} cm along the right angle.`,
               ],
               ask: "Find the volume of the door stop, in cm³.",
+              plain: {
+                question: [`Prism, length ${p.len} cm. End: right triangle, ${p.a} × ${p.b} cm.`],
+                ask: "Volume, in cm³?",
+              },
             },
           ],
           answer: A.number(v),

@@ -38,6 +38,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [`The cylinder has radius ${p.r} cm.`, A.figure(cylinder(p.r, p.h))],
           ask: "Find its volume, in cm³, to 1 decimal place.",
+          plain: {
+            question: [`Radius ${p.r} cm.`, A.keepDiagram(0)],
+            ask: "Volume, to 1 d.p.?",
+          },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -61,10 +65,18 @@ export default defineGenerator<Params>({
                 `A tin of soup is a cylinder with diameter ${p.d} cm and height ${p.h} cm.`,
               ],
               ask: "Find its volume, in cm³, to 1 decimal place.",
+              plain: {
+                question: [`Cylinder: diameter ${p.d} cm, height ${p.h} cm.`],
+                ask: "Volume, to 1 d.p.?",
+              },
             },
             {
               question: [`A cylindrical water tank is ${p.h} m tall and ${p.d} m across.`],
               ask: "How much water can it hold, in m³, to 1 decimal place?",
+              plain: {
+                question: [`Cylinder: diameter ${p.d} m, height ${p.h} m.`],
+                ask: "Volume, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

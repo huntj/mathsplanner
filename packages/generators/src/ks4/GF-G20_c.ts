@@ -48,6 +48,7 @@ export default defineGenerator<Params>({
             ),
           ],
           ask: "Find the angle θ, to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Find θ, to 1 d.p." },
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -81,10 +82,15 @@ export default defineGenerator<Params>({
                 ),
               ],
               ask: "Find the angle θ, to 1 decimal place.",
+              plain: { question: [A.keepDiagram(0)], ask: "Find θ, to 1 d.p." },
             },
             {
               question: [`A ramp is ${p.hyp} m long and rises ${p.b} m.`],
               ask: "Find the angle it makes with the ground, to 1 decimal place.",
+              plain: {
+                question: [`Slope ${p.hyp} m long, rising ${p.b} m.`],
+                ask: "Angle with the ground, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),

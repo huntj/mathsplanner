@@ -48,6 +48,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A tank holds ${p.litres} litres.`,
           ask: "What is its capacity in cm³?",
+          plain: { question: [`Convert ${p.litres} litres to cm³.`] },
           answer: A.number(v, { units: "cm³" }),
           wrong: wrongs(v, [
             {
@@ -64,6 +65,7 @@ export default defineGenerator<Params>({
         return A.reverse({
           question: `A box has a volume of ${p.cm3.toLocaleString("en-GB")} cm³.`,
           ask: "What is its volume in m³?",
+          plain: { question: [`Convert ${p.cm3.toLocaleString("en-GB")} cm³ to m³.`] },
           answer: A.number(m3, { units: "m³" }),
           wrong: wrongs(m3, [
             {

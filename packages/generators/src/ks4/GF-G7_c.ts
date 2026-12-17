@@ -78,6 +78,16 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Which vector describes the translation?",
+          plain: {
+            question: [
+              "Translate ",
+              A.math(coord([p.x, p.y])),
+              " to ",
+              A.math(coord([p.x + p.dx, p.y + p.dy])),
+              ".",
+            ],
+            ask: "The vector?",
+          },
           correct: A.math(right),
           distractors: [
             {

@@ -55,6 +55,7 @@ export default defineGenerator<Params>({
         return A.choice({
           rng,
           question: [`What is the locus of points ${what}?`],
+          plain: { question: [`Locus of points ${what}?`] },
           correct: right ?? "",
           distractors: [
             {
@@ -81,12 +82,20 @@ export default defineGenerator<Params>({
                 `A goat is tied to the outside corner of a large square shed by a rope ${p.r} m long. It can walk anywhere the rope reaches, except inside the shed.`,
               ],
               ask: "Find the area it can reach, in m², to 1 decimal place.",
+              plain: {
+                question: [`${p.r} m rope, tied outside a right-angled corner.`],
+                ask: "Area it reaches, to 1 d.p.?",
+              },
             },
             {
               question: [
                 `A dog on a ${p.r} m lead is tied to the corner of a building, outside it. The building's walls meet at a right angle.`,
               ],
               ask: "Find the area of ground the dog can reach, in m², to 1 decimal place.",
+              plain: {
+                question: [`${p.r} m rope, tied outside a right-angled corner.`],
+                ask: "Area it reaches, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

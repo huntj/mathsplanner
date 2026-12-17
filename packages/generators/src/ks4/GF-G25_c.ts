@@ -57,6 +57,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: ["Write ", A.math("\\overrightarrow{AB}"), " as a column vector."],
+          plain: {
+            question: ["A ", A.math(coord(p.A)), ", B ", A.math(coord(p.B)), "."],
+            ask: ["Write ", A.math("\\overrightarrow{AB}"), " as a column vector."],
+          },
           correct: A.math(right),
           distractors: [
             {

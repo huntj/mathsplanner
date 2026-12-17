@@ -53,6 +53,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [A.figure(lShape(p.W, p.H, p.a, p.b, [0, 1, 4, 5]))],
           ask: "Find the perimeter of the shape, in cm.",
+          plain: { question: [A.keepDiagram(0)], ask: "Perimeter, in cm?" },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -79,12 +80,20 @@ export default defineGenerator<Params>({
                 `A shape is made from a rectangle ${p.l} cm by ${p.w} cm with a semicircle on one of its ${p.w} cm sides.`,
               ],
               ask: "Find the area of the shape, in cm², to 1 decimal place.",
+              plain: {
+                question: [`${p.l} cm by ${p.w} cm rectangle, semicircle on one ${p.w} cm side.`],
+                ask: "Area, to 1 d.p.?",
+              },
             },
             {
               question: [
                 `A window is a rectangle ${p.w} m wide and ${p.l} m tall, with a semicircle on top.`,
               ],
               ask: "Find the area of glass, in m², to 1 decimal place.",
+              plain: {
+                question: [`Rectangle ${p.w} m wide, ${p.l} m tall; semicircle on top.`],
+                ask: "Area, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),
