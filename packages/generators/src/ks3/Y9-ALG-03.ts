@@ -35,6 +35,17 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `n is a whole number. Write an expression for the sum of n and the next ${p.count - 1} whole number${p.count === 2 ? "" : "s"} after it.`,
           ask: "Simplify your expression.",
+          plain: {
+            question: [
+              "Simplify ",
+              A.math(
+                Array.from({ length: p.count }, (_, i) => (i === 0 ? "n" : `(n + ${i})`)).join(
+                  " + ",
+                ),
+              ),
+              ".",
+            ],
+          },
           answer: A.exact(answer),
           wrong: [
             {
@@ -51,6 +62,7 @@ export default defineGenerator<Params>({
           archetype: "varied-form",
           question:
             "Which expression shows that the sum of any three consecutive whole numbers is a multiple of 3?",
+          plain: { question: "Which shows three consecutive numbers sum to a multiple of 3?" },
           correct: A.math("n + (n + 1) + (n + 2) = 3(n + 1)"),
           distractors: [
             {

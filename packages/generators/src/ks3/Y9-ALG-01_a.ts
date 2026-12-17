@@ -60,6 +60,7 @@ export default defineGenerator<Params>({
                 " cm². Its length and width are both of the form (x + a).",
               ],
               ask: "Write the area as a product of two brackets.",
+              plain: { question: ["Factorise ", A.math(quad), "."] },
             },
           ],
           answer: A.exact(right, "factorised"),

@@ -50,6 +50,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["The Venn diagram shows the pets owned by a class.", A.figure(venn(p))],
           ask: "How many pupils own a dog but not a cat?",
+          plain: {
+            question: ["Pets.", A.keepDiagram(0)],
+            ask: "How many own a dog but not a cat?",
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -72,6 +76,10 @@ export default defineGenerator<Params>({
                 `In a class of ${total} pupils, ${dogs} own a dog, ${cats} own a cat and ${p.both} own both.`,
               ],
               ask: "How many own neither?",
+              plain: {
+                question: [`${total} pupils: ${dogs} dog, ${cats} cat, ${p.both} both.`],
+                ask: "How many own neither?",
+              },
             },
           ],
           answer: A.number(p.neither),

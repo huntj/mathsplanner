@@ -43,6 +43,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Triangles P and Q are similar. A side of P is ${p.a} cm and the matching side of Q is ${A0} cm. Another side of P is ${p.b} cm.`,
           ask: "How long is the matching side of Q, in centimetres?",
+          plain: {
+            question: `Similar triangles: ${p.a} cm matches ${A0} cm.`,
+            ask: `What does ${p.b} cm match?`,
+          },
           answer: A.number(B0),
           wrong: wrongs(B0, [
             {
@@ -61,6 +65,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `Two rectangles are similar. The larger is an enlargement of the smaller by scale factor ${k}. The smaller has an area of ${p.area} cm².`,
           ask: "What is the area of the larger rectangle, in cm²?",
+          plain: {
+            question: `Area ${p.area} cm², enlarged by scale factor ${k}.`,
+            ask: "New area, in cm²?",
+          },
           answer: A.number(big),
           wrong: wrongs(big, [
             {

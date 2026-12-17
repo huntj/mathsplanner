@@ -76,6 +76,10 @@ export default defineGenerator<Params>({
                   {
                     question: `${p.a1} adult tickets and ${p.b} child ticket${p.b === 1 ? "" : "s"} cost £${r1}. ${p.a2} adult ticket${p.a2 === 1 ? "" : "s"} and ${p.b} child ticket${p.b === 1 ? "" : "s"} cost £${r2}.`,
                     ask: "How much is one adult ticket, in pounds?",
+                    plain: {
+                      question: ["Solve ", A.math(e1), " and ", A.math(e2), "."],
+                      ask: "Find x.",
+                    },
                   },
                 ]
               : []),

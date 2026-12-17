@@ -166,6 +166,7 @@ export default defineGenerator<Params>({
             }),
           ],
           ask: ["Which gives the size of ", A.math("x"), " with a correct reason?"],
+          plain: { question: [A.keepDiagram(0)], ask: [A.math("x"), " with its reason?"] },
           correct: option(value, REASON[p.relation]),
           distractors: [
             {

@@ -40,6 +40,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `${p.w1} builders take ${d1} days to build a wall. Every builder works at the same rate.`,
           ask: `How many days would ${p.w2} builders take?`,
+          plain: {
+            question: `${p.w1} builders take ${d1} days.`,
+            ask: `How long for ${p.w2} builders?`,
+          },
           answer: A.number(d2),
           wrong: wrongs(d2, [
             {

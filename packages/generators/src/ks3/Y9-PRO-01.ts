@@ -60,6 +60,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [intro, A.figure(venn(p))],
           ask: "How many pupils play football or tennis or both?",
+          plain: { question: [A.keepDiagram(0)], ask: "How many play football or tennis or both?" },
           answer: A.number(union),
           wrong: wrongs(union, [
             {
@@ -78,6 +79,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [intro, ` There are ${total} pupils altogether.`, A.figure(venn(p, true))],
           ask: "One pupil is chosen at random. What is the probability that they play exactly one of the two sports?",
+          plain: {
+            question: [`${total} pupils.`, A.keepDiagram(0)],
+            ask: "P(exactly one of the sports)?",
+          },
           answer: A.exact(frac(p.onlyA + p.onlyB, total)),
           wrong: [
             {

@@ -54,6 +54,10 @@ export default defineGenerator<Params>({
             A.displayMath(grid()),
           ],
           ask: `What is the probability of a total of ${p.sum}?`,
+          plain: {
+            question: ["Two dice, scores added.", A.displayMath(grid())],
+            ask: `P(total of ${p.sum})?`,
+          },
           answer: A.exact(frac(n, 36)),
           wrong: [
             {
@@ -75,6 +79,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A spinner numbered 1 to ${p.sections} is spun and a coin is flipped.`,
           ask: "How many different outcomes are there altogether?",
+          plain: {
+            question: `A spinner 1 to ${p.sections} and a coin.`,
+            ask: "How many outcomes?",
+          },
           answer: A.number(outcomes),
           wrong: wrongs(outcomes, [
             {

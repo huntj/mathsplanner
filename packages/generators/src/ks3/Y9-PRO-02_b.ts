@@ -42,6 +42,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["A fair coin is flipped and a fair six-sided dice is rolled."],
           ask: `Find the probability of getting ${p.heads ? "heads" : "tails"} and ${what}.`,
+          plain: {
+            question: ["A coin and a dice."],
+            ask: `P(${p.heads ? "heads" : "tails"} and ${what})?`,
+          },
           answer: A.exact(v),
           wrong: [
             {
@@ -67,6 +71,7 @@ export default defineGenerator<Params>({
             {
               question: ["Two fair six-sided dice are rolled."],
               ask: "Find the probability that at least one of them shows a 6.",
+              plain: { question: ["Two dice."], ask: "P(at least one 6)?" },
             },
           ],
           answer: A.exact(v),

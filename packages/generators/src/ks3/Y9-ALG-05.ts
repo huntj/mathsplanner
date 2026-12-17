@@ -62,6 +62,7 @@ export default defineGenerator<Params>({
         return A.standard({
           question: ["A line has equation ", A.math(eq), "."],
           ask: "Where does it cross the y-axis? Give the y-coordinate.",
+          plain: { question: [A.math(eq)], ask: "Find the y-intercept." },
           answer: A.number(p.c),
           wrong: signedWrongs(p.c, [
             {

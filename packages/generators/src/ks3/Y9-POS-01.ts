@@ -61,6 +61,10 @@ export default defineGenerator<Params>({
         return A.standard({
           question: `A triangle has a side ${p.side} cm long. It is enlarged by scale factor ${p.k}.`,
           ask: "How long is that side on the image?",
+          plain: {
+            question: `A side of ${p.side} cm, enlarged by scale factor ${p.k}.`,
+            ask: "New length?",
+          },
           answer: A.number(p.side * p.k, { units: "cm" }),
           wrong: wrongs(p.side * p.k, [
             {
@@ -85,6 +89,15 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: "Where is the image of A?",
+          plain: {
+            question: [
+              "Enlarge ",
+              A.math(coord(a)),
+              ` by scale factor ${p.k}, centre `,
+              A.math(coord(p.centre)),
+              ".",
+            ],
+          },
           correct: A.math(coord(a2)),
           distractors: [
             {

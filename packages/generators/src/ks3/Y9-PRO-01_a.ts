@@ -48,6 +48,10 @@ export default defineGenerator<Params>({
             `Spinner A is numbered 1 to ${p.m} and spinner B is numbered 1 to ${p.n}. Both are spun and the numbers added.`,
           ],
           ask: `In a sample space grid, how many outcomes give a total of ${p.s}?`,
+          plain: {
+            question: [`Spinners 1 to ${p.m} and 1 to ${p.n}, added.`],
+            ask: `Outcomes with a total of ${p.s}?`,
+          },
           answer: A.number(v),
           wrong: wrongs(v, [
             {
@@ -70,6 +74,10 @@ export default defineGenerator<Params>({
                 `Spinner A is numbered 1 to ${p.m} and spinner B is numbered 1 to ${p.n}. Both are spun and the numbers multiplied.`,
               ],
               ask: "Find the probability that the product is even.",
+              plain: {
+                question: [`Spinners 1 to ${p.m} and 1 to ${p.n}, multiplied.`],
+                ask: "P(even product)?",
+              },
             },
           ],
           answer: A.exact(v),

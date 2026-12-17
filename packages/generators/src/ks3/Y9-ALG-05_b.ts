@@ -37,6 +37,10 @@ export default defineGenerator<Params>({
             ".",
           ],
           ask: `What does the ${p.fixed} stand for?`,
+          plain: {
+            question: ["Plumber's charge: ", A.math(`C = ${p.rate}h + ${p.fixed}`), "."],
+            ask: `What does the ${p.fixed} stand for?`,
+          },
           correct: "A fixed call-out charge",
           distractors: [
             {
@@ -61,6 +65,10 @@ export default defineGenerator<Params>({
                 `The graph of a plumber's charges is a straight line through (0, ${p.fixed}) and (${p.h}, ${total}).`,
               ],
               ask: "How much does the plumber charge per hour, in pounds?",
+              plain: {
+                question: [`Charges: a line through (0, ${p.fixed}) and (${p.h}, ${total}).`],
+                ask: "Charge per hour, in pounds?",
+              },
             },
           ],
           answer: A.number(p.rate),

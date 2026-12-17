@@ -46,6 +46,10 @@ export default defineGenerator<Params>({
             A.math(`${eq} = 0`),
             ", to 1 decimal place.",
           ],
+          plain: {
+            question: [A.math(`y = ${eq}`), A.keepDiagram(0)],
+            ask: ["Estimate the larger root of ", A.math(`${eq} = 0`), ", to 1 d.p."],
+          },
           answer: A.number(v, { accuracy: { tolerance: 0.2 } }),
           wrong: wrongs(v, [
             {
