@@ -1322,6 +1322,38 @@
   stroke-dasharray: 8 6;
 }
 
+/* A shape turning over a faint copy of itself: rotational symmetry. */
+.pic-ghost {
+  fill: color-mix(in srgb, var(--ink) 6%, var(--surface));
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.pic-shape.turning {
+  fill: color-mix(in srgb, var(--c, var(--biro)) 28%, transparent);
+}
+
+.pic-turn-mark {
+  fill: var(--gold-deep);
+}
+
+.pic-turn-start {
+  fill: none;
+  stroke: var(--gold-deep);
+  stroke-width: 2;
+}
+
+.pic-turn-arrow {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+}
+
+.pic-turn-head {
+  fill: var(--ink-soft);
+}
+
 .pic-square {
   fill: none;
   stroke: var(--ink);

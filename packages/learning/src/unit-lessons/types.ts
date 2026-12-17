@@ -56,6 +56,8 @@ export interface WorkingLine {
   why?: Words;
   reason?: Words;
   note?: Words;
+  /** A picture for this step, shown in place of the screen's once the step is reached. */
+  picture?: Picture;
 }
 
 export interface Explain {
@@ -221,6 +223,12 @@ export interface ShapePic {
   mirrors?: [Point, Point][];
   /** Dots, such as a centre of rotation. */
   dots?: Point[];
+  /**
+   * Turn the shape about its centre over a faint copy of itself, counting each time it fits: it
+   * fits `order` times in one full turn. A corner is marked so the turn shows. Labels and mirror
+   * lines are left off while it turns.
+   */
+  turn?: { order: number; centre?: Point };
 }
 
 /** Bar models: rows of equal parts, for ratio and fractions. */

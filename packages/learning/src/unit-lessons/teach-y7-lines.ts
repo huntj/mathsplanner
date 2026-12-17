@@ -1,5 +1,6 @@
 // Teacher plans for Year 7, Lines, symmetry and measuring: the words for lines and angles,
 // symmetry, measuring, and scale drawings. See teach-plan.ts for the stages.
+import { regularSymmetry, symmetryOf, through } from "./geometry.ts";
 import type { TeachPlan } from "./teach-plan.ts";
 import { tn, dec, draw, An } from "./vary.ts";
 
@@ -178,18 +179,78 @@ const words: TeachPlan = {
   ],
 };
 
-const hexagon = {
-  kind: "shape" as const,
-  points: [
-    { x: 0, y: 3 },
-    { x: -2.598, y: 1.5 },
-    { x: -2.598, y: -1.5 },
-    { x: 0, y: -3 },
-    { x: 2.598, y: -1.5 },
-    { x: 2.598, y: 1.5 },
+// Symmetry pictures: each shape plain, with its lines of symmetry dashed, and turning over a copy.
+const hexagon = regularSymmetry(6);
+const triangle = regularSymmetry(3);
+const pentagon = regularSymmetry(5);
+const octagon = regularSymmetry(8);
+const rectangle = symmetryOf(
+  [
+    { x: -2.5, y: 1.5 },
+    { x: 2.5, y: 1.5 },
+    { x: 2.5, y: -1.5 },
+    { x: -2.5, y: -1.5 },
   ],
-};
-
+  [through(0, 3.2), through(90, 2.2)],
+  2,
+);
+const rhombus = symmetryOf(
+  [
+    { x: 0, y: 2 },
+    { x: 3, y: 0 },
+    { x: 0, y: -2 },
+    { x: -3, y: 0 },
+  ],
+  [through(0, 3.6), through(90, 2.6)],
+  2,
+);
+const parallelogram = symmetryOf(
+  [
+    { x: -3, y: -1.5 },
+    { x: 1.5, y: -1.5 },
+    { x: 3, y: 1.5 },
+    { x: -1.5, y: 1.5 },
+  ],
+  [],
+  2,
+);
+const kite = symmetryOf(
+  [
+    { x: 0, y: 2.05 },
+    { x: 1.6, y: 0.65 },
+    { x: 0, y: -2.95 },
+    { x: -1.6, y: 0.65 },
+  ],
+  [through(90, 3.5)],
+  1,
+);
+const giveWay = symmetryOf(
+  [
+    { x: -2.598, y: 1.5 },
+    { x: 2.598, y: 1.5 },
+    { x: 0, y: -3 },
+  ],
+  [through(90, 3.6), through(30, 3.6), through(150, 3.6)],
+  3,
+);
+const letterH = symmetryOf(
+  [
+    { x: -2, y: 2 },
+    { x: -1, y: 2 },
+    { x: -1, y: 0.5 },
+    { x: 1, y: 0.5 },
+    { x: 1, y: 2 },
+    { x: 2, y: 2 },
+    { x: 2, y: -2 },
+    { x: 1, y: -2 },
+    { x: 1, y: -0.5 },
+    { x: -1, y: -0.5 },
+    { x: -1, y: -2 },
+    { x: -2, y: -2 },
+  ],
+  [through(0, 2.6), through(90, 2.6)],
+  2,
+);
 const symmetry: TeachPlan = {
   lesson: "y7-lines/symmetry",
   preflight: [
@@ -212,14 +273,19 @@ const symmetry: TeachPlan = {
   problem: {
     title: "Designing a logo",
     context: "A company's logo is a regular hexagon.",
-    picture: hexagon,
+    picture: hexagon.shape,
     find: "How many lines of symmetry it has, and its order of rotational symmetry.",
     steps: [
       {
         step: "Lines of symmetry: count the folds where the halves match",
         result: "3 through corners and 3 through sides: 6",
+        picture: hexagon.folds,
       },
-      { step: "Order of rotational symmetry: count the fits in one turn", result: "6" },
+      {
+        step: "Order of rotational symmetry: count the fits in one turn",
+        result: "6",
+        picture: hexagon.turns,
+      },
     ],
     answer: "6 lines of symmetry, and rotational symmetry of order 6.",
   },
@@ -229,6 +295,8 @@ const symmetry: TeachPlan = {
   },
   hinge: {
     prompt: "How many lines of symmetry does a rectangle (not a square) have?",
+    picture: rectangle.shape,
+    revealPicture: rectangle.folds,
     options: [
       { text: "$4$", means: "Thinks the diagonals are mirror lines: they are not." },
       { text: "$2$", correct: true, means: "Across the middle each way." },
@@ -239,40 +307,49 @@ const symmetry: TeachPlan = {
   faded: [
     {
       problem: "An equilateral triangle: lines of symmetry and order of rotational symmetry?",
+      picture: triangle.shape,
       steps: [
-        { step: "Count the folds", result: "3" },
-        { step: "Count the fits in one turn", result: "3" },
+        { step: "Count the folds", result: "3", picture: triangle.folds },
+        { step: "Count the fits in one turn", result: "3", picture: triangle.turns },
       ],
       answer: "3 lines; order 3",
     },
     {
       problem: "A rectangle: lines of symmetry and order of rotational symmetry?",
+      picture: rectangle.shape,
       steps: [
-        { step: "Count the folds", result: "2" },
-        { step: "Count the fits in one turn", result: "2" },
+        { step: "Count the folds", result: "2", picture: rectangle.folds },
+        { step: "Count the fits in one turn", result: "2", picture: rectangle.turns },
       ],
       answer: "2 lines; order 2",
     },
     {
       problem: "A regular pentagon: lines of symmetry and order of rotational symmetry?",
+      picture: pentagon.shape,
       steps: [
-        { step: "Count the folds", result: "5" },
-        { step: "Count the fits in one turn", result: "5" },
+        { step: "Count the folds", result: "5", picture: pentagon.folds },
+        { step: "Count the fits in one turn", result: "5", picture: pentagon.turns },
       ],
       answer: "5 lines; order 5",
     },
   ],
   youDo: {
     problem: "A regular octagon: lines of symmetry and order of rotational symmetry?",
+    picture: octagon.shape,
     steps: [
-      { step: "Count the folds", result: "4 through corners and 4 through sides: 8" },
-      { step: "Count the fits in one turn", result: "8" },
+      {
+        step: "Count the folds",
+        result: "4 through corners and 4 through sides: 8",
+        picture: octagon.folds,
+      },
+      { step: "Count the fits in one turn", result: "8", picture: octagon.turns },
     ],
     answer: "8 lines; order 8",
   },
   change: [
     {
       prompt: "A square: lines of symmetry and order?",
+      picture: regularSymmetry(4).shape,
       answer: "4 lines; order 4",
       vary: (r) => {
         const [name, n] = r.pick([
@@ -289,6 +366,7 @@ const symmetry: TeachPlan = {
         ] as const);
         return {
           prompt: `${name}: lines of symmetry and order?`,
+          picture: regularSymmetry(n).shape,
           answer: `${n} lines; order ${n}`,
         };
       },
@@ -296,21 +374,25 @@ const symmetry: TeachPlan = {
     {
       prompt: "A rectangle: lines of symmetry and order?",
       changed: "Longer than it is wide.",
+      picture: rectangle.shape,
       answer: "2 lines; order 2",
     },
     {
       prompt: "A rhombus: lines of symmetry and order?",
       changed: "Equal sides, but slanted.",
+      picture: rhombus.shape,
       answer: "2 lines; order 2",
     },
     {
       prompt: "A parallelogram: lines of symmetry and order?",
       changed: "Slanted, with unequal sides.",
+      picture: parallelogram.shape,
       answer: "0 lines; order 2",
     },
     {
       prompt: "A kite: lines of symmetry and order?",
       changed: "Two pairs of neighbouring sides equal.",
+      picture: kite.shape,
       answer: "1 line; order 1",
     },
   ],
@@ -347,17 +429,19 @@ const symmetry: TeachPlan = {
     {
       problem:
         "A 'give way' sign is an equilateral triangle. How many lines of symmetry, and what order?",
+      picture: giveWay.shape,
       steps: [
-        { step: "Count the folds", result: "3" },
-        { step: "Count the fits in one turn", result: "3" },
+        { step: "Count the folds", result: "3", picture: giveWay.folds },
+        { step: "Count the fits in one turn", result: "3", picture: giveWay.turns },
       ],
       answer: "3 lines; order 3",
     },
     {
       problem: "A hospital sign is the letter H. How many lines of symmetry, and what order?",
+      picture: letterH.shape,
       steps: [
-        { step: "Count the folds", result: "2: across and down" },
-        { step: "Count the fits in one turn", result: "2" },
+        { step: "Count the folds", result: "2: across and down", picture: letterH.folds },
+        { step: "Count the fits in one turn", result: "2", picture: letterH.turns },
       ],
       answer: "2 lines; order 2",
     },

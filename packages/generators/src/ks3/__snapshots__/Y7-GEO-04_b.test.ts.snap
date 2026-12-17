@@ -4,13 +4,92 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
 [
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "points": {
+          "A": [
+            0,
+            -1.45,
+          ],
+          "B": [
+            1.4,
+            -0.25,
+          ],
+          "C": [
+            0,
+            1.95,
+          ],
+          "D": [
+            -1.4,
+            -0.25,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "type": "geometry",
+      },
+      {
+        "description": "A kite with its one line of symmetry dashed across it.",
+        "points": {
+          "A": [
+            0,
+            -1.45,
+          ],
+          "B": [
+            1.4,
+            -0.25,
+          ],
+          "C": [
+            0,
+            1.95,
+          ],
+          "D": [
+            -1.4,
+            -0.25,
+          ],
+          "M0": [
+            0,
+            -1.7999999999999998,
+          ],
+          "N0": [
+            0,
+            2.3,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "dashed": true,
+            "from": "M0",
+            "to": "N0",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-04.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -43,35 +122,133 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
             ],
           },
         ],
-        "prompt": [],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "How many lines of symmetry does this kite have?",
+          },
+        ],
       },
     ],
     "solution": [
       {
+        "diagram": 1,
         "say": [
           {
             "t": "text",
-            "v": "Fold it in your mind: one fold make the halves match.",
+            "v": "Fold it in your mind: one fold makes the halves match. It is dashed here.",
           },
         ],
       },
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "How many lines of symmetry does a kite have?",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "points": {
+          "A": [
+            -1.6,
+            -1,
+          ],
+          "B": [
+            1.6,
+            -1,
+          ],
+          "C": [
+            1.6,
+            1,
+          ],
+          "D": [
+            -1.6,
+            1,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "type": "geometry",
+      },
+      {
+        "description": "A rectangle with its two lines of symmetry dashed across it.",
+        "points": {
+          "A": [
+            -1.6,
+            -1,
+          ],
+          "B": [
+            1.6,
+            -1,
+          ],
+          "C": [
+            1.6,
+            1,
+          ],
+          "D": [
+            -1.6,
+            1,
+          ],
+          "M0": [
+            -1.9500000000000002,
+            0,
+          ],
+          "M1": [
+            0,
+            -1.35,
+          ],
+          "N0": [
+            1.9500000000000002,
+            0,
+          ],
+          "N1": [
+            0,
+            1.35,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "dashed": true,
+            "from": "M0",
+            "to": "N0",
+          },
+          {
+            "dashed": true,
+            "from": "M1",
+            "to": "N1",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-04.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -104,35 +281,133 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
             ],
           },
         ],
-        "prompt": [],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "How many lines of symmetry does this rectangle have?",
+          },
+        ],
       },
     ],
     "solution": [
       {
+        "diagram": 1,
         "say": [
           {
             "t": "text",
-            "v": "Fold it in your mind: 2 folds make the halves match.",
+            "v": "Fold it in your mind: 2 folds make the halves match. They are dashed here.",
           },
         ],
       },
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "How many lines of symmetry does a rectangle (not a square) have?",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "points": {
+          "A": [
+            -1.6,
+            -1,
+          ],
+          "B": [
+            1.6,
+            -1,
+          ],
+          "C": [
+            1.6,
+            1,
+          ],
+          "D": [
+            -1.6,
+            1,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "type": "geometry",
+      },
+      {
+        "description": "A rectangle with its two lines of symmetry dashed across it.",
+        "points": {
+          "A": [
+            -1.6,
+            -1,
+          ],
+          "B": [
+            1.6,
+            -1,
+          ],
+          "C": [
+            1.6,
+            1,
+          ],
+          "D": [
+            -1.6,
+            1,
+          ],
+          "M0": [
+            -1.9500000000000002,
+            0,
+          ],
+          "M1": [
+            0,
+            -1.35,
+          ],
+          "N0": [
+            1.9500000000000002,
+            0,
+          ],
+          "N1": [
+            0,
+            1.35,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "dashed": true,
+            "from": "M0",
+            "to": "N0",
+          },
+          {
+            "dashed": true,
+            "from": "M1",
+            "to": "N1",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-04.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -165,35 +440,131 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
             ],
           },
         ],
-        "prompt": [],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "How many lines of symmetry does this rectangle have?",
+          },
+        ],
       },
     ],
     "solution": [
       {
+        "diagram": 1,
         "say": [
           {
             "t": "text",
-            "v": "Fold it in your mind: 2 folds make the halves match.",
+            "v": "Fold it in your mind: 2 folds make the halves match. They are dashed here.",
           },
         ],
       },
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "How many lines of symmetry does a rectangle (not a square) have?",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "points": {
+          "A": [
+            -1.2,
+            -0.933333333,
+          ],
+          "B": [
+            1.2,
+            -0.933333333,
+          ],
+          "C": [
+            0,
+            1.866666667,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "type": "geometry",
+      },
+      {
+        "description": "A isosceles triangle, and a dashed copy of it turned part way round its centre.",
+        "dots": [
+          "O",
+        ],
+        "points": {
+          "A": [
+            -1.2,
+            -0.933333333,
+          ],
+          "At": [
+            -0.573,
+            -1.408,
+          ],
+          "B": [
+            1.2,
+            -0.933333333,
+          ],
+          "Bt": [
+            1.506,
+            -0.208,
+          ],
+          "C": [
+            0,
+            1.866666667,
+          ],
+          "Ct": [
+            -0.933,
+            1.617,
+          ],
+          "O": [
+            0,
+            0,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "dashed": true,
+            "from": "At",
+            "to": "Bt",
+          },
+          {
+            "dashed": true,
+            "from": "Bt",
+            "to": "Ct",
+          },
+          {
+            "dashed": true,
+            "from": "Ct",
+            "to": "At",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-04.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -212,35 +583,150 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
         },
         "marks": 1,
         "misconceptions": [],
-        "prompt": [],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "What is the order of rotational symmetry of this isosceles triangle?",
+          },
+        ],
       },
     ],
     "solution": [
       {
+        "diagram": 1,
         "say": [
           {
             "t": "text",
-            "v": "In one full turn it looks the same 1 time.",
+            "v": "Turn it about its centre over a tracing of itself. In one full turn it fits only once, at the end.",
           },
         ],
       },
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "What is the order of rotational symmetry of an isosceles triangle?",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "points": {
+          "A": [
+            -1.6,
+            -1,
+          ],
+          "B": [
+            1.6,
+            -1,
+          ],
+          "C": [
+            1.6,
+            1,
+          ],
+          "D": [
+            -1.6,
+            1,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "type": "geometry",
+      },
+      {
+        "description": "A rectangle, and a dashed copy of it turned part way round its centre.",
+        "dots": [
+          "O",
+        ],
+        "points": {
+          "A": [
+            -1.6,
+            -1,
+          ],
+          "At": [
+            -0.886,
+            -1.666,
+          ],
+          "B": [
+            1.6,
+            -1,
+          ],
+          "Bt": [
+            1.886,
+            -0.066,
+          ],
+          "C": [
+            1.6,
+            1,
+          ],
+          "Ct": [
+            0.886,
+            1.666,
+          ],
+          "D": [
+            -1.6,
+            1,
+          ],
+          "Dt": [
+            -1.886,
+            0.066,
+          ],
+          "O": [
+            0,
+            0,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "dashed": true,
+            "from": "At",
+            "to": "Bt",
+          },
+          {
+            "dashed": true,
+            "from": "Bt",
+            "to": "Ct",
+          },
+          {
+            "dashed": true,
+            "from": "Ct",
+            "to": "Dt",
+          },
+          {
+            "dashed": true,
+            "from": "Dt",
+            "to": "At",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-04.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -273,15 +759,21 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
             ],
           },
         ],
-        "prompt": [],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "How many times does it fit on its outline?",
+          },
+        ],
       },
     ],
     "solution": [
       {
+        "diagram": 1,
         "say": [
           {
             "t": "text",
-            "v": "In one full turn it looks the same 2 times.",
+            "v": "Turn it about its centre over a tracing of itself. In one full turn it fits 2 times.",
           },
         ],
       },
@@ -289,19 +781,132 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "What is the order of rotational symmetry of a rectangle (not a square)?",
+        "v": "This rectangle turns a full turn about its centre.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "points": {
+          "A": [
+            0,
+            -1.45,
+          ],
+          "B": [
+            1.4,
+            -0.25,
+          ],
+          "C": [
+            0,
+            1.95,
+          ],
+          "D": [
+            -1.4,
+            -0.25,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "type": "geometry",
+      },
+      {
+        "description": "A kite, and a dashed copy of it turned part way round its centre.",
+        "dots": [
+          "O",
+        ],
+        "points": {
+          "A": [
+            0,
+            -1.45,
+          ],
+          "At": [
+            0.725,
+            -1.256,
+          ],
+          "B": [
+            1.4,
+            -0.25,
+          ],
+          "Bt": [
+            1.337,
+            0.483,
+          ],
+          "C": [
+            0,
+            1.95,
+          ],
+          "Ct": [
+            -0.975,
+            1.689,
+          ],
+          "D": [
+            -1.4,
+            -0.25,
+          ],
+          "Dt": [
+            -1.087,
+            -0.917,
+          ],
+          "O": [
+            0,
+            0,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "dashed": true,
+            "from": "At",
+            "to": "Bt",
+          },
+          {
+            "dashed": true,
+            "from": "Bt",
+            "to": "Ct",
+          },
+          {
+            "dashed": true,
+            "from": "Ct",
+            "to": "Dt",
+          },
+          {
+            "dashed": true,
+            "from": "Dt",
+            "to": "At",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-04.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -320,15 +925,21 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
         },
         "marks": 1,
         "misconceptions": [],
-        "prompt": [],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "How many times does it fit on its outline?",
+          },
+        ],
       },
     ],
     "solution": [
       {
+        "diagram": 1,
         "say": [
           {
             "t": "text",
-            "v": "In one full turn it looks the same 1 time.",
+            "v": "Turn it about its centre over a tracing of itself. In one full turn it fits only once, at the end.",
           },
         ],
       },
@@ -336,7 +947,11 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "What is the order of rotational symmetry of a kite?",
+        "v": "This kite turns a full turn about its centre.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -348,7 +963,7 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-04.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -473,7 +1088,7 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-04.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -598,7 +1213,7 @@ exports[`Y7-GEO-04.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-04.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

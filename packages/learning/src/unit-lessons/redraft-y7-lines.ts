@@ -291,11 +291,19 @@ const symmetry = stepped(find(list, SYMMETRY), {
       "Watch the method",
       "Find the lines of symmetry and the rotational order of a square.",
       [
-        { line: "Lines of symmetry: 4", note: "Two across the middle, two corner to corner." },
-        { line: "Order of rotational symmetry: 4", note: "It fits every quarter turn." },
+        {
+          line: "Lines of symmetry: 4",
+          note: "Two across the middle, two corner to corner.",
+          picture: polygon(4, [0, 90, 45, 135]),
+        },
+        {
+          line: "Order of rotational symmetry: 4",
+          note: "It fits every quarter turn.",
+          picture: { ...polygon(4), turn: { order: 4 } },
+        },
       ],
       "4 and 4.",
-      polygon(4, [0, 90, 45, 135]),
+      polygon(4),
     ),
     calc(
       "Your turn",

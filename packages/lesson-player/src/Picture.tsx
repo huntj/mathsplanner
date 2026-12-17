@@ -4,6 +4,7 @@
 // from the theme's colours, so it works in light and dark.
 import {
   Fragment,
+  useEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -507,6 +508,7 @@ export interface SidePick {
 const toFind = (label: string) => !/\d|θ/.test(label);
 
 export function Shape({ pic, pick }: { pic: ShapePic; pick?: SidePick }) {
+  if (pic.turn && !pick) return <TurningShape pic={pic} order={pic.turn.order} />;
   const extraPts = [
     ...(pic.mirrors ?? []).flat(),
     ...(pic.dashed ?? []).flat(),
@@ -638,10 +640,111 @@ export function Shape({ pic, pick }: { pic: ShapePic; pick?: SidePick }) {
   );
 }
 
+/** How long each part of a turn takes, in milliseconds. */
+const TURN = { wait: 900, move: 1100, hold: 700, end: 2000 };
+
+/**
+ * The angle the shape has turned and how many times it has fitted so far, looping: a pause,
+ * then a turn to each place it fits, then a longer pause before it starts again. Where motion is
+ * reduced it jumps from place to place instead of sliding.
+ */
+function useTurn(order: number) {
+  const [state, setState] = useState({ angle: 0, fits: 0 });
+  useEffect(() => {
+    const still =
+      typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = 360 / order;
+    const each = TURN.move + TURN.hold;
+    const cycle = TURN.wait + order * each + TURN.end;
+    const ease = (x: number) => 0.5 - Math.cos(Math.PI * x) / 2;
+    let start: number | undefined;
+    let frame = 0;
+    const tick = (now: number) => {
+      start ??= now;
+      const t = (now - start) % cycle;
+      let angle = 0;
+      let fits = 0;
+      if (t >= TURN.wait) {
+        const u = t - TURN.wait;
+        const i = Math.floor(u / each);
+        if (i >= order) {
+          angle = 360;
+          fits = order;
+        } else {
+          const r = u - i * each;
+          const moved = r >= TURN.move;
+          angle = (i + (moved ? 1 : still ? 0 : ease(r / TURN.move))) * step;
+          fits = moved ? i + 1 : i;
+        }
+      }
+      setState((s) => (s.angle === angle && s.fits === fits ? s : { angle, fits }));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [order]);
+  return state;
+}
+
+/** A shape turning about its centre over a faint copy of itself, counting the fits. */
+function TurningShape({ pic, order }: { pic: ShapePic; order: number }) {
+  const { scr, sx, sy } = layoutShape({ points: pic.points });
+  const { angle, fits } = useTurn(Math.max(1, Math.round(order)));
+  const n = pic.points.length || 1;
+  const mean = {
+    x: pic.points.reduce((t, p) => t + p.x, 0) / n,
+    y: pic.points.reduce((t, p) => t + p.y, 0) / n,
+  };
+  const centre = pic.turn?.centre ?? mean;
+  const c = { x: sx(centre.x), y: sy(centre.y) };
+  const reach = Math.max(...scr.map((p) => Math.hypot(p.x - c.x, p.y - c.y)));
+  const r = reach + 14;
+  const m = 12;
+  const left = c.x - r - m;
+  const top = c.y - r - m;
+  const width = 2 * (r + m);
+  const height = 2 * (r + m) + 26;
+  const at = (p: Pt) => `${p.x - left},${p.y - top}`;
+  const shapePts = scr.map(at).join(" ");
+  const ox = c.x - left;
+  const oy = c.y - top;
+  const first = scr[0] ?? c;
+
+  // A turn arrow, clockwise, above and to the right.
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const on = (d: number) => ({ x: ox + r * Math.cos(rad(d)), y: oy + r * Math.sin(rad(d)) });
+  const a1 = on(-80);
+  const a2 = on(-25);
+  const tangent = { x: -Math.sin(rad(-25)), y: Math.cos(rad(-25)) };
+  const normal = { x: Math.cos(rad(-25)), y: Math.sin(rad(-25)) };
+  const head = [
+    { x: a2.x + tangent.x * 7, y: a2.y + tangent.y * 7 },
+    { x: a2.x - tangent.x * 3 + normal.x * 5, y: a2.y - tangent.y * 3 + normal.y * 5 },
+    { x: a2.x - tangent.x * 3 - normal.x * 5, y: a2.y - tangent.y * 3 - normal.y * 5 },
+  ];
+
+  return (
+    <Svg width={width} height={height} label={shapeLabel(pic)}>
+      <polygon className="pic-ghost" points={shapePts} />
+      <circle className="pic-turn-start" cx={first.x - left} cy={first.y - top} r="6" />
+      <path className="pic-turn-arrow" d={`M${a1.x} ${a1.y} A${r} ${r} 0 0 1 ${a2.x} ${a2.y}`} />
+      <polygon className="pic-turn-head" points={head.map((p) => `${p.x},${p.y}`).join(" ")} />
+      <g className="pic-turning" transform={`rotate(${angle} ${ox} ${oy})`}>
+        <polygon className="pic-shape turning" points={shapePts} />
+        <circle className="pic-turn-mark" cx={first.x - left} cy={first.y - top} r="5" />
+      </g>
+      <circle className="pic-centre" cx={ox} cy={oy} r="3.5" />
+      <text className="pic-label" x={width / 2} y={height - 8} textAnchor="middle">
+        {`Fits: ${fits}`}
+      </text>
+    </Svg>
+  );
+}
+
 function shapeLabel(pic: ShapePic): string {
   const sides = (pic.sides ?? []).filter(Boolean);
   const angles = (pic.angles ?? []).filter(Boolean);
-  return `A ${pic.points.length}-sided shape${sides.length ? `, sides labelled ${sides.join(", ")}` : ""}${angles.length ? `, angles labelled ${angles.join(", ")}` : ""}${pic.mirrors?.length ? `, with ${pic.mirrors.length} line${pic.mirrors.length > 1 ? "s" : ""} of symmetry` : ""}.`;
+  return `A ${pic.points.length}-sided shape${sides.length ? `, sides labelled ${sides.join(", ")}` : ""}${angles.length ? `, angles labelled ${angles.join(", ")}` : ""}${pic.mirrors?.length && !pic.turn ? `, with ${pic.mirrors.length} line${pic.mirrors.length > 1 ? "s" : ""} of symmetry` : ""}${pic.turn ? `, turning about its centre over a copy of itself: it fits ${pic.turn.order} time${pic.turn.order === 1 ? "" : "s"} in a full turn` : ""}.`;
 }
 
 // Bar models.
