@@ -22,7 +22,7 @@ const deg = (r: number) => (r * 180) / Math.PI;
 
 export default defineGenerator<Params>({
   id: "Y9-GEO-01.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.TRIG.RATIO"],
 
@@ -90,12 +90,16 @@ export default defineGenerator<Params>({
             {
               question: [
                 `A ${p.hyp} m ladder leans against a wall. Its foot is ${p.adj} m from the wall.`,
+                A.figure(
+                  legsTriangle(p.adj, opp, {
+                    ab: `${p.adj}\\text{ m}`,
+                    ca: `${p.hyp}\\text{ m}`,
+                    theta: "\\theta",
+                  }),
+                ),
               ],
-              ask: "Find the angle between the ladder and the ground, to 1 decimal place.",
-              plain: {
-                question: [`Hypotenuse ${p.hyp} m, adjacent ${p.adj} m.`],
-                ask: "Angle between them, to 1 d.p.?",
-              },
+              ask: "Find the angle θ between the ladder and the ground, to 1 decimal place.",
+              plain: { question: [A.keepDiagram(0)], ask: "Find θ, to 1 d.p." },
             },
           ],
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),

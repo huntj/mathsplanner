@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { triangleSAS } from "../shared/geo.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -21,13 +22,16 @@ const rad = (d: number) => (d * Math.PI) / 180;
 
 export default defineGenerator<Params>({
   id: "GH-G20.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.AREA.TRIANGLE-HALF", "GEO.AREA-SINE.INCLUDED"],
 
   params(rng) {
     const p = { a: rng.int(4, 15), b: rng.int(4, 15), C: rng.int(25, 140) };
     if (p.C === 90) reject("a non-right angle");
+    // A triangle that draws well: no side much longer than the other.
+    if (Math.max(p.a, p.b) > 1.6 * Math.min(p.a, p.b) || p.C < 35 || p.C > 130)
+      reject("a clear triangle");
     return p;
   },
 
@@ -37,12 +41,17 @@ export default defineGenerator<Params>({
       case 1: {
         const v = r1(area);
         return A.standard({
-          question: [`In triangle ABC, BC = ${p.a} cm, AC = ${p.b} cm and angle C = ${p.C}°.`],
-          ask: "Find the area of the triangle, in cm², to 1 decimal place.",
-          plain: {
-            question: [`BC = ${p.a} cm, AC = ${p.b} cm, C = ${p.C}°.`],
-            ask: "Area of ABC, to 1 d.p.?",
-          },
+          question: [
+            A.figure(
+              triangleSAS(p.a, p.b, p.C, {
+                sides: { ab: `${p.a}\\text{ cm}`, ca: `${p.b}\\text{ cm}` },
+                angles: { A: `${p.C}^\\circ` },
+                names: { A: "C", C: "A" },
+              }),
+            ),
+          ],
+          ask: "Find the area of triangle ABC, in cm², to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Area, to 1 d.p.?" },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -67,11 +76,17 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A triangle has area ${given} cm². Two of its sides are ${p.a} cm and x cm, with an angle of ${p.C}° between them.`,
+                `The triangle has area ${given} cm².`,
+                A.figure(
+                  triangleSAS(p.a, p.b, p.C, {
+                    sides: { ab: `${p.a}\\text{ cm}`, ca: "x" },
+                    angles: { A: `${p.C}^\\circ` },
+                  }),
+                ),
               ],
               ask: "Find x, to 1 decimal place.",
               plain: {
-                question: [`Area ${given} cm². Sides ${p.a} cm and x cm, ${p.C}° between.`],
+                question: [`Area ${given} cm².`, A.keepDiagram(0)],
                 ask: "Find x, to 1 d.p.",
               },
             },

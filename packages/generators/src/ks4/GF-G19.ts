@@ -9,6 +9,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { chosenText, numberAnswer } from "../shared/counting.ts";
+import { similarPair } from "../shared/geo.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -42,7 +43,7 @@ const GIVEN: [string, string, string][] = [
 
 export default defineGenerator<Params>({
   id: "GF-G19",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["RAT.ADDITIVE", "GEO.CONGRUENCE.AAA", "GEO.CONGRUENCE.SSA"],
 
@@ -50,6 +51,7 @@ export default defineGenerator<Params>({
     const a = rng.int(4, 12) * 2;
     const b = rng.int(3, 15) * 2;
     if (a === b) reject("different sides");
+    if (Math.max(a, b) > 1.6 * Math.min(a, b)) reject("triangles that draw well");
     return {
       a,
       b,
@@ -64,12 +66,19 @@ export default defineGenerator<Params>({
       case 1: {
         const x = p.b * p.k;
         return A.standard({
-          question: `Triangle ABC is similar to triangle DEF. AB = ${p.a} cm and DE = ${p.a * p.k} cm. BC = ${p.b} cm.`,
-          ask: "Work out the length of EF.",
-          plain: {
-            question: [`ABC is similar to DEF. AB = ${p.a}, DE = ${p.a * p.k}, BC = ${p.b} cm.`],
-            ask: "Find EF.",
-          },
+          question: [
+            "Triangle ABC is similar to triangle DEF.",
+            A.figure(
+              similarPair(p.a, p.b, p.k, {
+                ab: `${p.a}\\text{ cm}`,
+                bc: `${p.b}\\text{ cm}`,
+                de: `${p.a * p.k}\\text{ cm}`,
+                ef: "x",
+              }),
+            ),
+          ],
+          ask: "Work out the length x.",
+          plain: { question: ["ABC is similar to DEF.", A.keepDiagram(0)], ask: "Find x." },
           answer: A.number(x, { units: "cm" }),
           wrong: wrongs(x, [
             {

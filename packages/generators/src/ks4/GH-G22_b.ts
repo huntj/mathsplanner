@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { triangleFromSides, triangleSAS } from "../shared/geo.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -25,7 +26,7 @@ const deg = (r: number) => (r * 180) / Math.PI;
 
 export default defineGenerator<Params>({
   id: "GH-G22.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.COSINE-RULE.ORDER"],
 
@@ -39,6 +40,15 @@ export default defineGenerator<Params>({
       z: rng.int(4, 12),
     };
     if (p.b === p.c || p.A === 90) reject("a general triangle");
+    if (Math.max(p.b, p.c) > 1.8 * Math.min(p.b, p.c)) reject("a triangle that draws well");
+    // Every angle of the x, y, z triangle at least 25°, so it draws well.
+    const cosines = [
+      (p.y ** 2 + p.z ** 2 - p.x ** 2) / (2 * p.y * p.z),
+      (p.x ** 2 + p.z ** 2 - p.y ** 2) / (2 * p.x * p.z),
+      (p.x ** 2 + p.y ** 2 - p.z ** 2) / (2 * p.x * p.y),
+    ];
+    if (cosines.some((c) => c > Math.cos((25 * Math.PI) / 180)))
+      reject("a triangle that draws well");
     if (
       p.x + p.y <= p.z + 1 ||
       p.y + p.z <= p.x + 1 ||
@@ -56,12 +66,16 @@ export default defineGenerator<Params>({
         const sq = p.b ** 2 + p.c ** 2 - 2 * p.b * p.c * Math.cos(rad(p.A));
         const v = r1(Math.sqrt(sq));
         return A.standard({
-          question: [`In triangle ABC, AB = ${p.c} cm, AC = ${p.b} cm and angle A = ${p.A}°.`],
-          ask: "Find BC, in cm, to 1 decimal place.",
-          plain: {
-            question: [`AB = ${p.c} cm, AC = ${p.b} cm, A = ${p.A}°.`],
-            ask: "BC, to 1 d.p.?",
-          },
+          question: [
+            A.figure(
+              triangleSAS(p.c, p.b, p.A, {
+                sides: { ab: `${p.c}\\text{ cm}`, ca: `${p.b}\\text{ cm}` },
+                angles: { A: `${p.A}^\\circ` },
+              }),
+            ),
+          ],
+          ask: "Find the length BC, in cm, to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "BC, to 1 d.p.?" },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -86,12 +100,20 @@ export default defineGenerator<Params>({
           rng,
           forms: [
             {
-              question: [`A triangle has sides ${p.x} cm, ${p.y} cm and ${p.z} cm.`],
-              ask: `Find the angle opposite the ${p.x} cm side, to 1 decimal place.`,
-              plain: {
-                question: [`Sides ${p.x} cm, ${p.y} cm, ${p.z} cm.`],
-                ask: `Angle opposite ${p.x} cm, to 1 d.p.?`,
-              },
+              question: [
+                A.figure(
+                  triangleFromSides(p.y, p.x, p.z, {
+                    sides: {
+                      ab: `${p.y}\\text{ cm}`,
+                      bc: `${p.x}\\text{ cm}`,
+                      ca: `${p.z}\\text{ cm}`,
+                    },
+                    angles: { A: "\\theta" },
+                  }),
+                ),
+              ],
+              ask: "Find the angle θ, to 1 decimal place.",
+              plain: { question: [A.keepDiagram(0)], ask: "θ, to 1 d.p.?" },
             },
           ],
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),

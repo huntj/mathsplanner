@@ -64,7 +64,7 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G20.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -181,7 +181,7 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G20.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -298,7 +298,7 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G20.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -355,13 +355,67 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "C",
+            "right": true,
+            "to": "A",
+            "vertex": "B",
+          },
+          {
+            "from": "B",
+            "label": "\\theta",
+            "to": "C",
+            "vertex": "A",
+          },
+        ],
+        "description": "A right-angled triangle with some sides and an angle labelled.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            12.84523257866513,
+            0,
+          ],
+          "C": [
+            12.84523257866513,
+            14,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "B",
+            "label": "14\\text{ m}",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "label": "19\\text{ m}",
+            "to": "A",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G20.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -398,7 +452,7 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the angle it makes with the ground, to 1 decimal place.",
+            "v": "Find the angle θ it makes with the ground, to 1 decimal place.",
           },
         ],
       },
@@ -413,6 +467,10 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
       {
         "t": "text",
         "v": "A ramp is 19 m long and rises 14 m.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -478,7 +536,7 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G20.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -595,7 +653,7 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G20.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -658,7 +716,7 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G20.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -783,7 +841,7 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G20.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -899,7 +957,7 @@ exports[`GF-G20.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G20.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

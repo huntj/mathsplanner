@@ -44,7 +44,7 @@ export const fitsAtSmallest = (width: number, space: number) => width * SMALLEST
 export function fitMaths(root: HTMLElement): void {
   // Groups first: maths inside a group shrinks with it.
   const all = [...root.querySelectorAll<HTMLElement>(".ul-nowrap, .katex")].filter(
-    (el) => !(el.classList.contains("katex") && el.closest(".ul-nowrap, .katex-display")),
+    (el) => !(el.classList.contains("katex") && el.parentElement?.closest(".ul-nowrap")),
   );
   for (const el of all) {
     el.style.fontSize = "";
@@ -53,17 +53,20 @@ export function fitMaths(root: HTMLElement): void {
   for (const el of all) {
     const box = boxOf(el);
     if (!box) continue;
-    const rect = el.getBoundingClientRect();
+    // Displayed maths, such as a table, is a block as wide as its box: measure what is in it.
+    // It cannot break, so it only shrinks, and scrolls if it is still too wide.
+    const displayed = el.parentElement?.classList.contains("katex-display") ?? false;
+    const width = displayed ? el.scrollWidth : el.getBoundingClientRect().width;
     // Never wider than the screen, whatever its box: a box can grow to fit what is in it.
     const boxLeft = Math.max(0, box.getBoundingClientRect().left);
     const screen = document.documentElement.clientWidth - boxLeft - 16;
     const space = Math.min(room(box), screen);
-    if (!fitsAtSmallest(rect.width, space)) {
+    if (!displayed && !fitsAtSmallest(width, space)) {
       el.style.fontSize = `${LONG}em`;
       el.classList.add("fit-break");
       continue;
     }
-    const scale = scaleToFit(rect.width, space);
+    const scale = scaleToFit(width, space);
     if (scale < 1) el.style.fontSize = `${scale}em`;
   }
 }

@@ -22,7 +22,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "GF-G20.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.PYTHAG.NO-SQUARE", "GEO.PYTHAG.ADD-FOR-SHORT"],
 
@@ -86,12 +86,16 @@ export default defineGenerator<Params>({
             {
               question: [
                 `A ladder ${p.c} m long leans against a wall. Its foot is ${p.a} m from the wall.`,
+                A.figure(
+                  legsTriangle(p.a, b, {
+                    ab: `${p.a}\\text{ m}`,
+                    bc: "h",
+                    ca: `${p.c}\\text{ m}`,
+                  }),
+                ),
               ],
-              ask: "How high up the wall does it reach, in m, to 1 decimal place?",
-              plain: {
-                question: [`Right-angled triangle: hypotenuse ${p.c} m, one side ${p.a} m.`],
-                ask: "Other side, to 1 d.p.?",
-              },
+              ask: "How high up the wall does it reach, h, in m, to 1 decimal place?",
+              plain: { question: [A.keepDiagram(0)], ask: "Find h, to 1 d.p." },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

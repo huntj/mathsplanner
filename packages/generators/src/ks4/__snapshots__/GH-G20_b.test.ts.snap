@@ -105,7 +105,7 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GH-G20.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -267,7 +267,7 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GH-G20.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -429,7 +429,7 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GH-G20.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -490,13 +490,124 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "label": "\\theta",
+            "to": "C",
+            "vertex": "A",
+          },
+        ],
+        "description": "A cuboid 8 cm long, 7 cm deep and 6 cm high.",
+        "pointLabels": [
+          "A",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            8,
+            0,
+          ],
+          "C": [
+            8,
+            6,
+          ],
+          "D": [
+            0,
+            6,
+          ],
+          "E": [
+            2.831559480312316,
+            2.057248383023656,
+          ],
+          "F": [
+            10.831559480312317,
+            2.057248383023656,
+          ],
+          "G": [
+            10.831559480312317,
+            8.057248383023655,
+          ],
+          "H": [
+            2.831559480312316,
+            8.057248383023655,
+          ],
+        },
+        "segments": [
+          {
+            "from": "A",
+            "label": "8\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "to": "D",
+          },
+          {
+            "from": "D",
+            "label": "6\\text{ cm}",
+            "to": "A",
+          },
+          {
+            "from": "B",
+            "label": "7\\text{ cm}",
+            "to": "F",
+          },
+          {
+            "from": "F",
+            "to": "G",
+          },
+          {
+            "from": "G",
+            "to": "H",
+          },
+          {
+            "from": "C",
+            "to": "G",
+          },
+          {
+            "from": "D",
+            "to": "H",
+          },
+          {
+            "dashed": true,
+            "from": "A",
+            "to": "E",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "F",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "H",
+          },
+          {
+            "from": "A",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GH-G20.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -533,7 +644,7 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the angle this diagonal makes with the bottom edge of the face, to 1 decimal place.",
+            "v": "Find the angle θ, to 1 decimal place.",
           },
         ],
       },
@@ -547,19 +658,134 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A cuboid is 8 cm long, 7 cm deep and 6 cm high. A diagonal is drawn across its 8 cm by 6 cm front face.",
+        "v": "A diagonal AC is drawn across the front of the cuboid.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "label": "\\theta",
+            "to": "C",
+            "vertex": "A",
+          },
+        ],
+        "description": "A cuboid 5 cm long, 4 cm deep and 6 cm high.",
+        "pointLabels": [
+          "A",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            5,
+            0,
+          ],
+          "C": [
+            5,
+            6,
+          ],
+          "D": [
+            0,
+            6,
+          ],
+          "E": [
+            1.618033988749895,
+            1.1755705045849463,
+          ],
+          "F": [
+            6.618033988749895,
+            1.1755705045849463,
+          ],
+          "G": [
+            6.618033988749895,
+            7.175570504584947,
+          ],
+          "H": [
+            1.618033988749895,
+            7.175570504584947,
+          ],
+        },
+        "segments": [
+          {
+            "from": "A",
+            "label": "5\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "to": "D",
+          },
+          {
+            "from": "D",
+            "label": "6\\text{ cm}",
+            "to": "A",
+          },
+          {
+            "from": "B",
+            "label": "4\\text{ cm}",
+            "to": "F",
+          },
+          {
+            "from": "F",
+            "to": "G",
+          },
+          {
+            "from": "G",
+            "to": "H",
+          },
+          {
+            "from": "C",
+            "to": "G",
+          },
+          {
+            "from": "D",
+            "to": "H",
+          },
+          {
+            "dashed": true,
+            "from": "A",
+            "to": "E",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "F",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "H",
+          },
+          {
+            "from": "A",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "GH-G20.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -596,7 +822,7 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the angle this diagonal makes with the bottom edge of the face, to 1 decimal place.",
+            "v": "Find the angle θ, to 1 decimal place.",
           },
         ],
       },
@@ -610,19 +836,134 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A cuboid is 5 cm long, 4 cm deep and 6 cm high. A diagonal is drawn across its 5 cm by 6 cm front face.",
+        "v": "A diagonal AC is drawn across the front of the cuboid.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "label": "\\theta",
+            "to": "C",
+            "vertex": "A",
+          },
+        ],
+        "description": "A cuboid 12 cm long, 8 cm deep and 3 cm high.",
+        "pointLabels": [
+          "A",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            12,
+            0,
+          ],
+          "C": [
+            12,
+            3,
+          ],
+          "D": [
+            0,
+            3,
+          ],
+          "E": [
+            3.23606797749979,
+            2.3511410091698925,
+          ],
+          "F": [
+            15.23606797749979,
+            2.3511410091698925,
+          ],
+          "G": [
+            15.23606797749979,
+            5.3511410091698925,
+          ],
+          "H": [
+            3.23606797749979,
+            5.3511410091698925,
+          ],
+        },
+        "segments": [
+          {
+            "from": "A",
+            "label": "12\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "to": "D",
+          },
+          {
+            "from": "D",
+            "label": "3\\text{ cm}",
+            "to": "A",
+          },
+          {
+            "from": "B",
+            "label": "8\\text{ cm}",
+            "to": "F",
+          },
+          {
+            "from": "F",
+            "to": "G",
+          },
+          {
+            "from": "G",
+            "to": "H",
+          },
+          {
+            "from": "C",
+            "to": "G",
+          },
+          {
+            "from": "D",
+            "to": "H",
+          },
+          {
+            "dashed": true,
+            "from": "A",
+            "to": "E",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "F",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "H",
+          },
+          {
+            "from": "A",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GH-G20.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -659,7 +1000,7 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the angle this diagonal makes with the bottom edge of the face, to 1 decimal place.",
+            "v": "Find the angle θ, to 1 decimal place.",
           },
         ],
       },
@@ -673,7 +1014,11 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A cuboid is 12 cm long, 8 cm deep and 3 cm high. A diagonal is drawn across its 12 cm by 3 cm front face.",
+        "v": "A diagonal AC is drawn across the front of the cuboid.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -685,7 +1030,7 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GH-G20.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -793,7 +1138,7 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GH-G20.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -910,7 +1255,7 @@ exports[`GH-G20.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GH-G20.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

@@ -7,6 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { chosenText } from "../shared/counting.ts";
+import { triangleFromSides } from "../shared/geo.ts";
 import { orClaims } from "../shared/variety.ts";
 
 const NAMES = [
@@ -23,7 +24,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y8-GEO-02.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.TRIANGLE.SIDE-LABELS"],
 
@@ -32,7 +33,7 @@ export default defineGenerator<Params>({
   },
 
   build(p, depth, rng): QuestionDraft {
-    const [a, b, c] = NAMES[p.n] ?? ["A", "B", "C"];
+    const [a = "A", b = "B", c = "C"] = NAMES[p.n] ?? [];
     const pts = [a, b, c] as string[];
     const at = pts[p.v] ?? "A";
     const others = pts.filter((x) => x !== at);
@@ -45,6 +46,7 @@ export default defineGenerator<Params>({
             `In triangle ${a}${b}${c}, which side is labelled `,
             A.math(at.toLowerCase()),
             "?",
+            A.figure(triangleFromSides(6, 5, 4.5, { names: { A: a, B: b, C: c } })),
           ],
           correct: A.math(opposite),
           distractors: others.map((o) => ({
@@ -64,6 +66,7 @@ export default defineGenerator<Params>({
             `In triangle ${a}${b}${c}, which angle is opposite the side `,
             A.math(opposite),
             "?",
+            A.figure(triangleFromSides(6, 5, 4.5, { names: { A: a, B: b, C: c } })),
           ],
           correct: A.math(`\\angle ${at}`),
           distractors: others.map((o) => ({
