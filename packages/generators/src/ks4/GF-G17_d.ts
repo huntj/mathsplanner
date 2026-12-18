@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { cone, squarePyramid } from "../shared/solids.ts";
 import { orClaims } from "../shared/variety.ts";
 
 const TRIPLES: [number, number, number][] = [
@@ -29,7 +30,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "GF-G17.d",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.VOLUME.FORMULA", "MEA.AREA.SLANT"],
 
@@ -43,15 +44,19 @@ export default defineGenerator<Params>({
         const v = (p.b * p.b * p.h) / 3;
         return A.standard({
           question: [
-            `A square-based pyramid has base ${p.b} cm by ${p.b} cm and perpendicular height ${p.h} cm. Volume of a pyramid = `,
+            "The pyramid has a square base. Volume of a pyramid = ",
             A.math("\\frac{1}{3} \\times \\text{base area} \\times \\text{height}"),
             ".",
+            A.figure(
+              squarePyramid(p.b, p.h, { base: `${p.b}\\text{ cm}`, h: `${p.h}\\text{ cm}` }),
+            ),
           ],
           ask: "Find its volume, in cm³.",
           plain: {
             question: [
-              `Square-based pyramid: base ${p.b} × ${p.b} cm, height ${p.h} cm. `,
+              "Square base. ",
               A.math("V = \\frac{1}{3} \\times \\text{base area} \\times \\text{height}"),
+              A.keepDiagram(0),
             ],
             ask: "Volume?",
           },
@@ -79,37 +84,27 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A cone has base radius ${r} cm and perpendicular height ${h} cm. Curved surface area of a cone = `,
+                "Curved surface area of a cone = ",
                 A.math("\\pi r l"),
                 ", where l is the slant height.",
+                A.figure(cone(r, h, { r: `${r}\\text{ cm}`, h: `${h}\\text{ cm}`, l: "l" })),
               ],
               ask: "Find the curved surface area, in cm², to 1 decimal place.",
               plain: {
-                question: [
-                  "Cone: ",
-                  A.math(`r = ${r},\\ h = ${h}`),
-                  " cm. Curved surface area ",
-                  A.math("= \\pi r l"),
-                  ".",
-                ],
+                question: ["Curved surface area ", A.math("= \\pi r l"), ".", A.keepDiagram(0)],
                 ask: "Find it, to 1 d.p.",
               },
             },
             {
               question: [
-                `A party hat is a cone with radius ${r} cm and height ${h} cm. Curved surface area = `,
+                "A party hat is a cone. Curved surface area = ",
                 A.math("\\pi r l"),
-                ".",
+                ", where l is the slant height.",
+                A.figure(cone(r, h, { r: `${r}\\text{ cm}`, h: `${h}\\text{ cm}`, l: "l" })),
               ],
               ask: "How much card is needed for the curved surface, in cm², to 1 decimal place?",
               plain: {
-                question: [
-                  "Cone: ",
-                  A.math(`r = ${r},\\ h = ${h}`),
-                  " cm. Curved surface area ",
-                  A.math("= \\pi r l"),
-                  ".",
-                ],
+                question: ["Curved surface area ", A.math("= \\pi r l"), ".", A.keepDiagram(0)],
                 ask: "Find it, to 1 d.p.",
               },
             },

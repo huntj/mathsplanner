@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { cuboid, relabel } from "../shared/mea.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -19,7 +20,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y7-GEO-02.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MD.SQUARE.DOUBLES", "MEA.VOLUME.ADDS", "MEA.SURFACE.VOLUME"],
 
@@ -34,7 +35,7 @@ export default defineGenerator<Params>({
       case 1: {
         const v = p.e ** 3;
         return A.standard({
-          question: [`A cube has edges ${p.e} cm long.`],
+          question: ["The diagram shows a cube.", A.figure(cuboid(p.e, p.e, p.e))],
           ask: "Find its volume, in cm³.",
           answer: A.number(v),
           wrong: wrongs(v, [
@@ -61,21 +62,23 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A cuboid has volume ${vol} cm³. It is ${p.l} cm long and ${p.w} cm wide.`,
+                `The cuboid has volume ${vol} cm³.`,
+                A.figure(relabel(cuboid(p.l, p.w, p.h), { "D-A": "h" })),
               ],
-              ask: "How high is it, in cm?",
+              ask: "How high is it, h, in cm?",
             },
             {
               question: [
-                `A fish tank holds ${vol} cm³ of water when full. Its base is ${p.l} cm by ${p.w} cm.`,
+                `A fish tank holds ${vol} cm³ of water when full.`,
+                A.figure(relabel(cuboid(p.l, p.w, p.h), { "D-A": "h" })),
               ],
-              ask: "How deep is the water, in cm?",
+              ask: "How deep is the water, h, in cm?",
             },
           ],
           answer: A.number(p.h),
           plain: {
-            question: [`Cuboid: volume ${vol} cm³, length ${p.l} cm, width ${p.w} cm.`],
-            ask: "Find its height.",
+            question: [`Volume ${vol} cm³.`, A.keepDiagram(0)],
+            ask: "Find h.",
           },
           wrong: wrongs(p.h, [
             {

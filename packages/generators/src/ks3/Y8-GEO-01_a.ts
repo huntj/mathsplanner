@@ -7,6 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
+import { circleMarked } from "../shared/circles.ts";
 import { numberAnswer } from "../shared/counting.ts";
 import { orClaims } from "../shared/variety.ts";
 
@@ -19,7 +20,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "Y8-GEO-01.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.CIRCLE.RADIUS-DIAMETER", "MEA.CIRCLE.FORMULA"],
 
@@ -32,9 +33,9 @@ export default defineGenerator<Params>({
       case 1: {
         const v = r1(2 * Math.PI * p.r);
         return A.standard({
-          question: [`A circle has radius ${p.r} cm.`],
-          ask: "Find its circumference, in cm, to 1 decimal place.",
-          plain: { question: [`Radius ${p.r} cm.`], ask: "Circumference, to 1 d.p.?" },
+          question: [A.figure(circleMarked(`${p.r}\\text{ cm}`, "radius"))],
+          ask: "Find the circumference of the circle, in cm, to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Circumference, to 1 d.p.?" },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -57,14 +58,26 @@ export default defineGenerator<Params>({
           rng,
           forms: [
             {
-              question: [`A circle has a circumference of ${p.c} cm.`],
-              ask: "Find its diameter, in cm, to 1 decimal place.",
-              plain: { question: [`Circumference ${p.c} cm.`], ask: "Diameter, to 1 d.p.?" },
+              question: [
+                `The circle has a circumference of ${p.c} cm.`,
+                A.figure(circleMarked("d", "diameter")),
+              ],
+              ask: "Find its diameter d, in cm, to 1 decimal place.",
+              plain: {
+                question: [`Circumference ${p.c} cm.`, A.keepDiagram(0)],
+                ask: "d, to 1 d.p.?",
+              },
             },
             {
-              question: [`A tree trunk is ${p.c} cm round.`],
-              ask: "How wide is it (its diameter), in cm, to 1 decimal place?",
-              plain: { question: [`Circumference ${p.c} cm.`], ask: "Diameter, to 1 d.p.?" },
+              question: [
+                `A tree trunk is ${p.c} cm round.`,
+                A.figure(circleMarked("d", "diameter")),
+              ],
+              ask: "How wide is it, d, in cm, to 1 decimal place?",
+              plain: {
+                question: [`Circumference ${p.c} cm.`, A.keepDiagram(0)],
+                ask: "d, to 1 d.p.?",
+              },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

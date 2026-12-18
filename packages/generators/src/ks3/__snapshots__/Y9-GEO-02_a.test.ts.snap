@@ -6,228 +6,58 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
     "archetype": "standard",
     "diagrams": [
       {
-        "description": "A cuboid 8 cm long, 5 cm deep and 6 cm high.",
+        "description": "A cuboid 3 cm long, 7 cm deep and 8 cm high.",
         "points": {
           "A": [
             0,
             0,
           ],
           "B": [
-            8,
+            3,
             0,
           ],
           "C": [
+            3,
             8,
-            6,
           ],
           "D": [
             0,
-            6,
+            8,
           ],
           "E": [
-            2.0225424859373686,
-            1.469463130731183,
+            2.831559480312316,
+            2.057248383023656,
           ],
           "F": [
-            10.022542485937368,
-            1.469463130731183,
+            5.8315594803123165,
+            2.057248383023656,
           ],
           "G": [
-            10.022542485937368,
-            7.469463130731183,
+            5.8315594803123165,
+            10.057248383023655,
           ],
           "H": [
-            2.0225424859373686,
-            7.469463130731183,
+            2.831559480312316,
+            10.057248383023655,
           ],
         },
         "segments": [
           {
             "from": "A",
+            "label": "3\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "to": "D",
+          },
+          {
+            "from": "D",
             "label": "8\\text{ cm}",
-            "to": "B",
-          },
-          {
-            "from": "B",
-            "to": "C",
-          },
-          {
-            "from": "C",
-            "to": "D",
-          },
-          {
-            "from": "D",
-            "label": "6\\text{ cm}",
-            "to": "A",
-          },
-          {
-            "from": "B",
-            "label": "5\\text{ cm}",
-            "to": "F",
-          },
-          {
-            "from": "F",
-            "to": "G",
-          },
-          {
-            "from": "G",
-            "to": "H",
-          },
-          {
-            "from": "C",
-            "to": "G",
-          },
-          {
-            "from": "D",
-            "to": "H",
-          },
-          {
-            "dashed": true,
-            "from": "A",
-            "to": "E",
-          },
-          {
-            "dashed": true,
-            "from": "E",
-            "to": "F",
-          },
-          {
-            "dashed": true,
-            "from": "E",
-            "to": "H",
-          },
-        ],
-        "type": "geometry",
-      },
-    ],
-    "key": {
-      "depth": 1,
-      "numbers": "friendly",
-      "seed": 1,
-      "statementId": "Y9-GEO-02.a",
-      "version": "1.1.0",
-    },
-    "meta": {
-      "calculator": false,
-      "marks": 1,
-      "minutes": 1,
-      "tags": [],
-    },
-    "parts": [
-      {
-        "answer": {
-          "accuracy": {
-            "exact": true,
-          },
-          "type": "number",
-          "value": 236,
-        },
-        "marks": 1,
-        "misconceptions": [
-          {
-            "answer": {
-              "type": "number",
-              "value": 118,
-            },
-            "code": "MEA.SURFACE.MISSING-FACES",
-            "feedback": [
-              {
-                "t": "text",
-                "v": "A cuboid has six faces: each one you can see has a matching face behind it.",
-              },
-            ],
-          },
-          {
-            "answer": {
-              "type": "number",
-              "value": 240,
-            },
-            "code": "MEA.SURFACE.VOLUME",
-            "feedback": [
-              {
-                "t": "text",
-                "v": "That is the volume. Surface area adds the areas of the faces.",
-              },
-            ],
-          },
-        ],
-        "prompt": [
-          {
-            "t": "text",
-            "v": "Find the total surface area of the cuboid, in cm².",
-          },
-        ],
-      },
-    ],
-    "solution": [
-      {
-        "math": "2(8 \\times 5 + 8 \\times 6 + 5 \\times 6) = 236",
-        "say": [],
-      },
-    ],
-    "stem": [
-      {
-        "i": 0,
-        "t": "diagram",
-      },
-    ],
-  },
-  {
-    "archetype": "standard",
-    "diagrams": [
-      {
-        "description": "A cuboid 9 cm long, 7 cm deep and 5 cm high.",
-        "points": {
-          "A": [
-            0,
-            0,
-          ],
-          "B": [
-            9,
-            0,
-          ],
-          "C": [
-            9,
-            5,
-          ],
-          "D": [
-            0,
-            5,
-          ],
-          "E": [
-            2.831559480312316,
-            2.057248383023656,
-          ],
-          "F": [
-            11.831559480312317,
-            2.057248383023656,
-          ],
-          "G": [
-            11.831559480312317,
-            7.057248383023656,
-          ],
-          "H": [
-            2.831559480312316,
-            7.057248383023656,
-          ],
-        },
-        "segments": [
-          {
-            "from": "A",
-            "label": "9\\text{ cm}",
-            "to": "B",
-          },
-          {
-            "from": "B",
-            "to": "C",
-          },
-          {
-            "from": "C",
-            "to": "D",
-          },
-          {
-            "from": "D",
-            "label": "5\\text{ cm}",
             "to": "A",
           },
           {
@@ -272,10 +102,10 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
     ],
     "key": {
       "depth": 1,
-      "numbers": "standard",
+      "numbers": "friendly",
       "seed": 1,
       "statementId": "Y9-GEO-02.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -290,14 +120,14 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
             "exact": true,
           },
           "type": "number",
-          "value": 286,
+          "value": 202,
         },
         "marks": 1,
         "misconceptions": [
           {
             "answer": {
               "type": "number",
-              "value": 143,
+              "value": 101,
             },
             "code": "MEA.SURFACE.MISSING-FACES",
             "feedback": [
@@ -310,7 +140,7 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
           {
             "answer": {
               "type": "number",
-              "value": 315,
+              "value": 168,
             },
             "code": "MEA.SURFACE.VOLUME",
             "feedback": [
@@ -331,7 +161,7 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
     ],
     "solution": [
       {
-        "math": "2(9 \\times 7 + 9 \\times 5 + 7 \\times 5) = 286",
+        "math": "2(3 \\times 7 + 3 \\times 8 + 7 \\times 8) = 202",
         "say": [],
       },
     ],
@@ -346,18 +176,18 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
     "archetype": "standard",
     "diagrams": [
       {
-        "description": "A cuboid 10 cm long, 4 cm deep and 6 cm high.",
+        "description": "A cuboid 7 cm long, 4 cm deep and 6 cm high.",
         "points": {
           "A": [
             0,
             0,
           ],
           "B": [
-            10,
+            7,
             0,
           ],
           "C": [
-            10,
+            7,
             6,
           ],
           "D": [
@@ -369,11 +199,11 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
             1.1755705045849463,
           ],
           "F": [
-            11.618033988749895,
+            8.618033988749895,
             1.1755705045849463,
           ],
           "G": [
-            11.618033988749895,
+            8.618033988749895,
             7.175570504584947,
           ],
           "H": [
@@ -384,7 +214,7 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
         "segments": [
           {
             "from": "A",
-            "label": "10\\text{ cm}",
+            "label": "7\\text{ cm}",
             "to": "B",
           },
           {
@@ -442,10 +272,10 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
     ],
     "key": {
       "depth": 1,
-      "numbers": "stretch",
+      "numbers": "standard",
       "seed": 1,
       "statementId": "Y9-GEO-02.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -460,14 +290,14 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
             "exact": true,
           },
           "type": "number",
-          "value": 248,
+          "value": 188,
         },
         "marks": 1,
         "misconceptions": [
           {
             "answer": {
               "type": "number",
-              "value": 124,
+              "value": 94,
             },
             "code": "MEA.SURFACE.MISSING-FACES",
             "feedback": [
@@ -480,7 +310,7 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
           {
             "answer": {
               "type": "number",
-              "value": 240,
+              "value": 168,
             },
             "code": "MEA.SURFACE.VOLUME",
             "feedback": [
@@ -501,7 +331,177 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
     ],
     "solution": [
       {
-        "math": "2(10 \\times 4 + 10 \\times 6 + 4 \\times 6) = 248",
+        "math": "2(7 \\times 4 + 7 \\times 6 + 4 \\times 6) = 188",
+        "say": [],
+      },
+    ],
+    "stem": [
+      {
+        "i": 0,
+        "t": "diagram",
+      },
+    ],
+  },
+  {
+    "archetype": "standard",
+    "diagrams": [
+      {
+        "description": "A cuboid 7 cm long, 6 cm deep and 3 cm high.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            7,
+            0,
+          ],
+          "C": [
+            7,
+            3,
+          ],
+          "D": [
+            0,
+            3,
+          ],
+          "E": [
+            2.4270509831248424,
+            1.7633557568774194,
+          ],
+          "F": [
+            9.427050983124843,
+            1.7633557568774194,
+          ],
+          "G": [
+            9.427050983124843,
+            4.763355756877419,
+          ],
+          "H": [
+            2.4270509831248424,
+            4.763355756877419,
+          ],
+        },
+        "segments": [
+          {
+            "from": "A",
+            "label": "7\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "to": "D",
+          },
+          {
+            "from": "D",
+            "label": "3\\text{ cm}",
+            "to": "A",
+          },
+          {
+            "from": "B",
+            "label": "6\\text{ cm}",
+            "to": "F",
+          },
+          {
+            "from": "F",
+            "to": "G",
+          },
+          {
+            "from": "G",
+            "to": "H",
+          },
+          {
+            "from": "C",
+            "to": "G",
+          },
+          {
+            "from": "D",
+            "to": "H",
+          },
+          {
+            "dashed": true,
+            "from": "A",
+            "to": "E",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "F",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "H",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
+    "key": {
+      "depth": 1,
+      "numbers": "stretch",
+      "seed": 1,
+      "statementId": "Y9-GEO-02.a",
+      "version": "1.2.0",
+    },
+    "meta": {
+      "calculator": false,
+      "marks": 1,
+      "minutes": 1,
+      "tags": [],
+    },
+    "parts": [
+      {
+        "answer": {
+          "accuracy": {
+            "exact": true,
+          },
+          "type": "number",
+          "value": 162,
+        },
+        "marks": 1,
+        "misconceptions": [
+          {
+            "answer": {
+              "type": "number",
+              "value": 81,
+            },
+            "code": "MEA.SURFACE.MISSING-FACES",
+            "feedback": [
+              {
+                "t": "text",
+                "v": "A cuboid has six faces: each one you can see has a matching face behind it.",
+              },
+            ],
+          },
+          {
+            "answer": {
+              "type": "number",
+              "value": 126,
+            },
+            "code": "MEA.SURFACE.VOLUME",
+            "feedback": [
+              {
+                "t": "text",
+                "v": "That is the volume. Surface area adds the areas of the faces.",
+              },
+            ],
+          },
+        ],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "Find the total surface area of the cuboid, in cm².",
+          },
+        ],
+      },
+    ],
+    "solution": [
+      {
+        "math": "2(7 \\times 6 + 7 \\times 3 + 6 \\times 3) = 162",
         "say": [],
       },
     ],
@@ -514,13 +514,397 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "F1",
+            "right": true,
+            "to": "F2",
+            "vertex": "F0",
+          },
+        ],
+        "description": "A triangular prism whose cross-section is a right-angled triangle.",
+        "points": {
+          "B0": [
+            8.191520442889917,
+            5.7357643635104605,
+          ],
+          "B1": [
+            14.191520442889917,
+            5.7357643635104605,
+          ],
+          "B2": [
+            8.191520442889917,
+            13.73576436351046,
+          ],
+          "F0": [
+            0,
+            0,
+          ],
+          "F1": [
+            6,
+            0,
+          ],
+          "F2": [
+            0,
+            8,
+          ],
+        },
+        "segments": [
+          {
+            "from": "F0",
+            "label": "6\\text{ cm}",
+            "to": "F1",
+          },
+          {
+            "from": "F1",
+            "label": "10\\text{ cm}",
+            "to": "F2",
+          },
+          {
+            "from": "F2",
+            "label": "8\\text{ cm}",
+            "to": "F0",
+          },
+          {
+            "from": "F1",
+            "label": "20\\text{ cm}",
+            "to": "B1",
+          },
+          {
+            "from": "F2",
+            "to": "B2",
+          },
+          {
+            "from": "B1",
+            "to": "B2",
+          },
+          {
+            "dashed": true,
+            "from": "F0",
+            "to": "B0",
+          },
+          {
+            "dashed": true,
+            "from": "B0",
+            "to": "B1",
+          },
+          {
+            "dashed": true,
+            "from": "B0",
+            "to": "B2",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y9-GEO-02.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
+    },
+    "meta": {
+      "calculator": false,
+      "marks": 1,
+      "minutes": 1,
+      "tags": [],
+    },
+    "parts": [
+      {
+        "answer": {
+          "accuracy": {
+            "exact": true,
+          },
+          "type": "number",
+          "value": 528,
+        },
+        "marks": 1,
+        "misconceptions": [
+          {
+            "answer": {
+              "type": "number",
+              "value": 480,
+            },
+            "code": "MEA.SURFACE.MISSING-FACES",
+            "feedback": [
+              {
+                "t": "text",
+                "v": "Include the two triangular ends: 2 × ½ × 6 × 8 = 48 cm².",
+              },
+            ],
+          },
+        ],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "Find its total surface area, in cm².",
+          },
+        ],
+      },
+    ],
+    "solution": [
+      {
+        "math": "2 \\times \\tfrac{1}{2} \\times 6 \\times 8 + (6 + 8 + 10) \\times 20 = 528",
+        "say": [],
+      },
+    ],
+    "stem": [
+      {
+        "t": "text",
+        "v": "The diagram shows a triangular prism.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
+    ],
+  },
+  {
+    "archetype": "varied-form",
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "F1",
+            "right": true,
+            "to": "F2",
+            "vertex": "F0",
+          },
+        ],
+        "description": "A triangular prism whose cross-section is a right-angled triangle.",
+        "points": {
+          "B0": [
+            6.96279237645643,
+            4.875399708983892,
+          ],
+          "B1": [
+            12.96279237645643,
+            4.875399708983892,
+          ],
+          "B2": [
+            6.96279237645643,
+            12.875399708983892,
+          ],
+          "F0": [
+            0,
+            0,
+          ],
+          "F1": [
+            6,
+            0,
+          ],
+          "F2": [
+            0,
+            8,
+          ],
+        },
+        "segments": [
+          {
+            "from": "F0",
+            "label": "6\\text{ cm}",
+            "to": "F1",
+          },
+          {
+            "from": "F1",
+            "label": "10\\text{ cm}",
+            "to": "F2",
+          },
+          {
+            "from": "F2",
+            "label": "8\\text{ cm}",
+            "to": "F0",
+          },
+          {
+            "from": "F1",
+            "label": "17\\text{ cm}",
+            "to": "B1",
+          },
+          {
+            "from": "F2",
+            "to": "B2",
+          },
+          {
+            "from": "B1",
+            "to": "B2",
+          },
+          {
+            "dashed": true,
+            "from": "F0",
+            "to": "B0",
+          },
+          {
+            "dashed": true,
+            "from": "B0",
+            "to": "B1",
+          },
+          {
+            "dashed": true,
+            "from": "B0",
+            "to": "B2",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
+    "key": {
+      "depth": 2,
+      "numbers": "standard",
+      "seed": 1,
+      "statementId": "Y9-GEO-02.a",
+      "version": "1.2.0",
+    },
+    "meta": {
+      "calculator": false,
+      "marks": 1,
+      "minutes": 1,
+      "tags": [],
+    },
+    "parts": [
+      {
+        "answer": {
+          "accuracy": {
+            "exact": true,
+          },
+          "type": "number",
+          "value": 456,
+        },
+        "marks": 1,
+        "misconceptions": [
+          {
+            "answer": {
+              "type": "number",
+              "value": 408,
+            },
+            "code": "MEA.SURFACE.MISSING-FACES",
+            "feedback": [
+              {
+                "t": "text",
+                "v": "Include the two triangular ends: 2 × ½ × 6 × 8 = 48 cm².",
+              },
+            ],
+          },
+        ],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "Find its total surface area, in cm².",
+          },
+        ],
+      },
+    ],
+    "solution": [
+      {
+        "math": "2 \\times \\tfrac{1}{2} \\times 6 \\times 8 + (6 + 8 + 10) \\times 17 = 456",
+        "say": [],
+      },
+    ],
+    "stem": [
+      {
+        "t": "text",
+        "v": "The diagram shows a triangular prism.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
+    ],
+  },
+  {
+    "archetype": "varied-form",
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "F1",
+            "right": true,
+            "to": "F2",
+            "vertex": "F0",
+          },
+        ],
+        "description": "A triangular prism whose cross-section is a right-angled triangle.",
+        "points": {
+          "B0": [
+            7.781944420745422,
+            5.448976145334937,
+          ],
+          "B1": [
+            10.781944420745422,
+            5.448976145334937,
+          ],
+          "B2": [
+            7.781944420745422,
+            9.448976145334937,
+          ],
+          "F0": [
+            0,
+            0,
+          ],
+          "F1": [
+            3,
+            0,
+          ],
+          "F2": [
+            0,
+            4,
+          ],
+        },
+        "segments": [
+          {
+            "from": "F0",
+            "label": "3\\text{ cm}",
+            "to": "F1",
+          },
+          {
+            "from": "F1",
+            "label": "5\\text{ cm}",
+            "to": "F2",
+          },
+          {
+            "from": "F2",
+            "label": "4\\text{ cm}",
+            "to": "F0",
+          },
+          {
+            "from": "F1",
+            "label": "19\\text{ cm}",
+            "to": "B1",
+          },
+          {
+            "from": "F2",
+            "to": "B2",
+          },
+          {
+            "from": "B1",
+            "to": "B2",
+          },
+          {
+            "dashed": true,
+            "from": "F0",
+            "to": "B0",
+          },
+          {
+            "dashed": true,
+            "from": "B0",
+            "to": "B1",
+          },
+          {
+            "dashed": true,
+            "from": "B0",
+            "to": "B2",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
+    "key": {
+      "depth": 2,
+      "numbers": "stretch",
+      "seed": 1,
+      "statementId": "Y9-GEO-02.a",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -542,13 +926,13 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
           {
             "answer": {
               "type": "number",
-              "value": 180,
+              "value": 228,
             },
             "code": "MEA.SURFACE.MISSING-FACES",
             "feedback": [
               {
                 "t": "text",
-                "v": "Include the two triangular ends: 2 × ½ × 5 × 12 = 60 cm².",
+                "v": "Include the two triangular ends: 2 × ½ × 3 × 4 = 12 cm².",
               },
             ],
           },
@@ -563,370 +947,18 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
     ],
     "solution": [
       {
-        "math": "2 \\times \\tfrac{1}{2} \\times 5 \\times 12 + (5 + 12 + 13) \\times 6 = 240",
+        "math": "2 \\times \\tfrac{1}{2} \\times 3 \\times 4 + (3 + 4 + 5) \\times 19 = 240",
         "say": [],
       },
     ],
     "stem": [
       {
         "t": "text",
-        "v": "A triangular prism is 6 cm long. Its ends are right-angled triangles with sides 5 cm, 12 cm and 13 cm.",
+        "v": "The diagram shows a triangular prism.",
       },
-    ],
-  },
-  {
-    "archetype": "varied-form",
-    "diagrams": [],
-    "key": {
-      "depth": 2,
-      "numbers": "standard",
-      "seed": 1,
-      "statementId": "Y9-GEO-02.a",
-      "version": "1.1.0",
-    },
-    "meta": {
-      "calculator": false,
-      "marks": 1,
-      "minutes": 1,
-      "tags": [],
-    },
-    "parts": [
       {
-        "answer": {
-          "accuracy": {
-            "exact": true,
-          },
-          "type": "number",
-          "value": 330,
-        },
-        "marks": 1,
-        "misconceptions": [
-          {
-            "answer": {
-              "type": "number",
-              "value": 270,
-            },
-            "code": "MEA.SURFACE.MISSING-FACES",
-            "feedback": [
-              {
-                "t": "text",
-                "v": "Include the two triangular ends: 2 × ½ × 5 × 12 = 60 cm².",
-              },
-            ],
-          },
-        ],
-        "prompt": [
-          {
-            "t": "text",
-            "v": "Find its total surface area, in cm².",
-          },
-        ],
-      },
-    ],
-    "solution": [
-      {
-        "math": "2 \\times \\tfrac{1}{2} \\times 5 \\times 12 + (5 + 12 + 13) \\times 9 = 330",
-        "say": [],
-      },
-    ],
-    "stem": [
-      {
-        "t": "text",
-        "v": "A triangular prism is 9 cm long. Its ends are right-angled triangles with sides 5 cm, 12 cm and 13 cm.",
-      },
-    ],
-  },
-  {
-    "archetype": "varied-form",
-    "diagrams": [],
-    "key": {
-      "depth": 2,
-      "numbers": "stretch",
-      "seed": 1,
-      "statementId": "Y9-GEO-02.a",
-      "version": "1.1.0",
-    },
-    "meta": {
-      "calculator": false,
-      "marks": 1,
-      "minutes": 1,
-      "tags": [],
-    },
-    "parts": [
-      {
-        "answer": {
-          "accuracy": {
-            "exact": true,
-          },
-          "type": "number",
-          "value": 330,
-        },
-        "marks": 1,
-        "misconceptions": [
-          {
-            "answer": {
-              "type": "number",
-              "value": 270,
-            },
-            "code": "MEA.SURFACE.MISSING-FACES",
-            "feedback": [
-              {
-                "t": "text",
-                "v": "Include the two triangular ends: 2 × ½ × 5 × 12 = 60 cm².",
-              },
-            ],
-          },
-        ],
-        "prompt": [
-          {
-            "t": "text",
-            "v": "Find its total surface area, in cm².",
-          },
-        ],
-      },
-    ],
-    "solution": [
-      {
-        "math": "2 \\times \\tfrac{1}{2} \\times 5 \\times 12 + (5 + 12 + 13) \\times 9 = 330",
-        "say": [],
-      },
-    ],
-    "stem": [
-      {
-        "t": "text",
-        "v": "A triangular prism is 9 cm long. Its ends are right-angled triangles with sides 5 cm, 12 cm and 13 cm.",
-      },
-    ],
-  },
-  {
-    "archetype": "true-or-false-why",
-    "diagrams": [],
-    "key": {
-      "depth": 4,
-      "numbers": "friendly",
-      "seed": 1,
-      "statementId": "Y9-GEO-02.a",
-      "version": "1.1.0",
-    },
-    "meta": {
-      "calculator": false,
-      "marks": 2,
-      "minutes": 2,
-      "tags": [],
-    },
-    "parts": [
-      {
-        "answer": {
-          "correct": "A",
-          "correctReason": "RA",
-          "options": [
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "True",
-                },
-              ],
-              "id": "A",
-            },
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "False",
-                },
-              ],
-              "id": "B",
-            },
-          ],
-          "reasons": [
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "True. 2(2 × 3 + 2 × 4 + 3 × 4) = 2(6 + 8 + 12) = 52 cm².",
-                },
-              ],
-              "id": "RA",
-            },
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "False. It is 26 cm², adding three faces.",
-                },
-              ],
-              "id": "RB",
-            },
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "False. It is 24 cm³, its volume.",
-                },
-              ],
-              "id": "RC",
-            },
-          ],
-          "type": "choice-with-reason",
-        },
-        "marks": 2,
-        "misconceptions": [
-          {
-            "answer": {
-              "id": "RB",
-              "type": "choice",
-            },
-            "code": "MEA.SURFACE.MISSING-FACES",
-            "feedback": [],
-          },
-          {
-            "answer": {
-              "id": "RC",
-              "type": "choice",
-            },
-            "code": "MEA.SURFACE.VOLUME",
-            "feedback": [],
-          },
-        ],
-        "prompt": [
-          {
-            "t": "text",
-            "v": "Is this true or false?",
-          },
-        ],
-      },
-    ],
-    "solution": [
-      {
-        "say": [
-          {
-            "t": "text",
-            "v": "True. 2(2 × 3 + 2 × 4 + 3 × 4) = 2(6 + 8 + 12) = 52 cm².",
-          },
-        ],
-      },
-    ],
-    "stem": [
-      {
-        "t": "text",
-        "v": "A cuboid is 2 cm by 3 cm by 4 cm. Gil says its surface area is 52 cm².",
-      },
-    ],
-  },
-  {
-    "archetype": "true-or-false-why",
-    "diagrams": [],
-    "key": {
-      "depth": 4,
-      "numbers": "standard",
-      "seed": 1,
-      "statementId": "Y9-GEO-02.a",
-      "version": "1.1.0",
-    },
-    "meta": {
-      "calculator": false,
-      "marks": 2,
-      "minutes": 2,
-      "tags": [],
-    },
-    "parts": [
-      {
-        "answer": {
-          "correct": "A",
-          "correctReason": "RB",
-          "options": [
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "True",
-                },
-              ],
-              "id": "A",
-            },
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "False",
-                },
-              ],
-              "id": "B",
-            },
-          ],
-          "reasons": [
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "False. It is 24 cm³, its volume.",
-                },
-              ],
-              "id": "RA",
-            },
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "True. 2(2 × 3 + 2 × 4 + 3 × 4) = 2(6 + 8 + 12) = 52 cm².",
-                },
-              ],
-              "id": "RB",
-            },
-            {
-              "content": [
-                {
-                  "t": "text",
-                  "v": "False. It is 26 cm², adding three faces.",
-                },
-              ],
-              "id": "RC",
-            },
-          ],
-          "type": "choice-with-reason",
-        },
-        "marks": 2,
-        "misconceptions": [
-          {
-            "answer": {
-              "id": "RA",
-              "type": "choice",
-            },
-            "code": "MEA.SURFACE.VOLUME",
-            "feedback": [],
-          },
-          {
-            "answer": {
-              "id": "RC",
-              "type": "choice",
-            },
-            "code": "MEA.SURFACE.MISSING-FACES",
-            "feedback": [],
-          },
-        ],
-        "prompt": [
-          {
-            "t": "text",
-            "v": "Is this true or false?",
-          },
-        ],
-      },
-    ],
-    "solution": [
-      {
-        "say": [
-          {
-            "t": "text",
-            "v": "True. 2(2 × 3 + 2 × 4 + 3 × 4) = 2(6 + 8 + 12) = 52 cm².",
-          },
-        ],
-      },
-    ],
-    "stem": [
-      {
-        "t": "text",
-        "v": "A cuboid is 2 cm by 3 cm by 4 cm. Gil says its surface area is 52 cm².",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -935,10 +967,10 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
     "diagrams": [],
     "key": {
       "depth": 4,
-      "numbers": "stretch",
+      "numbers": "friendly",
       "seed": 1,
       "statementId": "Y9-GEO-02.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -949,8 +981,8 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "C",
-          "correctReason": "RB",
+          "correct": "B",
+          "correctReason": "RA",
           "options": [
             {
               "content": [
@@ -985,7 +1017,7 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "Sometimes. Only for cubes.",
+                  "v": "Sometimes. A 1 × 1 × 8 cuboid and a 2 × 2 × 2 cube both hold 8 cm³, with surface areas 34 cm² and 24 cm².",
                 },
               ],
               "id": "RA",
@@ -994,7 +1026,124 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
+                  "v": "Always. Volume decides surface area.",
+                },
+              ],
+              "id": "RB",
+            },
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Never. They cannot have the same volume.",
+                },
+              ],
+              "id": "RC",
+            },
+          ],
+          "type": "choice-with-reason",
+        },
+        "marks": 2,
+        "misconceptions": [
+          {
+            "answer": {
+              "id": "RB",
+              "type": "choice",
+            },
+            "code": "MEA.SURFACE.VOLUME",
+            "feedback": [],
+          },
+        ],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "Is this always, sometimes or never true?",
+          },
+        ],
+      },
+    ],
+    "solution": [
+      {
+        "say": [
+          {
+            "t": "text",
+            "v": "Sometimes. A 1 × 1 × 8 cuboid and a 2 × 2 × 2 cube both hold 8 cm³, with surface areas 34 cm² and 24 cm².",
+          },
+        ],
+      },
+    ],
+    "stem": [
+      {
+        "t": "text",
+        "v": "Two prisms with the same volume have the same surface area.",
+      },
+    ],
+  },
+  {
+    "archetype": "always-sometimes-never",
+    "diagrams": [],
+    "key": {
+      "depth": 4,
+      "numbers": "standard",
+      "seed": 1,
+      "statementId": "Y9-GEO-02.a",
+      "version": "1.2.0",
+    },
+    "meta": {
+      "calculator": false,
+      "marks": 2,
+      "minutes": 2,
+      "tags": [],
+    },
+    "parts": [
+      {
+        "answer": {
+          "correct": "C",
+          "correctReason": "RA",
+          "options": [
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Always true",
+                },
+              ],
+              "id": "A",
+            },
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Sometimes true",
+                },
+              ],
+              "id": "B",
+            },
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Never true",
+                },
+              ],
+              "id": "C",
+            },
+          ],
+          "reasons": [
+            {
+              "content": [
+                {
+                  "t": "text",
                   "v": "Never. Each face's area is multiplied by 2 × 2 = 4, so the surface area is multiplied by 4.",
+                },
+              ],
+              "id": "RA",
+            },
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Sometimes. Only for cubes.",
                 },
               ],
               "id": "RB",
@@ -1015,7 +1164,7 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
         "misconceptions": [
           {
             "answer": {
-              "id": "RA",
+              "id": "RB",
               "type": "choice",
             },
             "code": "RAT.SCALE.AREA-LINEAR",
@@ -1052,6 +1201,122 @@ exports[`Y9-GEO-02.a > keeps fixed seeds unchanged 1`] = `
       {
         "t": "text",
         "v": "Doubling every length of a prism doubles its surface area.",
+      },
+    ],
+  },
+  {
+    "archetype": "true-or-false-why",
+    "diagrams": [],
+    "key": {
+      "depth": 4,
+      "numbers": "stretch",
+      "seed": 1,
+      "statementId": "Y9-GEO-02.a",
+      "version": "1.2.0",
+    },
+    "meta": {
+      "calculator": false,
+      "marks": 2,
+      "minutes": 2,
+      "tags": [],
+    },
+    "parts": [
+      {
+        "answer": {
+          "correct": "A",
+          "correctReason": "RC",
+          "options": [
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "True",
+                },
+              ],
+              "id": "A",
+            },
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "False",
+                },
+              ],
+              "id": "B",
+            },
+          ],
+          "reasons": [
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "False. It is 26 cm², adding three faces.",
+                },
+              ],
+              "id": "RA",
+            },
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "False. It is 24 cm³, its volume.",
+                },
+              ],
+              "id": "RB",
+            },
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "True. 2(2 × 3 + 2 × 4 + 3 × 4) = 2(6 + 8 + 12) = 52 cm².",
+                },
+              ],
+              "id": "RC",
+            },
+          ],
+          "type": "choice-with-reason",
+        },
+        "marks": 2,
+        "misconceptions": [
+          {
+            "answer": {
+              "id": "RA",
+              "type": "choice",
+            },
+            "code": "MEA.SURFACE.MISSING-FACES",
+            "feedback": [],
+          },
+          {
+            "answer": {
+              "id": "RB",
+              "type": "choice",
+            },
+            "code": "MEA.SURFACE.VOLUME",
+            "feedback": [],
+          },
+        ],
+        "prompt": [
+          {
+            "t": "text",
+            "v": "Is this true or false?",
+          },
+        ],
+      },
+    ],
+    "solution": [
+      {
+        "say": [
+          {
+            "t": "text",
+            "v": "True. 2(2 × 3 + 2 × 4 + 3 × 4) = 2(6 + 8 + 12) = 52 cm².",
+          },
+        ],
+      },
+    ],
+    "stem": [
+      {
+        "t": "text",
+        "v": "A cuboid is 2 cm by 3 cm by 4 cm. Gil says its surface area is 52 cm².",
       },
     ],
   },

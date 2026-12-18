@@ -79,7 +79,7 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G17.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -215,7 +215,7 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G17.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -351,7 +351,7 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G17.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -412,13 +412,154 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "D",
+            "vertex": "A",
+          },
+          {
+            "from": "C",
+            "right": true,
+            "to": "A",
+            "vertex": "B",
+          },
+        ],
+        "description": "A rectangle 7 cm by 10 cm with a semicircle on one 10 cm side.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            7,
+            0,
+          ],
+          "C": [
+            7,
+            10,
+          ],
+          "D": [
+            0,
+            10,
+          ],
+          "s1": [
+            7.975451610080642,
+            0.09607359798384785,
+          ],
+          "s10": [
+            11.619397662556434,
+            6.913417161825448,
+          ],
+          "s11": [
+            11.157348061512726,
+            7.77785116509801,
+          ],
+          "s12": [
+            10.535533905932738,
+            8.535533905932738,
+          ],
+          "s13": [
+            9.77785116509801,
+            9.157348061512726,
+          ],
+          "s14": [
+            8.91341716182545,
+            9.619397662556434,
+          ],
+          "s15": [
+            7.975451610080643,
+            9.903926402016152,
+          ],
+          "s2": [
+            8.91341716182545,
+            0.3806023374435661,
+          ],
+          "s3": [
+            9.77785116509801,
+            0.8426519384872737,
+          ],
+          "s4": [
+            10.535533905932738,
+            1.4644660940672622,
+          ],
+          "s5": [
+            11.157348061512726,
+            2.2221488349019887,
+          ],
+          "s6": [
+            11.619397662556434,
+            3.086582838174551,
+          ],
+          "s7": [
+            11.903926402016152,
+            4.024548389919358,
+          ],
+          "s8": [
+            12,
+            5,
+          ],
+          "s9": [
+            11.903926402016152,
+            5.975451610080641,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s9",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s14",
+              "s15",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "7\\text{ cm}",
+            "length": 7,
+            "to": "B",
+          },
+          {
+            "from": "D",
+            "label": "10\\text{ cm}",
+            "length": 10,
+            "to": "A",
+          },
+          {
+            "dashed": true,
+            "from": "B",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G17.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -468,19 +609,164 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A shape is made from a rectangle 7 cm by 10 cm with a semicircle on one of its 10 cm sides.",
+        "v": "The shape is a rectangle and a semicircle.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "D",
+            "vertex": "A",
+          },
+          {
+            "from": "C",
+            "right": true,
+            "to": "A",
+            "vertex": "B",
+          },
+        ],
+        "description": "A rectangle 12 m wide and 9 m tall with a semicircle on top.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            12,
+            0,
+          ],
+          "C": [
+            12,
+            9,
+          ],
+          "D": [
+            0,
+            9,
+          ],
+          "s1": [
+            11.884711682419383,
+            10.17054193209677,
+          ],
+          "s10": [
+            3.7038994058094614,
+            14.54327719506772,
+          ],
+          "s11": [
+            2.6665786018823883,
+            13.988817673815273,
+          ],
+          "s12": [
+            1.7573593128807152,
+            13.242640687119286,
+          ],
+          "s13": [
+            1.011182326184728,
+            12.333421398117613,
+          ],
+          "s14": [
+            0.45672280493228,
+            11.29610059419054,
+          ],
+          "s15": [
+            0.11528831758061742,
+            10.170541932096771,
+          ],
+          "s2": [
+            11.54327719506772,
+            11.296100594190538,
+          ],
+          "s3": [
+            10.988817673815271,
+            12.333421398117613,
+          ],
+          "s4": [
+            10.242640687119286,
+            13.242640687119284,
+          ],
+          "s5": [
+            9.333421398117615,
+            13.988817673815271,
+          ],
+          "s6": [
+            8.29610059419054,
+            14.54327719506772,
+          ],
+          "s7": [
+            7.17054193209677,
+            14.884711682419383,
+          ],
+          "s8": [
+            6,
+            15,
+          ],
+          "s9": [
+            4.82945806790323,
+            14.884711682419383,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s9",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s14",
+              "s15",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "12\\text{ m}",
+            "length": 12,
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "label": "9\\text{ m}",
+            "length": 9,
+            "to": "C",
+          },
+          {
+            "dashed": true,
+            "from": "C",
+            "to": "D",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G17.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -530,19 +816,164 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A window is a rectangle 12 m wide and 9 m tall, with a semicircle on top.",
+        "v": "A window is a rectangle with a semicircle on top.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "D",
+            "vertex": "A",
+          },
+          {
+            "from": "C",
+            "right": true,
+            "to": "A",
+            "vertex": "B",
+          },
+        ],
+        "description": "A rectangle 6 cm by 8 cm with a semicircle on one 8 cm side.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            6,
+            0,
+          ],
+          "C": [
+            6,
+            8,
+          ],
+          "D": [
+            0,
+            8,
+          ],
+          "s1": [
+            6.780361288064513,
+            0.07685887838707828,
+          ],
+          "s10": [
+            9.695518130045148,
+            5.5307337294603585,
+          ],
+          "s11": [
+            9.325878449210181,
+            6.222280932078408,
+          ],
+          "s12": [
+            8.82842712474619,
+            6.82842712474619,
+          ],
+          "s13": [
+            8.222280932078409,
+            7.325878449210181,
+          ],
+          "s14": [
+            7.530733729460359,
+            7.695518130045147,
+          ],
+          "s15": [
+            6.7803612880645145,
+            7.923141121612922,
+          ],
+          "s2": [
+            7.530733729460359,
+            0.30448186995485305,
+          ],
+          "s3": [
+            8.222280932078409,
+            0.6741215507898191,
+          ],
+          "s4": [
+            8.82842712474619,
+            1.1715728752538097,
+          ],
+          "s5": [
+            9.325878449210181,
+            1.7777190679215908,
+          ],
+          "s6": [
+            9.695518130045148,
+            2.4692662705396407,
+          ],
+          "s7": [
+            9.923141121612922,
+            3.219638711935487,
+          ],
+          "s8": [
+            10,
+            3.9999999999999996,
+          ],
+          "s9": [
+            9.923141121612922,
+            4.780361288064513,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s9",
+              "s10",
+              "s11",
+              "s12",
+              "s13",
+              "s14",
+              "s15",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "6\\text{ cm}",
+            "length": 6,
+            "to": "B",
+          },
+          {
+            "from": "D",
+            "label": "8\\text{ cm}",
+            "length": 8,
+            "to": "A",
+          },
+          {
+            "dashed": true,
+            "from": "B",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G17.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -592,7 +1023,11 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A shape is made from a rectangle 6 cm by 8 cm with a semicircle on one of its 8 cm sides.",
+        "v": "The shape is a rectangle and a semicircle.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -604,7 +1039,7 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G17.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -720,7 +1155,7 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G17.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -845,7 +1280,7 @@ exports[`GF-G17.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G17.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

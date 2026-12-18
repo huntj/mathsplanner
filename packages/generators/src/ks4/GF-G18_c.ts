@@ -7,6 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
+import { sectorMarked } from "../shared/circles.ts";
 import { numberAnswer } from "../shared/counting.ts";
 import { orClaims } from "../shared/variety.ts";
 
@@ -20,7 +21,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "GF-G18.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.SECTOR.FRACTION", "MEA.CIRCLE.FORMULA"],
 
@@ -38,14 +39,15 @@ export default defineGenerator<Params>({
         const k = (p.theta * p.r) / 180;
         return A.standard({
           question: [
-            `A sector of a circle of radius ${p.r} cm has arc length `,
+            "The sector has arc length ",
             A.math(`${k}\\pi`),
             " cm.",
+            A.figure(sectorMarked(p.theta, { r: `${p.r}\\text{ cm}`, angle: "\\theta" })),
           ],
-          ask: "Find the angle of the sector.",
+          ask: "Find the angle θ.",
           plain: {
-            question: [`Sector: radius ${p.r} cm, arc `, A.math(`${k}\\pi`), " cm."],
-            ask: "Its angle?",
+            question: ["Arc length ", A.math(`${k}\\pi`), " cm.", A.keepDiagram(0)],
+            ask: "Find θ.",
           },
           answer: A.degrees(p.theta),
           wrong: wrongs(p.theta, [
@@ -71,14 +73,15 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A sector of a circle of radius ${p.s} cm has area `,
+                "The sector has area ",
                 A.math(`${k}\\pi`),
                 " cm².",
+                A.figure(sectorMarked(p.theta, { r: `${p.s}\\text{ cm}`, angle: "\\theta" })),
               ],
-              ask: "Find the angle of the sector.",
+              ask: "Find the angle θ.",
               plain: {
-                question: [`Sector: radius ${p.s} cm, area `, A.math(`${k}\\pi`), " cm²."],
-                ask: "Its angle?",
+                question: ["Area ", A.math(`${k}\\pi`), " cm².", A.keepDiagram(0)],
+                ask: "Find θ.",
               },
             },
           ],

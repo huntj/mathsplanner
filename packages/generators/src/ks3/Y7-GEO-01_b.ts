@@ -8,7 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
-import { triangle } from "../shared/mea.ts";
+import { relabel, triangle } from "../shared/mea.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -19,7 +19,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y7-GEO-01.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.AREA.TRIANGLE-HALF"],
 
@@ -58,19 +58,25 @@ export default defineGenerator<Params>({
           rng,
           forms: [
             {
-              question: [`A triangle has an area of ${area} cm² and a base of ${p.base} cm.`],
-              ask: "Find its perpendicular height, in cm.",
+              question: [
+                `The triangle has an area of ${area} cm².`,
+                A.figure(relabel(triangle(p.base, p.height, p.offset), { "F-C": "h" })),
+              ],
+              ask: "Find its perpendicular height h, in cm.",
+              plain: { question: [`Area ${area} cm².`, A.keepDiagram(0)], ask: "Find h." },
             },
             {
-              question: [`A triangular sail has area ${area} m². Its base is ${p.base} m.`],
-              ask: "How tall is the sail, in m?",
+              question: [
+                `A triangular sail has area ${area} m².`,
+                A.figure(
+                  relabel(triangle(p.base, p.height, p.offset, undefined, "m"), { "F-C": "h" }),
+                ),
+              ],
+              ask: "How tall is the sail, h, in m?",
+              plain: { question: [`Area ${area} m².`, A.keepDiagram(0)], ask: "Find h." },
             },
           ],
           answer: A.number(p.height),
-          plain: {
-            question: [`Triangle: area ${area} cm², base ${p.base} cm.`],
-            ask: "Find its height, in cm.",
-          },
           wrong: wrongs(p.height, [
             Number.isInteger(area / p.base)
               ? {

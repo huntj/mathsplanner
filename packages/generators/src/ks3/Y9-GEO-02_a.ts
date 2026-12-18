@@ -9,6 +9,7 @@ import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core"
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
 import { cuboid } from "../shared/mea.ts";
+import { wedge } from "../shared/solids.ts";
 import { orClaims } from "../shared/variety.ts";
 
 const TRIPLES: [number, number, number][] = [
@@ -27,7 +28,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y9-GEO-02.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.SURFACE.MISSING-FACES", "MEA.SURFACE.VOLUME", "RAT.SCALE.AREA-LINEAR"],
 
@@ -40,6 +41,9 @@ export default defineGenerator<Params>({
       len: rng.int(5, 20),
     };
     if (p.l === p.w || p.w === p.h || p.l === p.h) reject("three different edges");
+    // A prism long enough that its back edges sit clear of the labels on its front.
+    const [, legB = 4] = TRIPLES[p.t] ?? [];
+    if (p.len < 1.5 * legB) reject("a prism that draws clearly");
     return p;
   },
 
@@ -82,13 +86,18 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A triangular prism is ${p.len} cm long. Its ends are right-angled triangles with sides ${a} cm, ${b} cm and ${c} cm.`,
+                "The diagram shows a triangular prism.",
+                A.figure(
+                  wedge(a, b, p.len, {
+                    a: `${a}\\text{ cm}`,
+                    b: `${b}\\text{ cm}`,
+                    c: `${c}\\text{ cm}`,
+                    len: `${p.len}\\text{ cm}`,
+                  }),
+                ),
               ],
               ask: "Find its total surface area, in cm².",
-              plain: {
-                question: [`Triangular prism, length ${p.len} cm. Ends: ${a}, ${b}, ${c} cm.`],
-                ask: "Surface area?",
-              },
+              plain: { question: [A.keepDiagram(0)], ask: "Surface area?" },
             },
           ],
           answer: A.number(v),

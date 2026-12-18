@@ -462,3 +462,176 @@ export function cylinder(r: number, h: number, unit = "cm"): GeometrySpec {
     description: `A cylinder with radius ${r} ${unit} and height ${h} ${unit}.`,
   };
 }
+
+/** Labels for a solid's lengths: a LaTeX label each, or nothing to leave it unmarked. */
+export interface SolidLabels {
+  r?: string;
+  h?: string;
+  /** A cone's slant height. */
+  l?: string;
+  /** A diameter drawn across the top, in place of a radius. */
+  d?: string;
+}
+
+const solidSeg = (from: string, to: string, label?: string, dashed = false): GeoSegment => ({
+  from,
+  to,
+  ...(label ? { label } : {}),
+  ...(dashed ? { dashed: true } : {}),
+});
+
+/** A cone drawn to scale, with its height and base radius dashed from the centre of the base. */
+export function cone(radius: number, height: number, labels: SolidLabels): GeometrySpec {
+  const points: Record<string, Coord> = {};
+  const segments: GeoSegment[] = [];
+  // Drawn with room for its labels: a cone much taller or flatter than this is not to scale.
+  const ratio = Math.min(2.2, Math.max(1.3, height / radius));
+  const r = 2;
+  const h = r * ratio;
+  ellipse(points, segments, "b", 0, 0, r);
+  points.T = [0, h];
+  points.L0 = [-r, 0];
+  points.R0 = [r, 0];
+  points.O = [0, 0];
+  segments.push(
+    solidSeg("L0", "T"),
+    solidSeg("R0", "T", labels.l),
+    solidSeg("O", "T", labels.h, true),
+    solidSeg("O", "R0", labels.r, true),
+  );
+  return {
+    type: "geometry",
+    points,
+    segments,
+    angles: [{ vertex: "O", from: "R0", to: "T", right: true }],
+    dots: ["O"],
+    ...(Math.abs(ratio - height / radius) > 0.01 ? { notToScale: true } : {}),
+    description: "A cone with its radius and height marked.",
+  };
+}
+
+/** A sphere with its centre and a radius marked. */
+export function sphere(r: number, label?: string): GeometrySpec {
+  const points: Record<string, Coord> = {};
+  const segments: GeoSegment[] = [];
+  ellipse(points, segments, "e", 0, 0, r);
+  points.O = [0, 0];
+  segments.push(solidSeg("O", "e0", label, true));
+  return {
+    type: "geometry",
+    points,
+    segments,
+    circles: [{ centre: "O", radius: r }],
+    dots: ["O"],
+    description: "A sphere with a radius marked.",
+  };
+}
+
+/** A cylinder drawn to scale, with its height and a radius (or diameter) marked. */
+export function cylinderMarked(r: number, h: number, labels: SolidLabels): GeometrySpec {
+  const points: Record<string, Coord> = {};
+  const segments: GeoSegment[] = [];
+  ellipse(points, segments, "b", 0, 0, r);
+  ellipse(points, segments, "t", 0, h, r, true);
+  points.L0 = [-r, 0];
+  points.L1 = [-r, h];
+  points.R0 = [r, 0];
+  points.R1 = [r, h];
+  points.C = [0, h];
+  segments.push(solidSeg("L0", "L1"), solidSeg("R1", "R0", labels.h));
+  // A diameter across the top when `d` is given (labelled only if not empty), else a radius.
+  const across = labels.d !== undefined;
+  if (across) segments.push(solidSeg("L1", "R1", labels.d || undefined, true));
+  else segments.push(solidSeg("C", "R1", labels.r, true));
+  return {
+    type: "geometry",
+    points,
+    segments,
+    dots: across ? [] : ["C"],
+    description: "A cylinder with its height and width marked.",
+  };
+}
+
+/** A square-based pyramid drawn to scale, with a base edge and the perpendicular height marked. */
+export function squarePyramid(
+  side: number,
+  height: number,
+  labels: { base?: string; h?: string },
+): GeometrySpec {
+  const points: Record<string, Coord> = {};
+  const segments: GeoSegment[] = [];
+  // Drawn with room for its labels: a pyramid much taller or flatter than this is not to scale.
+  const ratio = Math.min(1, Math.max(0.75, height / side));
+  const s = 4;
+  const h = s * ratio;
+  const base: [number, number, number][] = [
+    [0, 0, 0],
+    [s, 0, 0],
+    [s, 0, s],
+    [0, 0, s],
+  ];
+  // Depth goes up and to the left here, which leaves room beside the height for its label.
+  const view = ([x, y, z]: [number, number, number]): Coord => [x - z * KX, y + z * KY];
+  base.forEach((v, i) => (points[`P${i}`] = view(v)));
+  points.T = view([s / 2, h, s / 2]);
+  points.M = view([s / 2, 0, s / 2]);
+  const hidden = new Set(["P1-P2", "P2-P3", "T-P2"]);
+  for (const [a, b] of [
+    ["P0", "P1"],
+    ["P1", "P2"],
+    ["P2", "P3"],
+    ["P3", "P0"],
+    ["T", "P0"],
+    ["T", "P1"],
+    ["T", "P2"],
+    ["T", "P3"],
+  ] as [string, string][])
+    segments.push(solidSeg(a, b, a === "P0" ? labels.base : undefined, hidden.has(`${a}-${b}`)));
+  segments.push(solidSeg("M", "T", labels.h, true));
+  return {
+    type: "geometry",
+    points,
+    segments,
+    dots: ["M"],
+    ...(Math.abs(ratio - height / side) > 0.01 ? { notToScale: true } : {}),
+    description: "A square-based pyramid with its base and perpendicular height marked.",
+  };
+}
+
+/**
+ * A triangular prism lying on one face, its cross-section a right-angled triangle with legs a
+ * (along the ground) and b (upright), and length len. The corner behind the right angle is
+ * hidden, so its three edges are dashed.
+ */
+export function wedge(
+  a: number,
+  b: number,
+  len: number,
+  labels: { a?: string; b?: string; c?: string; len?: string },
+): GeometrySpec {
+  const points: Record<string, Coord> = {
+    F0: [0, 0],
+    F1: [a, 0],
+    F2: [0, b],
+    B0: project([0, 0, len]),
+    B1: project([a, 0, len]),
+    B2: project([0, b, len]),
+  };
+  return {
+    type: "geometry",
+    points,
+    segments: [
+      solidSeg("F0", "F1", labels.a),
+      solidSeg("F1", "F2", labels.c),
+      solidSeg("F2", "F0", labels.b),
+      solidSeg("F1", "B1", labels.len),
+      solidSeg("F2", "B2"),
+      solidSeg("B1", "B2"),
+      solidSeg("F0", "B0", undefined, true),
+      solidSeg("B0", "B1", undefined, true),
+      solidSeg("B0", "B2", undefined, true),
+    ],
+    angles: [{ vertex: "F0", from: "F1", to: "F2", right: true }],
+    description: "A triangular prism whose cross-section is a right-angled triangle.",
+  };
+}

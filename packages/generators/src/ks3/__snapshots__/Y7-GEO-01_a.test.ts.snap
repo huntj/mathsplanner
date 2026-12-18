@@ -76,7 +76,7 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-01.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -222,7 +222,7 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-01.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -368,7 +368,7 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-01.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -442,13 +442,61 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "An isosceles triangle with two equal sides of 8 m and a base of 11 m.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            11,
+            0,
+          ],
+          "C": [
+            5.5,
+            5.809475019311125,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "11\\text{ m}",
+            "length": 11,
+            "to": "B",
+          },
+          {
+            "from": "A",
+            "label": "8\\text{ m}",
+            "length": 8,
+            "ticks": 1,
+            "to": "C",
+          },
+          {
+            "from": "B",
+            "ticks": 1,
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-01.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -500,17 +548,69 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
         "t": "text",
         "v": "A triangular flower bed has two equal sides of 8 m and a third side of 11 m.",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "An isosceles triangle with two equal sides of 9 cm and a base of 5 cm.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            5,
+            0,
+          ],
+          "C": [
+            2.5,
+            8.645808232895291,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "5\\text{ cm}",
+            "length": 5,
+            "to": "B",
+          },
+          {
+            "from": "A",
+            "label": "9\\text{ cm}",
+            "length": 9,
+            "ticks": 1,
+            "to": "C",
+          },
+          {
+            "from": "B",
+            "ticks": 1,
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-01.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -560,19 +660,71 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "An isosceles triangle has two sides of 9 cm and a base of 5 cm.",
+        "v": "The triangle is isosceles.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "An isosceles triangle with two equal sides of 8 m and a base of 10 m.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            10,
+            0,
+          ],
+          "C": [
+            5,
+            6.244997998398398,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "10\\text{ m}",
+            "length": 10,
+            "to": "B",
+          },
+          {
+            "from": "A",
+            "label": "8\\text{ m}",
+            "length": 8,
+            "ticks": 1,
+            "to": "C",
+          },
+          {
+            "from": "B",
+            "ticks": 1,
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-01.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -624,6 +776,10 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
         "t": "text",
         "v": "A triangular flower bed has two equal sides of 8 m and a third side of 10 m.",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
@@ -634,7 +790,7 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-01.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -750,7 +906,7 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-01.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -867,7 +1023,7 @@ exports[`Y7-GEO-01.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-01.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

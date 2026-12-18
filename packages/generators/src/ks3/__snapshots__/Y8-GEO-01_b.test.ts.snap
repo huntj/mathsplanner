@@ -4,13 +4,48 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
 [
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "circles": [
+          {
+            "centre": "O",
+            "radius": 2.5,
+          },
+        ],
+        "description": "A circle with its diameter marked.",
+        "dots": [
+          "O",
+        ],
+        "points": {
+          "O": [
+            0,
+            0,
+          ],
+          "P": [
+            2.5,
+            0,
+          ],
+          "Q": [
+            -2.5,
+            0,
+          ],
+        },
+        "segments": [
+          {
+            "from": "Q",
+            "label": "16\\text{ cm}",
+            "to": "P",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y8-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -60,19 +95,58 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A circular rug has a diameter of 16 cm.",
+        "v": "The diagram shows a circular rug.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "circles": [
+          {
+            "centre": "O",
+            "radius": 2.5,
+          },
+        ],
+        "description": "A circle with its diameter marked.",
+        "dots": [
+          "O",
+        ],
+        "points": {
+          "O": [
+            0,
+            0,
+          ],
+          "P": [
+            2.5,
+            0,
+          ],
+          "Q": [
+            -2.5,
+            0,
+          ],
+        },
+        "segments": [
+          {
+            "from": "Q",
+            "label": "14\\text{ cm}",
+            "to": "P",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y8-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -122,19 +196,58 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A circular rug has a diameter of 14 cm.",
+        "v": "The diagram shows a circular rug.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "circles": [
+          {
+            "centre": "O",
+            "radius": 2.5,
+          },
+        ],
+        "description": "A circle with its diameter marked.",
+        "dots": [
+          "O",
+        ],
+        "points": {
+          "O": [
+            0,
+            0,
+          ],
+          "P": [
+            2.5,
+            0,
+          ],
+          "Q": [
+            -2.5,
+            0,
+          ],
+        },
+        "segments": [
+          {
+            "from": "Q",
+            "label": "30\\text{ cm}",
+            "to": "P",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y8-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -184,19 +297,58 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A circular rug has a diameter of 30 cm.",
+        "v": "The diagram shows a circular rug.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "circles": [
+          {
+            "centre": "O",
+            "radius": 2.5,
+          },
+        ],
+        "description": "A circle with its radius marked.",
+        "dots": [
+          "O",
+        ],
+        "points": {
+          "O": [
+            0,
+            0,
+          ],
+          "P": [
+            2.5,
+            0,
+          ],
+          "Q": [
+            -2.5,
+            0,
+          ],
+        },
+        "segments": [
+          {
+            "from": "O",
+            "label": "r",
+            "to": "P",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y8-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -232,7 +384,7 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find its radius, in cm.",
+            "v": "Find its radius r, in cm.",
           },
         ],
       },
@@ -246,7 +398,7 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A circle has an area of ",
+        "v": "The circle has an area of ",
       },
       {
         "t": "math",
@@ -256,17 +408,56 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
         "t": "text",
         "v": " cm².",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "circles": [
+          {
+            "centre": "O",
+            "radius": 2.5,
+          },
+        ],
+        "description": "A circle with its radius marked.",
+        "dots": [
+          "O",
+        ],
+        "points": {
+          "O": [
+            0,
+            0,
+          ],
+          "P": [
+            2.5,
+            0,
+          ],
+          "Q": [
+            -2.5,
+            0,
+          ],
+        },
+        "segments": [
+          {
+            "from": "O",
+            "label": "r",
+            "to": "P",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y8-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -302,7 +493,7 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find its radius, in cm.",
+            "v": "Find its radius r, in cm.",
           },
         ],
       },
@@ -316,7 +507,7 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A circle has an area of ",
+        "v": "The circle has an area of ",
       },
       {
         "t": "math",
@@ -326,17 +517,56 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
         "t": "text",
         "v": " cm².",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "circles": [
+          {
+            "centre": "O",
+            "radius": 2.5,
+          },
+        ],
+        "description": "A circle with its radius marked.",
+        "dots": [
+          "O",
+        ],
+        "points": {
+          "O": [
+            0,
+            0,
+          ],
+          "P": [
+            2.5,
+            0,
+          ],
+          "Q": [
+            -2.5,
+            0,
+          ],
+        },
+        "segments": [
+          {
+            "from": "O",
+            "label": "r",
+            "to": "P",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y8-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -372,7 +602,7 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find its radius, in cm.",
+            "v": "Find its radius r, in cm.",
           },
         ],
       },
@@ -386,7 +616,7 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A circle has an area of ",
+        "v": "The circle has an area of ",
       },
       {
         "t": "math",
@@ -395,6 +625,10 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       {
         "t": "text",
         "v": " cm².",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -406,7 +640,7 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y8-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -514,7 +748,7 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y8-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -630,7 +864,7 @@ exports[`Y8-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y8-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

@@ -8,7 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
-import { cylinder } from "../shared/solids.ts";
+import { cylinder, cylinderMarked } from "../shared/solids.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -21,7 +21,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "GF-G16.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.CIRCLE.FORMULA", "GEO.CIRCLE.RADIUS-DIAMETER", "RAT.SCALE.AREA-LINEAR"],
 
@@ -62,19 +62,23 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A tin of soup is a cylinder with diameter ${p.d} cm and height ${p.h} cm.`,
+                `A tin of soup is a cylinder with diameter ${p.d} cm.`,
+                A.figure(cylinderMarked(p.d / 2, p.h, { h: `${p.h}\\text{ cm}`, d: "" })),
               ],
               ask: "Find its volume, in cm³, to 1 decimal place.",
               plain: {
-                question: [`Cylinder: diameter ${p.d} cm, height ${p.h} cm.`],
+                question: [`Diameter ${p.d} cm.`, A.keepDiagram(0)],
                 ask: "Volume, to 1 d.p.?",
               },
             },
             {
-              question: [`A cylindrical water tank is ${p.h} m tall and ${p.d} m across.`],
+              question: [
+                `A cylindrical water tank is ${p.d} m across.`,
+                A.figure(cylinderMarked(p.d / 2, p.h, { h: `${p.h}\\text{ m}`, d: "" })),
+              ],
               ask: "How much water can it hold, in m³, to 1 decimal place?",
               plain: {
-                question: [`Cylinder: diameter ${p.d} m, height ${p.h} m.`],
+                question: [`Diameter ${p.d} m.`, A.keepDiagram(0)],
                 ask: "Volume, to 1 d.p.?",
               },
             },
