@@ -4,13 +4,67 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
 [
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "label": "47^\\circ",
+            "to": "C",
+            "value": 47,
+            "vertex": "A",
+          },
+        ],
+        "description": "A triangle ABC with some sides and angles labelled.",
+        "pointLabels": [
+          "A",
+          "B",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            9,
+            0,
+          ],
+          "C": [
+            9.547977041,
+            10.238951823,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "9\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "C",
+            "label": "14\\text{ cm}",
+            "to": "A",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GH-G22.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -46,7 +100,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find BC, in cm, to 1 decimal place.",
+            "v": "Find the length BC, in cm, to 1 decimal place.",
           },
         ],
       },
@@ -59,20 +113,74 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "In triangle ABC, AB = 9 cm, AC = 14 cm and angle A = 47°.",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "label": "68^\\circ",
+            "to": "C",
+            "value": 68,
+            "vertex": "A",
+          },
+        ],
+        "description": "A triangle ABC with some sides and angles labelled.",
+        "pointLabels": [
+          "A",
+          "B",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            8,
+            0,
+          ],
+          "C": [
+            4.495279121,
+            11.126206255,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "8\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "C",
+            "label": "12\\text{ cm}",
+            "to": "A",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "standard",
       "seed": 1,
       "statementId": "GH-G22.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -87,14 +195,14 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
             "dp": 1,
           },
           "type": "number",
-          "value": 14.7,
+          "value": 11.7,
         },
         "marks": 1,
         "misconceptions": [
           {
             "answer": {
               "type": "number",
-              "value": 216,
+              "value": 136.1,
             },
             "code": "GEO.COSINE-RULE.ORDER",
             "feedback": [
@@ -108,33 +216,87 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find BC, in cm, to 1 decimal place.",
+            "v": "Find the length BC, in cm, to 1 decimal place.",
           },
         ],
       },
     ],
     "solution": [
       {
-        "math": "BC^2 = 14^2 + 9^2 - 2 \\times 14 \\times 9 \\cos 76^\\circ = 216 \\Rightarrow BC = 14.7",
+        "math": "BC^2 = 12^2 + 8^2 - 2 \\times 12 \\times 8 \\cos 68^\\circ = 136.1 \\Rightarrow BC = 11.7",
         "say": [],
       },
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "In triangle ABC, AB = 9 cm, AC = 14 cm and angle A = 76°.",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "label": "112^\\circ",
+            "to": "C",
+            "value": 112,
+            "vertex": "A",
+          },
+        ],
+        "description": "A triangle ABC with some sides and angles labelled.",
+        "pointLabels": [
+          "A",
+          "B",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            6,
+            0,
+          ],
+          "C": [
+            -2.622246154,
+            6.490286982,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "6\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "C",
+            "label": "7\\text{ cm}",
+            "to": "A",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GH-G22.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -170,7 +332,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find BC, in cm, to 1 decimal place.",
+            "v": "Find the length BC, in cm, to 1 decimal place.",
           },
         ],
       },
@@ -183,20 +345,79 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "In triangle ABC, AB = 6 cm, AC = 7 cm and angle A = 112°.",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "label": "\\theta",
+            "to": "C",
+            "value": 29.926434866614244,
+            "vertex": "A",
+          },
+        ],
+        "description": "A triangle ABC with some sides and angles labelled.",
+        "pointLabels": [
+          "A",
+          "B",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            12,
+            0,
+          ],
+          "C": [
+            8.666666667,
+            4.988876516,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "12\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "label": "6\\text{ cm}",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "label": "10\\text{ cm}",
+            "to": "A",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GH-G22.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -233,7 +454,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the angle opposite the 6 cm side, to 1 decimal place.",
+            "v": "Find the angle θ, to 1 decimal place.",
           },
         ],
       },
@@ -246,20 +467,79 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "A triangle has sides 6 cm, 12 cm and 10 cm.",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "label": "\\theta",
+            "to": "C",
+            "value": 40.41543902145307,
+            "vertex": "A",
+          },
+        ],
+        "description": "A triangle ABC with some sides and angles labelled.",
+        "pointLabels": [
+          "A",
+          "B",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            12,
+            0,
+          ],
+          "C": [
+            8.375,
+            7.131575913,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "12\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "label": "8\\text{ cm}",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "label": "11\\text{ cm}",
+            "to": "A",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "GH-G22.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -275,20 +555,20 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
           },
           "type": "number",
           "units": "°",
-          "value": 18.2,
+          "value": 40.4,
         },
         "marks": 1,
         "misconceptions": [
           {
             "answer": {
               "type": "number",
-              "value": 51.3,
+              "value": 63.1,
             },
             "code": "GEO.COSINE-RULE.ORDER",
             "feedback": [
               {
                 "t": "text",
-                "v": "The side being subtracted, a², must be the one opposite the angle: 4 cm.",
+                "v": "The side being subtracted, a², must be the one opposite the angle: 8 cm.",
               },
             ],
           },
@@ -296,33 +576,92 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the angle opposite the 4 cm side, to 1 decimal place.",
+            "v": "Find the angle θ, to 1 decimal place.",
           },
         ],
       },
     ],
     "solution": [
       {
-        "math": "\\cos\\theta = \\frac{12^2 + 10^2 - 4^2}{2 \\times 12 \\times 10} \\Rightarrow \\theta = 18.2^\\circ",
+        "math": "\\cos\\theta = \\frac{12^2 + 11^2 - 8^2}{2 \\times 12 \\times 11} \\Rightarrow \\theta = 40.4^\\circ",
         "say": [],
       },
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "A triangle has sides 4 cm, 12 cm and 10 cm.",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "label": "\\theta",
+            "to": "C",
+            "value": 39.83814980564719,
+            "vertex": "A",
+          },
+        ],
+        "description": "A triangle ABC with some sides and angles labelled.",
+        "pointLabels": [
+          "A",
+          "B",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            7,
+            0,
+          ],
+          "C": [
+            9.214285714,
+            7.687453335,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "7\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "label": "8\\text{ cm}",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "label": "12\\text{ cm}",
+            "to": "A",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GH-G22.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -359,7 +698,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the angle opposite the 8 cm side, to 1 decimal place.",
+            "v": "Find the angle θ, to 1 decimal place.",
           },
         ],
       },
@@ -372,8 +711,8 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
     ],
     "stem": [
       {
-        "t": "text",
-        "v": "A triangle has sides 8 cm, 7 cm and 12 cm.",
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -385,7 +724,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GH-G22.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -495,14 +834,14 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
     ],
   },
   {
-    "archetype": "true-or-false-why",
+    "archetype": "always-sometimes-never",
     "diagrams": [],
     "key": {
       "depth": 4,
       "numbers": "standard",
       "seed": 1,
       "statementId": "GH-G22.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -513,14 +852,14 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "B",
+          "correct": "A",
           "correctReason": "RC",
           "options": [
             {
               "content": [
                 {
                   "t": "text",
-                  "v": "True",
+                  "v": "Always true",
                 },
               ],
               "id": "A",
@@ -529,10 +868,19 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False",
+                  "v": "Sometimes true",
                 },
               ],
               "id": "B",
+            },
+            {
+              "content": [
+                {
+                  "t": "text",
+                  "v": "Never true",
+                },
+              ],
+              "id": "C",
             },
           ],
           "reasons": [
@@ -540,7 +888,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. cos A applies to everything.",
+                  "v": "Sometimes. Only when b = c.",
                 },
               ],
               "id": "RA",
@@ -549,7 +897,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. Work left to right.",
+                  "v": "Never. The cosine rule is only for triangles without a right angle.",
                 },
               ],
               "id": "RB",
@@ -558,7 +906,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False. Only 2bc is multiplied by cos A.",
+                  "v": "Always. cos 90° = 0, so the last term vanishes and a² = b² + c².",
                 },
               ],
               "id": "RC",
@@ -568,14 +916,6 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
         },
         "marks": 2,
         "misconceptions": [
-          {
-            "answer": {
-              "id": "RA",
-              "type": "choice",
-            },
-            "code": "GEO.COSINE-RULE.ORDER",
-            "feedback": [],
-          },
           {
             "answer": {
               "id": "RB",
@@ -588,7 +928,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Is this true or false?",
+            "v": "Is this always, sometimes or never true?",
           },
         ],
       },
@@ -598,7 +938,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "False. Only 2bc is multiplied by cos A.",
+            "v": "The cosine rule is Pythagoras with a correction term.",
           },
         ],
       },
@@ -606,23 +946,15 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Mia works out ",
+        "v": "When A = 90°, the cosine rule ",
       },
       {
         "t": "math",
-        "v": "b^2 + c^2 - 2bc\\cos A",
+        "v": "a^2 = b^2 + c^2 - 2bc\\cos A",
       },
       {
         "t": "text",
-        "v": " as ",
-      },
-      {
-        "t": "math",
-        "v": "(b^2 + c^2 - 2bc)\\cos A",
-      },
-      {
-        "t": "text",
-        "v": ".",
+        "v": " becomes Pythagoras' theorem.",
       },
     ],
   },
@@ -634,7 +966,7 @@ exports[`GH-G22.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GH-G22.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

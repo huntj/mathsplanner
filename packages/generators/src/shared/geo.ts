@@ -87,3 +87,84 @@ export function triangle(
     description: "A triangle ABC with some sides and angles labelled.",
   };
 }
+
+const deg = (r: number) => (r * 180) / Math.PI;
+
+/** Labels for triangle ABC's sides and angles, and the names to show at its corners. */
+interface TriangleLabels {
+  sides?: { ab?: string; bc?: string; ca?: string };
+  angles?: { A?: string; B?: string; C?: string };
+  /** Names shown at A, B and C, to draw the same shape with its corners named differently. */
+  names?: { A?: string; B?: string; C?: string };
+}
+
+function named(spec: GeometrySpec, names: TriangleLabels["names"]): GeometrySpec {
+  if (!names) return spec;
+  const shown = Object.fromEntries(
+    Object.entries(names).map(([k, v]) => [k, `\\mathrm{${v}}`]),
+  ) as Record<string, string>;
+  const corners = (["A", "B", "C"] as const)
+    .map((k) => names[k] ?? k)
+    .sort()
+    .join("");
+  return {
+    ...spec,
+    names: shown,
+    description: `A triangle ${corners} with some sides and angles labelled.`,
+  };
+}
+
+/** Triangle ABC from AB, AC and the angle A between them (SAS), drawn to scale. */
+export function triangleSAS(
+  ab: number,
+  ac: number,
+  angleA: number,
+  labels: TriangleLabels,
+): GeometrySpec {
+  const C: [number, number] = [ac * Math.cos(rad(angleA)), ac * Math.sin(rad(angleA))];
+  const angleB = deg(Math.atan2(C[1], ab - C[0]));
+  return named(triangle(angleA, ab, angleB, labels.sides ?? {}, labels.angles ?? {}), labels.names);
+}
+
+/** Triangle ABC from its three sides (SSS), drawn to scale. */
+export function triangleFromSides(
+  ab: number,
+  bc: number,
+  ca: number,
+  labels: TriangleLabels,
+): GeometrySpec {
+  const angleA = deg(Math.acos((ab ** 2 + ca ** 2 - bc ** 2) / (2 * ab * ca)));
+  const angleB = deg(Math.acos((ab ** 2 + bc ** 2 - ca ** 2) / (2 * ab * bc)));
+  return named(triangle(angleA, ab, angleB, labels.sides ?? {}, labels.angles ?? {}), labels.names);
+}
+
+/**
+ * Two similar triangles side by side, ABC and DEF = k × ABC, with AB = ab, BC = bc and angle B
+ * fixed. Sides are labelled as given; unlabelled ones are left plain.
+ */
+export function similarPair(
+  ab: number,
+  bc: number,
+  k: number,
+  labels: { ab?: string; bc?: string; de?: string; ef?: string },
+): GeometrySpec {
+  const turn = rad(115);
+  const C: [number, number] = [ab + bc * Math.cos(turn), bc * Math.sin(turn)];
+  const left = Math.min(0, k * (ab + bc * Math.cos(turn)));
+  const ox = ab + 0.3 * Math.max(ab, bc) - left;
+  const F: [number, number] = [ox + k * C[0], k * C[1]];
+  const side = (from: string, to: string, label?: string) => (label ? [{ from, to, label }] : []);
+  return {
+    type: "geometry",
+    points: { A: [0, 0], B: [ab, 0], C, D: [ox, 0], E: [ox + k * ab, 0], F },
+    polygons: [{ vertices: ["A", "B", "C"] }, { vertices: ["D", "E", "F"] }],
+    segments: [
+      ...side("A", "B", labels.ab),
+      ...side("B", "C", labels.bc),
+      ...side("D", "E", labels.de),
+      ...side("E", "F", labels.ef),
+    ],
+    pointLabels: true,
+    description: "Two similar triangles, ABC and DEF, with some sides labelled.",
+  };
+}

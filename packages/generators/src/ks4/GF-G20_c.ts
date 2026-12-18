@@ -22,7 +22,7 @@ const deg = (r: number) => (r * 180) / Math.PI;
 
 export default defineGenerator<Params>({
   id: "GF-G20.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.TRIG.RATIO"],
 
@@ -85,12 +85,18 @@ export default defineGenerator<Params>({
               plain: { question: [A.keepDiagram(0)], ask: "Find θ, to 1 d.p." },
             },
             {
-              question: [`A ramp is ${p.hyp} m long and rises ${p.b} m.`],
-              ask: "Find the angle it makes with the ground, to 1 decimal place.",
-              plain: {
-                question: [`Slope ${p.hyp} m long, rising ${p.b} m.`],
-                ask: "Angle with the ground, to 1 d.p.?",
-              },
+              question: [
+                `A ramp is ${p.hyp} m long and rises ${p.b} m.`,
+                A.figure(
+                  legsTriangle(Math.sqrt(p.hyp ** 2 - p.b ** 2), p.b, {
+                    bc: `${p.b}\\text{ m}`,
+                    ca: `${p.hyp}\\text{ m}`,
+                    theta: "\\theta",
+                  }),
+                ),
+              ],
+              ask: "Find the angle θ it makes with the ground, to 1 decimal place.",
+              plain: { question: [A.keepDiagram(0)], ask: "Find θ, to 1 d.p." },
             },
           ],
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),

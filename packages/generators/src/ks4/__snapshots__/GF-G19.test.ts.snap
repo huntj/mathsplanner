@@ -4,13 +4,83 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
 [
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "Two similar triangles, ABC and DEF, with some sides labelled.",
+        "pointLabels": true,
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            20,
+            0,
+          ],
+          "C": [
+            9.011925194741817,
+            23.5640024629529,
+          ],
+          "D": [
+            27.8,
+            0,
+          ],
+          "E": [
+            77.8,
+            0,
+          ],
+          "F": [
+            50.32981298685455,
+            58.91000615738225,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+          {
+            "vertices": [
+              "D",
+              "E",
+              "F",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "20\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "label": "26\\text{ cm}",
+            "to": "C",
+          },
+          {
+            "from": "D",
+            "label": "50\\text{ cm}",
+            "to": "E",
+          },
+          {
+            "from": "E",
+            "label": "x",
+            "to": "F",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G19",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -26,20 +96,20 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
           },
           "type": "number",
           "units": "cm",
-          "value": 12,
+          "value": 65,
         },
         "marks": 1,
         "misconceptions": [
           {
             "answer": {
               "type": "number",
-              "value": 15,
+              "value": 56,
             },
             "code": "RAT.ADDITIVE",
             "feedback": [
               {
                 "t": "text",
-                "v": "Find the scale factor: 21 ÷ 14 = 1.5. Multiply, do not add.",
+                "v": "Find the scale factor: 50 ÷ 20 = 2.5. Multiply, do not add.",
               },
             ],
           },
@@ -47,7 +117,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Work out the length of EF.",
+            "v": "Work out the length x.",
           },
         ],
       },
@@ -57,7 +127,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "Scale factor = 21 ÷ 14 = 1.5. EF = 8 × 1.5 = 12 cm.",
+            "v": "Scale factor = 50 ÷ 20 = 2.5. EF = 26 × 2.5 = 65 cm.",
           },
         ],
       },
@@ -65,19 +135,93 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Triangle ABC is similar to triangle DEF. AB = 14 cm and DE = 21 cm. BC = 8 cm.",
+        "v": "Triangle ABC is similar to triangle DEF.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "Two similar triangles, ABC and DEF, with some sides labelled.",
+        "pointLabels": true,
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            10,
+            0,
+          ],
+          "C": [
+            6.619053906074406,
+            7.2504622962932,
+          ],
+          "D": [
+            13,
+            0,
+          ],
+          "E": [
+            38,
+            0,
+          ],
+          "F": [
+            29.547634765186015,
+            18.126155740733,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+          {
+            "vertices": [
+              "D",
+              "E",
+              "F",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "10\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "label": "8\\text{ cm}",
+            "to": "C",
+          },
+          {
+            "from": "D",
+            "label": "25\\text{ cm}",
+            "to": "E",
+          },
+          {
+            "from": "E",
+            "label": "x",
+            "to": "F",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G19",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -114,7 +258,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Work out the length of EF.",
+            "v": "Work out the length x.",
           },
         ],
       },
@@ -132,19 +276,93 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Triangle ABC is similar to triangle DEF. AB = 10 cm and DE = 25 cm. BC = 8 cm.",
+        "v": "Triangle ABC is similar to triangle DEF.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "Two similar triangles, ABC and DEF, with some sides labelled.",
+        "pointLabels": true,
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            14,
+            0,
+          ],
+          "C": [
+            7.238107812148811,
+            14.5009245925864,
+          ],
+          "D": [
+            18.8,
+            0,
+          ],
+          "E": [
+            39.8,
+            0,
+          ],
+          "F": [
+            29.657161718223215,
+            21.7513868888796,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+          {
+            "vertices": [
+              "D",
+              "E",
+              "F",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "14\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "label": "16\\text{ cm}",
+            "to": "C",
+          },
+          {
+            "from": "D",
+            "label": "21\\text{ cm}",
+            "to": "E",
+          },
+          {
+            "from": "E",
+            "label": "x",
+            "to": "F",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G19",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -160,20 +378,20 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
           },
           "type": "number",
           "units": "cm",
-          "value": 65,
+          "value": 24,
         },
         "marks": 1,
         "misconceptions": [
           {
             "answer": {
               "type": "number",
-              "value": 47,
+              "value": 23,
             },
             "code": "RAT.ADDITIVE",
             "feedback": [
               {
                 "t": "text",
-                "v": "Find the scale factor: 35 ÷ 14 = 2.5. Multiply, do not add.",
+                "v": "Find the scale factor: 21 ÷ 14 = 1.5. Multiply, do not add.",
               },
             ],
           },
@@ -181,7 +399,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Work out the length of EF.",
+            "v": "Work out the length x.",
           },
         ],
       },
@@ -191,7 +409,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "Scale factor = 35 ÷ 14 = 2.5. EF = 26 × 2.5 = 65 cm.",
+            "v": "Scale factor = 21 ÷ 14 = 1.5. EF = 16 × 1.5 = 24 cm.",
           },
         ],
       },
@@ -199,7 +417,11 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Triangle ABC is similar to triangle DEF. AB = 14 cm and DE = 35 cm. BC = 26 cm.",
+        "v": "Triangle ABC is similar to triangle DEF.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -211,7 +433,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G19",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -222,13 +444,13 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "B",
+          "correct": "C",
           "options": [
             {
               "content": [
                 {
                   "t": "text",
-                  "v": "ASA",
+                  "v": "SAS",
                 },
               ],
               "id": "A",
@@ -237,7 +459,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "SSS",
+                  "v": "RHS",
                 },
               ],
               "id": "B",
@@ -246,7 +468,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "RHS",
+                  "v": "ASA",
                 },
               ],
               "id": "C",
@@ -255,7 +477,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "SAS",
+                  "v": "SSS",
                 },
               ],
               "id": "D",
@@ -278,7 +500,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "All three pairs of sides are equal: SSS.",
+            "v": "Two pairs of angles and the side between them are equal: ASA.",
           },
         ],
       },
@@ -286,7 +508,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "In two triangles, all three pairs of sides are equal.",
+        "v": "In two triangles, two pairs of angles and the side between them are equal.",
       },
     ],
   },
@@ -298,7 +520,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G19",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -385,7 +607,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G19",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -402,7 +624,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "SAS",
+                  "v": "ASA",
                 },
               ],
               "id": "A",
@@ -411,7 +633,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "SSS",
+                  "v": "SAS",
                 },
               ],
               "id": "B",
@@ -420,7 +642,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "ASA",
+                  "v": "RHS",
                 },
               ],
               "id": "C",
@@ -429,7 +651,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "RHS",
+                  "v": "SSS",
                 },
               ],
               "id": "D",
@@ -452,7 +674,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "All three pairs of sides are equal: SSS.",
+            "v": "Two pairs of sides and the angle between them are equal: SAS.",
           },
         ],
       },
@@ -460,7 +682,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "In two triangles, all three pairs of sides are equal.",
+        "v": "In two triangles, two pairs of sides and the angle between them are equal.",
       },
     ],
   },
@@ -472,7 +694,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G19",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -483,7 +705,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "A",
+          "correct": "B",
           "correctReason": "RC",
           "options": [
             {
@@ -510,7 +732,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False. One may be a reflection.",
+                  "v": "True. Any three matching parts will do.",
                 },
               ],
               "id": "RA",
@@ -519,7 +741,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False. Their angles may differ.",
+                  "v": "True. Three facts fix a triangle.",
                 },
               ],
               "id": "RB",
@@ -528,7 +750,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. This is SSS.",
+                  "v": "False. SSA is not a test for congruence; two different triangles can fit.",
                 },
               ],
               "id": "RC",
@@ -540,10 +762,18 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "misconceptions": [
           {
             "answer": {
+              "id": "RA",
+              "type": "choice",
+            },
+            "code": "GEO.CONGRUENCE.SSA",
+            "feedback": [],
+          },
+          {
+            "answer": {
               "id": "RB",
               "type": "choice",
             },
-            "code": "GEO.CONGRUENCE.AAA",
+            "code": "GEO.CONGRUENCE.SSA",
             "feedback": [],
           },
         ],
@@ -560,7 +790,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "True. This is SSS.",
+            "v": "False. SSA is not a test for congruence; two different triangles can fit.",
           },
         ],
       },
@@ -568,7 +798,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Two triangles have all three sides equal. Ana says they are congruent.",
+        "v": "Two triangles have two sides and a non-included angle equal. Kai says they must be congruent.",
       },
     ],
   },
@@ -580,7 +810,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G19",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -688,7 +918,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G19",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -699,8 +929,8 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "B",
-          "correctReason": "RC",
+          "correct": "A",
+          "correctReason": "RA",
           "options": [
             {
               "content": [
@@ -726,7 +956,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. Three facts fix a triangle.",
+                  "v": "True. This is SSS.",
                 },
               ],
               "id": "RA",
@@ -735,7 +965,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. Any three matching parts will do.",
+                  "v": "False. One may be a reflection.",
                 },
               ],
               "id": "RB",
@@ -744,7 +974,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False. SSA is not a test for congruence; two different triangles can fit.",
+                  "v": "False. Their angles may differ.",
                 },
               ],
               "id": "RC",
@@ -756,18 +986,10 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "misconceptions": [
           {
             "answer": {
-              "id": "RA",
+              "id": "RC",
               "type": "choice",
             },
-            "code": "GEO.CONGRUENCE.SSA",
-            "feedback": [],
-          },
-          {
-            "answer": {
-              "id": "RB",
-              "type": "choice",
-            },
-            "code": "GEO.CONGRUENCE.SSA",
+            "code": "GEO.CONGRUENCE.AAA",
             "feedback": [],
           },
         ],
@@ -784,7 +1006,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "False. SSA is not a test for congruence; two different triangles can fit.",
+            "v": "True. This is SSS.",
           },
         ],
       },
@@ -792,7 +1014,7 @@ exports[`GF-G19 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Two triangles have two sides and a non-included angle equal. Kai says they must be congruent.",
+        "v": "Two triangles have all three sides equal. Ana says they are congruent.",
       },
     ],
   },

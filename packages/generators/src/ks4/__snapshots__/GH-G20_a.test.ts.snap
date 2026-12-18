@@ -105,7 +105,7 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GH-G20.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -266,7 +266,7 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GH-G20.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -427,7 +427,7 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GH-G20.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -487,13 +487,117 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "A cuboid 6 cm long, 7 cm deep and 5 cm high.",
+        "pointLabels": [
+          "A",
+          "F",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            6,
+            0,
+          ],
+          "C": [
+            6,
+            5,
+          ],
+          "D": [
+            0,
+            5,
+          ],
+          "E": [
+            2.831559480312316,
+            2.057248383023656,
+          ],
+          "F": [
+            8.831559480312317,
+            2.057248383023656,
+          ],
+          "G": [
+            8.831559480312317,
+            7.057248383023656,
+          ],
+          "H": [
+            2.831559480312316,
+            7.057248383023656,
+          ],
+        },
+        "segments": [
+          {
+            "from": "A",
+            "label": "6\\text{ cm}",
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "to": "C",
+          },
+          {
+            "from": "C",
+            "to": "D",
+          },
+          {
+            "from": "D",
+            "label": "5\\text{ cm}",
+            "to": "A",
+          },
+          {
+            "from": "B",
+            "label": "7\\text{ cm}",
+            "to": "F",
+          },
+          {
+            "from": "F",
+            "to": "G",
+          },
+          {
+            "from": "G",
+            "to": "H",
+          },
+          {
+            "from": "C",
+            "to": "G",
+          },
+          {
+            "from": "D",
+            "to": "H",
+          },
+          {
+            "dashed": true,
+            "from": "A",
+            "to": "E",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "F",
+          },
+          {
+            "dashed": true,
+            "from": "E",
+            "to": "H",
+          },
+          {
+            "dashed": true,
+            "from": "A",
+            "to": "F",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GH-G20.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -529,7 +633,7 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the length of the diagonal across its base, in cm, to 1 decimal place.",
+            "v": "Find the length AF across its base, in cm, to 1 decimal place.",
           },
         ],
       },
@@ -543,19 +647,105 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A box has a base 6 cm by 7 cm and is 5 cm tall.",
+        "v": "The diagram shows a box.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "D",
+            "vertex": "A",
+          },
+          {
+            "from": "C",
+            "right": true,
+            "to": "A",
+            "vertex": "B",
+          },
+          {
+            "from": "D",
+            "right": true,
+            "to": "B",
+            "vertex": "C",
+          },
+          {
+            "from": "A",
+            "right": true,
+            "to": "C",
+            "vertex": "D",
+          },
+        ],
+        "description": "A rectangle 5 m long and 4 m wide.",
+        "pointLabels": [
+          "A",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            5,
+            0,
+          ],
+          "C": [
+            5,
+            4,
+          ],
+          "D": [
+            0,
+            4,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "5\\text{ m}",
+            "length": 5,
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "label": "4\\text{ m}",
+            "length": 4,
+            "to": "C",
+          },
+          {
+            "dashed": true,
+            "from": "A",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "GH-G20.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -591,7 +781,7 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "How far is it from one corner to the opposite corner, in m, to 1 decimal place?",
+            "v": "How far is it from corner A to corner C, in m, to 1 decimal place?",
           },
         ],
       },
@@ -605,19 +795,105 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A rectangular floor is 5 m by 4 m.",
+        "v": "The diagram shows a rectangular floor.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "D",
+            "vertex": "A",
+          },
+          {
+            "from": "C",
+            "right": true,
+            "to": "A",
+            "vertex": "B",
+          },
+          {
+            "from": "D",
+            "right": true,
+            "to": "B",
+            "vertex": "C",
+          },
+          {
+            "from": "A",
+            "right": true,
+            "to": "C",
+            "vertex": "D",
+          },
+        ],
+        "description": "A rectangle 6 m long and 8 m wide.",
+        "pointLabels": [
+          "A",
+          "C",
+        ],
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            6,
+            0,
+          ],
+          "C": [
+            6,
+            8,
+          ],
+          "D": [
+            0,
+            8,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "6\\text{ m}",
+            "length": 6,
+            "to": "B",
+          },
+          {
+            "from": "B",
+            "label": "8\\text{ m}",
+            "length": 8,
+            "to": "C",
+          },
+          {
+            "dashed": true,
+            "from": "A",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GH-G20.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -653,7 +929,7 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "How far is it from one corner to the opposite corner, in m, to 1 decimal place?",
+            "v": "How far is it from corner A to corner C, in m, to 1 decimal place?",
           },
         ],
       },
@@ -667,7 +943,11 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A rectangular floor is 6 m by 8 m.",
+        "v": "The diagram shows a rectangular floor.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -679,7 +959,7 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GH-G20.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -796,7 +1076,7 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GH-G20.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -912,7 +1192,7 @@ exports[`GH-G20.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GH-G20.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

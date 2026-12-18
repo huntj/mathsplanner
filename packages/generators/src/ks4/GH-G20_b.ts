@@ -22,7 +22,7 @@ const deg = (r: number) => (r * 180) / Math.PI;
 
 export default defineGenerator<Params>({
   id: "GH-G20.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.3D.WRONG-TRIANGLE", "GEO.TRIG.RATIO"],
 
@@ -67,13 +67,16 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A cuboid is ${p.l} cm long, ${p.w} cm deep and ${p.h} cm high. A diagonal is drawn across its ${p.l} cm by ${p.h} cm front face.`,
+                "A diagonal AC is drawn across the front of the cuboid.",
+                A.figure({
+                  ...cuboid(p.l, p.w, p.h),
+                  segments: [...(cuboid(p.l, p.w, p.h).segments ?? []), { from: "A", to: "C" }],
+                  angles: [{ vertex: "A", from: "B", to: "C", label: "\\theta" }],
+                  pointLabels: ["A", "C"],
+                }),
               ],
-              ask: "Find the angle this diagonal makes with the bottom edge of the face, to 1 decimal place.",
-              plain: {
-                question: [`Rectangle ${p.l} cm by ${p.h} cm.`],
-                ask: `Diagonal's angle with the ${p.l} cm side, to 1 d.p.?`,
-              },
+              ask: "Find the angle θ, to 1 decimal place.",
+              plain: { question: [A.keepDiagram(0)], ask: "Find θ, to 1 d.p." },
             },
           ],
           answer: A.number(v, { units: "°", accuracy: { dp: 1 } }),

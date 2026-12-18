@@ -8,7 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
-import { cuboid } from "../shared/mea.ts";
+import { cuboid, rectangle } from "../shared/mea.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -21,7 +21,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "GH-G20.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.3D.WRONG-TRIANGLE", "GEO.PYTHAG.NO-SQUARE"],
 
@@ -62,17 +62,34 @@ export default defineGenerator<Params>({
           rng,
           forms: [
             {
-              question: [`A box has a base ${p.l} cm by ${p.w} cm and is ${p.h} cm tall.`],
-              ask: "Find the length of the diagonal across its base, in cm, to 1 decimal place.",
-              plain: {
-                question: [`Rectangle ${p.l} cm by ${p.w} cm.`],
-                ask: "Diagonal, to 1 d.p.?",
-              },
+              question: [
+                "The diagram shows a box.",
+                A.figure({
+                  ...cuboid(p.l, p.w, p.h),
+                  segments: [
+                    ...(cuboid(p.l, p.w, p.h).segments ?? []),
+                    { from: "A", to: "F", dashed: true },
+                  ],
+                  pointLabels: ["A", "F"],
+                }),
+              ],
+              ask: "Find the length AF across its base, in cm, to 1 decimal place.",
+              plain: { question: [A.keepDiagram(0)], ask: "AF, to 1 d.p.?" },
             },
             {
-              question: [`A rectangular floor is ${p.l} m by ${p.w} m.`],
-              ask: "How far is it from one corner to the opposite corner, in m, to 1 decimal place?",
-              plain: { question: [`Rectangle ${p.l} m by ${p.w} m.`], ask: "Diagonal, to 1 d.p.?" },
+              question: [
+                "The diagram shows a rectangular floor.",
+                A.figure({
+                  ...rectangle(p.l, p.w, "m"),
+                  segments: [
+                    ...(rectangle(p.l, p.w, "m").segments ?? []),
+                    { from: "A", to: "C", dashed: true },
+                  ],
+                  pointLabels: ["A", "C"],
+                }),
+              ],
+              ask: "How far is it from corner A to corner C, in m, to 1 decimal place?",
+              plain: { question: [A.keepDiagram(0)], ask: "AC, to 1 d.p.?" },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

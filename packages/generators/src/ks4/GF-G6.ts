@@ -188,7 +188,7 @@ const PROOFS: Proof[] = [
     ],
   },
   {
-    result: "Pythagoras' theorem: a² + b² = c² for a right-angled triangle with hypotenuse c.",
+    result: "In a right-angled triangle with hypotenuse c, a² + b² = c² (Pythagoras' theorem).",
     figure: pythagorasFigure(),
     steps: [
       { claim: ["The large square has area ", m("(a + b)^2")], reason: "its side is a + b" },
@@ -259,7 +259,7 @@ const lineOf = (s: Step, reason = s.reason): A.RichInput => [s.claim, ` (${reaso
 
 export default defineGenerator<Params>({
   id: "GF-G6",
-  version: "1.0.0",
+  version: "1.0.1",
   depths: [1, 4, 5],
   misconceptions: [
     "GEO.PROOF.REASON",
