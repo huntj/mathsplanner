@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, frac, reject, toLatex, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { exactAnswer, numberAnswer } from "../shared/counting.ts";
+import { emptyGrid, numbersTo } from "../shared/sta.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -29,7 +30,7 @@ const evens = (m: number, n: number) => {
 
 export default defineGenerator<Params>({
   id: "Y9-PRO-01.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["PRO.ENUMERATE", "PRO.SAMPLE-SPACE.EQUAL-TOTALS"],
 
@@ -46,10 +47,14 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [
             `Spinner A is numbered 1 to ${p.m} and spinner B is numbered 1 to ${p.n}. Both are spun and the numbers added.`,
+            A.displayMath(emptyGrid("+", numbersTo(p.m), numbersTo(p.n))),
           ],
           ask: `In a sample space grid, how many outcomes give a total of ${p.s}?`,
           plain: {
-            question: [`Spinners 1 to ${p.m} and 1 to ${p.n}, added.`],
+            question: [
+              `Spinners 1 to ${p.m} and 1 to ${p.n}, added.`,
+              A.displayMath(emptyGrid("+", numbersTo(p.m), numbersTo(p.n))),
+            ],
             ask: `Outcomes with a total of ${p.s}?`,
           },
           answer: A.number(v),
@@ -72,10 +77,14 @@ export default defineGenerator<Params>({
             {
               question: [
                 `Spinner A is numbered 1 to ${p.m} and spinner B is numbered 1 to ${p.n}. Both are spun and the numbers multiplied.`,
+                A.displayMath(emptyGrid("\\times", numbersTo(p.m), numbersTo(p.n))),
               ],
               ask: "Find the probability that the product is even.",
               plain: {
-                question: [`Spinners 1 to ${p.m} and 1 to ${p.n}, multiplied.`],
+                question: [
+                  `Spinners 1 to ${p.m} and 1 to ${p.n}, multiplied.`,
+                  A.displayMath(emptyGrid("\\times", numbersTo(p.m), numbersTo(p.n))),
+                ],
                 ask: "P(even product)?",
               },
             },

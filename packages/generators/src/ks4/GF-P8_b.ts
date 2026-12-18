@@ -7,6 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, frac, toLatex, type QuestionDraft } from "@mathsplanner/core";
 import { exactAnswer } from "../shared/counting.ts";
+import { startedTree } from "../shared/sta.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -16,7 +17,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "GF-P8.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["PRO.TREE.REPLACEMENT"],
 
@@ -33,10 +34,11 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [
             `A bag has ${p.r} red and ${p.b} blue counters. Two are taken at random, without replacement.`,
+            A.figure(startedTree(p.r, p.b, ["red", "blue"])),
           ],
           ask: "Find the probability that both are red.",
           plain: {
-            question: [`${p.r} red, ${p.b} blue. Take two, without replacement.`],
+            question: [`${p.r} red, ${p.b} blue. Take two, without replacement.`, A.keepDiagram(0)],
             ask: "P(both red)?",
           },
           answer: A.exact(v),
@@ -60,20 +62,28 @@ export default defineGenerator<Params>({
             {
               question: [
                 `A bag has ${p.r} red and ${p.b} blue counters. Two are taken at random, without replacement.`,
+                A.figure(startedTree(p.r, p.b, ["red", "blue"])),
               ],
               ask: "Find the probability that they are different colours.",
               plain: {
-                question: [`${p.r} red, ${p.b} blue. Take two, without replacement.`],
+                question: [
+                  `${p.r} red, ${p.b} blue. Take two, without replacement.`,
+                  A.keepDiagram(0),
+                ],
                 ask: "P(different colours)?",
               },
             },
             {
               question: [
                 `A drawer holds ${p.r} black socks and ${p.b} white socks. Two socks are taken at random.`,
+                A.figure(startedTree(p.r, p.b, ["black", "white"])),
               ],
               ask: "Find the probability that they do not match.",
               plain: {
-                question: [`${p.r} black, ${p.b} white. Take two, without replacement.`],
+                question: [
+                  `${p.r} black, ${p.b} white. Take two, without replacement.`,
+                  A.keepDiagram(0),
+                ],
                 ask: "P(different colours)?",
               },
             },

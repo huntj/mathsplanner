@@ -29,7 +29,7 @@ const venn = (p: Params): VennSpec => ({
 
 export default defineGenerator<Params>({
   id: "Y9-PRO-01.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["PRO.VENN.DOUBLE-COUNT"],
 
@@ -74,10 +74,18 @@ export default defineGenerator<Params>({
             {
               question: [
                 `In a class of ${total} pupils, ${dogs} own a dog, ${cats} own a cat and ${p.both} own both.`,
+                A.figure({
+                  ...venn(p),
+                  regions: ["", String(p.both), "", "?"],
+                  description: `A Venn diagram of dogs and cats with ${p.both} in the overlap, ready to fill in.`,
+                }),
               ],
               ask: "How many own neither?",
               plain: {
-                question: [`${total} pupils: ${dogs} dog, ${cats} cat, ${p.both} both.`],
+                question: [
+                  `${total} pupils: ${dogs} dog, ${cats} cat, ${p.both} both.`,
+                  A.keepDiagram(0),
+                ],
                 ask: "How many own neither?",
               },
             },

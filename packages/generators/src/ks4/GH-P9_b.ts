@@ -9,7 +9,7 @@ import { defineGenerator, frac, toLatex, type QuestionDraft } from "@mathsplanne
 import type { TreeSpec } from "@mathsplanner/diagrams";
 import { exactAnswer } from "../shared/counting.ts";
 import { fracTex } from "../shared/fr.ts";
-import { txt } from "../shared/sta.ts";
+import { startedTree, txt } from "../shared/sta.ts";
 import { orClaims } from "../shared/variety.ts";
 
 export interface Params {
@@ -46,7 +46,7 @@ function tree(r: number, b: number): TreeSpec {
 
 export default defineGenerator<Params>({
   id: "GH-P9.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["PRO.TREE.REPLACEMENT", "PRO.CONDITIONAL.TOTAL"],
 
@@ -62,10 +62,11 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [
             `A bag has ${p.r} red and ${p.b} blue counters. Two are taken without replacement.`,
+            A.figure(startedTree(p.r, p.b, ["red", "blue"])),
           ],
           ask: "Given that the first counter is red, find the probability that the second is red.",
           plain: {
-            question: [`${p.r} red, ${p.b} blue. Take two, without replacement.`],
+            question: [`${p.r} red, ${p.b} blue. Take two, without replacement.`, A.keepDiagram(0)],
             ask: ["Find ", A.math("P(\\text{2nd red} \\mid \\text{1st red})"), "."],
           },
           answer: A.exact(v),

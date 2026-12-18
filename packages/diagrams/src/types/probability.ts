@@ -181,8 +181,12 @@ function layoutTree(spec: TreeSpec): Scene {
   // Pass 1: leaves take rows in order; a parent sits level with the middle of its children.
   let row = 0;
   let maxX = 0;
+  // Each set of branches leaves room after its outcomes for the longest one, so the next
+  // branches start clear of words such as "white".
+  const gapAfter = (branches: TreeBranch[]) =>
+    Math.max(OUTCOME_GAP, ...branches.map((b) => label(b.outcome).width + 14));
   const place = (branches: TreeBranch[], x: number): Placed[] =>
-    branches.map((branch) => {
+    branches.map((branch, _, all) => {
       const endX = x + LEVEL;
       maxX = Math.max(maxX, endX);
       if (!branch.children) {
@@ -191,7 +195,7 @@ function layoutTree(spec: TreeSpec): Scene {
         return placed;
       }
       // Children start after room for this branch's outcome label.
-      const kids = place(branch.children, endX + OUTCOME_GAP);
+      const kids = place(branch.children, endX + gapAfter(all));
       const y = ((kids[0] as Placed).end[1] + (kids[kids.length - 1] as Placed).end[1]) / 2;
       return { branch, end: [endX, y], kids };
     });
@@ -201,6 +205,7 @@ function layoutTree(spec: TreeSpec): Scene {
   // Pass 2: draw each branch from its parent point, with its label and outcome.
   let id = 0;
   const draw = (nodes: Placed[], from: Point) => {
+    const after = gapAfter(nodes.map((n) => n.branch));
     for (const node of nodes) {
       const { branch, end } = node;
       shapes.push(line(from, end, { width: 1.6 }));
@@ -226,7 +231,7 @@ function layoutTree(spec: TreeSpec): Scene {
         candidates: [[end[0] + 6 + out.width / 2, end[1]]],
       });
       id += 1;
-      if (node.kids.length > 0) draw(node.kids, [end[0] + OUTCOME_GAP, end[1]]);
+      if (node.kids.length > 0) draw(node.kids, [end[0] + after, end[1]]);
     }
   };
   draw(top, [0, rootY]);
