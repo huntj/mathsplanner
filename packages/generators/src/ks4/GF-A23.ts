@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { signedWrongs } from "../shared/alg.ts";
 import { chosenText, numberAnswer } from "../shared/counting.ts";
+import { patternFits, tilePatterns } from "../shared/patterns.ts";
 
 interface Params {
   a: number;
@@ -20,7 +21,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "GF-A23",
-  version: "1.0.0",
+  version: "1.1.0",
   depths: [1, 2, 4],
   misconceptions: ["ALG.SEQUENCE.POSITION-RULE", "ALG.FUNCTION.ORDER"],
 
@@ -40,12 +41,28 @@ export default defineGenerator<Params>({
       case 1: {
         const t = p.a * p.n + p.b;
         return A.standard({
-          question: [
-            "The nth term of a sequence is ",
-            A.math(`${p.a}n ${p.b < 0 ? "-" : "+"} ${Math.abs(p.b)}`),
-            ".",
-          ],
-          ask: `What is the ${p.n}th term?`,
+          ...(patternFits(p.a, p.b)
+            ? {
+                question: [
+                  "Here are patterns 1, 2 and 3. Pattern n has ",
+                  A.math(`${p.a}n + ${p.b}`),
+                  " tiles.",
+                  A.figure(tilePatterns(p.a, p.b)),
+                ],
+                ask: `How many tiles are in pattern ${p.n}?`,
+                plain: {
+                  question: ["The nth term is ", A.math(`${p.a}n + ${p.b}`), "."],
+                  ask: `The ${p.n}th term?`,
+                },
+              }
+            : {
+                question: [
+                  "The nth term of a sequence is ",
+                  A.math(`${p.a}n ${p.b < 0 ? "-" : "+"} ${Math.abs(p.b)}`),
+                  ".",
+                ],
+                ask: `What is the ${p.n}th term?`,
+              }),
           answer: A.number(t),
           wrong: signedWrongs(t, [
             {

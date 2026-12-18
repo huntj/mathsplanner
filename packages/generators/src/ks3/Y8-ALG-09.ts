@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { chosenText } from "../shared/counting.ts";
 import { poly } from "../shared/alg.ts";
+import { patternFits, tilePatterns } from "../shared/patterns.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -19,11 +20,18 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y8-ALG-09",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["ALG.SEQUENCE.POSITION-RULE"],
 
   params(rng, numbers) {
+    // A third of the time (not at stretch), a sequence small enough to draw as a tile pattern.
+    if (numbers !== "stretch" && rng.int(0, 2) === 0) {
+      const d = rng.int(2, 5);
+      const first = d + rng.int(1, 4);
+      const n = rng.int(10, 40);
+      return { d, first, test: first + (n - 1) * d + (rng.bool() ? 0 : rng.int(1, d - 1)) };
+    }
     const d = rng.int(2, 9) * (numbers === "stretch" && rng.bool() ? -1 : 1);
     const first = rng.int(-5, 15) + (d < 0 ? 40 : 0);
     if (first === d || first - d === 0 || first === 0)
@@ -40,8 +48,19 @@ export default defineGenerator<Params>({
     switch (depth) {
       case 1:
         return A.standard({
-          question: `Here is an arithmetic sequence: ${shown}, …`,
-          ask: "Find an expression for the nth term.",
+          ...(patternFits(p.d, c)
+            ? {
+                question: [
+                  "Here are patterns 1, 2 and 3, made of square tiles.",
+                  A.figure(tilePatterns(p.d, c)),
+                ],
+                ask: "Find an expression for the number of tiles in pattern n.",
+                plain: { question: [`${shown}, …`], ask: "nth term?" },
+              }
+            : {
+                question: `Here is an arithmetic sequence: ${shown}, …`,
+                ask: "Find an expression for the nth term.",
+              }),
           answer: A.exact(nth),
           wrong: [
             {
