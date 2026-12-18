@@ -7,6 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { poly } from "../shared/alg.ts";
+import { patternFits, tilePatterns } from "../shared/patterns.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -17,11 +18,13 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "GF-A25",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["ALG.SEQUENCE.POSITION-RULE"],
 
   params(rng) {
+    // A third of the time, a sequence small enough to draw as a tile pattern.
+    if (rng.int(0, 2) === 0) return { d: rng.int(2, 5), c: rng.int(1, 4), claimTrue: rng.bool() };
     const d = rng.int(2, 9) * rng.pick([1, 1, -1]);
     const c = rng.int(-9, 15);
     if (c === 0 || c === d || d + c === 0) reject("a sequence whose rule needs both parts");
@@ -63,18 +66,29 @@ export default defineGenerator<Params>({
       case 2:
         return A.variedForm({
           rng,
-          forms: [
-            { question: `A sequence goes ${t.join(", ")}, … Write down its nth term.` },
-            {
-              question: `The term-to-term rule of a sequence is "${p.d > 0 ? "add" : "subtract"} ${Math.abs(p.d)}" and its first term is ${t[0]}. Write down its nth term.`,
-              plain: {
-                question: [
-                  `First term ${t[0]}; rule: ${p.d > 0 ? "add" : "subtract"} ${Math.abs(p.d)}.`,
-                ],
-                ask: "nth term?",
-              },
-            },
-          ],
+          forms: patternFits(p.d, p.c)
+            ? [
+                {
+                  question: [
+                    "Here are patterns 1, 2 and 3, made of square tiles.",
+                    A.figure(tilePatterns(p.d, p.c)),
+                  ],
+                  ask: "Write an expression for the number of tiles in pattern n.",
+                  plain: { question: [`${t.join(", ")}, …`], ask: "nth term?" },
+                },
+              ]
+            : [
+                { question: `A sequence goes ${t.join(", ")}, … Write down its nth term.` },
+                {
+                  question: `The term-to-term rule of a sequence is "${p.d > 0 ? "add" : "subtract"} ${Math.abs(p.d)}" and its first term is ${t[0]}. Write down its nth term.`,
+                  plain: {
+                    question: [
+                      `First term ${t[0]}; rule: ${p.d > 0 ? "add" : "subtract"} ${Math.abs(p.d)}.`,
+                    ],
+                    ask: "nth term?",
+                  },
+                },
+              ],
           answer: A.exact(right),
           wrong: [
             {

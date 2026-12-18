@@ -1,7 +1,7 @@
 // Statistics helpers: everyday data contexts, charts whose descriptions do not give the data away,
 // and tables written as LaTeX arrays.
 import type { Rng } from "@mathsplanner/core";
-import type { CartesianSpec, ChartSpec } from "@mathsplanner/diagrams";
+import type { CartesianSpec, ChartSpec, TreeSpec } from "@mathsplanner/diagrams";
 
 export interface Topic {
   what: string;
@@ -108,4 +108,32 @@ export function lineGraph(
     points: points.map((at) => ({ at })),
     description,
   };
+}
+
+/**
+ * A tree for taking two items without replacement, started for the pupil: the first pick's
+ * probabilities are filled in and the second pick's branches are left blank.
+ */
+export function startedTree(a: number, b: number, names: [string, string]): TreeSpec {
+  const second = () => names.map((name) => ({ label: "", outcome: txt(name) }));
+  return {
+    type: "probability",
+    kind: "tree",
+    branches: [
+      { label: `\\frac{${a}}{${a + b}}`, outcome: txt(names[0]), children: second() },
+      { label: `\\frac{${b}}{${a + b}}`, outcome: txt(names[1]), children: second() },
+    ],
+    description: `A tree diagram for taking two, one after the other. The first branches show ${a}/${a + b} and ${b}/${a + b}; the second branches are blank.`,
+  };
+}
+
+/** The numbers 1 to n, as headings for a sample space grid. */
+export const numbersTo = (n: number) => Array.from({ length: n }, (_, i) => String(i + 1));
+
+/** A sample space grid to fill in: the first event down the side, the second along the top. */
+export function emptyGrid(corner: string, rows: string[], columns: string[]): string {
+  const blank = "\\phantom{00}";
+  const body = rows.map((r) => [r, ...columns.map(() => blank)].join(" & "));
+  const cols = `|${"c|".repeat(columns.length + 1)}`;
+  return `\\begin{array}{${cols}}\\hline ${[corner, ...columns].join(" & ")} \\\\ \\hline ${body.join(" \\\\ \\hline ")} \\\\ \\hline\\end{array}`;
 }

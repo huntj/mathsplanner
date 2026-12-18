@@ -7,6 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, frac, toLatex, type QuestionDraft } from "@mathsplanner/core";
 import { exactAnswer } from "../shared/counting.ts";
+import { emptyGrid, numbersTo } from "../shared/sta.ts";
 import { orClaims } from "../shared/variety.ts";
 
 const EVENTS: [string, (d: number) => boolean][] = [
@@ -26,7 +27,7 @@ const count = (e: number) =>
 
 export default defineGenerator<Params>({
   id: "Y9-PRO-02.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["PRO.TREE.ADD-ALONG", "PRO.ENUMERATE"],
 
@@ -40,10 +41,16 @@ export default defineGenerator<Params>({
       case 1: {
         const v = frac(count(p.e), 12);
         return A.standard({
-          question: ["A fair coin is flipped and a fair six-sided dice is rolled."],
+          question: [
+            "A fair coin is flipped and a fair six-sided dice is rolled.",
+            A.displayMath(emptyGrid("", ["\\text{H}", "\\text{T}"], numbersTo(6))),
+          ],
           ask: `Find the probability of getting ${p.heads ? "heads" : "tails"} and ${what}.`,
           plain: {
-            question: ["A coin and a dice."],
+            question: [
+              "A coin and a dice.",
+              A.displayMath(emptyGrid("", ["\\text{H}", "\\text{T}"], numbersTo(6))),
+            ],
             ask: `P(${p.heads ? "heads" : "tails"} and ${what})?`,
           },
           answer: A.exact(v),
@@ -69,9 +76,15 @@ export default defineGenerator<Params>({
           rng,
           forms: [
             {
-              question: ["Two fair six-sided dice are rolled."],
+              question: [
+                "Two fair six-sided dice are rolled.",
+                A.displayMath(emptyGrid("", numbersTo(6), numbersTo(6))),
+              ],
               ask: "Find the probability that at least one of them shows a 6.",
-              plain: { question: ["Two dice."], ask: "P(at least one 6)?" },
+              plain: {
+                question: ["Two dice.", A.displayMath(emptyGrid("", numbersTo(6), numbersTo(6)))],
+                ask: "P(at least one 6)?",
+              },
             },
           ],
           answer: A.exact(v),

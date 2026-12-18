@@ -4,13 +4,282 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
 [
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "Patterns 1 to 3 made of square tiles. Pattern 1 has 4 tiles, and each pattern adds a column of 3.",
+        "points": {
+          "p0": [
+            0,
+            0,
+          ],
+          "p1": [
+            1,
+            0,
+          ],
+          "p10": [
+            1,
+            2,
+          ],
+          "p11": [
+            2,
+            2,
+          ],
+          "p12": [
+            3.6,
+            0,
+          ],
+          "p13": [
+            4.6,
+            0,
+          ],
+          "p14": [
+            4.6,
+            1,
+          ],
+          "p15": [
+            3.6,
+            1,
+          ],
+          "p16": [
+            4.6,
+            0,
+          ],
+          "p17": [
+            6.6,
+            0,
+          ],
+          "p18": [
+            6.6,
+            3,
+          ],
+          "p19": [
+            4.6,
+            3,
+          ],
+          "p2": [
+            1,
+            1,
+          ],
+          "p20": [
+            5.6,
+            0,
+          ],
+          "p21": [
+            5.6,
+            3,
+          ],
+          "p22": [
+            4.6,
+            1,
+          ],
+          "p23": [
+            6.6,
+            1,
+          ],
+          "p24": [
+            4.6,
+            2,
+          ],
+          "p25": [
+            6.6,
+            2,
+          ],
+          "p26": [
+            8.2,
+            0,
+          ],
+          "p27": [
+            9.2,
+            0,
+          ],
+          "p28": [
+            9.2,
+            1,
+          ],
+          "p29": [
+            8.2,
+            1,
+          ],
+          "p3": [
+            0,
+            1,
+          ],
+          "p30": [
+            9.2,
+            0,
+          ],
+          "p31": [
+            12.2,
+            0,
+          ],
+          "p32": [
+            12.2,
+            3,
+          ],
+          "p33": [
+            9.2,
+            3,
+          ],
+          "p34": [
+            10.2,
+            0,
+          ],
+          "p35": [
+            10.2,
+            3,
+          ],
+          "p36": [
+            11.2,
+            0,
+          ],
+          "p37": [
+            11.2,
+            3,
+          ],
+          "p38": [
+            9.2,
+            1,
+          ],
+          "p39": [
+            12.2,
+            1,
+          ],
+          "p4": [
+            1,
+            0,
+          ],
+          "p40": [
+            9.2,
+            2,
+          ],
+          "p41": [
+            12.2,
+            2,
+          ],
+          "p5": [
+            2,
+            0,
+          ],
+          "p6": [
+            2,
+            3,
+          ],
+          "p7": [
+            1,
+            3,
+          ],
+          "p8": [
+            1,
+            1,
+          ],
+          "p9": [
+            2,
+            1,
+          ],
+        },
+        "polygons": [
+          {
+            "shaded": true,
+            "vertices": [
+              "p0",
+              "p1",
+              "p2",
+              "p3",
+            ],
+          },
+          {
+            "shaded": true,
+            "vertices": [
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+            ],
+          },
+          {
+            "shaded": true,
+            "vertices": [
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+            ],
+          },
+          {
+            "shaded": true,
+            "vertices": [
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+            ],
+          },
+          {
+            "shaded": true,
+            "vertices": [
+              "p26",
+              "p27",
+              "p28",
+              "p29",
+            ],
+          },
+          {
+            "shaded": true,
+            "vertices": [
+              "p30",
+              "p31",
+              "p32",
+              "p33",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "p8",
+            "to": "p9",
+          },
+          {
+            "from": "p10",
+            "to": "p11",
+          },
+          {
+            "from": "p20",
+            "to": "p21",
+          },
+          {
+            "from": "p22",
+            "to": "p23",
+          },
+          {
+            "from": "p24",
+            "to": "p25",
+          },
+          {
+            "from": "p34",
+            "to": "p35",
+          },
+          {
+            "from": "p36",
+            "to": "p37",
+          },
+          {
+            "from": "p38",
+            "to": "p39",
+          },
+          {
+            "from": "p40",
+            "to": "p41",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y8-ALG-09",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -22,7 +291,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       {
         "answer": {
           "type": "exact",
-          "value": "3n - 8",
+          "value": "3n + 1",
         },
         "marks": 1,
         "misconceptions": [
@@ -41,14 +310,14 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
           },
           {
             "answer": {
-              "latex": "3n - 5",
+              "latex": "3n + 4",
               "type": "exact",
             },
             "code": "ALG.SEQUENCE.POSITION-RULE",
             "feedback": [
               {
                 "t": "text",
-                "v": "3n + -5 gives -2 for the first term. Adjust so n = 1 gives -5.",
+                "v": "3n + 4 gives 7 for the first term. Adjust so n = 1 gives 4.",
               },
             ],
           },
@@ -56,7 +325,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find an expression for the nth term.",
+            "v": "Find an expression for the number of tiles in pattern n.",
           },
         ],
       },
@@ -66,7 +335,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "The terms go up by 3, so the rule starts 3n. When n = 1, 3n = 3, but the first term is -5: subtract 8. The nth term is 3n - 8.",
+            "v": "The terms go up by 3, so the rule starts 3n. When n = 1, 3n = 3, but the first term is 4: add 1. The nth term is 3n + 1.",
           },
         ],
       },
@@ -74,7 +343,11 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Here is an arithmetic sequence: -5, -2, 1, 4, …",
+        "v": "Here are patterns 1, 2 and 3, made of square tiles.",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -86,7 +359,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y8-ALG-09",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -98,33 +371,33 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       {
         "answer": {
           "type": "exact",
-          "value": "6n - 7",
+          "value": "4n + 7",
         },
         "marks": 1,
         "misconceptions": [
           {
             "answer": {
-              "latex": "n + 6",
+              "latex": "n + 4",
               "type": "exact",
             },
             "code": "ALG.SEQUENCE.POSITION-RULE",
             "feedback": [
               {
                 "t": "text",
-                "v": "The difference, 6, multiplies n: the rule starts 6n.",
+                "v": "The difference, 4, multiplies n: the rule starts 4n.",
               },
             ],
           },
           {
             "answer": {
-              "latex": "6n - 1",
+              "latex": "4n + 11",
               "type": "exact",
             },
             "code": "ALG.SEQUENCE.POSITION-RULE",
             "feedback": [
               {
                 "t": "text",
-                "v": "6n + -1 gives 5 for the first term. Adjust so n = 1 gives -1.",
+                "v": "4n + 11 gives 15 for the first term. Adjust so n = 1 gives 11.",
               },
             ],
           },
@@ -142,7 +415,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "The terms go up by 6, so the rule starts 6n. When n = 1, 6n = 6, but the first term is -1: subtract 7. The nth term is 6n - 7.",
+            "v": "The terms go up by 4, so the rule starts 4n. When n = 1, 4n = 4, but the first term is 11: add 7. The nth term is 4n + 7.",
           },
         ],
       },
@@ -150,7 +423,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Here is an arithmetic sequence: -1, 5, 11, 17, …",
+        "v": "Here is an arithmetic sequence: 11, 15, 19, 23, …",
       },
     ],
   },
@@ -162,7 +435,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y8-ALG-09",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -238,7 +511,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y8-ALG-09",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -255,7 +528,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "Yes, it is term 38",
+                  "v": "Yes, it is term 24",
                 },
               ],
               "id": "A",
@@ -277,7 +550,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Is 106 a term in the sequence?",
+            "v": "Is 73 a term in the sequence?",
           },
         ],
       },
@@ -287,7 +560,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "The nth term is 3n - 8. 3n - 8 = 106 gives n = 38, a whole number, so it is a term.",
+            "v": "The nth term is 3n + 1. 3n + 1 = 73 gives n = 24, a whole number, so it is a term.",
           },
         ],
       },
@@ -295,7 +568,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Here is an arithmetic sequence: -5, -2, 1, 4, …",
+        "v": "Here is an arithmetic sequence: 4, 7, 10, 13, …",
       },
     ],
   },
@@ -307,7 +580,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y8-ALG-09",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -324,7 +597,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "Yes, it is term 31",
+                  "v": "No",
                 },
               ],
               "id": "A",
@@ -333,7 +606,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "No",
+                  "v": "Yes, it is term 24",
                 },
               ],
               "id": "B",
@@ -342,11 +615,25 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
           "type": "choice",
         },
         "marks": 1,
-        "misconceptions": [],
+        "misconceptions": [
+          {
+            "answer": {
+              "id": "B",
+              "type": "choice",
+            },
+            "code": "ALG.SEQUENCE.POSITION-RULE",
+            "feedback": [
+              {
+                "t": "text",
+                "v": "Solve 4n + 7 = 101: n = 23.50, which is not a whole number.",
+              },
+            ],
+          },
+        ],
         "prompt": [
           {
             "t": "text",
-            "v": "Is 179 a term in the sequence?",
+            "v": "Is 101 a term in the sequence?",
           },
         ],
       },
@@ -356,7 +643,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "The nth term is 6n - 7. 6n - 7 = 179 gives n = 31, a whole number, so it is a term.",
+            "v": "The nth term is 4n + 7. 4n + 7 = 101 gives n = 23.50, not a whole number, so it is not a term.",
           },
         ],
       },
@@ -364,7 +651,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Here is an arithmetic sequence: -1, 5, 11, 17, …",
+        "v": "Here is an arithmetic sequence: 11, 15, 19, 23, …",
       },
     ],
   },
@@ -376,7 +663,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y8-ALG-09",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -459,7 +746,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y8-ALG-09",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -515,7 +802,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False. n + 3 goes up by 1 each time. The terms go up by 3, so the rule starts 3n. When n = 1, 3n = 3, but the first term is -5: subtract 8. The nth term is 3n - 8.",
+                  "v": "False. n + 3 goes up by 1 each time. The terms go up by 3, so the rule starts 3n. When n = 1, 3n = 3, but the first term is 4: add 1. The nth term is 3n + 1.",
                 },
               ],
               "id": "RC",
@@ -547,7 +834,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "The terms go up by 3, so the rule starts 3n. When n = 1, 3n = 3, but the first term is -5: subtract 8. The nth term is 3n - 8.",
+            "v": "The terms go up by 3, so the rule starts 3n. When n = 1, 3n = 3, but the first term is 4: add 1. The nth term is 3n + 1.",
           },
         ],
       },
@@ -555,7 +842,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Max says the nth term of -5, -2, 1, 4, … is ",
+        "v": "Max says the nth term of 4, 7, 10, 13, … is ",
       },
       {
         "t": "math",
@@ -575,7 +862,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y8-ALG-09",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -682,7 +969,7 @@ exports[`Y8-ALG-09 > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y8-ALG-09",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
