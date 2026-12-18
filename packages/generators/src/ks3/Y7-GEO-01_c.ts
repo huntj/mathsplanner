@@ -8,7 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
-import { parallelogram, SLANTS } from "../shared/mea.ts";
+import { parallelogram, relabel, SLANTS } from "../shared/mea.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -20,7 +20,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y7-GEO-01.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.AREA.SLANT", "MEA.AREA.TRIANGLE-HALF"],
 
@@ -51,20 +51,28 @@ export default defineGenerator<Params>({
       }
       case 2: {
         const area = p.b2 * p.h2;
+        // The top leans over by less than the base, so the height falls inside it.
+        const lean = Math.max(1, Math.min(Math.round(p.h2 / 2), p.b2 - 2));
         return A.variedForm({
           rng,
           forms: [
             {
               question: [
-                `A parallelogram has area ${area} cm² and perpendicular height ${p.h2} cm.`,
+                `The parallelogram has area ${area} cm².`,
+                A.figure(
+                  relabel(parallelogram(p.b2, p.h2, lean, Math.hypot(lean, p.h2)), {
+                    "A-B": "b",
+                    "B-C": null,
+                  }),
+                ),
               ],
-              ask: "Find the length of its base, in cm.",
+              ask: "Find the length of its base b, in cm.",
             },
           ],
           answer: A.number(p.b2),
           plain: {
-            question: [`Parallelogram: area ${area} cm², height ${p.h2} cm.`],
-            ask: "Find its base, in cm.",
+            question: [`Area ${area} cm².`, A.keepDiagram(0)],
+            ask: "Find b.",
           },
           wrong: wrongs(p.b2, [
             {

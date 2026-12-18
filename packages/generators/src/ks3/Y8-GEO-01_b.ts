@@ -7,6 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
+import { circleMarked } from "../shared/circles.ts";
 import { numberAnswer } from "../shared/counting.ts";
 import { orClaims } from "../shared/variety.ts";
 
@@ -19,7 +20,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "Y8-GEO-01.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.CIRCLE.RADIUS-DIAMETER", "NPV.POWER.ROOT-HALF", "RAT.SCALE.AREA-LINEAR"],
 
@@ -32,9 +33,12 @@ export default defineGenerator<Params>({
       case 1: {
         const v = r1(Math.PI * (p.d / 2) ** 2);
         return A.standard({
-          question: [`A circular rug has a diameter of ${p.d} cm.`],
+          question: [
+            "The diagram shows a circular rug.",
+            A.figure(circleMarked(`${p.d}\\text{ cm}`, "diameter")),
+          ],
           ask: "Find its area, in cm², to 1 decimal place.",
-          plain: { question: [`Circle, diameter ${p.d} cm.`], ask: "Area, to 1 d.p.?" },
+          plain: { question: [A.keepDiagram(0)], ask: "Area, to 1 d.p.?" },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -52,8 +56,17 @@ export default defineGenerator<Params>({
           rng,
           forms: [
             {
-              question: ["A circle has an area of ", A.math(`${k}\\pi`), " cm²."],
-              ask: "Find its radius, in cm.",
+              question: [
+                "The circle has an area of ",
+                A.math(`${k}\\pi`),
+                " cm².",
+                A.figure(circleMarked("r", "radius")),
+              ],
+              ask: "Find its radius r, in cm.",
+              plain: {
+                question: ["Area ", A.math(`${k}\\pi`), " cm².", A.keepDiagram(0)],
+                ask: "Find r.",
+              },
             },
           ],
           answer: A.number(p.r),

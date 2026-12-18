@@ -8,7 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
-import { lShape } from "../shared/mea.ts";
+import { lShape, rectangleAndSemicircle } from "../shared/mea.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -24,7 +24,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "GF-G17.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: [
     "MEA.PERIMETER.MISSING-SIDES",
@@ -77,23 +77,19 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A shape is made from a rectangle ${p.l} cm by ${p.w} cm with a semicircle on one of its ${p.w} cm sides.`,
+                "The shape is a rectangle and a semicircle.",
+                A.figure(rectangleAndSemicircle(p.l, p.w)),
               ],
               ask: "Find the area of the shape, in cm², to 1 decimal place.",
-              plain: {
-                question: [`${p.l} cm by ${p.w} cm rectangle, semicircle on one ${p.w} cm side.`],
-                ask: "Area, to 1 d.p.?",
-              },
+              plain: { question: [A.keepDiagram(0)], ask: "Area, to 1 d.p.?" },
             },
             {
               question: [
-                `A window is a rectangle ${p.w} m wide and ${p.l} m tall, with a semicircle on top.`,
+                "A window is a rectangle with a semicircle on top.",
+                A.figure(rectangleAndSemicircle(p.l, p.w, "m", true)),
               ],
               ask: "Find the area of glass, in m², to 1 decimal place.",
-              plain: {
-                question: [`Rectangle ${p.w} m wide, ${p.l} m tall; semicircle on top.`],
-                ask: "Area, to 1 d.p.?",
-              },
+              plain: { question: [A.keepDiagram(0)], ask: "Area, to 1 d.p.?" },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

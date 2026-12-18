@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { sphere } from "../shared/solids.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -18,7 +19,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "GF-G17.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.VOLUME.FORMULA", "MEA.CIRCLE.FORMULA", "MEA.SURFACE.MISSING-FACES"],
 
@@ -32,18 +33,14 @@ export default defineGenerator<Params>({
         const v = r1((4 / 3) * Math.PI * p.r ** 3);
         return A.standard({
           question: [
-            `A sphere has radius ${p.r} cm. Volume of a sphere = `,
+            "Volume of a sphere = ",
             A.math("\\frac{4}{3}\\pi r^3"),
             ".",
+            A.figure(sphere(p.r, `${p.r}\\text{ cm}`)),
           ],
-          ask: "Find its volume, in cm³, to 1 decimal place.",
+          ask: "Find the volume of the sphere, in cm³, to 1 decimal place.",
           plain: {
-            question: [
-              "Sphere: ",
-              A.math(`r = ${p.r}`),
-              " cm. ",
-              A.math("V = \\frac{4}{3}\\pi r^3"),
-            ],
+            question: [A.math("V = \\frac{4}{3}\\pi r^3"), A.keepDiagram(0)],
             ask: "Volume, to 1 d.p.?",
           },
           answer: A.number(v, { accuracy: { dp: 1 } }),
@@ -66,25 +63,27 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A ball has radius ${p.r} cm. Surface area of a sphere = `,
+                "Surface area of a sphere = ",
                 A.math("4\\pi r^2"),
                 ".",
+                A.figure(sphere(p.r, `${p.r}\\text{ cm}`)),
               ],
-              ask: "Find its surface area, in cm², to 1 decimal place.",
+              ask: "Find the surface area of the ball, in cm², to 1 decimal place.",
               plain: {
-                question: ["Sphere: ", A.math(`r = ${p.r}`), " cm. ", A.math("A = 4\\pi r^2")],
+                question: [A.math("A = 4\\pi r^2"), A.keepDiagram(0)],
                 ask: "Surface area, to 1 d.p.?",
               },
             },
             {
               question: [
-                `A spherical balloon has radius ${p.r} cm. Surface area of a sphere = `,
+                "A balloon is a sphere. Surface area of a sphere = ",
                 A.math("4\\pi r^2"),
                 ".",
+                A.figure(sphere(p.r, `${p.r}\\text{ cm}`)),
               ],
               ask: "How much rubber covers it, in cm², to 1 decimal place?",
               plain: {
-                question: ["Sphere: ", A.math(`r = ${p.r}`), " cm. ", A.math("A = 4\\pi r^2")],
+                question: [A.math("A = 4\\pi r^2"), A.keepDiagram(0)],
                 ask: "Surface area, to 1 d.p.?",
               },
             },

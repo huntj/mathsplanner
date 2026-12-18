@@ -10,6 +10,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { cone, sphere } from "../shared/solids.ts";
 
 interface Params {
   r: number;
@@ -22,7 +23,7 @@ const dp1 = { accuracy: { dp: 1 } } as const;
 
 export default defineGenerator<Params>({
   id: "GF-G17",
-  version: "1.0.0",
+  version: "1.1.0",
   depths: [1, 2, 4, 5],
   misconceptions: ["MEA.VOLUME.FORMULA", "MEA.CIRCLE.FORMULA"],
 
@@ -36,24 +37,14 @@ export default defineGenerator<Params>({
         const v = r1((Math.PI * p.r * p.r * p.h) / 3);
         return A.standard({
           question: [
-            "A cone has base radius ",
-            A.math(`${p.r}\\text{ cm}`),
-            " and height ",
-            A.math(`${p.h}\\text{ cm}`),
-            ". Volume of a cone = ",
+            "Volume of a cone = ",
             A.math("\\frac{1}{3}\\pi r^2 h"),
             ".",
+            A.figure(cone(p.r, p.h, { r: `${p.r}\\text{ cm}`, h: `${p.h}\\text{ cm}` })),
           ],
-          ask: "Work out its volume, to 1 decimal place.",
+          ask: "Work out the volume of the cone, to 1 decimal place.",
           plain: {
-            question: [
-              "Cone: ",
-              A.math(`r = ${p.r}`),
-              " cm, ",
-              A.math(`h = ${p.h}`),
-              " cm. ",
-              A.math("V = \\frac{1}{3}\\pi r^2 h"),
-            ],
+            question: [A.math("V = \\frac{1}{3}\\pi r^2 h"), A.keepDiagram(0)],
             ask: "Volume, to 1 d.p.?",
           },
           answer: A.number(v, { units: "cm³", ...dp1 }),
@@ -71,20 +62,14 @@ export default defineGenerator<Params>({
         const v = r1((4 / 3) * Math.PI * p.r ** 3);
         return A.standard({
           question: [
-            "A sphere has radius ",
-            A.math(`${p.r}\\text{ cm}`),
-            ". Volume of a sphere = ",
+            "Volume of a sphere = ",
             A.math("\\frac{4}{3}\\pi r^3"),
             ".",
+            A.figure(sphere(p.r, `${p.r}\\text{ cm}`)),
           ],
-          ask: "Work out its volume, to 1 decimal place.",
+          ask: "Work out the volume of the sphere, to 1 decimal place.",
           plain: {
-            question: [
-              "Sphere: ",
-              A.math(`r = ${p.r}`),
-              " cm. ",
-              A.math("V = \\frac{4}{3}\\pi r^3"),
-            ],
+            question: [A.math("V = \\frac{4}{3}\\pi r^3"), A.keepDiagram(0)],
             ask: "Volume, to 1 d.p.?",
           },
           answer: A.number(v, { units: "cm³", ...dp1 }),

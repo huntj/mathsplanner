@@ -76,7 +76,7 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -204,7 +204,7 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -332,7 +332,7 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -388,13 +388,76 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "D",
+            "vertex": "F",
+          },
+        ],
+        "description": "A parallelogram with base 7 cm, perpendicular height 6 cm and sloping sides 6.708203932499369 cm.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            7,
+            0,
+          ],
+          "C": [
+            10,
+            6,
+          ],
+          "D": [
+            3,
+            6,
+          ],
+          "F": [
+            3,
+            0,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "b",
+            "to": "B",
+          },
+          {
+            "dashed": true,
+            "from": "F",
+            "label": "6\\text{ cm}",
+            "length": 6,
+            "to": "D",
+          },
+          {
+            "from": "B",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -430,7 +493,7 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the length of its base, in cm.",
+            "v": "Find the length of its base b, in cm.",
           },
         ],
       },
@@ -444,19 +507,86 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A parallelogram has area 42 cm² and perpendicular height 6 cm.",
+        "v": "The parallelogram has area 42 cm².",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "D",
+            "vertex": "F",
+          },
+        ],
+        "description": "A parallelogram with base 5 cm, perpendicular height 12 cm and sloping sides 12.36931687685298 cm.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            5,
+            0,
+          ],
+          "C": [
+            8,
+            12,
+          ],
+          "D": [
+            3,
+            12,
+          ],
+          "F": [
+            3,
+            0,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "b",
+            "to": "B",
+          },
+          {
+            "dashed": true,
+            "from": "F",
+            "label": "12\\text{ cm}",
+            "length": 12,
+            "to": "D",
+          },
+          {
+            "from": "B",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -492,7 +622,7 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the length of its base, in cm.",
+            "v": "Find the length of its base b, in cm.",
           },
         ],
       },
@@ -506,19 +636,86 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A parallelogram has area 60 cm² and perpendicular height 12 cm.",
+        "v": "The parallelogram has area 60 cm².",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "D",
+            "vertex": "F",
+          },
+        ],
+        "description": "A parallelogram with base 9 cm, perpendicular height 11 cm and sloping sides 12.529964086141668 cm.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            9,
+            0,
+          ],
+          "C": [
+            15,
+            11,
+          ],
+          "D": [
+            6,
+            11,
+          ],
+          "F": [
+            6,
+            0,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+              "D",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "b",
+            "to": "B",
+          },
+          {
+            "dashed": true,
+            "from": "F",
+            "label": "11\\text{ cm}",
+            "length": 11,
+            "to": "D",
+          },
+          {
+            "from": "B",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -554,7 +751,7 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find the length of its base, in cm.",
+            "v": "Find the length of its base b, in cm.",
           },
         ],
       },
@@ -568,7 +765,11 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A parallelogram has area 99 cm² and perpendicular height 11 cm.",
+        "v": "The parallelogram has area 99 cm².",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -580,7 +781,7 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -705,7 +906,7 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -821,7 +1022,7 @@ exports[`Y7-GEO-01.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

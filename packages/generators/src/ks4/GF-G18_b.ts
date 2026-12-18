@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { sectorMarked } from "../shared/circles.ts";
 import { sector } from "../shared/mea.ts";
 import { orClaims } from "../shared/variety.ts";
 
@@ -20,7 +21,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "GF-G18.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.CIRCLE.FORMULA", "GEO.SECTOR.FRACTION"],
 
@@ -53,26 +54,24 @@ export default defineGenerator<Params>({
         });
       case 2: {
         const v = r1(((360 - p.theta) / 360) * Math.PI * p.r * p.r);
+        const cut = () =>
+          sectorMarked(p.theta, { r: `${p.r}\\text{ cm}`, angle: `${p.theta}^\\circ` }, true);
         return A.variedForm({
           rng,
           forms: [
             {
-              question: [
-                `A circular pizza of radius ${p.r} cm has a slice with angle ${p.theta}° cut out.`,
-              ],
+              question: ["A circular pizza has the shaded slice cut out.", A.figure(cut())],
               ask: "Find the area of pizza left, in cm², to 1 decimal place.",
               plain: {
-                question: [`Circle, radius ${p.r} cm, minus a ${p.theta}° sector.`],
+                question: ["Shaded sector removed.", A.keepDiagram(0)],
                 ask: "Area left, to 1 d.p.?",
               },
             },
             {
-              question: [
-                `A sector of angle ${p.theta}° is removed from a circle of radius ${p.r} cm.`,
-              ],
+              question: ["The shaded sector is removed from the circle.", A.figure(cut())],
               ask: "Find the area that is left, in cm², to 1 decimal place.",
               plain: {
-                question: [`Circle, radius ${p.r} cm, minus a ${p.theta}° sector.`],
+                question: ["Shaded sector removed.", A.keepDiagram(0)],
                 ask: "Area left, to 1 d.p.?",
               },
             },

@@ -65,7 +65,7 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -182,7 +182,7 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -299,7 +299,7 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -355,13 +355,67 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "C",
+            "vertex": "F",
+          },
+        ],
+        "description": "A triangle with base 14 m and perpendicular height 8 m.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            14,
+            0,
+          ],
+          "C": [
+            4,
+            8,
+          ],
+          "F": [
+            4,
+            0,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "14\\text{ m}",
+            "length": 14,
+            "to": "B",
+          },
+          {
+            "dashed": true,
+            "from": "F",
+            "label": "h",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -397,7 +451,7 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "How tall is the sail, in m?",
+            "v": "How tall is the sail, h, in m?",
           },
         ],
       },
@@ -411,19 +465,77 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A triangular sail has area 56 m². Its base is 14 m.",
+        "v": "A triangular sail has area 56 m².",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "C",
+            "vertex": "F",
+          },
+        ],
+        "description": "A triangle with base 13 cm and perpendicular height 10 cm.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            13,
+            0,
+          ],
+          "C": [
+            1,
+            10,
+          ],
+          "F": [
+            1,
+            0,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "13\\text{ cm}",
+            "length": 13,
+            "to": "B",
+          },
+          {
+            "dashed": true,
+            "from": "F",
+            "label": "h",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -459,7 +571,7 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "Find its perpendicular height, in cm.",
+            "v": "Find its perpendicular height h, in cm.",
           },
         ],
       },
@@ -473,19 +585,77 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A triangle has an area of 65 cm² and a base of 13 cm.",
+        "v": "The triangle has an area of 65 cm².",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "angles": [
+          {
+            "from": "B",
+            "right": true,
+            "to": "C",
+            "vertex": "F",
+          },
+        ],
+        "description": "A triangle with base 10 m and perpendicular height 7 m.",
+        "points": {
+          "A": [
+            0,
+            0,
+          ],
+          "B": [
+            10,
+            0,
+          ],
+          "C": [
+            8,
+            7,
+          ],
+          "F": [
+            8,
+            0,
+          ],
+        },
+        "polygons": [
+          {
+            "vertices": [
+              "A",
+              "B",
+              "C",
+            ],
+          },
+        ],
+        "segments": [
+          {
+            "from": "A",
+            "label": "10\\text{ m}",
+            "length": 10,
+            "to": "B",
+          },
+          {
+            "dashed": true,
+            "from": "F",
+            "label": "h",
+            "to": "C",
+          },
+        ],
+        "type": "geometry",
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -521,7 +691,7 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
         "prompt": [
           {
             "t": "text",
-            "v": "How tall is the sail, in m?",
+            "v": "How tall is the sail, h, in m?",
           },
         ],
       },
@@ -535,7 +705,11 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "A triangular sail has area 35 m². Its base is 10 m.",
+        "v": "A triangular sail has area 35 m².",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -547,7 +721,7 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y7-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -663,7 +837,7 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y7-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -779,7 +953,7 @@ exports[`Y7-GEO-01.b > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y7-GEO-01.b",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

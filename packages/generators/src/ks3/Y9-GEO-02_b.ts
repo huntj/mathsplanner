@@ -8,7 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
-import { cylinder } from "../shared/solids.ts";
+import { cylinder, cylinderMarked } from "../shared/solids.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -22,7 +22,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "Y9-GEO-02.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.CIRCLE.FORMULA", "MD.SQUARE.DOUBLES"],
 
@@ -61,14 +61,20 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                "A cylinder has volume ",
+                "The cylinder has volume ",
                 A.math(`${k}\\pi`),
                 ` cm³ and radius ${p.r2} cm.`,
+                A.figure(cylinderMarked(p.r2, p.h2, { h: "h" })),
               ],
-              ask: "Find its height, in cm.",
+              ask: "Find its height h, in cm.",
               plain: {
-                question: ["Cylinder: volume ", A.math(`${k}\\pi`), ` cm³, radius ${p.r2} cm.`],
-                ask: "Height?",
+                question: [
+                  "Volume ",
+                  A.math(`${k}\\pi`),
+                  ` cm³, radius ${p.r2} cm.`,
+                  A.keepDiagram(0),
+                ],
+                ask: "Find h.",
               },
             },
             {
@@ -76,11 +82,17 @@ export default defineGenerator<Params>({
                 `A cylindrical tin of radius ${p.r2} cm holds `,
                 A.math(`${k}\\pi`),
                 " cm³.",
+                A.figure(cylinderMarked(p.r2, p.h2, { h: "h" })),
               ],
-              ask: "How tall is the tin, in cm?",
+              ask: "How tall is the tin, h, in cm?",
               plain: {
-                question: ["Cylinder: volume ", A.math(`${k}\\pi`), ` cm³, radius ${p.r2} cm.`],
-                ask: "Height?",
+                question: [
+                  "Volume ",
+                  A.math(`${k}\\pi`),
+                  ` cm³, radius ${p.r2} cm.`,
+                  A.keepDiagram(0),
+                ],
+                ask: "Find h.",
               },
             },
           ],

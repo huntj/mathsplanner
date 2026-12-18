@@ -8,7 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
-import { trapezium } from "../shared/mea.ts";
+import { relabel, trapezium } from "../shared/mea.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -20,7 +20,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y7-GEO-01.d",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.AREA.TRAPEZIUM-HALF"],
 
@@ -62,15 +62,16 @@ export default defineGenerator<Params>({
           forms: [
             {
               question: [
-                `A trapezium has parallel sides ${p.a} cm and ${p.b} cm and an area of ${area} cm².`,
+                `The trapezium has an area of ${area} cm².`,
+                A.figure(relabel(trapezium(p.a, p.b, p.h, p.offset), { "F-D": "h" })),
               ],
-              ask: "Find the distance between the parallel sides, in cm.",
+              ask: "Find the distance h between the parallel sides, in cm.",
             },
           ],
           answer: A.number(p.h),
           plain: {
-            question: [`Trapezium: parallel sides ${p.a} cm and ${p.b} cm, area ${area} cm².`],
-            ask: "Find its height.",
+            question: [`Area ${area} cm².`, A.keepDiagram(0)],
+            ask: "Find h.",
           },
           wrong: wrongs(p.h, [
             {

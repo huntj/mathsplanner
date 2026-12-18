@@ -5,10 +5,10 @@
  */
 // Y7-GEO-01.a: Find the perimeter of triangles, parallelograms and trapezia
 import * as A from "@mathsplanner/archetypes";
-import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
+import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
-import { parallelogram, SLANTS } from "../shared/mea.ts";
+import { isosceles, parallelogram, SLANTS } from "../shared/mea.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -20,14 +20,16 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y7-GEO-01.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.PERIMETER.AREA", "MEA.PERIMETER.MISSING-SIDES", "MEA.AREA.SAME-PERIMETER"],
 
   params(rng) {
     const s = rng.int(0, 3);
     const [offset] = SLANTS[s] ?? [3, 4, 5];
-    return { s, base: rng.int(offset + 3, offset + 10), a: rng.int(5, 15), b: rng.int(4, 12) };
+    const p = { s, base: rng.int(offset + 3, offset + 10), a: rng.int(5, 15), b: rng.int(4, 12) };
+    if (2 * p.a < p.b + 3) reject("an isosceles triangle that draws well");
+    return p;
   },
 
   build(p, depth, rng): QuestionDraft {
@@ -65,21 +67,20 @@ export default defineGenerator<Params>({
           rng,
           forms: [
             {
-              question: [
-                `An isosceles triangle has two sides of ${p.a} cm and a base of ${p.b} cm.`,
-              ],
+              question: ["The triangle is isosceles.", A.figure(isosceles(p.a, p.b))],
               ask: "Find its perimeter, in cm.",
             },
             {
               question: [
                 `A triangular flower bed has two equal sides of ${p.a} m and a third side of ${p.b} m.`,
+                A.figure(isosceles(p.a, p.b, "m")),
               ],
               ask: "How much edging is needed to go all the way round, in m?",
             },
           ],
           answer: A.number(v),
           plain: {
-            question: [`Triangle with sides ${p.a} cm, ${p.a} cm and ${p.b} cm.`],
+            question: [A.keepDiagram(0)],
             ask: "Find its perimeter.",
           },
           wrong: wrongs(v, [

@@ -7,6 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
+import { sectorMarked } from "../shared/circles.ts";
 import { numberAnswer } from "../shared/counting.ts";
 import { orClaims } from "../shared/variety.ts";
 
@@ -19,7 +20,7 @@ const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export default defineGenerator<Params>({
   id: "Y8-GEO-01.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["AS.MULTISTEP.ONE-STEP", "MEA.PERIMETER.MISSING-SIDES"],
 
@@ -32,9 +33,9 @@ export default defineGenerator<Params>({
       case 1: {
         const v = r1((Math.PI * p.r * p.r) / 2);
         return A.standard({
-          question: [`A semicircle has radius ${p.r} cm.`],
-          ask: "Find its area, in cm², to 1 decimal place.",
-          plain: { question: [`Semicircle, radius ${p.r} cm.`], ask: "Area, to 1 d.p.?" },
+          question: [A.figure(sectorMarked(180, { r: `${p.r}\\text{ cm}` }))],
+          ask: "Find the area of the semicircle, in cm², to 1 decimal place.",
+          plain: { question: [A.keepDiagram(0)], ask: "Area, to 1 d.p.?" },
           answer: A.number(v, { accuracy: { dp: 1 } }),
           wrong: wrongs(v, [
             {
@@ -55,20 +56,17 @@ export default defineGenerator<Params>({
           rng,
           forms: [
             {
-              question: [`A quarter circle has radius ${p.q} cm.`],
-              ask: "Find its perimeter, in cm, to 1 decimal place.",
-              plain: {
-                question: [`Quarter circle, radius ${p.q} cm.`],
-                ask: "Perimeter, to 1 d.p.?",
-              },
+              question: [A.figure(sectorMarked(90, { r: `${p.q}\\text{ cm}` }))],
+              ask: "Find the perimeter of the quarter circle, in cm, to 1 decimal place.",
+              plain: { question: [A.keepDiagram(0)], ask: "Perimeter, to 1 d.p.?" },
             },
             {
-              question: [`A garden bed is a quarter circle of radius ${p.q} m.`],
+              question: [
+                "A garden bed is a quarter circle.",
+                A.figure(sectorMarked(90, { r: `${p.q}\\text{ m}` })),
+              ],
               ask: "How much fencing is needed to go all the way round it, in m, to 1 decimal place?",
-              plain: {
-                question: [`Quarter circle, radius ${p.q} m.`],
-                ask: "Perimeter, to 1 d.p.?",
-              },
+              plain: { question: [A.keepDiagram(0)], ask: "Perimeter, to 1 d.p.?" },
             },
           ],
           answer: A.number(v, { accuracy: { dp: 1 } }),

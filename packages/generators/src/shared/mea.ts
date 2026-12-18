@@ -514,3 +514,85 @@ export function sector(r: number, theta: number, unit = "cm"): GeometrySpec {
     description: `A sector of a circle with radius ${r} ${unit} and angle ${theta}°.`,
   };
 }
+
+/** The same shape with some side labels changed: keys are "A-B"; null removes a label. */
+export function relabel(spec: GeometrySpec, labels: Record<string, string | null>): GeometrySpec {
+  return {
+    ...spec,
+    segments: (spec.segments ?? []).map((s) => {
+      const key = `${s.from}-${s.to}`;
+      if (!(key in labels)) return s;
+      const label = labels[key];
+      const rest: GeoSegment = { from: s.from, to: s.to };
+      if (s.dashed) rest.dashed = true;
+      if (s.ticks) rest.ticks = s.ticks;
+      if (s.arrows) rest.arrows = s.arrows;
+      return label ? { ...rest, label } : rest;
+    }),
+  };
+}
+
+/** An isosceles triangle: two equal sides (tick-marked) of length a, one labelled, and a base b. */
+export function isosceles(a: number, b: number, unit = "cm"): GeometrySpec {
+  const h = Math.sqrt(a * a - (b * b) / 4);
+  return {
+    type: "geometry",
+    points: { A: [0, 0], B: [b, 0], C: [b / 2, h] },
+    polygons: [{ vertices: ["A", "B", "C"] }],
+    segments: [
+      { from: "A", to: "B", label: cm(b, unit), length: b },
+      { from: "A", to: "C", label: cm(a, unit), length: a, ticks: 1 },
+      { from: "B", to: "C", ticks: 1 },
+    ],
+    description: `An isosceles triangle with two equal sides of ${a} ${unit} and a base of ${b} ${unit}.`,
+  };
+}
+
+/**
+ * A rectangle l wide and w tall with a semicircle on its right-hand side, or (`onTop`) a rectangle
+ * w wide and l tall with a semicircle on top, like a window. The rectangle's sides are labelled.
+ */
+export function rectangleAndSemicircle(
+  l: number,
+  w: number,
+  unit = "cm",
+  onTop = false,
+): GeometrySpec {
+  const [width, height] = onTop ? [w, l] : [l, w];
+  const points: Record<string, Coord> = {
+    A: [0, 0],
+    B: [width, 0],
+    C: [width, height],
+    D: [0, height],
+  };
+  const n = 16;
+  const arc: string[] = [];
+  for (let i = 1; i < n; i++) {
+    const t = Math.PI * (i / n);
+    const name = `s${i}`;
+    points[name] = onTop
+      ? [width / 2 + (w / 2) * Math.cos(t), height + (w / 2) * Math.sin(t)]
+      : [width + (w / 2) * Math.sin(t), w / 2 - (w / 2) * Math.cos(t)];
+    arc.push(name);
+  }
+  const outline = onTop ? ["A", "B", "C", ...arc, "D"] : ["A", "B", ...arc, "C", "D"];
+  return {
+    type: "geometry",
+    points,
+    polygons: [{ vertices: outline }],
+    segments: [
+      { from: "A", to: "B", label: cm(width, unit), length: width },
+      onTop
+        ? { from: "B", to: "C", label: cm(height, unit), length: height }
+        : { from: "D", to: "A", label: cm(height, unit), length: height },
+      onTop ? { from: "C", to: "D", dashed: true } : { from: "B", to: "C", dashed: true },
+    ],
+    angles: [
+      { vertex: "A", from: "B", to: "D", right: true },
+      { vertex: "B", from: "C", to: "A", right: true },
+    ],
+    description: onTop
+      ? `A rectangle ${w} ${unit} wide and ${l} ${unit} tall with a semicircle on top.`
+      : `A rectangle ${l} ${unit} by ${w} ${unit} with a semicircle on one ${w} ${unit} side.`,
+  };
+}

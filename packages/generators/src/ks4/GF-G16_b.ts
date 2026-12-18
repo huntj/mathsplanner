@@ -9,6 +9,7 @@ import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core"
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
 import { cuboid } from "../shared/mea.ts";
+import { wedge } from "../shared/solids.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -22,7 +23,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "GF-G16.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.VOLUME.ADDS", "MEA.AREA.TRIANGLE-HALF"],
 
@@ -37,6 +38,8 @@ export default defineGenerator<Params>({
     };
     if (p.l === p.w || p.w === p.h || p.l === p.h) reject("three different edges");
     if ((p.a * p.b) % 2 !== 0) reject("a whole-number cross-section");
+    // A prism long enough that its back edges sit clear of the labels on its front.
+    if (p.len < 1.5 * p.b) reject("a prism that draws clearly");
     return p;
   },
 
@@ -62,28 +65,27 @@ export default defineGenerator<Params>({
       }
       case 2: {
         const v = ((p.a * p.b) / 2) * p.len;
+        const door = () =>
+          wedge(p.a, p.b, p.len, {
+            a: `${p.a}\\text{ cm}`,
+            b: `${p.b}\\text{ cm}`,
+            len: `${p.len}\\text{ cm}`,
+          });
         return A.variedForm({
           rng,
           forms: [
             {
               question: [
-                `A prism is ${p.len} cm long. Its cross-section is a right-angled triangle with shorter sides ${p.a} cm and ${p.b} cm.`,
+                "The prism has a right-angled triangle as its cross-section.",
+                A.figure(door()),
               ],
               ask: "Find its volume, in cm³.",
-              plain: {
-                question: [`Prism, length ${p.len} cm. End: right triangle, ${p.a} × ${p.b} cm.`],
-                ask: "Volume, in cm³?",
-              },
+              plain: { question: [A.keepDiagram(0)], ask: "Volume, in cm³?" },
             },
             {
-              question: [
-                `A wedge-shaped door stop is a prism ${p.len} cm long. Its end is a right-angled triangle, ${p.a} cm by ${p.b} cm along the right angle.`,
-              ],
+              question: ["The diagram shows a wedge-shaped door stop.", A.figure(door())],
               ask: "Find the volume of the door stop, in cm³.",
-              plain: {
-                question: [`Prism, length ${p.len} cm. End: right triangle, ${p.a} × ${p.b} cm.`],
-                ask: "Volume, in cm³?",
-              },
+              plain: { question: [A.keepDiagram(0)], ask: "Volume, in cm³?" },
             },
           ],
           answer: A.number(v),
