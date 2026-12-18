@@ -12,6 +12,7 @@ import { chosenFigure, chosenText } from "../shared/counting.ts";
 import {
   coord,
   inRange,
+  pointsGrid,
   reflectX,
   reflectY,
   rotate,
@@ -62,7 +63,7 @@ const apply = (s: Coord[], kind: number): Coord[] =>
 
 export default defineGenerator<Params>({
   id: "Y8-POS-01",
-  version: "1.0.0",
+  version: "1.1.0",
   depths: [1, 2, 3, 4],
   misconceptions: [
     "GEO.TURNS.DIRECTION",
@@ -94,6 +95,15 @@ export default defineGenerator<Params>({
             "The point ",
             A.math(coord(p.p)),
             " is rotated 90° clockwise about the origin.",
+            A.figure(
+              pointsGrid([{ at: p.p }], `The point ${coord(p.p)} on a grid.`, {
+                fit: [
+                  [y, -x],
+                  [-y, x],
+                  [-x, -y],
+                ],
+              }),
+            ),
           ],
           ask: "Where does it go?",
           correct: A.math(right),

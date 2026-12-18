@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { regularMarked } from "../shared/geo.ts";
 import { orClaims } from "../shared/variety.ts";
 
 const SIDES = [5, 6, 8, 9, 10, 12, 15, 18, 20];
@@ -19,7 +20,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y7-GEO-06.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.POLYGON.INTERIOR-EXTERIOR"],
 
@@ -34,8 +35,12 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [
             `Find the size of each exterior angle of a regular polygon with ${p.n} sides.`,
+            A.figure(regularMarked(p.n, "exterior")),
           ],
-          plain: { question: [`Regular polygon, ${p.n} sides.`], ask: "Find each exterior angle." },
+          plain: {
+            question: [`Regular polygon, ${p.n} sides.`, A.keepDiagram(0)],
+            ask: "Find each exterior angle.",
+          },
           answer: A.degrees(v),
           wrong: wrongs(v, [
             {

@@ -202,7 +202,8 @@ export function parseLabel(latex: string): Node[] {
     if (/\s/.test(ch)) return [];
     if (ch === "~") return [{ kind: "space", em: 0.333 }];
     if (ch === "-") return [{ kind: "glyphs", text: "−", font: "main" }];
-    if (ch === "'") return [{ kind: "glyphs", text: "′", font: "main" }];
+    // A prime is a small raised mark, as in KaTeX: A′ is A^{\prime}.
+    if (ch === "'") return [{ kind: "script", sup: [{ kind: "glyphs", text: "′", font: "main" }] }];
     if (/[A-Za-z]/.test(ch)) return [{ kind: "glyphs", text: ch, font: "math" }];
     if (
       ch === "{" ||

@@ -6,6 +6,7 @@
 // Y8-GEO-05.a: Use alternate angles
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
+import { transversal } from "@mathsplanner/diagrams";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
 import { parallelAngles } from "../shared/geo.ts";
@@ -17,7 +18,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y8-GEO-05.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.PARALLEL.ALTERNATE-SUPPLEMENTARY", "GEO.ANGLES.STRAIGHT-LINE-360"],
 
@@ -52,6 +53,15 @@ export default defineGenerator<Params>({
             {
               question: [
                 `Two parallel lines are crossed by a transversal. An angle of ${p.angle}° has an alternate angle y. The angle next to y on the same straight line is z.`,
+                A.figure({
+                  ...transversal(p.angle),
+                  angles: [
+                    { vertex: "P", from: "B", to: "Q", value: p.angle, label: `${p.angle}^\\circ` },
+                    { vertex: "Q", from: "C", to: "P", value: p.angle, label: "y" },
+                    { vertex: "Q", from: "P", to: "D", value: 180 - p.angle, label: "z" },
+                  ],
+                  description: `Two parallel lines cut by a transversal. One angle is ${p.angle}°; y and z are marked.`,
+                }),
               ],
               ask: "Find z.",
               plain: {
@@ -63,6 +73,7 @@ export default defineGenerator<Params>({
                   " and ",
                   A.math("y"),
                   " are on a straight line.",
+                  A.keepDiagram(0),
                 ],
                 ask: ["Find ", A.math("z"), "."],
               },

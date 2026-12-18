@@ -6,8 +6,9 @@
 // GF-G25.c: Represent vectors with diagrams and column vectors
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
+import type { Coord } from "@mathsplanner/diagrams";
 import { chosenText } from "../shared/counting.ts";
-import { coord, distinctFrom } from "../shared/pos.ts";
+import { coord, distinctFrom, pointsGrid } from "../shared/pos.ts";
 import { col } from "../shared/vec.ts";
 import { orClaims } from "../shared/variety.ts";
 
@@ -16,6 +17,12 @@ interface Params {
   B: [number, number];
   t: number;
 }
+
+/** Every A and B sits in this box, so the grid never hints where the answer is. */
+const BOX: Coord[] = [
+  [-5, -5],
+  [5, 5],
+];
 
 const TRIPLES: [number, number, number][] = [
   [3, 4, 5],
@@ -26,7 +33,7 @@ const TRIPLES: [number, number, number][] = [
 
 export default defineGenerator<Params>({
   id: "GF-G25.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.VECTOR.COMPONENTS", "GEO.VECTOR.POSITION", "GEO.VECTOR.MAGNITUDE"],
 
@@ -55,10 +62,20 @@ export default defineGenerator<Params>({
             " and B is the point ",
             A.math(coord(p.B)),
             ".",
+            A.figure(
+              pointsGrid(
+                [
+                  { at: p.A, label: "A" },
+                  { at: p.B, label: "B" },
+                ],
+                `A at ${coord(p.A)} and B at ${coord(p.B)}.`,
+                { fit: BOX },
+              ),
+            ),
           ],
           ask: ["Write ", A.math("\\overrightarrow{AB}"), " as a column vector."],
           plain: {
-            question: ["A ", A.math(coord(p.A)), ", B ", A.math(coord(p.B)), "."],
+            question: ["A ", A.math(coord(p.A)), ", B ", A.math(coord(p.B)), ".", A.keepDiagram(0)],
             ask: ["Write ", A.math("\\overrightarrow{AB}"), " as a column vector."],
           },
           correct: A.math(right),
@@ -88,6 +105,7 @@ export default defineGenerator<Params>({
             " and ",
             A.math(`\\overrightarrow{AB} = ${col([dx, dy])}`),
             ".",
+            A.figure(pointsGrid([{ at: p.A, label: "A" }], `A at ${coord(p.A)}.`, { fit: BOX })),
           ],
           ask: "What are the coordinates of B?",
           correct: A.math(right),

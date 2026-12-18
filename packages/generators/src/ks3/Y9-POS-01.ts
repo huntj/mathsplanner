@@ -15,6 +15,7 @@ import {
   distinctFrom,
   enlarge,
   inRange,
+  pointsGrid,
   sameShape,
   SHAPES,
   shapesGrid,
@@ -35,7 +36,7 @@ const MAX = 12;
 
 export default defineGenerator<Params>({
   id: "Y9-POS-01",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 3, 4],
   misconceptions: ["POS.ENLARGE.ADD", "POS.ENLARGE.CENTRE", "POS.TRANSFORM.CHANGES-SHAPE"],
 
@@ -87,6 +88,13 @@ export default defineGenerator<Params>({
             ` is a corner of a shape. The shape is enlarged by scale factor ${p.k} with centre `,
             A.math(coord(p.centre)),
             ".",
+            A.figure(
+              pointsGrid(
+                [{ at: a, label: "A" }],
+                `Point A at ${coord(a)} and the centre ${coord(p.centre)}, an open dot.`,
+                { centre: p.centre, fit: [a2, enlarge([a], p.k, [0, 0])[0] ?? a] },
+              ),
+            ),
           ],
           ask: "Where is the image of A?",
           plain: {
@@ -96,6 +104,7 @@ export default defineGenerator<Params>({
               ` by scale factor ${p.k}, centre `,
               A.math(coord(p.centre)),
               ".",
+              A.keepDiagram(0),
             ],
           },
           correct: A.math(coord(a2)),

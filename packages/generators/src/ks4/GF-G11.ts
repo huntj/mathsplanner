@@ -9,7 +9,7 @@ import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core"
 import type { Coord } from "@mathsplanner/diagrams";
 import { wrongs } from "../shared/angles.ts";
 import { chosenText, numberAnswer } from "../shared/counting.ts";
-import { coord, distinctFrom } from "../shared/pos.ts";
+import { coord, distinctFrom, gridFits, pointsGrid } from "../shared/pos.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -31,7 +31,7 @@ const TRIPLES: [number, number, number][] = [
 
 export default defineGenerator<Params>({
   id: "GF-G11",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["MEA.AREA.TRIANGLE-HALF", "ALG.COORD.ORDER", "GEO.PYTHAG.NO-SQUARE"],
 
@@ -40,7 +40,9 @@ export default defineGenerator<Params>({
     const u: Coord = [rng.int(2, 6), rng.int(-2, 2)];
     const w: Coord = [rng.int(-2, 2), rng.int(2, 6)];
     if (u[1] === 0 && w[0] === 0) reject("a slanted parallelogram");
-    return {
+    const corners: Coord[] = [a, [a[0] + u[0], a[1] + u[1]], [a[0] + w[0], a[1] + w[1]]];
+    corners.push([a[0] + u[0] + w[0], a[1] + u[1] + w[1]]);
+    const p = {
       b: rng.int(3, 10),
       h: rng.int(2, 9),
       x0: rng.int(-6, 1),
@@ -49,6 +51,15 @@ export default defineGenerator<Params>({
       w,
       t: rng.pick(TRIPLES),
     };
+    if (
+      !gridFits(corners) ||
+      !gridFits([
+        [p.x0, 0],
+        [p.x0 + p.b, p.h],
+      ])
+    )
+      reject("a grid that fits a phone");
+    return p;
   },
 
   build(p, depth, rng): QuestionDraft {
@@ -63,6 +74,16 @@ export default defineGenerator<Params>({
             "A triangle has vertices ",
             A.math(`${coord(P)},\\ ${coord(Q)}\\text{ and }${coord(R)}`),
             ".",
+            A.figure({
+              ...pointsGrid(
+                [],
+                `A triangle with vertices ${coord(P)}, ${coord(Q)} and ${coord(R)}.`,
+                {
+                  fit: [P, Q, R],
+                },
+              ),
+              polygons: [{ vertices: [P, Q, R], shaded: true }],
+            }),
           ],
           ask: "Work out its area.",
           answer: A.number(area, { units: "square units" }),
@@ -92,6 +113,21 @@ export default defineGenerator<Params>({
             "ABCD is a parallelogram with ",
             A.math(`A${coord(p.a)},\\ B${coord(B)}\\text{ and }D${coord(D)}`),
             ".",
+            A.figure({
+              ...pointsGrid(
+                [
+                  { at: p.a, label: "A" },
+                  { at: B, label: "B" },
+                  { at: D, label: "D" },
+                ],
+                `A at ${coord(p.a)}, B at ${coord(B)} and D at ${coord(D)}, with AB and AD drawn.`,
+                { fit: [C] },
+              ),
+              segments: [
+                { from: p.a, to: B },
+                { from: p.a, to: D },
+              ],
+            }),
           ],
           ask: "What are the coordinates of C?",
           correct: A.math(right),

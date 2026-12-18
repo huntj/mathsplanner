@@ -7,7 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { chosenText } from "../shared/counting.ts";
-import { coord } from "../shared/pos.ts";
+import { coord, gridFits, pointsGrid } from "../shared/pos.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -18,29 +18,47 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y8-POS-01.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.TURNS.DIRECTION", "POS.REFLECT.WRONG-AXIS", "POS.ROTATE.CENTRE"],
 
   params(rng) {
     const p = { x: rng.int(1, 6), y: rng.int(1, 6), ccw: rng.bool() };
     if (p.x === p.y) reject("a point off the diagonal");
+    if (
+      !gridFits([
+        [p.x, p.y],
+        [-p.y, p.x],
+        [p.y, -p.x],
+        [-p.x, -p.y],
+      ])
+    )
+      reject("a grid that fits a phone");
     return p;
   },
 
   build(p, depth, rng): QuestionDraft {
     switch (depth) {
       case 1: {
-        const image = p.ccw ? [-p.y, p.x] : [p.y, -p.x];
+        const image: [number, number] = p.ccw ? [-p.y, p.x] : [p.y, -p.x];
         const right = `A rotation of 90° ${p.ccw ? "anticlockwise" : "clockwise"} about the origin`;
         return A.choice({
           rng,
           question: [
-            "The point ",
-            A.math(coord([p.x, p.y])),
+            "Point ",
+            A.math(`P${coord([p.x, p.y])}`),
             " moves to ",
-            A.math(coord(image as [number, number])),
+            A.math(`P'${coord(image)}`),
             ".",
+            A.figure(
+              pointsGrid(
+                [
+                  { at: [p.x, p.y], label: "P" },
+                  { at: image, label: "P'" },
+                ],
+                `P at ${coord([p.x, p.y])} and P' at ${coord(image)}.`,
+              ),
+            ),
           ],
           ask: "Which transformation does this?",
           correct: right,
@@ -69,6 +87,15 @@ export default defineGenerator<Params>({
             " is transformed. That corner moves to ",
             A.math(coord([-p.x, -p.y])),
             ", and the triangle is not flipped over.",
+            A.figure(
+              pointsGrid(
+                [
+                  { at: [p.x, p.y], label: "P" },
+                  { at: [-p.x, -p.y], label: "P'" },
+                ],
+                `The corner P at ${coord([p.x, p.y])} and its image P' at ${coord([-p.x, -p.y])}.`,
+              ),
+            ),
           ],
           ask: "Describe the transformation.",
           plain: {
@@ -78,6 +105,7 @@ export default defineGenerator<Params>({
               " moves to ",
               A.math(coord([-p.x, -p.y])),
               ". Not flipped.",
+              A.keepDiagram(0),
             ],
             ask: "Which transformation?",
           },

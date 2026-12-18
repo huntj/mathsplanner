@@ -282,6 +282,8 @@ export function layoutCartesian(spec: CartesianSpec): Scene {
         id: "origin",
         text,
         candidates: [add(o, [-6 - text.width / 2, 6 + text.height / 2])],
+        // A point or line just below and left of the origin matters more than the O.
+        optional: true,
       });
     }
   }
@@ -299,6 +301,8 @@ export function layoutCartesian(spec: CartesianSpec): Scene {
         candidates: [
           add(b, [6 + text.width / 2, text.height / 2 + 2]),
           add(b, [-6 - text.width / 2, text.height / 2 + 2]),
+          add(a, [6 + text.width / 2, -text.height / 2 - 2]),
+          add(a, [-6 - text.width / 2, -text.height / 2 - 2]),
         ],
       });
     }

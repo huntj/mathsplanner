@@ -4,13 +4,45 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
 [
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "P at (5, 2) and P' at (5, -2).",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              5,
+              2,
+            ],
+            "label": "P",
+          },
+          {
+            "at": [
+              5,
+              -2,
+            ],
+            "label": "P'",
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 6,
+          "min": -1,
+          "step": 1,
+        },
+        "y": {
+          "max": 3,
+          "min": -3,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y8-POS-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -90,11 +122,11 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "The point ",
+        "v": "Point ",
       },
       {
         "t": "math",
-        "v": "(5, 2)",
+        "v": "P(5, 2)",
       },
       {
         "t": "text",
@@ -102,23 +134,59 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(5, -2)",
+        "v": "P'(5, -2)",
       },
       {
         "t": "text",
         "v": ".",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "P at (1, 5) and P' at (-1, 5).",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              1,
+              5,
+            ],
+            "label": "P",
+          },
+          {
+            "at": [
+              -1,
+              5,
+            ],
+            "label": "P'",
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 3,
+          "min": -3,
+          "step": 1,
+        },
+        "y": {
+          "max": 6,
+          "min": -1,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y8-POS-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -129,13 +197,13 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "B",
+          "correct": "A",
           "options": [
             {
               "content": [
                 {
                   "t": "text",
-                  "v": "A reflection in the line y = x",
+                  "v": "A reflection in the y-axis",
                 },
               ],
               "id": "A",
@@ -144,7 +212,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "A reflection in the x-axis",
+                  "v": "A reflection in the line y = x",
                 },
               ],
               "id": "B",
@@ -153,7 +221,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "A reflection in the y-axis",
+                  "v": "A reflection in the x-axis",
                 },
               ],
               "id": "C",
@@ -172,7 +240,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
             "feedback": [
               {
                 "t": "text",
-                "v": "Reflecting in the x-axis changes the y-coordinate, which is what happened here.",
+                "v": "Reflecting in the y-axis changes the x-coordinate, which is what happened here.",
               },
             ],
           },
@@ -190,7 +258,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "A reflection in the x-axis.",
+            "v": "A reflection in the y-axis.",
           },
         ],
       },
@@ -198,11 +266,11 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "The point ",
+        "v": "Point ",
       },
       {
         "t": "math",
-        "v": "(6, 5)",
+        "v": "P(1, 5)",
       },
       {
         "t": "text",
@@ -210,23 +278,59 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(6, -5)",
+        "v": "P'(-1, 5)",
       },
       {
         "t": "text",
         "v": ".",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "P at (5, 2) and P' at (5, -2).",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              5,
+              2,
+            ],
+            "label": "P",
+          },
+          {
+            "at": [
+              5,
+              -2,
+            ],
+            "label": "P'",
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 6,
+          "min": -1,
+          "step": 1,
+        },
+        "y": {
+          "max": 3,
+          "min": -3,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y8-POS-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -306,11 +410,11 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "The point ",
+        "v": "Point ",
       },
       {
         "t": "math",
-        "v": "(5, 2)",
+        "v": "P(5, 2)",
       },
       {
         "t": "text",
@@ -318,23 +422,59 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(5, -2)",
+        "v": "P'(5, -2)",
       },
       {
         "t": "text",
         "v": ".",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "P at (5, 2) and P' at (2, 5).",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              5,
+              2,
+            ],
+            "label": "P",
+          },
+          {
+            "at": [
+              2,
+              5,
+            ],
+            "label": "P'",
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 6,
+          "min": -1,
+          "step": 1,
+        },
+        "y": {
+          "max": 6,
+          "min": -1,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y8-POS-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -427,11 +567,11 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "The point ",
+        "v": "Point ",
       },
       {
         "t": "math",
-        "v": "(5, 2)",
+        "v": "P(5, 2)",
       },
       {
         "t": "text",
@@ -439,23 +579,59 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(2, 5)",
+        "v": "P'(2, 5)",
       },
       {
         "t": "text",
         "v": ".",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "P at (1, 5) and P' at (5, 1).",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              1,
+              5,
+            ],
+            "label": "P",
+          },
+          {
+            "at": [
+              5,
+              1,
+            ],
+            "label": "P'",
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 6,
+          "min": -1,
+          "step": 1,
+        },
+        "y": {
+          "max": 6,
+          "min": -1,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y8-POS-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -466,13 +642,13 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "C",
+          "correct": "A",
           "options": [
             {
               "content": [
                 {
                   "t": "text",
-                  "v": "A reflection in the y-axis",
+                  "v": "A reflection in the line y = x",
                 },
               ],
               "id": "A",
@@ -490,7 +666,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "A reflection in the line y = x",
+                  "v": "A reflection in the y-axis",
                 },
               ],
               "id": "C",
@@ -502,19 +678,6 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
         "misconceptions": [
           {
             "answer": {
-              "id": "A",
-              "type": "choice",
-            },
-            "code": "POS.REFLECT.WRONG-AXIS",
-            "feedback": [
-              {
-                "t": "text",
-                "v": "Reflecting in the y-axis gives (-6, 5).",
-              },
-            ],
-          },
-          {
-            "answer": {
               "id": "B",
               "type": "choice",
             },
@@ -522,7 +685,20 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
             "feedback": [
               {
                 "t": "text",
-                "v": "Reflecting in y = −x gives (-5, -6).",
+                "v": "Reflecting in y = −x gives (-5, -1).",
+              },
+            ],
+          },
+          {
+            "answer": {
+              "id": "C",
+              "type": "choice",
+            },
+            "code": "POS.REFLECT.WRONG-AXIS",
+            "feedback": [
+              {
+                "t": "text",
+                "v": "Reflecting in the y-axis gives (-1, 5).",
               },
             ],
           },
@@ -548,11 +724,11 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "The point ",
+        "v": "Point ",
       },
       {
         "t": "math",
-        "v": "(6, 5)",
+        "v": "P(1, 5)",
       },
       {
         "t": "text",
@@ -560,23 +736,59 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(5, 6)",
+        "v": "P'(5, 1)",
       },
       {
         "t": "text",
         "v": ".",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "P at (5, 2) and P' at (2, 5).",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              5,
+              2,
+            ],
+            "label": "P",
+          },
+          {
+            "at": [
+              2,
+              5,
+            ],
+            "label": "P'",
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 6,
+          "min": -1,
+          "step": 1,
+        },
+        "y": {
+          "max": 6,
+          "min": -1,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y8-POS-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -669,11 +881,11 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "The point ",
+        "v": "Point ",
       },
       {
         "t": "math",
-        "v": "(5, 2)",
+        "v": "P(5, 2)",
       },
       {
         "t": "text",
@@ -681,11 +893,15 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(2, 5)",
+        "v": "P'(2, 5)",
       },
       {
         "t": "text",
         "v": ".",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -697,7 +913,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "Y8-POS-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -805,7 +1021,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "Y8-POS-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -816,8 +1032,8 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "A",
-          "correctReason": "RB",
+          "correct": "B",
+          "correctReason": "RC",
           "options": [
             {
               "content": [
@@ -843,7 +1059,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False. It is (−3, 5).",
+                  "v": "True. To reflect in the y-axis, change y.",
                 },
               ],
               "id": "RA",
@@ -852,7 +1068,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. A reflection in the x-axis keeps x and changes the sign of y.",
+                  "v": "True. Reflections always change the second number.",
                 },
               ],
               "id": "RB",
@@ -861,7 +1077,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False. It is (5, 3).",
+                  "v": "False. A reflection in the y-axis changes the sign of x: (−4, 2).",
                 },
               ],
               "id": "RC",
@@ -893,7 +1109,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "True. A reflection in the x-axis keeps x and changes the sign of y.",
+            "v": "False. A reflection in the y-axis changes the sign of x: (−4, 2).",
           },
         ],
       },
@@ -901,7 +1117,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Ivy reflects the point (3, 5) in the x-axis and gets (3, −5).",
+        "v": "Ben reflects the point (4, 2) in the y-axis and gets (4, −2).",
       },
     ],
   },
@@ -913,7 +1129,7 @@ exports[`Y8-POS-01.c > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "Y8-POS-01.c",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,

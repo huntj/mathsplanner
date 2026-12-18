@@ -4,13 +4,37 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
 [
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "The point (-1, -3) on a grid.",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              -1,
+              -3,
+            ],
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 4,
+          "min": -4,
+          "step": 1,
+        },
+        "y": {
+          "max": 4,
+          "min": -4,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G7.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -21,13 +45,13 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "C",
+          "correct": "A",
           "options": [
             {
               "content": [
                 {
                   "t": "math",
-                  "v": "(1, 6)",
+                  "v": "(-3, 1)",
                 },
               ],
               "id": "A",
@@ -36,7 +60,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "math",
-                  "v": "(6, -1)",
+                  "v": "(3, -1)",
                 },
               ],
               "id": "B",
@@ -45,7 +69,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "math",
-                  "v": "(-6, 1)",
+                  "v": "(1, 3)",
                 },
               ],
               "id": "C",
@@ -79,7 +103,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     ],
     "solution": [
       {
-        "math": "(-6, 1)",
+        "math": "(-3, 1)",
         "say": [
           {
             "t": "text",
@@ -95,23 +119,51 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(-1, -6)",
+        "v": "(-1, -3)",
       },
       {
         "t": "text",
         "v": " is rotated 90° clockwise about the origin.",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "The point (2, -1) on a grid.",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              2,
+              -1,
+            ],
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 3,
+          "min": -3,
+          "step": 1,
+        },
+        "y": {
+          "max": 3,
+          "min": -3,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G7.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -202,17 +254,45 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
         "t": "text",
         "v": " is rotated 90° clockwise about the origin.",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "standard",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "The point (4, 2) on a grid.",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              4,
+              2,
+            ],
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 5,
+          "min": -5,
+          "step": 1,
+        },
+        "y": {
+          "max": 5,
+          "min": -5,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 1,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G7.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -229,7 +309,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "math",
-                  "v": "(-6, 5)",
+                  "v": "(-2, 4)",
                 },
               ],
               "id": "A",
@@ -238,7 +318,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "math",
-                  "v": "(-5, -6)",
+                  "v": "(2, -4)",
                 },
               ],
               "id": "B",
@@ -247,7 +327,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "math",
-                  "v": "(5, 6)",
+                  "v": "(-4, -2)",
                 },
               ],
               "id": "C",
@@ -259,7 +339,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
         "misconceptions": [
           {
             "answer": {
-              "id": "C",
+              "id": "A",
               "type": "choice",
             },
             "code": "GEO.TURNS.DIRECTION",
@@ -281,7 +361,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     ],
     "solution": [
       {
-        "math": "(-5, -6)",
+        "math": "(2, -4)",
         "say": [
           {
             "t": "text",
@@ -297,23 +377,58 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(6, -5)",
+        "v": "(4, 2)",
       },
       {
         "t": "text",
         "v": " is rotated 90° clockwise about the origin.",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "The point (-1, -3) and the centre (-1, 2), an open dot.",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              -1,
+              -3,
+            ],
+          },
+          {
+            "at": [
+              -1,
+              2,
+            ],
+            "open": true,
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 3,
+          "min": -3,
+          "step": 1,
+        },
+        "y": {
+          "max": 8,
+          "min": -4,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G7.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -324,13 +439,13 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "C",
+          "correct": "B",
           "options": [
             {
               "content": [
                 {
                   "t": "math",
-                  "v": "(1, 6)",
+                  "v": "(-3, 1)",
                 },
               ],
               "id": "A",
@@ -339,7 +454,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "math",
-                  "v": "(-1, -2)",
+                  "v": "(-1, 7)",
                 },
               ],
               "id": "B",
@@ -348,7 +463,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "math",
-                  "v": "(1, 10)",
+                  "v": "(1, 3)",
                 },
               ],
               "id": "C",
@@ -367,20 +482,20 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
             "feedback": [
               {
                 "t": "text",
-                "v": "That is a half turn about the origin. Turn about (0, 2) instead.",
+                "v": "Go from the point to the centre, then the same again beyond it.",
               },
             ],
           },
           {
             "answer": {
-              "id": "B",
+              "id": "C",
               "type": "choice",
             },
             "code": "POS.ROTATE.CENTRE",
             "feedback": [
               {
                 "t": "text",
-                "v": "Go from the point to the centre, then the same again beyond it.",
+                "v": "That is a half turn about the origin. Turn about (-1, 2) instead.",
               },
             ],
           },
@@ -395,7 +510,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     ],
     "solution": [
       {
-        "math": "(1, 10)",
+        "math": "(-1, 7)",
         "say": [
           {
             "t": "text",
@@ -411,7 +526,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(-1, -6)",
+        "v": "(-1, -3)",
       },
       {
         "t": "text",
@@ -419,23 +534,58 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(0, 2)",
+        "v": "(-1, 2)",
       },
       {
         "t": "text",
         "v": ".",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "The point (2, -1) and the centre (-3, -2), an open dot.",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              2,
+              -1,
+            ],
+          },
+          {
+            "at": [
+              -3,
+              -2,
+            ],
+            "open": true,
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 3,
+          "min": -9,
+          "step": 1,
+        },
+        "y": {
+          "max": 2,
+          "min": -4,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G7.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -547,17 +697,52 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
         "t": "text",
         "v": ".",
       },
+      {
+        "i": 0,
+        "t": "diagram",
+      },
     ],
   },
   {
     "archetype": "varied-form",
-    "diagrams": [],
+    "diagrams": [
+      {
+        "description": "The point (4, 2) and the centre (2, 0), an open dot.",
+        "grid": true,
+        "points": [
+          {
+            "at": [
+              4,
+              2,
+            ],
+          },
+          {
+            "at": [
+              2,
+              0,
+            ],
+            "open": true,
+          },
+        ],
+        "type": "cartesian",
+        "x": {
+          "max": 5,
+          "min": -5,
+          "step": 1,
+        },
+        "y": {
+          "max": 3,
+          "min": -3,
+          "step": 1,
+        },
+      },
+    ],
     "key": {
       "depth": 2,
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G7.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -568,13 +753,13 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "C",
+          "correct": "B",
           "options": [
             {
               "content": [
                 {
                   "t": "math",
-                  "v": "(-6, 5)",
+                  "v": "(-4, -2)",
                 },
               ],
               "id": "A",
@@ -583,7 +768,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "math",
-                  "v": "(4, -9)",
+                  "v": "(0, -2)",
                 },
               ],
               "id": "B",
@@ -592,7 +777,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "math",
-                  "v": "(-8, 1)",
+                  "v": "(8, 2)",
                 },
               ],
               "id": "C",
@@ -611,13 +796,13 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
             "feedback": [
               {
                 "t": "text",
-                "v": "That is a half turn about the origin. Turn about (-1, -2) instead.",
+                "v": "That is a half turn about the origin. Turn about (2, 0) instead.",
               },
             ],
           },
           {
             "answer": {
-              "id": "B",
+              "id": "C",
               "type": "choice",
             },
             "code": "POS.ROTATE.CENTRE",
@@ -639,7 +824,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     ],
     "solution": [
       {
-        "math": "(-8, 1)",
+        "math": "(0, -2)",
         "say": [
           {
             "t": "text",
@@ -655,7 +840,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(6, -5)",
+        "v": "(4, 2)",
       },
       {
         "t": "text",
@@ -663,11 +848,15 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
       },
       {
         "t": "math",
-        "v": "(-1, -2)",
+        "v": "(2, 0)",
       },
       {
         "t": "text",
         "v": ".",
+      },
+      {
+        "i": 0,
+        "t": "diagram",
       },
     ],
   },
@@ -679,7 +868,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "friendly",
       "seed": 1,
       "statementId": "GF-G7.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -690,8 +879,8 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "B",
-          "correctReason": "RC",
+          "correct": "A",
+          "correctReason": "RA",
           "options": [
             {
               "content": [
@@ -717,7 +906,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. A rotation of 180° makes it upside down and bigger.",
+                  "v": "True. Half a turn either way ends in the same place.",
                 },
               ],
               "id": "RA",
@@ -726,7 +915,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. The further from the centre, the bigger it gets.",
+                  "v": "False. 180° rotations change size.",
                 },
               ],
               "id": "RB",
@@ -735,7 +924,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False. A rotation only turns the shape: its image is congruent, with the same lengths and angles.",
+                  "v": "False. The directions give different images.",
                 },
               ],
               "id": "RC",
@@ -747,7 +936,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
         "misconceptions": [
           {
             "answer": {
-              "id": "RA",
+              "id": "RB",
               "type": "choice",
             },
             "code": "POS.TRANSFORM.CHANGES-SHAPE",
@@ -755,10 +944,10 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
           },
           {
             "answer": {
-              "id": "RB",
+              "id": "RC",
               "type": "choice",
             },
-            "code": "POS.TRANSFORM.CHANGES-SHAPE",
+            "code": "GEO.TURNS.DIRECTION",
             "feedback": [],
           },
         ],
@@ -775,7 +964,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "Only enlargement changes size.",
+            "v": "True. Half a turn either way ends in the same place.",
           },
         ],
       },
@@ -783,7 +972,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Gus says rotating a shape can change its size.",
+        "v": "Ivy says a rotation of 180° gives the same image clockwise or anticlockwise.",
       },
     ],
   },
@@ -795,7 +984,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "standard",
       "seed": 1,
       "statementId": "GF-G7.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -911,7 +1100,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
       "numbers": "stretch",
       "seed": 1,
       "statementId": "GF-G7.a",
-      "version": "1.1.0",
+      "version": "1.2.0",
     },
     "meta": {
       "calculator": false,
@@ -922,8 +1111,8 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     "parts": [
       {
         "answer": {
-          "correct": "B",
-          "correctReason": "RC",
+          "correct": "A",
+          "correctReason": "RB",
           "options": [
             {
               "content": [
@@ -949,7 +1138,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. The further from the centre, the bigger it gets.",
+                  "v": "False. The directions give different images.",
                 },
               ],
               "id": "RA",
@@ -958,7 +1147,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "True. A rotation of 180° makes it upside down and bigger.",
+                  "v": "True. Half a turn either way ends in the same place.",
                 },
               ],
               "id": "RB",
@@ -967,7 +1156,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "content": [
                 {
                   "t": "text",
-                  "v": "False. A rotation only turns the shape: its image is congruent, with the same lengths and angles.",
+                  "v": "False. 180° rotations change size.",
                 },
               ],
               "id": "RC",
@@ -982,12 +1171,12 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
               "id": "RA",
               "type": "choice",
             },
-            "code": "POS.TRANSFORM.CHANGES-SHAPE",
+            "code": "GEO.TURNS.DIRECTION",
             "feedback": [],
           },
           {
             "answer": {
-              "id": "RB",
+              "id": "RC",
               "type": "choice",
             },
             "code": "POS.TRANSFORM.CHANGES-SHAPE",
@@ -1007,7 +1196,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
         "say": [
           {
             "t": "text",
-            "v": "Only enlargement changes size.",
+            "v": "True. Half a turn either way ends in the same place.",
           },
         ],
       },
@@ -1015,7 +1204,7 @@ exports[`GF-G7.a > keeps fixed seeds unchanged 1`] = `
     "stem": [
       {
         "t": "text",
-        "v": "Gus says rotating a shape can change its size.",
+        "v": "Ivy says a rotation of 180° gives the same image clockwise or anticlockwise.",
       },
     ],
   },

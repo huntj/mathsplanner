@@ -1,6 +1,12 @@
 // Diagrams shared by the GCSE geometry steps: parallel lines cut by a transversal, right-angled
 // triangles for Pythagoras and trigonometry, and general triangles for the sine and cosine rules.
-import { transversal, triangleASA, type GeometrySpec } from "@mathsplanner/diagrams";
+import {
+  regularPolygon,
+  transversal,
+  triangleASA,
+  type Coord,
+  type GeometrySpec,
+} from "@mathsplanner/diagrams";
 
 const rad = (d: number) => (d * Math.PI) / 180;
 
@@ -166,5 +172,85 @@ export function similarPair(
     ],
     pointLabels: true,
     description: "Two similar triangles, ABC and DEF, with some sides labelled.",
+  };
+}
+
+const r3 = (v: number) => Math.round(v * 1000) / 1000;
+
+/**
+ * A polygon with these interior angles in order, each marked with its label. The first sides
+ * have length 1 and the last two close the shape; if they cannot, a regular polygon is drawn
+ * instead, marked not to scale.
+ */
+export function polygonWithAngles(angles: number[], labels: string[]): GeometrySpec {
+  const n = angles.length;
+  const names = Array.from({ length: n }, (_, i) => String.fromCharCode(65 + i));
+  const dirs: number[] = [0];
+  for (let i = 1; i < n; i++) dirs.push((dirs[i - 1] ?? 0) + 180 - (angles[i] ?? 0));
+  // Sides 0 … n−3 have length 1; solve for the last two so the shape closes.
+  let sx = 0;
+  let sy = 0;
+  for (let i = 0; i < n - 2; i++) {
+    sx += Math.cos(rad(dirs[i] ?? 0));
+    sy += Math.sin(rad(dirs[i] ?? 0));
+  }
+  const [a1, a2] = [rad(dirs[n - 2] ?? 0), rad(dirs[n - 1] ?? 0)];
+  const det = Math.cos(a1) * Math.sin(a2) - Math.sin(a1) * Math.cos(a2);
+  const l1 = (-sx * Math.sin(a2) + sy * Math.cos(a2)) / det;
+  const l2 = (sx * Math.sin(a1) - sy * Math.cos(a1)) / det;
+  const drawn = Math.abs(det) > 1e-6 && l1 > 0.5 && l1 < 2 && l2 > 0.5 && l2 < 2;
+  let points: Record<string, Coord> = {};
+  if (drawn) {
+    let at: Coord = [0, 0];
+    for (let i = 0; i < n; i++) {
+      points[names[i] ?? ""] = [r3(at[0]), r3(at[1])];
+      const len = i < n - 2 ? 1 : i === n - 2 ? l1 : l2;
+      at = [at[0] + len * Math.cos(rad(dirs[i] ?? 0)), at[1] + len * Math.sin(rad(dirs[i] ?? 0))];
+    }
+  } else {
+    points = regularPolygon(n).points;
+  }
+  return {
+    type: "geometry",
+    points,
+    polygons: [{ vertices: names }],
+    angles: names.map((v, i) => ({
+      vertex: v,
+      from: names[(i + 1) % n] ?? "",
+      to: names[(i + n - 1) % n] ?? "",
+      ...(drawn ? { value: angles[i] ?? 0 } : {}),
+      label: labels[i] ?? "",
+    })),
+    ...(drawn ? {} : { notToScale: true }),
+    description: `A polygon with ${n} sides and its angles marked.`,
+  };
+}
+
+/**
+ * A regular polygon with one interior angle marked x, or with its bottom side extended and the
+ * exterior angle marked x. The angle is the answer, so it is never labelled with its value.
+ */
+export function regularMarked(n: number, mark: "interior" | "exterior", label = "x"): GeometrySpec {
+  const base = regularPolygon(n);
+  const { A, B } = base.points;
+  if (!A || !B) return base;
+  const ext = 360 / n;
+  return {
+    ...base,
+    ...(mark === "exterior"
+      ? {
+          points: { ...base.points, X: [r3(B[0] + (B[0] - A[0]) * 0.8), B[1]] },
+          segments: [{ from: "B", to: "X" }],
+        }
+      : {}),
+    angles: [
+      mark === "exterior"
+        ? { vertex: "B", from: "X", to: "C", value: ext, label }
+        : { vertex: "B", from: "C", to: "A", value: 180 - ext, label },
+    ],
+    description:
+      mark === "exterior"
+        ? `A regular polygon with ${n} sides. One side is extended and the exterior angle marked.`
+        : `A regular polygon with ${n} sides and one interior angle marked.`,
   };
 }

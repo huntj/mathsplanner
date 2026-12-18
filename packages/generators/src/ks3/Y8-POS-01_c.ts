@@ -7,7 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { chosenText } from "../shared/counting.ts";
-import { coord } from "../shared/pos.ts";
+import { coord, gridFits, pointsGrid } from "../shared/pos.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -18,13 +18,21 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "Y8-POS-01.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["POS.REFLECT.WRONG-AXIS"],
 
   params(rng) {
     const p = { x: rng.int(1, 7), y: rng.int(1, 7), yAxis: rng.bool() };
     if (p.x === p.y) reject("a point off the diagonal");
+    if (
+      !gridFits([
+        [p.x, p.y],
+        [-p.x, -p.y],
+        [p.y, p.x],
+      ])
+    )
+      reject("a grid that fits a phone");
     return p;
   },
 
@@ -36,11 +44,20 @@ export default defineGenerator<Params>({
         return A.choice({
           rng,
           question: [
-            "The point ",
-            A.math(coord([p.x, p.y])),
+            "Point ",
+            A.math(`P${coord([p.x, p.y])}`),
             " is reflected to ",
-            A.math(coord(image)),
+            A.math(`P'${coord(image)}`),
             ".",
+            A.figure(
+              pointsGrid(
+                [
+                  { at: [p.x, p.y], label: "P" },
+                  { at: image, label: "P'" },
+                ],
+                `P at ${coord([p.x, p.y])} and P' at ${coord(image)}.`,
+              ),
+            ),
           ],
           ask: "Describe the reflection.",
           correct: right,
@@ -64,11 +81,20 @@ export default defineGenerator<Params>({
           rng,
           archetype: "varied-form",
           question: [
-            "The point ",
-            A.math(coord([p.x, p.y])),
+            "Point ",
+            A.math(`P${coord([p.x, p.y])}`),
             " is reflected to ",
-            A.math(coord([p.y, p.x])),
+            A.math(`P'${coord([p.y, p.x])}`),
             ".",
+            A.figure(
+              pointsGrid(
+                [
+                  { at: [p.x, p.y], label: "P" },
+                  { at: [p.y, p.x], label: "P'" },
+                ],
+                `P at ${coord([p.x, p.y])} and P' at ${coord([p.y, p.x])}.`,
+              ),
+            ),
           ],
           ask: "Describe the reflection.",
           correct: right,
