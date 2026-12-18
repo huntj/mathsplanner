@@ -6,8 +6,9 @@
 // GF-G7.a: Rotate shapes
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
+import type { Coord } from "@mathsplanner/diagrams";
 import { chosenText } from "../shared/counting.ts";
-import { coord, distinctFrom } from "../shared/pos.ts";
+import { coord, distinctFrom, gridFits, pointsGrid } from "../shared/pos.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -19,7 +20,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "GF-G7.a",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.TURNS.DIRECTION", "POS.ROTATE.CENTRE", "POS.TRANSFORM.CHANGES-SHAPE"],
 
@@ -28,6 +29,22 @@ export default defineGenerator<Params>({
     if (p.x === 0 || p.y === 0 || Math.abs(p.x) === Math.abs(p.y))
       reject("a point off the axes and diagonals");
     if (p.a === 0 && p.b === 0) reject("a centre away from the origin");
+    const turns: Coord[] = [
+      [p.x, p.y],
+      [p.y, -p.x],
+      [-p.y, p.x],
+      [-p.x, -p.y],
+    ];
+    if (
+      !gridFits(turns) ||
+      !gridFits([
+        [p.x, p.y],
+        [p.a, p.b],
+        [2 * p.a - p.x, 2 * p.b - p.y],
+        [-p.x, -p.y],
+      ])
+    )
+      reject("a grid that fits a phone");
     return p;
   },
 
@@ -41,10 +58,24 @@ export default defineGenerator<Params>({
             "The point ",
             A.math(coord([p.x, p.y])),
             " is rotated 90° clockwise about the origin.",
+            A.figure(
+              pointsGrid([{ at: [p.x, p.y] }], `The point ${coord([p.x, p.y])} on a grid.`, {
+                fit: [
+                  [p.y, -p.x],
+                  [-p.y, p.x],
+                  [-p.x, -p.y],
+                ],
+              }),
+            ),
           ],
           ask: "Where does it end up?",
           plain: {
-            question: ["Rotate ", A.math(coord([p.x, p.y])), " 90° clockwise about the origin."],
+            question: [
+              "Rotate ",
+              A.math(coord([p.x, p.y])),
+              " 90° clockwise about the origin.",
+              A.keepDiagram(0),
+            ],
             ask: "Image?",
           },
           correct: A.math(right),
@@ -75,6 +106,19 @@ export default defineGenerator<Params>({
             " is rotated 180° about ",
             A.math(coord([p.a, p.b])),
             ".",
+            A.figure(
+              pointsGrid(
+                [{ at: [p.x, p.y] }],
+                `The point ${coord([p.x, p.y])} and the centre ${coord([p.a, p.b])}, an open dot.`,
+                {
+                  centre: [p.a, p.b],
+                  fit: [
+                    [2 * p.a - p.x, 2 * p.b - p.y],
+                    [-p.x, -p.y],
+                  ],
+                },
+              ),
+            ),
           ],
           ask: "Where does it end up?",
           plain: {
@@ -84,6 +128,7 @@ export default defineGenerator<Params>({
               " 180° about ",
               A.math(coord([p.a, p.b])),
               ".",
+              A.keepDiagram(0),
             ],
             ask: "Image?",
           },

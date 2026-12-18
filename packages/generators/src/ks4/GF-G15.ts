@@ -7,7 +7,7 @@
 // GF-G15: Measure lines and angles, interpret maps and scale drawings, and use bearings
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
-import { pointAt, type GeometrySpec } from "@mathsplanner/diagrams";
+import { bearing, pointAt, type GeometrySpec } from "@mathsplanner/diagrams";
 import { pickAngle, wrongs } from "../shared/angles.ts";
 
 interface Params {
@@ -21,6 +21,20 @@ interface Params {
 /** "070" */
 const threeFigures = (b: number) => String(b).padStart(3, "0");
 const back = (b: number) => (b < 180 ? b + 180 : b - 180);
+
+/** The bearing of B from A marked, with a north line at B too for the bearing back. */
+function backDiagram(ab: number): GeometrySpec {
+  const spec = bearing(ab, { label: `${ab}^\\circ` });
+  const B = spec.points.B ?? [0, 0];
+  return {
+    ...spec,
+    points: { ...spec.points, M: [B[0], B[1] + 1.6] },
+    segments: [...(spec.segments ?? []), { from: "B", to: "M", arrow: true }],
+    pointLabels: ["A", "B", "N", "M"],
+    names: { N: "\\mathrm{N}", M: "\\mathrm{N}" },
+    description: `A north line at A and at B. The bearing of B from A, ${ab}°, is marked.`,
+  };
+}
 
 /** B lies west of north; the angle is marked anticlockwise from north, as a student might see it. */
 function westernDiagram(bearing: number): GeometrySpec {
@@ -40,7 +54,7 @@ function westernDiagram(bearing: number): GeometrySpec {
 
 export default defineGenerator<Params>({
   id: "GF-G15",
-  version: "1.0.0",
+  version: "1.1.0",
   depths: [1, 2, 4, 5],
   misconceptions: ["GEO.BEARINGS.ANTICLOCKWISE", "GEO.BEARINGS.BACK-BEARING", "GEO.SCALE.DIVIDES"],
 
@@ -86,10 +100,10 @@ export default defineGenerator<Params>({
       case 2: {
         const ab = back(p.bearing);
         return A.reverse({
-          question: `The bearing of B from A is ${threeFigures(ab)}°.`,
+          question: [`The bearing of B from A is ${threeFigures(ab)}°.`, A.figure(backDiagram(ab))],
           ask: "Work out the bearing of A from B.",
           plain: {
-            question: [`Bearing of B from A: ${threeFigures(ab)}°.`],
+            question: [`Bearing of B from A: ${threeFigures(ab)}°.`, A.keepDiagram(0)],
             ask: "Bearing of A from B?",
           },
           answer: A.degrees(back(ab)),

@@ -119,3 +119,75 @@ export function shapeClearOfOrigin(v: Coord[]): boolean {
     Math.max(...ys) >= -1
   );
 }
+
+/** A mirror line on a coordinate grid: x = a, y = b, y = x or y = −x. */
+export type GridLine = { x: number } | { y: number } | { diagonal: 1 | -1 };
+
+const lineLabel = (l: GridLine) =>
+  "x" in l ? `x = ${l.x}` : "y" in l ? `y = ${l.y}` : l.diagonal === 1 ? "y = x" : "y = -x";
+
+/**
+ * Coordinate axes around some labelled points, with an optional mirror line, centre and arrow.
+ * The axes reach one square past every point given in `fit` as well, so a pupil has room for
+ * the image without the grid giving it away.
+ */
+export function pointsGrid(
+  points: { at: Coord; label?: string }[],
+  description: string,
+  opts: { fit?: Coord[]; line?: GridLine; centre?: Coord; arrow?: [Coord, Coord] } = {},
+): CartesianSpec {
+  const all: Coord[] = [
+    [0, 0],
+    ...points.map((p) => p.at),
+    ...(opts.fit ?? []),
+    ...(opts.centre ? [opts.centre] : []),
+  ];
+  const line = opts.line;
+  if (line && "x" in line) all.push([line.x, 0]);
+  if (line && "y" in line) all.push([0, line.y]);
+  const xs = all.map((c) => c[0]);
+  const ys = all.map((c) => c[1]);
+  const x = { min: Math.min(...xs) - 1, max: Math.max(...xs) + 1, step: 1 };
+  const y = { min: Math.min(...ys) - 1, max: Math.max(...ys) + 1, step: 1 };
+  // Keep the squares square: no axis shorter than 6 or than half the other.
+  for (const [a, b] of [
+    [x, y],
+    [y, x],
+  ] as const) {
+    const want = Math.max(6, Math.ceil((b.max - b.min) / 2));
+    while (a.max - a.min < want) {
+      if (a.max - a.min < want) a.max += 1;
+      if (a.max - a.min < want) a.min -= 1;
+    }
+  }
+  if (line && "diagonal" in line) {
+    const lo = Math.min(x.min, y.min);
+    const hi = Math.max(x.max, y.max);
+    x.min = y.min = lo;
+    x.max = y.max = hi;
+  }
+  const spec: CartesianSpec = {
+    type: "cartesian",
+    x,
+    y,
+    grid: true,
+    points: points.map((p) => ({ at: p.at, ...(p.label ? { label: p.label } : {}) })),
+    description,
+  };
+  if (opts.centre) spec.points?.push({ at: opts.centre, open: true });
+  if (line && "x" in line) spec.verticals = [{ x: line.x, dashed: true, label: lineLabel(line) }];
+  else if (line) {
+    const y = "y" in line ? String(line.y) : line.diagonal === 1 ? "x" : "-x";
+    spec.curves = [{ y, dashed: true, label: lineLabel(line) }];
+  }
+  if (opts.arrow)
+    (spec.segments ??= []).push({ from: opts.arrow[0], to: opts.arrow[1], arrow: true });
+  return spec;
+}
+
+/** Whether pointsGrid can show these points with squares big enough to count on a phone. */
+export function gridFits(points: Coord[]): boolean {
+  const xs = [0, ...points.map((c) => c[0])];
+  const ys = [0, ...points.map((c) => c[1])];
+  return Math.max(...xs) - Math.min(...xs) <= 12 && Math.max(...ys) - Math.min(...ys) <= 10;
+}

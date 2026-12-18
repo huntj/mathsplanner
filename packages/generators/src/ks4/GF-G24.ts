@@ -11,7 +11,9 @@ import { chosenText } from "../shared/counting.ts";
 import {
   coord,
   distinctFrom,
+  gridFits,
   inRange,
+  pointsGrid,
   shapeClearOfOrigin,
   SHAPES,
   shapesGrid,
@@ -32,7 +34,7 @@ const R = 7;
 
 export default defineGenerator<Params>({
   id: "GF-G24",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.VECTOR.COMPONENTS", "POS.TRANSLATE.DIRECTION"],
 
@@ -52,7 +54,9 @@ export default defineGenerator<Params>({
       reject("both shapes on the grid");
     if (!shapeClearOfOrigin(s) || !shapeClearOfOrigin(translate(s, dx, dy)))
       reject("shapes clear of the origin label");
-    return { shape, at, dx, dy, p: [rng.int(-5, 5), rng.int(-5, 5)] };
+    const p: Coord = [rng.int(-5, 5), rng.int(-5, 5)];
+    if (!gridFits([p, [p[0] + dx, p[1] + dy]])) reject("a grid that fits a phone");
+    return { shape, at, dx, dy, p };
   },
 
   build(p, depth, rng): QuestionDraft {
@@ -100,6 +104,7 @@ export default defineGenerator<Params>({
       }
       case 2: {
         const q: Coord = [p.p[0] + p.dx, p.p[1] + p.dy];
+        const back: Coord = [p.p[0] - p.dx, p.p[1] - p.dy];
         const right = coord(q);
         return A.choice({
           rng,
@@ -110,6 +115,11 @@ export default defineGenerator<Params>({
             " is translated by the vector ",
             A.math(col(p.dx, p.dy)),
             ".",
+            A.figure(
+              pointsGrid([{ at: p.p }], `The point ${coord(p.p)} on a grid.`, {
+                fit: [q, ...(gridFits([p.p, q, back]) ? [back] : [])],
+              }),
+            ),
           ],
           ask: "Where does it end up?",
           correct: A.math(right),

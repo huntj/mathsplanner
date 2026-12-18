@@ -7,7 +7,7 @@
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { chosenText } from "../shared/counting.ts";
-import { coord, distinctFrom } from "../shared/pos.ts";
+import { coord, distinctFrom, gridFits, pointsGrid } from "../shared/pos.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -23,7 +23,7 @@ const image = (p: Params) =>
 
 export default defineGenerator<Params>({
   id: "GF-G7.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["POS.REFLECT.WRONG-AXIS"],
 
@@ -37,6 +37,21 @@ export default defineGenerator<Params>({
     };
     if (p.x === 0 || p.y === 0 || p.x === p.y || p.m === 0) reject("a point that moves");
     if ((p.vertical ? p.x : p.y) === p.m) reject("a point off the mirror line");
+    if (
+      !gridFits([
+        [p.x, p.y],
+        [-p.x, -p.y],
+      ])
+    )
+      reject("a grid that fits a phone");
+    if (
+      !gridFits([
+        [p.x, p.y],
+        [2 * p.m - p.x, 2 * p.m - p.y],
+        [p.y, p.x],
+      ])
+    )
+      reject("a grid that fits a phone");
     return p;
   },
 
@@ -50,6 +65,11 @@ export default defineGenerator<Params>({
             "The point ",
             A.math(coord([p.x, p.y])),
             ` is reflected in the ${p.xAxis ? "x" : "y"}-axis.`,
+            A.figure(
+              pointsGrid([{ at: [p.x, p.y] }], `The point ${coord([p.x, p.y])} on a grid.`, {
+                fit: [[-p.x, -p.y]],
+              }),
+            ),
           ],
           ask: "Where does it end up?",
           correct: A.math(right),
@@ -79,6 +99,19 @@ export default defineGenerator<Params>({
             " is reflected in the line ",
             A.math(line),
             ".",
+            A.figure(
+              pointsGrid(
+                [{ at: [p.x, p.y] }],
+                `The point ${coord([p.x, p.y])} and the dashed line ${line}.`,
+                {
+                  line: p.vertical ? { x: p.m } : { y: p.m },
+                  fit: [
+                    [2 * p.m - p.x, 2 * p.m - p.y],
+                    [p.y, p.x],
+                  ],
+                },
+              ),
+            ),
           ],
           ask: "Where does it end up?",
           correct: A.math(right),

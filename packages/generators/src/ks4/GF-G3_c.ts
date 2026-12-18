@@ -6,8 +6,10 @@
 // GF-G3.c: Use angle facts in polygons
 import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
+import { regularPolygon } from "@mathsplanner/diagrams";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { regularMarked } from "../shared/geo.ts";
 import { orClaims } from "../shared/variety.ts";
 
 const NAMES: Record<number, string> = {
@@ -19,6 +21,8 @@ const NAMES: Record<number, string> = {
   10: "decagon",
   12: "dodecagon",
 };
+const an = (word: string) => `${/^[aeiou]/.test(word) ? "an" : "a"} ${word}`;
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const REGULAR = [5, 6, 8, 9, 10, 12, 15, 18, 20];
 
 interface Params {
@@ -28,7 +32,7 @@ interface Params {
 
 export default defineGenerator<Params>({
   id: "GF-G3.c",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.POLYGON.SUM-N-TIMES-180", "GEO.POLYGON.INTERIOR-EXTERIOR"],
 
@@ -41,13 +45,19 @@ export default defineGenerator<Params>({
       case 1: {
         const v = (p.n - 2) * 180;
         return A.standard({
-          question: [`Find the sum of the interior angles of a ${NAMES[p.n]}.`],
+          question: [
+            `Find the sum of the interior angles of ${an(NAMES[p.n] ?? "")}.`,
+            A.figure({
+              ...regularPolygon(p.n),
+              description: `A ${p.n}-sided polygon.`,
+            }),
+          ],
           answer: A.degrees(v),
           wrong: wrongs(v, [
             {
               code: "GEO.POLYGON.SUM-N-TIMES-180",
               value: A.degrees(p.n * 180),
-              feedback: `A ${NAMES[p.n]} splits into ${p.n - 2} triangles from one corner, not ${p.n}.`,
+              feedback: `${cap(an(NAMES[p.n] ?? ""))} splits into ${p.n - 2} triangles from one corner, not ${p.n}.`,
             },
           ]),
           solution: [{ say: "", math: `(${p.n} - 2) \\times 180^\\circ = ${v}^\\circ` }],
@@ -61,14 +71,21 @@ export default defineGenerator<Params>({
             {
               question: [
                 `Find the size of each interior angle of a regular polygon with ${p.m} sides.`,
+                A.figure(regularMarked(p.m, "interior")),
               ],
-              plain: { question: [`Regular polygon, ${p.m} sides.`], ask: "Each interior angle?" },
+              plain: {
+                question: [`Regular polygon, ${p.m} sides.`, A.keepDiagram(0)],
+                ask: "Each interior angle?",
+              },
             },
             {
-              question: [`A floor tile is a regular polygon with ${p.m} sides.`],
+              question: [
+                `A floor tile is a regular polygon with ${p.m} sides.`,
+                A.figure(regularMarked(p.m, "interior")),
+              ],
               ask: "Find the size of each of its interior angles.",
               plain: {
-                question: [`Regular polygon, ${p.m} sides.`],
+                question: [`Regular polygon, ${p.m} sides.`, A.keepDiagram(0)],
                 ask: "Each interior angle?",
               },
             },

@@ -8,6 +8,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import { wrongs } from "../shared/angles.ts";
 import { numberAnswer } from "../shared/counting.ts";
+import { polygonWithAngles } from "../shared/geo.ts";
 import { orClaims } from "../shared/variety.ts";
 
 interface Params {
@@ -20,7 +21,7 @@ const NAMES: Record<number, string> = { 4: "quadrilateral", 5: "pentagon", 6: "h
 
 export default defineGenerator<Params>({
   id: "Y7-GEO-06.b",
-  version: "1.1.0",
+  version: "1.2.0",
   depths: [1, 2, 4],
   misconceptions: ["GEO.POLYGON.SUM-N-TIMES-180", "GEO.ANGLES.QUADRILATERAL-180"],
 
@@ -40,8 +41,12 @@ export default defineGenerator<Params>({
         return A.standard({
           question: [
             `A ${NAMES[p.n]} has angles of ${p.known.map((x) => `${x}°`).join(", ")} and x.`,
+            A.figure(
+              polygonWithAngles([...p.known, v], [...p.known.map((x) => `${x}^\\circ`), "x"]),
+            ),
           ],
           ask: "Find x.",
+          plain: { question: [A.keepDiagram(0)], ask: "Find x." },
           answer: A.degrees(v),
           wrong: wrongs(v, [
             {

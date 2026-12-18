@@ -10,7 +10,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, reject, type QuestionDraft } from "@mathsplanner/core";
 import type { Coord } from "@mathsplanner/diagrams";
 import { chosenText } from "../shared/counting.ts";
-import { coord, distinctFrom, enlarge } from "../shared/pos.ts";
+import { coord, distinctFrom, enlarge, gridFits, pointsGrid } from "../shared/pos.ts";
 
 interface Params {
   v: Coord;
@@ -27,7 +27,7 @@ const TRANS = [
 
 export default defineGenerator<Params>({
   id: "GF-G7",
-  version: "1.0.0",
+  version: "1.1.0",
   depths: [1, 2, 4],
   misconceptions: ["POS.ENLARGE.CENTRE", "POS.ENLARGE.ADD", "GEO.CONGRUENT.SIMILAR"],
 
@@ -36,6 +36,7 @@ export default defineGenerator<Params>({
     const v: Coord = [c[0] + 2 * rng.int(-4, 4), c[1] + 2 * rng.int(-4, 4)];
     if (v[0] === c[0] || v[1] === c[1] || (c[0] === 0 && c[1] === 0))
       reject("a vertex off the centre's lines, centre not the origin");
+    if (!gridFits([v, c])) reject("a grid that fits a phone");
     return { v, c, claim: rng.int(0, 1) };
   },
 
@@ -54,6 +55,13 @@ export default defineGenerator<Params>({
             " with centre ",
             A.math(coord(p.c)),
             ".",
+            A.figure(
+              pointsGrid(
+                [{ at: p.v }],
+                `The vertex ${coord(p.v)} and the centre ${coord(p.c)}, an open dot.`,
+                { centre: p.c },
+              ),
+            ),
           ],
           ask: "Where is the image of that vertex?",
           plain: {
@@ -65,6 +73,7 @@ export default defineGenerator<Params>({
               ", centre ",
               A.math(coord(p.c)),
               ".",
+              A.keepDiagram(0),
             ],
             ask: "Image?",
           },

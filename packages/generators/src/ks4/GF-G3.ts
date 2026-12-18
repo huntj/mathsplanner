@@ -9,6 +9,7 @@ import * as A from "@mathsplanner/archetypes";
 import { defineGenerator, type QuestionDraft } from "@mathsplanner/core";
 import { triangleASA, type GeometrySpec } from "@mathsplanner/diagrams";
 import { deg, splitAngles, wrongs } from "../shared/angles.ts";
+import { regularMarked } from "../shared/geo.ts";
 
 interface Params {
   /** Two interior angles of a triangle, for the exterior-angle question. */
@@ -106,7 +107,7 @@ function exteriorDiagram(a: number, b: number): GeometrySpec {
 
 export default defineGenerator<Params>({
   id: "GF-G3",
-  version: "1.0.1",
+  version: "1.1.0",
   depths: [1, 2, 4, 5],
   misconceptions: [
     "GEO.POLYGON.INTERIOR-EXTERIOR",
@@ -177,9 +178,15 @@ export default defineGenerator<Params>({
         const e = 360 / p.regular;
         const i = 180 - e;
         return A.standard({
-          question: [`A regular polygon has ${p.regular} sides.`],
+          question: [
+            `A regular polygon has ${p.regular} sides.`,
+            A.figure(regularMarked(p.regular, "interior")),
+          ],
           ask: "Work out the size of one interior angle.",
-          plain: { question: [`Regular polygon, ${p.regular} sides.`], ask: "One interior angle?" },
+          plain: {
+            question: [`Regular polygon, ${p.regular} sides.`, A.keepDiagram(0)],
+            ask: "One interior angle?",
+          },
           answer: A.degrees(i),
           wrong: wrongs(i, [
             {
@@ -279,7 +286,7 @@ export default defineGenerator<Params>({
         interior(sides.value) === first.value
       );
     }
-    if (question.diagrams.length) return first.value === p.a + (180 - p.a - p.b);
+    if (question.key.depth === 1) return first.value === p.a + (180 - p.a - p.b);
     return first.value * p.regular === (p.regular - 2) * 180;
   },
 
